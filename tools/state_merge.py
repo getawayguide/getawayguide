@@ -1,0 +1,359 @@
+"""A git merge driver for the drafts repo: the editor's own merges, so two computers, a Claude cloud session and the
+cloud Worker that change the same store merge the way the editor's save does (cloud editor v2, phase 2, 2026-12-01).
+
+Plain git marks a conflict in a comment store whenever two threads were added at once, and in a 1 MB draft whenever two
+paragraphs on neighboring lines changed. This driver reuses the code the editor already trusts:
+
+    path (inside the drafts repo)            merge
+    _state/redline/_comments/<key>.json      redline.comments_save: thread by thread, replies by id, "answered" never
+                                             goes back to "sent", deletions kept (the editor's POST /comments rule)
+    _state/redline/<slug>/decisions.json     key by key from the common copy (blog_cloud_sync.merge_decisions' rule)
+    _state/picks/picks.json, ratings.json    key by key
+    any other .json (to-do list, push         field by field: objects key by key, lists of {id: ...} records id by id,
+      answers, push package, social docs,     the timestamps (updated, at, built, rev, seen_at) take the later one
+      round files)
+    .md, .txt (Claude's away queue)          git merge-file, then the photo server's line pass (_merge_lines)
+    .html (a draft; optional, see morning)   /api/merge3: git merge-file, _merge_lines, _merge_blocks, the file's line
+                                             ends, the truncation guard
+
+A true clash (the same field, thread text or paragraph changed differently on both sides) changes nothing silently:
+the driver exits 1, so git reports a conflict and keeps our copy; drafts_remote_sync.py then aborts its rebase and
+raises its alert, as for any conflict. Both copies and the common one are kept in Drafts/_state/conflicts/ (git
+ignores that folder) for the hand resolution.
+
+Installed per clone (git does not version a driver's command), by `python tools/state_migrate.py --install-driver <repo>`:
+    git config merge.blogstate.name "editor state merge (tools/state_merge.py)"
+    git config merge.blogstate.driver "<python> <this file> %O %A %B %P"
+and in _state/.gitattributes:  *.json merge=blogstate  *.md merge=blogstate  *.txt merge=blogstate
+
+    python tools/state_merge.py BASE OURS THEIRS PATH      (git's call; the result is written over OURS)
+    python tools/state_merge.py --kind comments|keys|json|text|html BASE OURS THEIRS [PATH]
+"""
+import ast
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+NOWIN = 0x08000000 if sys.platform == "win32" else 0
+MAX_KEYS = {"updated", "at", "built", "rev", "seen_at", "modified", "last", "checked"}
+_MISSING = object()
+
+
+class Clash(Exception):
+    pass
+
+
+# ------------------------------------------------------------------------------------------------ which merge
+def kind_for(path):
+    p = (path or "").replace("\\", "/")
+    name = p.rsplit("/", 1)[-1]
+    if re.search(r"(?:^|/)redline/_comments/[^/]+\.json$", p):
+        return "comments"
+    if re.search(r"(?:^|/)redline/[^/_][^/]*/decisions\.json$", p) or re.search(r"(?:^|/)picks/(?:picks|ratings)\.json$", p):
+        return "keys"
+    if name.endswith(".json"):
+        return "json"
+    if name.endswith((".md", ".txt")):
+        return "text"
+    if name.endswith((".html", ".htm")):
+        return "html"
+    return None
+
+
+# ------------------------------------------------------------------------------------------------ JSON output format
+def dump_like(obj, sample_text):
+    """obj written the way the file's own writer writes it (indent and ASCII escaping differ between the stores:
+    decisions indent=1 ASCII, picks indent=0, comments indent=1 UTF-8), found by re-dumping our copy"""
+    bom = "﻿" if (sample_text or "").startswith("﻿") else ""
+    if bom:
+        return bom + dump_like(obj, sample_text[1:])
+    try:
+        cur = json.loads(sample_text)
+    except ValueError:
+        cur = _MISSING
+    if cur is not _MISSING:
+        for indent in (1, 0, 2, None, 4):
+            for ascii_ in (False, True):
+                if json.dumps(cur, indent=indent, ensure_ascii=ascii_) == sample_text:
+                    return json.dumps(obj, indent=indent, ensure_ascii=ascii_)
+        for indent in (1, 0, 2, None, 4):
+            for ascii_ in (False, True):
+                if json.dumps(cur, indent=indent, ensure_ascii=ascii_) + "\n" == sample_text:
+                    return json.dumps(obj, indent=indent, ensure_ascii=ascii_) + "\n"
+    return json.dumps(obj, indent=1, ensure_ascii=False)
+
+
+def _load(text, default):
+    t = (text or "").lstrip("﻿")
+    return json.loads(t) if t.strip() else default
+
+
+# ------------------------------------------------------------------------------------------------ the merges
+def merge_comments(base, ours, theirs):
+    """redline.comments_save(key, theirs) over ours, in a scratch store: the editor's thread-level rule, unchanged.
+    (The base is not needed: the store records its deletions, so a thread missing on one side is not a deletion.)"""
+    os.environ["BLOG_STATE"] = "tmp"               # this process only: redline's import must not look for _state
+    sys.path.insert(0, str(HERE))
+    try:
+        import redline
+    finally:
+        sys.path.pop(0)
+    d = _load(theirs, {"threads": []})
+    if not isinstance(d, dict) or not isinstance(d.get("threads"), list):
+        raise Clash("their copy is not a comment store")
+    with tempfile.TemporaryDirectory(prefix="statemerge-") as td:
+        saved = redline.COMMENTS
+        redline.COMMENTS = Path(td)
+        try:
+            (Path(td) / "k.json").write_text(ours if (ours or "").strip() else '{"threads": []}', encoding="utf-8")
+            redline.comments_save("k", d)
+            return (Path(td) / "k.json").read_text(encoding="utf-8")
+        finally:
+            redline.COMMENTS = saved
+
+
+def merge_keys(base, ours, theirs):
+    """key by key from the common copy; a key both sides set differently is a clash (the cloud sync's rule for
+    decisions, which keeps the PC's value and lists the clash; here git is told)"""
+    b, o, t = (_load(x, {}) for x in (base, ours, theirs))
+    if not all(isinstance(x, dict) for x in (b, o, t)):
+        return merge_json(base, ours, theirs)
+    out, clashes = dict(o), []
+    for k in list(b) + [k for k in o if k not in b] + [k for k in t if k not in b and k not in o]:
+        ov, tv, bv = o.get(k, _MISSING), t.get(k, _MISSING), b.get(k, _MISSING)
+        if ov == tv:
+            v = ov
+        elif ov == bv:
+            v = tv
+        elif tv == bv:
+            v = ov
+        else:
+            clashes.append(k)
+            continue
+        if v is _MISSING:
+            out.pop(k, None)
+        else:
+            out[k] = v
+    if clashes:
+        raise Clash("both sides changed %s" % ", ".join(map(str, clashes[:5])))
+    # keep our key order, theirs' new keys after it
+    ordered = {k: out[k] for k in o if k in out}
+    ordered.update({k: out[k] for k in out if k not in ordered})
+    return dump_like(ordered, ours)
+
+
+def _ids(lst):
+    if not isinstance(lst, list) or not lst or not all(isinstance(x, dict) and isinstance(x.get("id"), (str, int)) for x in lst):
+        return None
+    ids = [x["id"] for x in lst]
+    return ids if len(set(ids)) == len(ids) else None
+
+
+def _merge_value(b, o, t, path):
+    if o == t:
+        return o
+    if o == b:
+        return t
+    if t == b:
+        return o
+    if isinstance(o, dict) and isinstance(t, dict) and (isinstance(b, dict) or b is _MISSING):
+        bb = b if isinstance(b, dict) else {}
+        out = {}
+        for k in list(o) + [k for k in t if k not in o] + [k for k in bb if k not in o and k not in t]:
+            v = _merge_value(bb.get(k, _MISSING), o.get(k, _MISSING), t.get(k, _MISSING), path + [k])
+            if v is not _MISSING:
+                out[k] = v
+        return out
+    if isinstance(o, list) and isinstance(t, list):
+        bl = b if isinstance(b, list) else []
+        oi, ti, bi = _ids(o), _ids(t), (_ids(bl) if bl else [])
+        if oi is not None and ti is not None and bi is not None:
+            om, tm, bm = ({x["id"]: x for x in L} for L in (o, t, bl))
+            out = []
+            for i in oi + [i for i in ti if i not in om] + [i for i in bi if i not in om and i not in tm]:
+                v = _merge_value(bm.get(i, _MISSING), om.get(i, _MISSING), tm.get(i, _MISSING), path + [i])
+                if v is not _MISSING:
+                    out.append(v)
+            return out
+    key = path[-1] if path else None
+    if key in MAX_KEYS and all(isinstance(x, (str, int, float)) and not isinstance(x, bool) for x in (o, t)) \
+            and type(o) is type(t):
+        return max(o, t)
+    raise Clash("both sides changed %s" % "/".join(map(str, path)) if path else "both sides changed the file")
+
+
+def merge_json(base, ours, theirs):
+    b = _load(base, _MISSING) if (base or "").strip() else _MISSING
+    o, t = _load(ours, None), _load(theirs, None)
+    return dump_like(_merge_value(b, o, t, []), ours)
+
+
+_MERGE_NS = {}
+
+
+def photo_editor_merge():
+    """_merge_lines and _merge_blocks lifted out of tools/photo_editor.py by name (ast), as get apps'
+    blog_cloud_sync.blog_merge does: the same code /api/merge3 runs, without starting the photo server"""
+    if _MERGE_NS:
+        return _MERGE_NS
+    src_path = HERE / "photo_editor.py"
+    src = src_path.read_text(encoding="utf-8")
+    keep_fn, keep_cls = {"_merge_lines", "_merge_units", "_merge_blocks"}, {"_MBUnit"}
+    keep_var = {"_MB_INLINE", "_MB_TAG", "_MB_INLINE_RE", "_MB_EDGE"}
+    nodes = []
+    for n in ast.parse(src).body:
+        if isinstance(n, ast.FunctionDef) and n.name in keep_fn or isinstance(n, ast.ClassDef) and n.name in keep_cls:
+            nodes.append(n)
+        elif isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in keep_var for t in n.targets):
+            nodes.append(n)
+    got = {x.targets[0].id if isinstance(x, ast.Assign) else x.name for x in nodes}
+    if (keep_fn | keep_cls | keep_var) - got:
+        raise RuntimeError("photo_editor.py no longer defines %s" % ", ".join(sorted((keep_fn | keep_cls | keep_var) - got)))
+    ns = {"re": re, "__name__": "state_merge_lifted"}
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(src_path), "exec"), ns)
+    _MERGE_NS.update(ns)
+    return _MERGE_NS
+
+
+def _git_merge_file(m, b, t):
+    with tempfile.TemporaryDirectory(prefix="statemerge-") as td:
+        paths = []
+        for name, x in (("mine", m), ("base", b), ("theirs", t)):
+            p = os.path.join(td, name)
+            with open(p, "wb") as f:
+                f.write(x.encode("utf-8", "surrogateescape"))
+            paths.append(p)
+        r = subprocess.run(["git", "merge-file", "-p", *paths], capture_output=True, timeout=60, creationflags=NOWIN)
+    return r.stdout.decode("utf-8", "surrogateescape") if r.returncode == 0 else None
+
+
+def _eol(*texts):
+    for t in texts:
+        crlf = t.count("\r\n")
+        lf = t.count("\n") - crlf
+        if crlf or lf:
+            return "\r\n" if crlf > lf else "\n"
+    return "\n"
+
+
+def merge_text(base, ours, theirs):
+    eol = _eol(theirs, ours)
+    m, b, t = (x.replace("\r\n", "\n") for x in (ours, base, theirs))
+    merged = _git_merge_file(m, b, t)
+    if merged is None:
+        merged = photo_editor_merge()["_merge_lines"](m, b, t)
+    if merged is None:
+        raise Clash("the same lines were changed differently on both sides")
+    return merged.replace("\n", eol) if eol != "\n" else merged
+
+
+def merge_html(base, ours, theirs):
+    """/api/merge3's steps; ours is the copy whose formatting is kept"""
+    eol = _eol(theirs, ours)
+    m, b, t = (x.replace("\r\n", "\n") for x in (ours, base, theirs))
+    whole = lambda x: "</html>" in x[-4000:].lower()
+    if (whole(b) or whole(m)) and (not whole(t) or len(t) < 0.6 * min(len(b), len(m))):
+        raise Clash("their copy is cut short")
+    merged = _git_merge_file(m, b, t)
+    ns = photo_editor_merge()
+    if merged is None:
+        merged = ns["_merge_lines"](m, b, t)
+    if merged is None:
+        try:
+            merged = ns["_merge_blocks"](m, b, t)
+        except Exception:
+            merged = None
+    if merged is None:
+        raise Clash("the same paragraph was changed differently on both sides")
+    if (whole(b) or whole(m)) and not whole(merged) or len(merged) < 0.6 * min(len(b), len(m)):
+        raise Clash("the merge came out cut short")
+    return merged.replace("\n", eol) if eol != "\n" else merged
+
+
+MERGES = {"comments": merge_comments, "keys": merge_keys, "json": merge_json, "text": merge_text, "html": merge_html}
+
+
+def merge(kind, base, ours, theirs):
+    """the merged text, or raises Clash"""
+    if ours == theirs:
+        return ours
+    if ours == base:
+        return theirs
+    if theirs == base:
+        return ours
+    return MERGES[kind](base, ours, theirs)
+
+
+# ------------------------------------------------------------------------------------------------ git's call
+def _read(p):
+    with open(p, "rb") as f:
+        data = f.read()
+    return data.decode("utf-8", "surrogateescape")
+
+
+def keep_clash(path, base, ours, theirs, why):
+    """both copies (and the common one) in <the repo's main working tree>/_state/conflicts/, which git ignores. A rebase in
+    drafts_remote_sync.py's throwaway worktree would lose anything written there, so the main tree is found through
+    git's common dir."""
+    try:
+        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True,
+                                text=True, timeout=30, creationflags=NOWIN).stdout.strip()
+        top = Path(common).parent if common else Path.cwd()
+    except Exception:
+        top = Path.cwd()
+    d = top / "_state" / "conflicts"
+    d.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    flat = re.sub(r"[^A-Za-z0-9._-]+", "__", (path or "file").replace("\\", "/"))
+    for side, text in (("ours", ours), ("theirs", theirs), ("base", base)):
+        with open(d / ("%s.%s.%s" % (flat, stamp, side)), "wb") as f:
+            f.write((text or "").encode("utf-8", "surrogateescape"))
+    with open(d / "README.txt", "a", encoding="utf-8") as f:
+        f.write("%s  %s  %s\n" % (stamp, path, why))
+    return d
+
+
+def main(argv=None):
+    a = list(sys.argv[1:] if argv is None else argv)
+    kind = None
+    if a and a[0] == "--kind":
+        kind, a = a[1], a[2:]
+    if len(a) < 3:
+        print(__doc__, file=sys.stderr)
+        return 2
+    base_p, ours_p, theirs_p = a[0], a[1], a[2]
+    path = a[3] if len(a) > 3 else ""
+    kind = kind or kind_for(path)
+    base, ours, theirs = _read(base_p), _read(ours_p), _read(theirs_p)
+    if kind is None:
+        if ours == theirs or theirs == base:
+            return 0
+        if ours == base:
+            Path(ours_p).write_bytes(theirs.encode("utf-8", "surrogateescape"))
+            return 0
+        keep_clash(path, base, ours, theirs, "no merge for this kind of file")
+        return 1
+    try:
+        out = merge(kind, base, ours, theirs)
+    except Clash as e:
+        d = keep_clash(path, base, ours, theirs, str(e))
+        print("state_merge: %s: %s (both copies in %s)" % (path or ours_p, e, d), file=sys.stderr)
+        return 1
+    except Exception as e:                       # a broken file is a conflict, never a guess
+        d = keep_clash(path, base, ours, theirs, "%s: %s" % (type(e).__name__, e))
+        print("state_merge: %s: %s: %s (both copies in %s)" % (path or ours_p, type(e).__name__, e, d), file=sys.stderr)
+        return 1
+    with open(ours_p, "wb") as f:
+        f.write(out.encode("utf-8", "surrogateescape"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

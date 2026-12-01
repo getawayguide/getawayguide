@@ -19,8 +19,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-COMMENTS = os.path.join(ROOT, ".tmp", "redline", "_comments")
-REDLINE = os.path.join(ROOT, ".tmp", "redline")
+import state_paths as _state  # noqa: E402  (.tmp/redline or Drafts/_state/redline, BLOG_STATE)
+REDLINE = str(_state.redline_dir(default=os.path.join(ROOT, ".tmp", "redline")))
+COMMENTS = os.path.join(REDLINE, "_comments")
 SPLIT = os.path.join(ROOT, ".tmp", "kevin_reviewer", "backtest", "split.json")
 
 SHADOW = "Shadow reviewer"

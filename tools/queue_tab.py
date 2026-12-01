@@ -85,6 +85,9 @@ from pathlib import Path
 from flask import Blueprint, jsonify, request
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parent))
+import state_paths as _state  # noqa: E402  (where the editor's state lives: .tmp/ or Drafts/_state/, BLOG_STATE)
 bp = Blueprint("queue_tab", __name__)
 _lock = threading.RLock()
 
@@ -96,15 +99,22 @@ QUEUE_NAMES = ("queue",)
 
 
 def store_dir():
+    """the .tmp folder: queue_status's flags and the held-back folder (a test's QUEUE_TAB_DIR)"""
     return Path(os.environ.get("QUEUE_TAB_DIR") or (ROOT / ".tmp"))
 
 
+def queue_dir():
+    """where the two stores live: QUEUE_TAB_STATE (the get apps sync, a scratch root), a test's QUEUE_TAB_DIR, else
+    tools/state_paths.py (.tmp/, or Drafts/_state/queue/ with BLOG_STATE=drafts)"""
+    return Path(os.environ.get("QUEUE_TAB_STATE") or os.environ.get("QUEUE_TAB_DIR") or _state.queue_dir(default=ROOT / ".tmp"))
+
+
 def queue_path():
-    return store_dir() / "away_queue.md"
+    return queue_dir() / "away_queue.md"
 
 
 def todo_path():
-    return store_dir() / "kevin_todo.json"
+    return queue_dir() / "kevin_todo.json"
 
 
 def readonly():
@@ -636,7 +646,7 @@ def insert_with_article(items, it, cat):
 
 
 def redline_dir():
-    return Path(os.environ.get("QUEUE_TAB_REDLINE") or (ROOT / ".tmp" / "redline"))
+    return Path(os.environ.get("QUEUE_TAB_REDLINE") or _state.redline_dir(default=ROOT / ".tmp" / "redline"))
 
 
 def empty_store():
@@ -1242,12 +1252,12 @@ def make_app():
 if __name__ == "__main__":
     if "--serve" in sys.argv:
         port = int(sys.argv[sys.argv.index("--serve") + 1])
-        print(f"queue tab api: http://127.0.0.1:{port}  store: {store_dir()}" + ("  READ-ONLY" if readonly() else ""), flush=True)
+        print(f"queue tab api: http://127.0.0.1:{port}  store: {queue_dir()}" + ("  READ-ONLY" if readonly() else ""), flush=True)
         make_app().run(port=port, debug=False, threaded=True)
     elif "--replies" in sys.argv or "--replied" in sys.argv:
         # Kevin, 2026-11-11: every to-do takes a reply now, not only questions. Claude reads them here and records what
         # it did in replies_done.json beside the store (his reply field stays his; a changed reply shows up again).
-        side = store_dir() / "todo_replies_done.json"
+        side = queue_dir() / "todo_replies_done.json"
         done = json.loads(side.read_text(encoding="utf-8")) if side.is_file() else {}
         if "--replied" in sys.argv:
             i = sys.argv.index("--replied")

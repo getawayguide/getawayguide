@@ -33,7 +33,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COMMENTS = ROOT / ".tmp" / "redline" / "_comments"
+import state_paths as _state  # noqa: E402
+COMMENTS = _state.comments_dir(default=ROOT / ".tmp" / "redline" / "_comments")   # or Drafts/_state (BLOG_STATE)
 SHADOW_AUTHOR = "Shadow reviewer"
 SC_ON, SC_OFF = "shadow-consent:", "shadow-consent-undo:"
 LINK_PREFIX = "link"

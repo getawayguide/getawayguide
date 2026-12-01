@@ -31,7 +31,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STORE = ROOT / ".tmp" / "redline" / "_comments"
+import state_paths as _state  # noqa: E402
+STORE = _state.comments_dir(default=ROOT / ".tmp" / "redline" / "_comments")   # or Drafts/_state (BLOG_STATE)
 STATE = ROOT / ".tmp" / "learned_comments.json"
 
 # Ordered: the first pattern that matches wins, so a comment counts once.

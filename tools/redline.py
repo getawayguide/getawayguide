@@ -44,7 +44,10 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STORE = ROOT / ".tmp" / "redline"
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parent))
+import state_paths as _state  # noqa: E402  (where the editor's state lives: .tmp/ or Drafts/_state/, BLOG_STATE)
+STORE = _state.redline_dir(default=ROOT / ".tmp" / "redline")
 SERVER = "http://127.0.0.1:5003"
 MAPS = re.compile(r'href="(https://www\.google\.com/maps/place/[^"]+)"')
 

@@ -75,6 +75,9 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parent))
+import state_paths as _state  # noqa: E402  (where the editor's state lives: .tmp/ or Drafts/_state/, BLOG_STATE)
 LIVE = "https://getawayguide.io/"
 FIELDS = ("choice", "reply", "note", "hold", "ok", "seen")
 _lock = threading.RLock()
@@ -83,7 +86,9 @@ _lock = threading.RLock()
 def pkg_dir():
     if os.environ.get("PUSH_PACKAGE_DIR"):
         return Path(os.environ["PUSH_PACKAGE_DIR"])
-    return Path(os.environ.get("QUEUE_TAB_DIR") or (ROOT / ".tmp")) / "push_package"
+    if os.environ.get("QUEUE_TAB_DIR"):
+        return Path(os.environ["QUEUE_TAB_DIR"]) / "push_package"
+    return _state.push_dir(default=ROOT / ".tmp" / "push_package")     # .tmp/push_package, or Drafts/_state/push_package
 
 
 def package_path():

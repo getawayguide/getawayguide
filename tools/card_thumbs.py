@@ -151,7 +151,7 @@ def main():
     a = ap.parse_args()
     pages = [Path(p).resolve() for p in a.pages] or sorted(
         p for p in ROOT.rglob("*.html")
-        if "gb-card" in p.read_text(encoding="utf-8", errors="ignore") and not re.search(r"(^|/)(archive|\.tmp|Drafts/\.Archive|node_modules)/", p.relative_to(ROOT).as_posix()) and p.name != "editor.html")
+        if "gb-card" in p.read_text(encoding="utf-8", errors="ignore") and not re.search(r"(^|/)(archive|\.tmp|Drafts/\.Archive|Drafts/_state|node_modules)/", p.relative_to(ROOT).as_posix()) and p.name != "editor.html")
     for p in pages:
         for href, st, info in process(p, a.dry_run):
             print(f"{p.relative_to(ROOT).as_posix()}: {href}: {st} {info}")

@@ -50,7 +50,7 @@ IMG = re.compile(r'<img class="cmbase" src="([^"]*city-maps/[^"/]+(?<!-mobile)\.
 def pages():
     live = [f for f in subprocess.run(["git", "ls-files", "*.html"], cwd=ROOT, capture_output=True, text=True,
                                       encoding="utf-8").stdout.split("\n") if f and not f.startswith(("archive/", ".tmp/"))]
-    drafts = [p.relative_to(ROOT).as_posix() for p in (ROOT / "Drafts").rglob("*.html")]
+    drafts = [p.relative_to(ROOT).as_posix() for p in (ROOT / "Drafts").rglob("*.html") if "_state" not in p.relative_to(ROOT).parts]
     return sorted(set(live + drafts))
 
 

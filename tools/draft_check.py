@@ -78,7 +78,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-REDLINE = ROOT / ".tmp" / "redline"
+import state_paths as _state  # noqa: E402
+REDLINE = _state.redline_dir(default=ROOT / ".tmp" / "redline")   # or Drafts/_state/redline (BLOG_STATE)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from redline import comments_key
 

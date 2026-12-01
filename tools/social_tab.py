@@ -82,6 +82,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from queue_tab import COUNTRIES, FLAGS_DIR  # noqa: E402  (the nav's local flags, by country folder)
 
 ROOT = Path(__file__).resolve().parent.parent
+import state_paths as _state  # noqa: E402  (BLOG_STATE: .tmp/ig/<slug>/state or Drafts/_state/social)
 TOOLS = ROOT / "tools"
 PAGE = TOOLS / "ig_post_page.html"
 SEEDS = TOOLS / "ig_carousel"
@@ -108,7 +109,11 @@ def out_dir():
 
 
 def state_dir(slug):
-    return ig_dir() / slug / "state"
+    """the page's documents: <ig>/<slug>/state (a test's SOCIAL_IG_DIR wins), or Drafts/_state/social/<slug> with
+    BLOG_STATE=drafts (tools/state_paths.py)"""
+    if os.environ.get("SOCIAL_IG_DIR"):
+        return ig_dir() / slug / "state"
+    return _state.social_state_dir(slug, default=ig_dir() / slug / "state")
 
 
 def _rel(p: Path):
@@ -253,7 +258,7 @@ def migrate_store(slug, docs):
     moves = [pid for pid, s in want.items() if photos[pid].get("state") != "final" or _num(photos[pid].get("slot")) != s]
     if not moves:
         return False
-    bak = state_dir(slug).parent / ("state.bak-" + time.strftime("%Y%m%d-%H%M%S"))
+    bak = ig_dir() / slug / ("state.bak-" + time.strftime("%Y%m%d-%H%M%S"))     # beside the photos, never in the state folder
     if not bak.exists():
         import shutil
         shutil.copytree(state_dir(slug), bak)

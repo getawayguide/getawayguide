@@ -70,6 +70,9 @@ _NOWIN = 0x08000000 if __import__("sys").platform == "win32" else 0
 _LOWPRI = 0x00004000 if __import__("sys").platform == "win32" else 0
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parent))
+import state_paths as _state  # noqa: E402  (where the editor's state lives: .tmp/ or Drafts/_state/, BLOG_STATE)
 IMAGES = ROOT / "Images"
 THUMBS = ROOT / ".tmp" / "photo_editor" / "thumbs"
 THUMBS.mkdir(parents=True, exist_ok=True)
@@ -1482,11 +1485,11 @@ def erased_view():
 # Deliberately OUTSIDE ~/iCloudPhotos: that tree is managed by iCloud, and a
 # 40GB folder of our own inside it risks being synced back up or cleaned out.
 BACKUP = Path.home() / "Backup"
-RATINGS = BACKUP / "_meta" / "ratings.json"
+RATINGS = _state.ratings_file(default=BACKUP / "_meta" / "ratings.json")   # or Drafts/_state/picks (BLOG_STATE)
 # Photos shortlisted for the blog, keyed "<album>/<file>" like ratings. The
 # value carries the note, so a pick and its note are one record: shortlisting a
 # photo is only half the thought, the other half is where it might go.
-PICKS = BACKUP / "_meta" / "picks.json"
+PICKS = _state.picks_file(default=BACKUP / "_meta" / "picks.json")
 
 
 def load_json(p, default):

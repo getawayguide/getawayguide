@@ -39,7 +39,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from article_blocks import blocks_of, clean_text, compare_key, article_type, section_kind  # noqa: E402
 
 DRAFTS = os.path.join(ROOT, "Drafts")
-REDLINE = os.path.join(ROOT, ".tmp", "redline")
+import state_paths as _state  # noqa: E402
+REDLINE = str(_state.redline_dir(default=os.path.join(ROOT, ".tmp", "redline")))   # .tmp/redline or Drafts/_state/redline
 CACHE = os.path.join(ROOT, ".tmp", "kevin_reviewer", "edit_cache.json")
 EXTRACT_VERSION = 8      # bump when the extraction changes; old cache entries are then ignored
 

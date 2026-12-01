@@ -161,7 +161,7 @@ def main():
         pages = sorted(
             str(p.relative_to(PROJECT_DIR)).replace("\\", "/")
             for p in PROJECT_DIR.rglob("*.html")
-            if not any(part.startswith(".") for part in p.relative_to(PROJECT_DIR).parts)
+            if not any(part.startswith(".") or part == "_state" for part in p.relative_to(PROJECT_DIR).parts)
         )
     elif args.pages:
         pages = args.pages

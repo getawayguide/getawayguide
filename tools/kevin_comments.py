@@ -149,7 +149,8 @@ def load_anchors():
     """{(key, thread id): (before, after)} from the comment store; corpus.jsonl keeps only the quote."""
     import glob as _glob
     out = {}
-    for f in _glob.glob(os.path.join(ROOT, ".tmp", "redline", "_comments", "*.json")):
+    import state_paths as _state
+    for f in _glob.glob(os.path.join(str(_state.comments_dir(default=os.path.join(ROOT, ".tmp", "redline", "_comments"))), "*.json")):
         name = os.path.basename(f)
         if ".before" in name or name.startswith("test__"):
             continue

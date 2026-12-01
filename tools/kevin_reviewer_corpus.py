@@ -36,7 +36,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 OUT_DIR = os.path.join(ROOT, ".tmp", "kevin_reviewer")
 CORPUS = os.path.join(OUT_DIR, "corpus.jsonl")
 STAMP = os.path.join(OUT_DIR, "last_refresh.json")
-REDLINE = os.path.join(ROOT, ".tmp", "redline")
+import state_paths as _state  # noqa: E402
+REDLINE = str(_state.redline_dir(default=os.path.join(ROOT, ".tmp", "redline")))   # .tmp/redline or Drafts/_state/redline
 # Edit records were added on 2026-11-08 with hundreds of past saves already in them. Those go through
 # tools/shadow_retrieve.py, not a --new listing, so only saves after this moment count as new.
 EDITS_SEEDED_THROUGH = "2026-11-09T08:00:00.000Z"
