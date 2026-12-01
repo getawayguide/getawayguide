@@ -148,9 +148,19 @@ for n in ("main.json", "map.json"):
 man = json.loads((REAL / "manifest.json").read_text(encoding="utf-8"))
 web_ids = []
 for p in man["photos"][:3]:
-    src = REAL / "web" / (p["id"] + ".jpg")
+    src, dst = REAL / "web" / (p["id"] + ".jpg"), IG / "armenia" / "web" / (p["id"] + ".jpg")
     if src.is_file():
-        shutil.copyfile(src, IG / "armenia" / "web" / src.name); web_ids.append(p["id"])
+        shutil.copyfile(src, dst); web_ids.append(p["id"])
+    elif (ROOT / p["original"]).is_file():
+        # the real web copies are disposable (.tmp cleanup of 2026-11-30 emptied .tmp/ig/armenia/web): cut the scratch
+        # copy from the archive original exactly as `ig_post.py collect` does (1280 px, a real conversion to sRGB)
+        import ig_post as _igp
+        im_, icc_ = _igp.open_upright(ROOT / p["original"])
+        sc_ = _igp.WEB_EDGE / max(im_.size)
+        if sc_ < 1:
+            im_ = im_.resize((round(im_.size[0] * sc_), round(im_.size[1] * sc_)), Image.LANCZOS)
+        _igp.save_srgb(_igp.to_srgb(im_, icc_), dst, _igp.WEB_Q); web_ids.append(p["id"])
+assert len(web_ids) == 3, "need three Armenia web copies or their originals: %s" % [p["id"] for p in man["photos"][:3]]
 real_state0, real_out0 = snapshot(REAL / "state"), snapshot(REAL_OUT)
 pics0 = snapshot(PICS)
 real_free0 = snapshot(REAL / "out")
@@ -159,7 +169,7 @@ BACKUP = SCRATCH / "backup"; ALBUM = "Armenia (2025)"
 (BACKUP / ALBUM).mkdir(parents=True)
 lib_names = []
 for i, wid in enumerate(web_ids[:2]):
-    shutil.copyfile(REAL / "web" / (wid + ".jpg"), BACKUP / ALBUM / ("IMG_90%02d.JPG" % i)); lib_names.append("IMG_90%02d.JPG" % i)
+    shutil.copyfile(IG / "armenia" / "web" / (wid + ".jpg"), BACKUP / ALBUM / ("IMG_90%02d.JPG" % i)); lib_names.append("IMG_90%02d.JPG" % i)
 
 # Email to my phone (Kevin, 2026-11-11): a FAKE SMTP sink on loopback and a scratch .env, so no real email is ever
 # sent; the values below are made-up stand-ins (no address in this file). Rewriting ENVF switches the server between

@@ -94,8 +94,9 @@ def start_server(port, env):
 
 
 # ----------------------------------------------------------------------------- fixtures: a copy of the REAL store
-REAL_TODO = ROOT / ".tmp" / "kevin_todo.json"
-REAL_MD = ROOT / ".tmp" / "away_queue.md"
+import state_paths as _state  # noqa: E402  (the real queue: .tmp/, or Drafts/_state/queue after the phase 2 flip)
+REAL_TODO = _state.queue_dir(default=ROOT / ".tmp") / "kevin_todo.json"
+REAL_MD = _state.queue_dir(default=ROOT / ".tmp") / "away_queue.md"
 real_todo_before = REAL_TODO.read_bytes()
 real_md_before = REAL_MD.read_bytes()
 SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="queue_rounds_test_"))

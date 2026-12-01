@@ -100,7 +100,10 @@ SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="queue_tab_test_"))
 MD = SCRATCH / "away_queue.md"
 TODO = SCRATCH / "kevin_todo.json"
 RL = SCRATCH / "redline"
-REAL_MD = ROOT / ".tmp" / "away_queue.md"
+sys.path.insert(0, str(ROOT / "tools"))
+import state_paths as _state  # noqa: E402  (the real queue: .tmp/, or Drafts/_state/queue after the phase 2 flip)
+REAL_Q = _state.queue_dir(default=ROOT / ".tmp")
+REAL_MD = REAL_Q / "away_queue.md"
 # a fixed md in the shape the real one has had since 2026-11-10 (numbered and "- [ ]" items mixed, bold group headings,
 # a "**Now:**" note line, a done archive at the bottom), so the checks test behavior, not whatever the real file holds today
 FIXTURE = """# Away queue: test
@@ -581,17 +584,17 @@ finally:
     srv.kill()
 
 # ----------------------------------------------------------------------------- REAL files, read-only render
-real_todo_before = (ROOT / ".tmp" / "kevin_todo.json").read_bytes() if (ROOT / ".tmp" / "kevin_todo.json").is_file() else b""
+real_todo_before = (REAL_Q / "kevin_todo.json").read_bytes() if (REAL_Q / "kevin_todo.json").is_file() else b""
 real_md_before = REAL_MD.read_bytes()
 PORT2 = free_port()
-srv2 = start_server(PORT2, {"QUEUE_TAB_DIR": str(ROOT / ".tmp"), "QUEUE_TAB_READONLY": "1"})
+srv2 = start_server(PORT2, {"QUEUE_TAB_DIR": str(ROOT / ".tmp"), "QUEUE_TAB_STATE": str(REAL_Q), "QUEUE_TAB_READONLY": "1"})
 api2 = Api(PORT2)
 try:
     st, q = api2.call("/api/queue")
     ok("R1 the real away_queue.md parses (items, the ticks above them, Waiting on Kevin, Log)", st == 200 and len(q["queue"]) >= 10 and q["counts"]["pending"] >= 1 and any(s["name"].startswith("Waiting") for s in q["sections"]), (st, q.get("counts")))
     st, e = api2.call("/api/queue", {"version": q["version"], "op": "add", "title": "must not land"})
     st2, e2 = api2.call("/api/todo", {"op": "add", "cat": "mine", "title": "must not land"})
-    ok("R2 the read-only server refuses writes (403) and the real files are untouched", st == 403 and st2 == 403 and REAL_MD.read_bytes() == real_md_before and (ROOT / ".tmp" / "kevin_todo.json").read_bytes() == real_todo_before, (st, st2))
+    ok("R2 the read-only server refuses writes (403) and the real files are untouched", st == 403 and st2 == 403 and REAL_MD.read_bytes() == real_md_before and (REAL_Q / "kevin_todo.json").read_bytes() == real_todo_before, (st, st2))
     st, t = api2.call("/api/todo")
     ok("R3 the real inbox: 7 categories (no 'shadow' since 2026-11-07), hub items with shots, questions, Shadow items in rounds", st == 200 and len(t["categories"]) >= 7 and not any(c["id"] == "shadow" for c in t["categories"])
        and all(i["cat"] == "rounds" for i in t["items"] if i["id"].startswith("shadow-")) and sum(1 for i in t["items"] if i.get("shots")) >= 30
@@ -615,7 +618,7 @@ try:
                and pg.locator(".qt-item").count() == sum(1 for l in queue_section(real_md_before.decode("utf-8-sig").replace("\r\n", "\n")) if ITEM_LINE.match(l)), (pg.locator("[data-list='queue'] > .qt-item").count(), n_real_open, hdr))
             ctx.close()
         b.close()
-    ok("R5 the read-only run left the real files byte-identical", REAL_MD.read_bytes() == real_md_before and (ROOT / ".tmp" / "kevin_todo.json").read_bytes() == real_todo_before, "")
+    ok("R5 the read-only run left the real files byte-identical", REAL_MD.read_bytes() == real_md_before and (REAL_Q / "kevin_todo.json").read_bytes() == real_todo_before, "")
 finally:
     srv2.kill()
     shutil.rmtree(SCRATCH, ignore_errors=True)
