@@ -14,9 +14,22 @@ class Ctx:
         self.dialogs = []     # (type, message)
         self.dialog_reply = None   # None = dismiss; str = accept with value; True = accept
 
+# Pointed elsewhere (cloud editor v2 phase 4, 2026-12-01: the same suite against the cloud editor under wrangler dev):
+#   QA_API   the API origin the page talks to (default the photo server above; the cloud: http://127.0.0.1:<port>/blogapi/ed)
+#   QA_PAGE  the editor page (default <QA_API>/site/editor.html; the cloud: http://127.0.0.1:<port>/getblog/editor/)
+#   QA_DEVICE=iphone   WebKit as an iPhone (393x852, touch) instead of desktop Chromium
+import os as _os
+API = _os.environ.get("QA_API") or API
+PAGE = _os.environ.get("QA_PAGE") or f"{API}/site/editor.html"
+DEVICE = _os.environ.get("QA_DEVICE", "")
+
 async def boot(p, ctx, viewport=(1500, 1000), headless=True):
-    b = await p.chromium.launch(headless=headless, args=["--use-gl=swiftshader"])
-    pg = await b.new_page(viewport={"width": viewport[0], "height": viewport[1]})
+    if DEVICE == "iphone":
+        b = await p.webkit.launch(headless=headless)
+        pg = await (await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=3, is_mobile=True, has_touch=True)).new_page()
+    else:
+        b = await p.chromium.launch(headless=headless, args=["--use-gl=swiftshader"])
+        pg = await b.new_page(viewport={"width": viewport[0], "height": viewport[1]})
     pg.on("pageerror", lambda e: ctx.errors.append(f"pageerror: {e}"))
     pg.on("console", lambda m: ctx.errors.append(f"console.{m.type}: {m.text}")
           if m.type in ("error",) and "Failed to load resource" not in m.text else None)
@@ -27,7 +40,7 @@ async def boot(p, ctx, viewport=(1500, 1000), headless=True):
         elif r is True: await d.accept()
         else: await d.accept(str(r))
     pg.on("dialog", lambda d: asyncio.ensure_future(on_dialog(d)))
-    await pg.goto(f"{API}/site/editor.html", wait_until="load")
+    await pg.goto(PAGE, wait_until="load")
     await pg.wait_for_timeout(500)
     return b, pg
 
