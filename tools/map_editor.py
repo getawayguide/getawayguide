@@ -220,7 +220,7 @@ def _city_render(cfg_path, embed=False, article=None):
     slug = __import__("json").loads(Path(cfg_path).read_text(encoding="utf-8"))["slug"]
     frag = (PREV / f"{slug}-city-embed.html").read_text(encoding="utf-8")   # external hrefs, as embedded
     desk = _re.search(r'<div class="citymap desk"><div class="cmmap">(.*?)</div>', frag, _re.S).group(1)
-    desk = _re.sub(r'src="[^"]*Images/web/city-maps/([^"]+)"', r'src="/city-png/\1"', desk, count=1)
+    desk = _re.sub(r'src="[^"]*Images/web/city-maps/([^"]+)"', r'src="city-png/\1"', desk, count=1)
     # the base image's srcset/sizes still named the site's files, which 404 here, and srcset wins over src:
     # the city editor showed a blank card with the alt text (stress test 2026-10-16)
     desk = _re.sub(r'(<img class="cmbase"[^>]*?)\s(?:srcset|sizes)="[^"]*"', r'\1', desk, count=2)
@@ -229,7 +229,7 @@ def _city_render(cfg_path, embed=False, article=None):
     # the phone variant whole (window, world, title overlay) for the editor's Phone view, its base pointed at the
     # PNG master (the page is served the WebP, which may not exist for a map not rebuilt since 2026-10-02)
     mob = _re.search(r'<div class="citymap mob".*?</figure>', frag, _re.S).group(0)[:-len("</figure>")]
-    mob = _re.sub(r'src="[^"]*Images/web/city-maps/([^"]+?)\.(?:webp|png)"', r'src="/city-png/\1.png"', mob, count=1)
+    mob = _re.sub(r'src="[^"]*Images/web/city-maps/([^"]+?)\.(?:webp|png)"', r'src="city-png/\1.png"', mob, count=1)
     mob = _re.sub(r'(<img class="cmbase"[^>]*?)\s(?:srcset|sizes)="[^"]*"', r'\1', mob, count=2)
     return desk, desk_svg, mob_svg, mob
 
@@ -613,7 +613,7 @@ def index():
 
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
 <title>Map editor</title>
-<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="fonts.css">
 <style>
   :root{--green:#2D6B50;--ink:#1C2821;--line:#e3e0d8}
   *{box-sizing:border-box}
@@ -765,6 +765,9 @@ const ttl=document.getElementById('ttl'), statusEl=document.getElementById('stat
 
 // ?embed=1&slug=<map>: opened from the article editor's Edit button on a map figure.
 // The sidebar goes, the map comes up already selected, and Done hands control back.
+// the photo server: :5003 on the PC; in the cloud editor this page is <api>/maps/ (served by the editor box, cloud editor v2
+// phase 5) and the photo server is <api> itself, so every other URL on this page is relative to it
+const PHOTO_API=/\/maps\/[^/]*$/.test(location.pathname)?location.origin+location.pathname.replace(/\/maps\/[^/]*$/,''):'http://127.0.0.1:5003';
 const Q=new URLSearchParams(location.search), EMBED=Q.has('embed'), WANT=Q.get('slug'), CITY=Q.get('city'), PAGE=Q.get('page')||'';
 let cityMode=false;
 // kind is set with slug and cfg when a map's answer lands, so Save always posts a config to its own
@@ -802,12 +805,12 @@ if(EMBED){
   window.addEventListener('message',e=>{ if(e.data&&e.data.type==='map-close-request'){ tell({type:'map-close-ack'}); setTimeout(()=>document.getElementById('done').click(),0); } });
 }
 
-fetch('/api/catalog').then(r=>r.json()).then(cat=>{
+fetch('api/catalog').then(r=>r.json()).then(cat=>{
   cat.forEach(g=>{
     const grp=document.createElement('div'); grp.className='grp';
     grp.dataset.q=(g.country+' '+g.maps.map(m=>m.label+' '+m.slug).join(' ')).toLowerCase();
     const h=document.createElement('button'); h.className='cty';
-    h.innerHTML=(g.flag?'<img class="cfl" src="http://127.0.0.1:5003/site/Images/web/flags/'+g.flag+'.png" alt="" width="18" height="13">':'<i class="cfl none"></i>')+g.country.replace(/</g,'&lt;')+' <span>'+g.maps.length+'</span>';
+    h.innerHTML=(g.flag?'<img class="cfl" src="'+PHOTO_API+'/site/Images/web/flags/'+g.flag+'.png" alt="" width="18" height="13">':'<i class="cfl none"></i>')+g.country.replace(/</g,'&lt;')+' <span>'+g.maps.length+'</span>';
     h.onclick=()=>grp.classList.toggle('open');
     const box=document.createElement('div'); box.className='maps';
     g.maps.forEach(m=>{
@@ -855,7 +858,7 @@ function selectCity(m){
   stage.innerHTML='<div id="empty">loading…</div>';
   // a short pause first: 100 quick clicks down the list made 100 server builds (stress test 2026-10-09)
   setTimeout(()=>{ if(my!==GEN) return;
-  fetch('/api/city/'+m+'?page='+encodeURIComponent(PAGE)).then(r=>r.json()).then(d=>{
+  fetch('api/city/'+m+'?page='+encodeURIComponent(PAGE)).then(r=>r.json()).then(d=>{
     if(my!==GEN) return;
     if(d.error){ failSelect(my,m,d.error,selectCity); return; }
     slug=m; cfg=d.config; kind='city'; loading=false; dirty=false; if(d.phone) PHONE=d.phone;
@@ -934,7 +937,7 @@ function renderCity(desk,mob){
 // labels over the second's, and the next drag committed from that stale drawing (stress test 2026-10-09)
 function previewCity(){
   statusEl.textContent='rendering…'; const my=GEN, s=slug, p=++PSEQ;
-  fetch('/api/city/'+slug+'/preview',{method:'POST',headers:{'content-type':'application/json'},
+  fetch('api/city/'+slug+'/preview',{method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({config:cfg})}).then(r=>r.json()).then(d=>{ if(my!==GEN||s!==slug||p!==PSEQ) return; if(d.error){ statusEl.textContent='could not render: '+d.error; return; } renderCity(d.desk,d.mob); statusEl.textContent='unsaved changes'; })
     .catch(()=>{ if(my===GEN&&p===PSEQ) statusEl.textContent='could not render (server?)'; });
 }
@@ -944,7 +947,7 @@ function selectMap(m,btn){
   if(btn) mark(btn); const my=beginSelect();
   ttl.textContent='loading '+m.replace(/-/g,' ')+'…'; stage.innerHTML='<div id="empty">loading…</div>';
   setTimeout(()=>{ if(my!==GEN) return;
-  fetch('/api/map/'+m).then(r=>r.json()).then(d=>{
+  fetch('api/map/'+m).then(r=>r.json()).then(d=>{
     if(my!==GEN) return;
     if(d.error){ failSelect(my,m,d.error,x=>selectMap(x)); return; }
     slug=m; cfg=d.config; afs=d.afs; kind='route'; loading=false; dirty=false; embedW=d.embed_w||null; if(d.phone) PHONE=d.phone;
@@ -1127,7 +1130,7 @@ function markDirty(){ dirty=true; EDITS++; if(!loading) saveBtn.disabled=false; 
 // quiet: a redraw (the Phone/Desktop switch, a save in the phone view) that changes nothing, so the status stays
 function preview(quiet){
   const my=GEN, s=slug, p=++PSEQ, was=statusEl.textContent; statusEl.textContent='rendering…'; pruneMobile();
-  fetch('/api/preview/'+slug+'?view='+view,{method:'POST',headers:{'content-type':'application/json'},
+  fetch('api/preview/'+slug+'?view='+view,{method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({config:cfg})}).then(r=>r.json()).then(d=>{ if(my!==GEN||s!==slug||p!==PSEQ) return; if(d.error){ statusEl.textContent='could not render: '+d.error; return; } afs=d.afs; if(d.embed_w) embedW=d.embed_w; render(d.svg); statusEl.textContent=quiet?was:'unsaved changes'; })
     .catch(()=>{ if(my===GEN&&p===PSEQ) statusEl.textContent='could not render (server?)'; });
 }
@@ -1142,19 +1145,19 @@ saveBtn.onclick=()=>{
   const failed=(why)=>{ if(!mine()) return; statusEl.textContent=why; saveBtn.disabled=false; };
   const settled=()=>{ if(EDITS===e0) dirty=false; else saveBtn.disabled=false; };
   if(k==='city'){
-    fetch('/api/city/'+s,{method:'POST',headers:{'content-type':'application/json'},
+    fetch('api/city/'+s,{method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({config:cfg,page:PAGE})}).then(r=>r.json()).then(d=>{
         if(d.error){ failed('not saved: '+d.error); return; }
         if(d.ok) tell({type:'map-saved',city:true,slug:s,page:d.page,desk_svg:d.desk_svg,mob_svg:d.mob_svg});
         if(!mine()) return;
         settled();
         statusEl.textContent = d.ok ? ('saved → '+d.page) : ('embed error: '+d.log);
-        if(d.ok&&EDITS===e0){ const p=++PSEQ; fetch('/api/city/'+s+'?page='+encodeURIComponent(PAGE)).then(r=>r.json()).then(x=>{ if(mine()&&p===PSEQ&&x.desk) renderCity(x.desk,x.mob); }).catch(()=>{}); }
+        if(d.ok&&EDITS===e0){ const p=++PSEQ; fetch('api/city/'+s+'?page='+encodeURIComponent(PAGE)).then(r=>r.json()).then(x=>{ if(mine()&&p===PSEQ&&x.desk) renderCity(x.desk,x.mob); }).catch(()=>{}); }
       }).catch(()=>failed('could not save (server?): press Save again'));
     return;
   }
   pruneMobile();
-  fetch('/api/map/'+s,{method:'POST',headers:{'content-type':'application/json'},
+  fetch('api/map/'+s,{method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({config:cfg})}).then(r=>r.json()).then(d=>{
       if(d.error){ failed('not saved: '+d.error); return; }
       if(d.ok) tell({type:'map-saved',slug:s,page:d.page,svg:d.svg,figure:d.figure||null});
@@ -1170,7 +1173,7 @@ saveBtn.onclick=()=>{
 // still on its way is dropped (PSEQ), and a failed Revert says so.
 resetBtn.onclick=()=>{ if(loading) return; if(kind==='city'&&slug){ selectCity(slug); return; } if(!slug) return; const my=GEN, s=slug, p=++PSEQ;
   resetBtn.disabled=true; statusEl.textContent='reverting…';
-  fetch('/api/map/'+s).then(r=>r.json()).then(d=>{ if(my!==GEN||s!==slug||p!==PSEQ) return; resetBtn.disabled=false; if(d.error){ statusEl.textContent='could not revert: '+d.error; return; } cfg=d.config;afs=d.afs;if(d.embed_w) embedW=d.embed_w;dirty=false;saveBtn.disabled=true;statusEl.textContent='reverted';if(view==='mob'&&cfg.mobile) preview(true); else render(d.svg);})
+  fetch('api/map/'+s).then(r=>r.json()).then(d=>{ if(my!==GEN||s!==slug||p!==PSEQ) return; resetBtn.disabled=false; if(d.error){ statusEl.textContent='could not revert: '+d.error; return; } cfg=d.config;afs=d.afs;if(d.embed_w) embedW=d.embed_w;dirty=false;saveBtn.disabled=true;statusEl.textContent='reverted';if(view==='mob'&&cfg.mobile) preview(true); else render(d.svg);})
     .catch(()=>{ if(my===GEN&&s===slug){ resetBtn.disabled=false; statusEl.textContent='could not revert (server?)'; } }); };
 window.addEventListener('beforeunload',e=>{ if(dirty){e.preventDefault();e.returnValue='';} });
 </script>

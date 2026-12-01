@@ -9992,6 +9992,8 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
      figure being edited. Without that splice the editor's copy would be stale and the next
      Save would put the old map back. */
   const MAPS = 'http://127.0.0.1:5002';
+  // a message's origin is scheme://host:port; in the cloud editor MAPS also carries a path (/blogapi/ed/maps), so compare origins
+  const MAPS_O = (() => { try { return new URL(MAPS, location.href).origin; } catch (e) { return MAPS; } })();
   let mapTarget = null;
   function mapEditButton() {
     const b = document.createElement('button');
@@ -10164,7 +10166,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
   document.getElementById('map-modal').addEventListener('click', e => { if (e.target.id === 'map-modal') requestCloseMap(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('map-modal').hidden) requestCloseMap(); });
   window.addEventListener('message', ev => {
-    if (ev.origin !== MAPS || !ev.data || ev.data.source !== 'map-editor') return;
+    if (ev.origin !== MAPS_O || !ev.data || ev.data.source !== 'map-editor') return;
     if (ev.data.type === 'map-close-ack') { clearTimeout(closeMapEditor._ask); return; }   // it is asking, if it needs to
     if (ev.data.type === 'map-done') { closeMapEditor(); return; }
     // Saved from the Maps TAB (no modal, so no mapTarget): if it wrote the article that is open,
@@ -15049,6 +15051,8 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
 (function suiteRouter() {
   const VIEWS = ['editor', 'library', 'heroes', 'maps', 'launch', 'social', 'queue'];
   const HEROES = 'http://127.0.0.1:5004';
+  // compared with a message's origin (scheme://host:port): in the cloud editor HEROES carries a path (/blogapi/ed/covers)
+  const HEROES_O = (() => { try { return new URL(HEROES, location.href).origin; } catch (e) { return HEROES; } })();
 
   // The picker loads on first visit, not with the editor: it starts decoding an
   // album the moment it opens, and most sessions never switch to it.
@@ -15095,7 +15099,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     }, 5000);
   }
   window.addEventListener('message', ev => {
-    if (ev.origin !== HEROES || !ev.data || ev.data.type !== 'heroes-stat') return;
+    if (ev.origin !== HEROES_O || !ev.data || ev.data.type !== 'heroes-stat') return;
     heroesAlive = true;                      // it spoke, so it is up
     document.getElementById('heroes-offline').hidden = true;
     document.getElementById('heroes-frame').style.display = '';
@@ -15155,13 +15159,13 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
   };
   window.addEventListener('message', ev => {
     // the picker asks on its own load, since the article may already be open
-    if (ev.origin === HEROES && ev.data && ev.data.type === 'heroes-ready') {
+    if (ev.origin === HEROES_O && ev.data && ev.data.type === 'heroes-ready') {
       _heroesReady = true;
       sendHeroesContext();
       if (_thumbWant) setTimeout(() => { const f = document.getElementById('heroes-frame'); if (f && f.contentWindow && _thumbWant) f.contentWindow.postMessage(_thumbWant, '*'); }, 400);
     }
-    if (ev.origin === HEROES && ev.data && (ev.data.type === 'thumb-edit-ok' || ev.data.type === 'thumb-saved')) _thumbWant = null;
-    if (ev.origin === HEROES && ev.data && ev.data.type === 'hero-develop') heroDevelop(ev.data);
+    if (ev.origin === HEROES_O && ev.data && (ev.data.type === 'thumb-edit-ok' || ev.data.type === 'thumb-saved')) _thumbWant = null;
+    if (ev.origin === HEROES_O && ev.data && ev.data.type === 'hero-develop') heroDevelop(ev.data);
   });
   // Covers' ✎ Develop: its stage photo opens in this editor's develop window (the only one there is), and the
   // baked copy goes back to Covers (heroDevelopInsert). An album photo is a {root, path} pair on the Backup
@@ -15193,7 +15197,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
   // editable body, in the page the body came from, so the change goes into originalHTML and
   // the article is marked unsaved; Save writes it like any other edit.
   window.addEventListener('message', ev => {
-    if (ev.origin !== HEROES || !ev.data || ev.data.type !== 'heroes-saved') return;
+    if (ev.origin !== HEROES_O || !ev.data || ev.data.type !== 'heroes-saved') return;
     const d = ev.data;
     let html = window.__getOriginalHTML ? window.__getOriginalHTML() : '';
     if (!html) return;                        // no page open: nothing to rewrite

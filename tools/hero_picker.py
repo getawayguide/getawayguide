@@ -1344,7 +1344,7 @@ PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Covers</title>
-<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="fonts.css">
 <script>
   // ?embed=1: running as the Hero Picker view inside editor.html, which draws
   // the dark suite bar and the app switcher itself
@@ -1820,7 +1820,7 @@ function albumLabel(r) {
 }
 
 async function loadAlbums() {
-  const rows = await (await fetch('/albums')).json();
+  const rows = await (await fetch('albums')).json();
   $('album').innerHTML = rows.map(r =>
     `<option value="${r.folder}" data-country="${r.country}"
              data-picked="${r.picked ? 1 : 0}" data-pick="${r.pickPath}"
@@ -1841,7 +1841,7 @@ async function loadAlbums() {
 // The article open in the editor, when embedded there: its headline and lead go on the
 // stage in place of the country default, so the crop is judged under the real copy.
 let ARTICLE = null, PICKS = {};
-fetch('/picks').then(r => r.json()).then(p => { PICKS = p || {}; }).catch(() => {});
+fetch('picks').then(r => r.json()).then(p => { PICKS = p || {}; }).catch(() => {});
 // the linked article's own saved pick, if it has one (picks are stored per article)
 const foldC = s => (s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // Türkiye = Turkiye
 const articlePick = () => ARTICLE && PICKS[ARTICLE.rel] && foldC(PICKS[ARTICLE.rel].country) === foldC(country) ? PICKS[ARTICLE.rel] : null;
@@ -1854,7 +1854,7 @@ window.addEventListener('message', async ev => {
   // article moves the album, so a country you picked by hand is not switched back under you.
   // Switch first, then fetch the saved picks: waiting on them made the switch feel stuck.
   if ((ARTICLE && ARTICLE.rel) !== before) articleAlbum(); else applyArticle();
-  try { PICKS = await (await fetch('/picks')).json(); } catch (e) {}
+  try { PICKS = await (await fetch('picks')).json(); } catch (e) {}
   if (ARTICLE && $('album').options.length && (ARTICLE.rel !== before)) render(true);   // restore this article's pick (a resend of the SAME article keeps your unsaved slider moves)
 });
 // switch to the open article's album; if the album list is not in yet, loadAlbums() calls
@@ -1982,7 +1982,7 @@ function render(restore) {
          data-p="${r.path}" data-w="${r.heroW}" data-name="${r.name}" data-tier="${r.tier}">
       <button class="fav" title="${STARS.includes(r.path) ? 'In your picks: click to remove' : 'Add to your picks'}">${STARS.includes(r.path) ? '★' : '+'}</button>
       <img loading="lazy" decoding="async"
-           src="/img?w=340&p=${encodeURIComponent(r.path)}">
+           src="img?w=340&p=${encodeURIComponent(r.path)}">
       ${r.tier === 'low' ? '<span class="flag low">LOW RES</span>'
         : r.tier === 'fair' ? '<span class="flag fair">' + r.w + 'px</span>' : ''}
       <span class="n">${r.name}</span>
@@ -2125,7 +2125,7 @@ function loadPic(force) {
     applyCrop();
     if (full && wantW() > picW) { loadPic(); }   // the first guess used a stand-in ratio
   };
-  img.src = '/img?w=' + w + '&p=' + encodeURIComponent(sp.path) + (a ? '&a=' + a : '') + (f ? '&f=' + f : '') + (s ? '&s=' + s : '');
+  img.src = 'img?w=' + w + '&p=' + encodeURIComponent(sp.path) + (a ? '&a=' + a : '') + (f ? '&f=' + f : '') + (s ? '&s=' + s : '');
 }
 let angle = 0, flip = '', picKey = '', sharp = 0;
 // Sharpen: 0-100, cut into the served hero files on Save (gen_hero_variants --sharpen, and the per-window
@@ -2236,7 +2236,7 @@ function pollQuality() {
   qTimer = setInterval(async () => {
     if (album !== mine) { return clearInterval(qTimer); }
     if (document.hidden) return;                 // a hidden tab polled every 1.2 s (stress test 2026-10-09)
-    try { QUAL = await (await fetch('/quality?album=' + encodeURIComponent(mine))).json(); }
+    try { QUAL = await (await fetch('quality?album=' + encodeURIComponent(mine))).json(); }
     catch (e) { return; }                        // a missed poll is retried on the next tick
     if (album !== mine) return;
     if (!applyFocusFlags() && QUAL.done >= ALL.length) { clearInterval(qTimer); }
@@ -2271,7 +2271,7 @@ function pick(t, allSlots) {
 }
 
 async function toggleStar(t) {
-  const r = await (await fetch('/star', { method: 'POST',
+  const r = await (await fetch('star', { method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ country, path: t.dataset.p }) })).json();
   t.classList.toggle('star', r.starred);
@@ -2436,7 +2436,9 @@ function showPhoto(path, then) {
 // Thumbnail mode opens on what the site shows today (Kevin, 2026-09-30: "the covers tab should open
 // with the active images that are already set at their current crops"): the photo server reads the
 // cards and the share image off the site, this server traces them to their originals
-const PHOTO_API = 'http://127.0.0.1:5003';
+// The photo server. On the PC it is :5003 beside this page (:5004). In the cloud editor this page is served by the editor box
+// at <api>/covers/ (cloud editor v2 phase 5), and the photo server is <api> itself, so every URL here is relative to the page.
+const PHOTO_API = /\/covers\/[^/]*$/.test(location.pathname) ? location.origin + location.pathname.replace(/\/covers\/[^/]*$/, '') : 'http://127.0.0.1:5003';
 let THUMB_GEN = 0, THUMB_QUIET = false;
 const axisOf = (p, b) => (p.w / p.h > b.w / b.h ? 'x' : 'y');
 async function restoreThumb(slots) {
@@ -2447,7 +2449,7 @@ async function restoreThumb(slots) {
     catch (e) { slots = []; }
   }
   let r;
-  try { r = await (await fetch('/thumb_current', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rel, slots }) })).json(); }
+  try { r = await (await fetch('thumb_current', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rel, slots }) })).json(); }
   catch (e) { return toast('The Covers server did not answer'); }
   if (my !== THUMB_GEN || !ARTICLE || ARTICLE.rel !== rel || !r || !r.photo) return;
   const P = r.photo;
@@ -2530,7 +2532,7 @@ async function saveThumb() {
                  og_path: OG ? OG.path : cur.path, og_angle: OG ? (+OG.angle || 0) : angle,
                  og_flip: OG ? (OG.flip || '') : flip };
   let r;
-  try { r = await (await fetch('/save_thumb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json(); }
+  try { r = await (await fetch('save_thumb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json(); }
   catch (e) { return toast('The Covers server did not answer'); }
   finally { $('save').disabled = false; }
   if (!r.ok) return toast('Thumbnail not saved: ' + (r.error || ''));
@@ -2562,7 +2564,7 @@ $('save').onclick = async () => {
                  slug: ARTICLE ? (ARTICLE.heroSlug || (ARTICLE.rel || '').split('/').pop().replace(/\.html$/, '')) : '' };
   let r;
   try {
-    r = await (await fetch('/save', { method: 'POST',
+    r = await (await fetch('save', { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
   } finally { $('save').disabled = false; }
   if (ARTICLE) PICKS[ARTICLE.rel] = body;
@@ -2583,7 +2585,7 @@ $('save').onclick = async () => {
 
 /* re-read the picks so the tick and the tally update without losing your place */
 loadAlbums.reload = async keep => {
-  const rows = await (await fetch('/albums')).json();
+  const rows = await (await fetch('albums')).json();
   const done = rows.filter(x => x.picked).length;
   $('tally').innerHTML = `<b>${done}</b> of ${rows.length} picked`;
   [...$('album').options].forEach(o => {
@@ -2664,7 +2666,7 @@ if (document.documentElement.classList.contains('embed') && window.parent !== wi
   function srcFor(i) {
     const ph = slotPhoto(i), pic = document.getElementById('pic');
     if (ph && ph !== cur && ph.path)        // the share image may be cut from another photo
-      return '/img?w=1600&p=' + encodeURIComponent(ph.path) + (+ph.angle ? '&a=' + ph.angle : '') + (ph.flip ? '&f=' + ph.flip : '');
+      return 'img?w=1600&p=' + encodeURIComponent(ph.path) + (+ph.angle ? '&a=' + ph.angle : '') + (ph.flip ? '&f=' + ph.flip : '');
     return pic.currentSrc || pic.src || '';
   }
   function sizes() {
@@ -2813,7 +2815,7 @@ if (document.documentElement.classList.contains('embed') && window.parent !== wi
   window.albumFlag = function (name) {
     const k = albumKey(name);                        // strips the year, "2.0" and "IG"/"Guide" (Turkey IG had no flag)
     const code = ALIAS[k] || ISO[k];
-    return code ? 'http://127.0.0.1:5003/site/Images/web/flags/' + code + '.png' : '';
+    return code ? PHOTO_API + '/site/Images/web/flags/' + code + '.png' : '';
   };
   const flagImg = (name, cls) => { const e = window.albumEmoji(name); if (e) return `<span class="${cls || 'afl'} emo" aria-hidden="true">${e}</span>`;
     const u = albumFlag(name); return u ? `<img class="${cls || 'afl'}" src="${u}" alt="" width="18" height="13">` : `<span class="${cls || 'afl'} none"></span>`; };
