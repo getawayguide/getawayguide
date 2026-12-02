@@ -54,8 +54,10 @@ def ok(name, cond, detail=""):
 
 def env_for(mode, state_dir=None, **extra):
     e = {k: v for k, v in os.environ.items() if k not in ("BLOG_STATE", "BLOG_STATE_DIR", "QUEUE_TAB_DIR", "QUEUE_TAB_STATE",
-                                                          "QUEUE_TAB_REDLINE", "PUSH_PACKAGE_DIR", "SOCIAL_IG_DIR")}
+                                                          "QUEUE_TAB_REDLINE", "PUSH_PACKAGE_DIR", "SOCIAL_IG_DIR",
+                                                          "BLOG_STATE_DOTENV")}
     e["BLOG_STATE"] = mode
+    e["BLOG_STATE_DOTENV"] = "none"    # never the real .env (BLOG_STATE=drafts since the phase 2 flip): "no setting" means none
     if state_dir:
         e["BLOG_STATE_DIR"] = str(state_dir)
     e["PYTHONIOENCODING"] = "utf-8"
@@ -128,7 +130,8 @@ ok("P2 BLOG_STATE=drafts with no migrated folder: the tools refuse to start (Sta
    rc != 0 and "StateNotReady" in se and "state_migrate" in se, (rc, se[-300:]))
 r = subprocess.run([sys.executable, str(HERE / "state_paths.py"), "check"], env=env_for("drafts", empty), capture_output=True,
                    text=True, creationflags=NOWIN)
-ok("P2b `state_paths.py check` says so with exit 1", r.returncode == 1 and "not a migrated state folder" in r.stdout, r.stdout)
+ok("P2b `state_paths.py check` says so with exit 1", r.returncode == 1 and re.search(r"NO\s+state folder migrated", r.stdout)
+   and "NOT ready" in r.stdout, r.stdout)
 rc, so, se = py("import state_paths as sp; sp.mode()", env_for("Drafts-ish"))
 ok("P3 a mistyped setting is refused, not taken as the default", rc != 0 and "use tmp or drafts" in se, se[-200:])
 
@@ -462,6 +465,10 @@ if not QUICK:
 C = SCR / "Gcopy"
 git("clone", "--quiet", "--no-hardlinks", str(ROOT / "Drafts"), str(C), cwd=SCR)
 git("remote", "remove", "origin", cwd=C)
+if (C / "_state").exists():   # since the phase 2 flip the drafts repo has _state/ committed: start the copy without it
+    git("rm", "-r", "-q", "--", "_state", cwd=C)
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "test: no _state yet", cwd=C)
+    shutil.rmtree(C / "_state", ignore_errors=True)
 smig.copy_in(C / "_state")
 (C / "_state/queue/kevin_todo.json.lock").write_text("1", encoding="utf-8")
 (C / "Upcoming").mkdir(exist_ok=True)

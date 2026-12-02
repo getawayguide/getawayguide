@@ -59,8 +59,16 @@ class StateNotReady(RuntimeError):
 
 # ------------------------------------------------------------------------------------------------ the setting
 def _dotenv(root=ROOT):
+    f = Path(root) / ".env"
+    # BLOG_STATE_DOTENV names another file to read instead of the checkout's .env ("none" or empty: read none). Unset in
+    # production; the tests set it so their "no setting" cases see no setting, whatever the real .env says.
+    alt = os.environ.get("BLOG_STATE_DOTENV")
+    if alt is not None and _same(root, ROOT):
+        if alt.strip().lower() in ("", "none"):
+            return
+        f = Path(alt).expanduser()
     try:
-        for line in (Path(root) / ".env").read_text(encoding="utf-8-sig").splitlines():
+        for line in f.read_text(encoding="utf-8-sig").splitlines():
             m = re.match(r"\s*(?:export\s+)?(BLOG_STATE(?:_DIR)?)\s*=\s*(.*?)\s*$", line)
             if m:
                 v = m.group(2)
