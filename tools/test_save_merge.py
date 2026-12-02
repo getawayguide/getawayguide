@@ -55,8 +55,16 @@ with sync_playwright() as p:
     import os
     if os.environ.get("SPARE_PORT"):
         _spare = "http://127.0.0.1:" + os.environ["SPARE_PORT"]
-        ctx.route("http://127.0.0.1:5003/**", lambda route: route.fulfill(
-            response=route.fetch(url=route.request.url.replace("http://127.0.0.1:5003", _spare, 1))))
+        def _to_spare(route):
+            # the spare's dev server drops a connection now and then under the editor's burst of photo loads (ECONNRESET),
+            # and an exception in a route handler ended the whole run: asked again, then given up as a failed load
+            for attempt in range(3):
+                try:
+                    return route.fulfill(response=route.fetch(url=route.request.url.replace("http://127.0.0.1:5003", _spare, 1)))
+                except Exception:
+                    if attempt == 2:
+                        return route.abort()
+        ctx.route("http://127.0.0.1:5003/**", _to_spare)
     pg = ctx.new_page()
     # MERGE_PORT: send the merge to a test server instead of the live one (to try a server change
     # before the live server is restarted)
@@ -161,6 +169,10 @@ with sync_playwright() as p:
     #    editor's own format, so its first save changes only a line or two (the old scratch copy
     #    predates that format and is rewritten wholesale, which would read as a clash)
     pg.evaluate("() => { window.fetch = window.__realFetch || window.fetch; }")
+    # step 8 left athens with an unsaved edit behind an open clash. Since 2026-12-01 (W1/W6 of the cloud stress test) opening
+    # another article saves the one on screen first and stays put when it cannot, so the clash is put aside here, as Kevin
+    # would ("Decide later", then throw the edit away), before the next article is opened
+    pg.evaluate("() => { window.__clearDiskClash(); setDirty(false); }")
     pg.evaluate("([o, r]) => eval(o)(r)", [OPEN, "greece/meteora.html"])
     pg.wait_for_timeout(3500)
     pg.evaluate(OUTSIDE, [8, "OUTSIDE-FIRST"])

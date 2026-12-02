@@ -200,12 +200,19 @@ def spawn(port):
 
 
 def take_lock():
+    """-> True when taken here; False when .tmp/editor_verify/run.py already holds it for this very test (it waited for
+    the lock, then 20 minutes more for itself, the first time it ran there)"""
+    try:
+        if LOCK.read_text(encoding="utf-8", errors="replace").startswith("editor_verify test_editor_switch_race"):
+            return False
+    except OSError:
+        pass
     while True:
         try:
             fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             os.write(fd, ("test_editor_switch_race " + datetime.datetime.now().isoformat(timespec="seconds")).encode())
             os.close(fd)
-            return
+            return True
         except FileExistsError:
             try:
                 if time.time() - LOCK.stat().st_mtime > 1200:
@@ -353,15 +360,21 @@ def browser_checks(rels, port):
                 pg.wait_for_timeout(int(gap * 1000))
                 pg.evaluate("rel => { window.__apOpen(rel); }", T)
                 pg.wait_for_timeout(5000)
+                try:                                   # what is open once the opens have settled (a busy machine: up to 30 s)
+                    pg.wait_for_function("() => !window.__articleLoading && !document.getElementById('editor').hasAttribute('inert')", timeout=30000)
+                except Exception:
+                    pass
                 word = "SWGAP%d" % int(gap * 10)
                 pg.evaluate(CARET)
                 pg.keyboard.insert_text(" " + word)
+                in_dom = word in pg.evaluate("document.getElementById('editor').textContent")
                 pg.keyboard.press("Control+s")
                 t0 = time.time()                       # a first save of a 230 KB article is two reads and a write: up to a few s on a busy machine
                 while time.time() - t0 < 15 and word not in disk(T):
                     pg.wait_for_timeout(300)
                 res.append(dict(gap=gap, open=(shown(pg) or "").split("/")[-1], word_in_T=word in disk(T), word_in_S=word in disk(S),
-                                name=pg.evaluate("document.getElementById('file-name').textContent"), dialogs=dialogs[:2]))
+                                name=pg.evaluate("document.getElementById('file-name').textContent"), dialogs=dialogs[:2], in_dom=in_dom,
+                                status=pg.evaluate("document.getElementById('save-status').textContent"), console=CONSOLE[-3:]))
                 ctx.close()
                 restore()
             ok("W7 two opens close together, the first slower: the last one clicked is open and takes the words (gaps 0.4, 1.0, 2.0 s)",
@@ -416,8 +429,7 @@ def main():
             port = free_port()
             proc, log = spawn(port)
             print("spare photo server :%d (state %s)" % (port, STATE), flush=True)
-            take_lock()
-            locked = True
+            locked = take_lock()
             browser_checks(rels, port)
     finally:
         if locked:
