@@ -1,0 +1,33 @@
+name: push-gate
+
+# Cloud editor v2, phase 7 (2026-12-01): the check the ruleset on `main` requires (get apps/.tmp/cloud_editor_v2/phase7/
+# morning.md). tools/cloud_push.py pushes the candidate commit to gate/<sha12> first; this job runs on that push and passes
+# only when (1) nothing in main..commit is a draft, a journal, editor state or a secret (tools/push_gate.py's guard) and
+# (2) the cloud editor's Worker says Kevin approved exactly this commit within the last hour. The check attaches to the
+# commit, so the following plain push of the same commit to main is accepted; any other commit is not.
+#
+# Secrets (Settings -> Secrets and variables -> Actions): PUSH_GATE_KEY (the same value as the Worker's secret) and
+# GATE_URL (https://getswoll.kevindphan.workers.dev). Never echo either.
+on:
+  push:
+    branches: ["gate/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  push-gate:
+    name: push-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The guard and Kevin's approval of this exact commit
+        env:
+          PUSH_GATE_KEY: ${{ secrets.PUSH_GATE_KEY }}
+          GATE_URL: ${{ secrets.GATE_URL }}
+        run: python tools/push_gate.py --sha "$GITHUB_SHA" --base origin/main
