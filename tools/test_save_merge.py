@@ -3,6 +3,7 @@
 file whose text lives in the page (window.__disk), and saves land there.
 
     python tools/test_save_merge.py          (needs the photo server on :5003)
+    SPARE_PORT=5033 python tools/test_save_merge.py   (everything on a spare photo server instead)
 """
 import pathlib
 import sys
@@ -49,6 +50,13 @@ def ok(name, cond, info=""):
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(accept_downloads=True, viewport={"width": 1440, "height": 900})
+    # SPARE_PORT: the whole test talks to a spare photo server (its /site/ reads and its merges), never the live :5003
+    # (2026-12-01; start one with PHOTO_EDITOR_PORT=<port> PHOTO_EDITOR_NO_WORKER=1 QUEUE_TAB_READONLY=1)
+    import os
+    if os.environ.get("SPARE_PORT"):
+        _spare = "http://127.0.0.1:" + os.environ["SPARE_PORT"]
+        ctx.route("http://127.0.0.1:5003/**", lambda route: route.fulfill(
+            response=route.fetch(url=route.request.url.replace("http://127.0.0.1:5003", _spare, 1))))
     pg = ctx.new_page()
     # MERGE_PORT: send the merge to a test server instead of the live one (to try a server change
     # before the live server is restarted)
