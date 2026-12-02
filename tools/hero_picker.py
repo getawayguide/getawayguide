@@ -1923,6 +1923,7 @@ function applyArticle() {
 
 async function loadStrip() {
   const sel = $('album').selectedOptions[0];
+  if (!sel) return;                      // no albums (a box with none): a script error, stress test 2026-12-01 W18
   album = sel.value;
   country = sel.dataset.country;
   $('eb').textContent = country + ' · Field notes';
