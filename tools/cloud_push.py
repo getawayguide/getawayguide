@@ -197,7 +197,9 @@ def push(a):
             git(repo, "push", "--quiet", a.remote, ":" + gate_ref, check=False)
             say("cloud_push: REFUSED, push-gate did not pass on %s" % sha[:12])
             return 6
-    r = git(repo, "push", "--porcelain", a.remote, sha + ":refs/heads/main", check=False)      # plain: never forced
+    # CLOUD_PUSH_SHA (2026-12-04, Kevin: "unblock"): a cloud session's pre-push hook (Drafts/cloud/setup.sh) lets a push to
+    # main through only when it comes from here, after the approval check and push-gate above, and only for this exact sha
+    r = git(repo, "push", "--porcelain", a.remote, sha + ":refs/heads/main", check=False, env={"CLOUD_PUSH_SHA": sha})      # plain: never forced
     out = (r.stdout + r.stderr).decode("utf-8", "replace")
     if a.gate == "github":
         git(repo, "push", "--quiet", a.remote, ":" + gate_ref, check=False)
