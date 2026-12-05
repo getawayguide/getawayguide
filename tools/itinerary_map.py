@@ -42,6 +42,7 @@ CONFIG SCHEMA (see tools/itinerary_maps/el-salvador.json for a full example):
                     the border as a dashed stroke of the outline_file); "country_labels": [{"name",
                     "lat", "lon", "size", "dx", "dy"}] sets country names in spaced muted caps
                     (+ "weight", "ls", "color"; "North|Macedonia" sets two lines)
+    min_lat         drop landmasses wholly south of this latitude (Spain: 34 drops the Canaries, keeps the Balearics)
     a fixed-shape map (2026-11-02): "aspect" grows the window to exactly that w/h (no height cap);
                     "mobile": {...} keys laid over the config for a phone build (<slug>-mob-map.svg),
                     with "stops": {"<i>": {anchor, dx, dy}} patching single entries; "embed_width"
@@ -117,14 +118,14 @@ def _outline_file(path):
     return K, [[(pt[0] * K, -pt[1]) for pt in r] for r in rings]
 
 
-def _outline(iso3, keep, kc, simplify):
+def _outline(iso3, keep, kc, simplify, min_lat=None):
     """(K, simplified rings) for a country outline: the costly part of a build (77 s of a 78 s Australia
     render was Douglas-Peucker), cached in memory and in .tmp/outline_cache/ by everything that shapes it
     and the dataset's own time, so a re-render or a map editor drag never simplifies the same coast twice."""
     import hashlib
     src = DATA_10M if os.path.exists(DATA_10M) else None
     stamp = os.path.getmtime(src) if src and os.path.exists(src) else 0
-    key = hashlib.sha1(json.dumps([iso3.upper(), keep, kc, simplify, stamp]).encode()).hexdigest()[:16]
+    key = hashlib.sha1(json.dumps([iso3.upper(), keep, kc, simplify, stamp] + ([min_lat] if min_lat is not None else [])).encode()).hexdigest()[:16]
     if key in _OUTLINES:
         return _OUTLINES[key]
     disk = os.path.join(ROOT, ".tmp", "outline_cache", key + ".json")
@@ -149,6 +150,11 @@ def _outline(iso3, keep, kc, simplify):
                if min(p[0] for p in r) <= klon <= max(p[0] for p in r)
                and min(p[1] for p in r) <= klat <= max(p[1] for p in r)]
         rings = sel or rings
+    # min_lat: drop every landmass lying wholly south of this latitude (Spain's Canary Islands, 2026-11-21:
+    # they sat far off the mainland and shrank it to a third of the window; keep_containing would also drop
+    # the Balearics, which are stops).
+    if min_lat is not None:
+        rings = [r for r in rings if max(p[1] for p in r) >= min_lat] or rings
     lats = [pt[1] for r in rings for pt in r]
     K = math.cos(math.radians((max(lats) + min(lats)) / 2.0))
     pr = [[(pt[0] * K, -pt[1]) for pt in r] for r in rings]
@@ -183,7 +189,7 @@ def build(cfg):
     if cfg.get("outline_file"):
         K, pr = _outline_file(os.path.join(ROOT, cfg["outline_file"]))
     else:
-        K, pr = _outline(cfg["iso3"], keep, kc, simplify)
+        K, pr = _outline(cfg["iso3"], keep, kc, simplify, cfg.get("min_lat"))
 
     xs = [p[0] for r in pr for p in r]; ys = [p[1] for r in pr for p in r]
     minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
@@ -479,9 +485,21 @@ def build(cfg):
                   f'font-size="10.5" font-style="italic" fill="{P["muted"]}">{html.escape(dot["name"])}</text>')
         if dot.get("href") and not EDIT:          # a dot can link too (a city with its own guide)
             dlabel = f'<a class="imap-link" href="{dot["href"]}">{dlabel}</a>'
+        # "icon": "ferry" draws a ferry badge instead of the small dot: an off-map ferry port parked at the
+        # map's edge (Tunis routes, 2026-12-05: "go to a ferry icon at the edge of the map"); "color" tints it
+        if dot.get("icon") == "ferry":
+            fc = dot.get("color") or "#5E93A3"
+            mark = (f'<circle r="10" fill="{fc}" stroke="{P["bg"]}" stroke-width="1.6"/>'
+                    '<path d="M -6.2 0.2 L 6.2 0.2 L 4.4 4 L -4.6 4 Z" fill="#fff"/>'
+                    '<path d="M -3.6 0.2 L -3.6 -2.6 L 2.6 -2.6 L 3.8 0.2 Z" fill="#fff"/>'
+                    '<rect x="-1.6" y="-5.6" width="2" height="3.2" rx="0.4" fill="#fff"/>')
+        else:
+            mark = f'<circle r="3" fill="{P["pin"]}" fill-opacity="0.55"/>'
         B.append(f'<g transform="{stamp_tf(x, y)}">'
-                 f'<circle r="3" fill="{P["pin"]}" fill-opacity="0.55"/>'
+                 f'{mark}'
                  f'{wrap(dlabel, kind="dot", idx=i, dx=ddx, dy=ddy)}</g>')
+        if dot.get("icon"):
+            exa(x - 11 * AFS, y - 11 * AFS); exa(x + 11 * AFS, y + 11 * AFS)
         ex_text(x + ddx * AFS, y + ddy * AFS, dot["name"], 10.5 * AFS, danc, 0)
 
     single = len(stops) == 1   # a lone stop needs no number — "1." is meaningless
@@ -688,6 +706,9 @@ def main():
                 pg = b.new_page(viewport={"width": maxw + 40, "height": max(400, int(maxw * CH / CW) + 60)},
                                 device_scale_factor=2)
                 pg.goto(pathlib.Path(html_path).resolve().as_uri())
+                import xplat                    # macOS/Linux: the fonts Windows picks (nothing on Windows)
+                if xplat.font_parity_css():
+                    pg.add_style_tag(content=xplat.font_parity_css())
                 pg.wait_for_timeout(600)
                 pg.screenshot(path=png)
                 b.close()
