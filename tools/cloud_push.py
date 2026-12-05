@@ -22,6 +22,8 @@ commit of work that Kevin approved in the cloud editor.
         3. --gate github: push sha to gate/<sha12> so the push-gate Action runs on it; wait for its check run to succeed
         4. git push <remote> <sha>:refs/heads/main   (a plain push: never forced; the ruleset refuses anything else)
         5. remove gate/<sha12>
+        Two runs of the same sha at once (the cloud's finish after Approve and the laptop's push watcher) both end 0 with
+        main at the sha: a gate branch or a main the other run moved first is not a failure (tools/test_cloud_push_race.py).
     python tools/cloud_push.py sync-main --remote <url|path>                    merge the remote's main (the monthly
         currency-rates commit) into the checked-out work, never a rebase; prints the new head, which needs a new approval
 
@@ -142,6 +144,13 @@ def remote_main(repo, remote):
     return rev(repo, "refs/cloud_push/main")
 
 
+def remote_ref(repo, remote, name):
+    """the remote's value of one ref, or None (no fetch, nothing written)"""
+    r = git(repo, "ls-remote", remote, name, check=False)
+    line = r.stdout.decode("utf-8", "replace").strip().splitlines()[:1] if r.returncode == 0 else []
+    return line[0].split()[0] if line and line[0].split() else None
+
+
 def wait_check(api, slug, sha, token, minutes=15):
     """the push-gate check run on this commit (GitHub's checks API): True when it succeeded, False when it failed"""
     url = api.rstrip("/") + "/repos/%s/commits/%s/check-runs?check_name=push-gate" % (slug, sha)
@@ -189,9 +198,13 @@ def push(a):
     gate_ref = "refs/heads/gate/" + sha[:12]
     if a.gate == "github":
         r = git(repo, "push", "--quiet", a.remote, sha + ":" + gate_ref, check=False)
-        if r.returncode:
+        # 2026-12-05: the cloud (Kevin's Approve starts a routine) and this computer's push watcher may push the same sha at
+        # the same moment; the other one creating gate/<sha12> first ("reference already exists") is not a failure
+        if r.returncode and remote_ref(repo, a.remote, gate_ref) != sha:
             say("cloud_push: could not push the gate branch: " + r.stderr.decode("utf-8", "replace").strip()[-300:])
             return 5
+        if r.returncode:
+            say("cloud_push: gate/%s was already there (another push of this commit)" % sha[:12])
         say("cloud_push: waiting for push-gate on %s" % sha[:12])
         if not wait_check(a.github_api, a.slug, sha, os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"), a.wait_min):
             git(repo, "push", "--quiet", a.remote, ":" + gate_ref, check=False)
@@ -204,6 +217,9 @@ def push(a):
     if a.gate == "github":
         git(repo, "push", "--quiet", a.remote, ":" + gate_ref, check=False)
     if r.returncode:
+        if remote_main(repo, a.remote) == sha:          # another push of this same commit moved main first (git: "cannot lock ref")
+            say("cloud_push: main is already at %s (another push of this commit got there first)" % sha[:12])
+            return 0
         say("cloud_push: REFUSED by the remote: " + out.strip()[-600:])
         return 7
     after = remote_main(repo, a.remote)
