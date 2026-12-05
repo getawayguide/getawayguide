@@ -11,6 +11,11 @@ name: Currency rates
 # they get fresh rates when they launch (publish_country.py / retire_field_notes.py run the same refresh).
 #
 # NOTE: getawayguide.io is published by hand in Netlify, so the new rates go live at Kevin's next Netlify publish.
+#
+# 2026-12-04 (cloud editor phase 7, Kevin: "yes move the currency rates job"): it runs ONLY in the private twin
+# getawayguide/getawayguide-work and commits to its `work` branch, never to the public main (the ruleset on main lets only
+# pushes that passed push-gate through). The rates reach the public site with the next approved push. The copy of this
+# file in the public repo is skipped by the `if:` below.
 on:
   schedule:
     - cron: "23 14 1 * *"   # the 1st of every month, 14:23 UTC (off the hour: GitHub delays on-the-hour runs)
@@ -21,9 +26,12 @@ permissions:
 
 jobs:
   rates:
+    if: github.repository == 'getawayguide/getawayguide-work'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: work
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -38,4 +46,4 @@ jobs:
           git config user.email "getawayguide@users.noreply.github.com"
           git add -A tools/currency_rates.json '*.html'
           git commit -m "Currency rates refreshed for $(date -u +%B\ %Y) (monthly workflow; Kevin, 2026-11-08: \"currency rates should refresh every month\")"
-          git push
+          git push origin HEAD:work
