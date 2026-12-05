@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """push-gate: may this exact commit become the public site's `main`? (cloud editor v2, phase 7, 2026-12-01)
+First live push through the gate: 2026-12-04 (the phase 7 trial, approved by Kevin in the cloud editor).
 
     python tools/push_gate.py --sha <commit> --base <ref or sha> [--repo .]
 
