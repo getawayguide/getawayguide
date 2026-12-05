@@ -50,8 +50,22 @@ except ImportError:
 SITE = Path(__file__).resolve().parent.parent
 BACKUP = Path.home() / "Backup"
 CACHE = SITE / ".tmp" / "hero_picker_cache"
-PICKS = SITE / ".tmp" / "hero_picks.json"
-STARS = SITE / ".tmp" / "hero_stars.json"
+# Covers' records (picks, stars, thumbnail picks) live where tools/state_paths.py says: .tmp/, or Drafts/_state/covers once
+# `state_migrate.py --add` moved them (2026-12-04, the cloud editor's box lost them when it slept). Asked at each use, so the
+# move needs no restart. A test may set PICKS / STARS / THUMB_PICKS to a path of its own.
+import sys as _sys
+if str(SITE / "tools") not in _sys.path:
+    _sys.path.insert(0, str(SITE / "tools"))
+import state_paths as _state  # noqa: E402
+PICKS = STARS = THUMB_PICKS = None
+
+
+def _store(name):
+    """hero_picks.json, hero_stars.json or thumb_picks.json, where it lives now"""
+    fixed = {"hero_picks.json": PICKS, "hero_stars.json": STARS, "thumb_picks.json": THUMB_PICKS}[name]
+    return Path(fixed) if fixed is not None else _state.covers_file(name, default=SITE / ".tmp" / name)
+
+
 CACHE.mkdir(parents=True, exist_ok=True)
 EXT = {".jpg", ".jpeg", ".png", ".heic", ".heif"}
 
@@ -232,9 +246,10 @@ def _posix(p):
 
 
 def read_picks():
-    if not PICKS.exists():
+    f = _store("hero_picks.json")
+    if not f.exists():
         return {}
-    picks = json.loads(PICKS.read_text(encoding="utf-8"))
+    picks = json.loads(f.read_text(encoding="utf-8"))
     for v in picks.values():
         if isinstance(v, dict) and "path" in v:
             v["path"] = _posix(v["path"])
@@ -243,9 +258,10 @@ def read_picks():
 
 def read_stars():
     """country -> [photo path], the shortlist you keep while you compare."""
-    if not STARS.exists():
+    f = _store("hero_stars.json")
+    if not f.exists():
         return {}
-    stars = json.loads(STARS.read_text(encoding="utf-8"))
+    stars = json.loads(f.read_text(encoding="utf-8"))
     return {k: [_posix(p) for p in v] for k, v in stars.items()}
 
 
@@ -417,6 +433,10 @@ _QLOCK = threading.Lock()
 def warm(folder, rows):
     """Cut every thumbnail and score every frame, off the request thread, for the album on screen
     only: a job for an album you have left is dropped when its turn comes (2026-10-02)."""
+    # the cloud editor's box (2026-12-04): each frame is a whole original fetched over the R2 mount, so
+    # warming an album read hundreds of photos nobody was looking at; the strip's tiles build on demand
+    if os.environ.get("COVERS_NO_WARM"):
+        return
     _ACTIVE["album"] = folder
     def one(r):
         if _ACTIVE["album"] != folder:
@@ -424,7 +444,9 @@ def warm(folder, rows):
         with _QLOCK:
             if r["path"] in _QUALITY.get(folder, {}):
                 return                                   # scored already (a revisit)
-        src = BACKUP / r["path"]
+        # resolved, as /img resolves it, so the tile warmed here is the one the strip asks for
+        # (the same file on the laptop; in the cloud box the album entries are links)
+        src = (BACKUP / r["path"]).resolve()
         try:
             # focus_score builds the ONE uncropped thumb the strip also serves;
             # cutting a per-ratio crop here is what used to double the decodes
@@ -588,7 +610,8 @@ def article_photos():
     # and without it here Covers had nothing to restore for that article (Kevin, 2026-10-25: "why doesn't the
     # krushevo cover show up in the cover editor")
     try:
-        saved = (json.loads(PICKS.read_text(encoding="utf-8")) if PICKS.exists() else {}).get(rel.replace("\\", "/")) or {}
+        hp = _store("hero_picks.json")
+        saved = (json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}).get(rel.replace("\\", "/")) or {}
     except (OSError, ValueError):
         saved = {}
     sp = str(saved.get("path") or "")
@@ -702,8 +725,8 @@ def _save_locked():
     body["path"] = _posix(body.get("path", ""))
     # one pick per ARTICLE when one is linked; explore mode (no article) keeps the country slot
     picks[body.get("article") or body["country"]] = body
-    _atomic_write(PICKS, json.dumps(picks, indent=1, ensure_ascii=False))
-    out = {"ok": True, "saved": str(PICKS)}
+    _atomic_write(_store("hero_picks.json"), json.dumps(picks, indent=1, ensure_ascii=False))
+    out = {"ok": True, "saved": str(_store("hero_picks.json"))}
     # With an article open in the editor, Save also BUILDS the hero: the eight files under
     # Images/web/<Country>/ cut from the archive original at the chosen angle. The editor
     # then rewrites the page's hero block from the result; nothing here touches an article.
@@ -749,9 +772,6 @@ def _save_locked():
                         "web": "Images/web/" + web.name,
                         "log": "\n".join((r.stdout or r.stderr or "").strip().splitlines()[-4:])})
     return jsonify(out)
-
-
-THUMB_PICKS = SITE / ".tmp" / "thumb_picks.json"
 
 
 def _web_country(name):
@@ -884,9 +904,10 @@ def save_thumb():
     og_path = body.get("og_path") or body["path"]
     og_angle = float(body.get("og_angle") if body.get("og_path") else angle)
     og_flip = flip_arg(body.get("og_flip")) if body.get("og_path") else flip
-    picks = json.loads(THUMB_PICKS.read_text(encoding="utf-8")) if THUMB_PICKS.exists() else {}
+    tp = _store("thumb_picks.json")
+    picks = json.loads(tp.read_text(encoding="utf-8")) if tp.exists() else {}
     picks[rel] = body
-    _atomic_write(THUMB_PICKS, json.dumps(picks, indent=1, ensure_ascii=False))
+    _atomic_write(tp, json.dumps(picks, indent=1, ensure_ascii=False))
     web = SITE / "Images" / "web" / country
     args = [_sys.executable, str(SITE / "tools" / "gen_card_variants.py"), str(src), "--out", str(web), "--slug", slug]
     if abs(angle) > 1e-3:
@@ -916,7 +937,8 @@ def save_thumb():
 
 def _thumb_picks():
     try:
-        return json.loads(THUMB_PICKS.read_text(encoding="utf-8")) if THUMB_PICKS.exists() else {}
+        tp = _store("thumb_picks.json")
+        return json.loads(tp.read_text(encoding="utf-8")) if tp.exists() else {}
     except Exception:
         return {}
 
@@ -1027,7 +1049,7 @@ def _photo_row(path, angle, flip=""):
     except Exception:
         return None
     tier = "good" if w >= HERO_MIN else "fair" if w >= HERO_FAIR else "low"
-    return {"path": path, "name": src.name, "w": w, "h": h, "heroW": w, "tier": tier, "angle": angle,
+    return {"path": path, "name": Path(path).name, "w": w, "h": h, "heroW": w, "tier": tier, "angle": angle,
             "flip": flip_arg(flip)}
 
 
@@ -1309,7 +1331,8 @@ def recut_share():
 
 @app.get("/thumb_picks")
 def get_thumb_picks():
-    return jsonify(json.loads(THUMB_PICKS.read_text(encoding="utf-8")) if THUMB_PICKS.exists() else {})
+    tp = _store("thumb_picks.json")
+    return jsonify(json.loads(tp.read_text(encoding="utf-8")) if tp.exists() else {})
 
 
 @app.get("/picks")
@@ -1331,7 +1354,7 @@ def star():
         lst.append(body["path"])
         on = True
     stars = {k: v for k, v in stars.items() if v}
-    _atomic_write(STARS, json.dumps(stars, indent=1, ensure_ascii=False))
+    _atomic_write(_store("hero_stars.json"), json.dumps(stars, indent=1, ensure_ascii=False))
     return jsonify(ok=True, starred=on, count=len(stars.get(body["country"], [])))
 
 
@@ -1660,6 +1683,21 @@ PAGE = r"""<!doctype html>
   .embed .main { height:auto; flex:1 1 auto; min-height:0; }
   .embed .stage { background:#F7F7F3; }
   .embed .strip { background:#fff; }
+  /* ---- a phone (2026-11-21; stress test 2026-11-15: at 393 px the 400 px strip column was wider than the window,
+     the stage sat off screen to its right and the frame scrolled 59 px sideways). Under 760 px it is one column:
+     the stage and its tools first, the photo strip under it, and the two scroll together. The strip's hide arrow
+     goes (there is no column to hide), and a strip hidden on the desktop still shows here. The desktop layout
+     above is untouched. ---- */
+  @media (max-width:760px) {
+    .main, .strip-hidden .main { display:flex !important; flex-direction:column; overflow-x:hidden; overflow-y:auto; }
+    .main > .stage { flex:0 0 auto; overflow:visible; padding:14px 16px; min-width:0; }
+    .main > .strip, .strip-hidden .main > .strip { flex:0 0 auto; overflow:visible; visibility:visible; padding:12px 16px 16px;
+      border-right:0 !important; border-top:1px solid var(--line) !important; }
+    .main > .side-handle { display:none !important; }
+    .full .main > .stage { padding:0 0 22px; }
+    .tools select { max-width:100%; }
+    .cropcss { white-space:pre-wrap; overflow-wrap:anywhere; }
+  }
 </style></head>
 <body>
 <header>
@@ -1948,8 +1986,8 @@ async function loadStrip() {
   else $('strip').textContent = 'Loading…';
   let rows;
   const url = want === '__article__'
-    ? '/article_photos?rel=' + encodeURIComponent(ARTICLE ? ARTICLE.rel : '')
-    : '/photos?album=' + encodeURIComponent(want);
+    ? 'article_photos?rel=' + encodeURIComponent(ARTICLE ? ARTICLE.rel : '')
+    : 'photos?album=' + encodeURIComponent(want);
   try { rows = await (await fetch(url)).json(); } catch (e) { return; }
   STRIP_CACHE.set(want, rows);
   if (my !== STRIP_GEN || album !== want) return;          // you have moved on
@@ -2804,7 +2842,7 @@ if (document.documentElement.classList.contains('embed') && window.parent !== wi
     kosovo:'xk', mexico:'mx', 'new zealand':'nz', nicaragua:'ni', 'north macedonia':'mk', peru:'pe', philippines:'ph',
     serbia:'rs', tanzania:'tz', vietnam:'vn', croatia:'hr', montenegro:'me', spain:'es', portugal:'pt', france:'fr', thailand:'th',
     morocco:'ma', cuba:'cu', chile:'cl', indonesia:'id', germany:'de', netherlands:'nl', belgium:'be', uk:'gb',
-    estonia:'ee', finland:'fi', hungary:'hu', latvia:'lv', slovenia:'si', sweden:'se', switzerland:'ch' };
+    estonia:'ee', finland:'fi', hungary:'hu', latvia:'lv', slovenia:'si', sweden:'se', switzerland:'ch', tunisia:'tn' };
   // How an album is SHOWN. iCloud turns characters Windows can't keep in a
   // folder name into "_", so the folder reads "Amsterdam _ Utrecht (2023)";
   // the folder name stays the album's identity everywhere else.

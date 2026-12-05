@@ -52,7 +52,9 @@ from PIL import Image, ImageChops, ImageOps, ImageStat
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-SITE = "http://127.0.0.1:5003/site/"
+# the photo server the pages are loaded from: the live one unless a spare server names its own port (a scratch server on
+# another port used to load the live server's tree; stress test 2026-11-15)
+SITE = __import__("os").environ.get("PRELAUNCH_SITE") or "http://127.0.0.1:%s/site/" % (__import__("os").environ.get("PHOTO_EDITOR_PORT") or "5003")
 # Desktop window bands, each about 8% wide, starting at the site's CSS breakpoints (769, 900, 1100,
 # 1200, 1400, 1700) and at common monitor widths. A band must stay sharp up to its last pixel, so a
 # coarse band made every window in it take the file for its widest end: seven bands gave a 1440
@@ -339,7 +341,7 @@ def hero_sharpen(img):
         return 0.0
     try:
         import hero_picker as HP
-        picks = json.loads((ROOT / ".tmp" / "hero_picks.json").read_text(encoding="utf-8"))
+        picks = json.loads(HP._store("hero_picks.json").read_text(encoding="utf-8"))    # .tmp/ or Drafts/_state/covers
         for p in picks.values():
             if isinstance(p, dict) and p.get("slug") == m.group(2) and HP._web_country(p.get("country", "")) == m.group(1):
                 return float(p.get("sharpen") or 0)

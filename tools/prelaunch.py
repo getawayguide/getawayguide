@@ -42,8 +42,11 @@ TOOLS = ROOT / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 import draft_paths as dp          # where the drafts live (Upcoming / Full Articles / Field Notes; 2026-10-24)
-STATE = ROOT / ".tmp" / "prelaunch"
-TICKS = STATE / "ticks.json"
+STATE = ROOT / ".tmp" / "prelaunch"            # the last runs' results (a cache); the plan and the ticks: _plan_path, _ticks_path
+import state_paths as _state  # noqa: E402  (.tmp/prelaunch, or Drafts/_state/launch once `state_migrate.py --add` moved them)
+# None: where state_paths keeps it, asked at each use (2026-12-04: the cloud editor's box lost them when it slept); a test
+# sets a path of its own
+TICKS = None
 ALIASES = TOOLS / "relink_aliases.json"
 bp = Blueprint("prelaunch", __name__)
 _lock = threading.Lock()
@@ -75,6 +78,20 @@ def safe_rel(r):
 
 
 SAFE_HREF = re.compile(r"^(?:\.\./)*[\w-]+(?:/[\w-]+)*\.html(?:#[\w-]+)?$")
+
+
+def href_ok(href, page):
+    """an href the tab may write into `page`: a plain relative .html path that lands on a file, and never a path into
+    Drafts/ from a live page (stress test 2026-11-15: "Link them" wrote ../Drafts/Upcoming/sweden/malmo.html into the
+    live sweden/malmo.html while a draft and its promoted copy both existed)"""
+    if not isinstance(href, str) or not SAFE_HREF.match(href):
+        return False
+    t = resolve_rel(href, page)
+    if not t or t.startswith("..") or not (ROOT / t).is_file():
+        return False
+    if not page.startswith("Drafts/") and (t.startswith("Drafts/") or "Drafts/" in href):
+        return False
+    return True
 
 
 def _text(s):
@@ -118,6 +135,24 @@ def live_twin(rel):
     return dp.live_rel(rel) if rel.startswith("Drafts/") else rel
 
 
+def fold_twins(rels):
+    """one entry per article. A draft and the live page it was promoted to are the same article (a launch copies the
+    drafts live and removes them afterwards; in between both exist): the live page is the one readers get, so it stays
+    and the draft is dropped. A field-notes draft is the exception, as before: it is the upgraded page that will
+    REPLACE the live notes, so the draft stays and the live page is dropped. Before 2026-11-15 both were listed, every
+    tab appeared twice, each page "repeated" every sentence of its twin, and Link them linked twins to each other."""
+    have, out = set(rels), []
+    for r in rels:
+        if r.startswith("Drafts/"):
+            if kind_of(r) != "field-notes" and (ROOT / live_twin(r)).is_file():
+                continue                              # promoted: the live copy stands for it
+        elif kind_of(r) == "field-notes" and any(t in have for t in draft_twins(r)):
+            continue                                  # an upgraded draft replaces these notes
+        if r not in out:
+            out.append(r)
+    return out
+
+
 def countries():
     """Every country with something to launch: the draft articles, the draft field notes, and
     the live countries whose articles can be re-checked (El Salvador)."""
@@ -130,7 +165,15 @@ def countries():
         c["articles"].append({"rel": rel, "title": title_of(h) or p.stem, "kind": kind_of(rel), "status": status,
                               "live": status == "live" or (ROOT / live_twin(rel)).is_file()})
     for p in dp.draft_pages():                        # Upcoming, Full Articles and Field Notes (2026-10-24)
-        add(p.parent.name, p.relative_to(ROOT).as_posix(), "draft")
+        rel = p.relative_to(ROOT).as_posix()
+        twin = live_twin(rel)
+        if kind_of(rel) != "field-notes" and (ROOT / twin).is_file():
+            # promoted already: the live copy is the article (fold_twins). It is listed here even when its folder has
+            # no country page yet, so a lone promoted article is not invisible
+            if 'http-equiv="refresh"' not in _read(ROOT / twin) and not any(a["rel"] == twin for a in out.get(p.parent.name, {}).get("articles", [])):
+                add(p.parent.name, twin, "live")
+            continue
+        add(p.parent.name, rel, "draft")
     for d in sorted(ROOT.iterdir()):
         idx = d / "index.html"
         if d.is_dir() and d.name not in ("Drafts", "archive", ".tmp", "tools") and idx.is_file() and "country-article-card" in _read(idx):
@@ -141,6 +184,8 @@ def countries():
                 if not any(a["rel"] == rel for a in out.get(d.name, {}).get("articles", [])):
                     add(d.name, rel, "live")
     for c in list(out):                               # a country's LIVE field notes, while it launches its guide
+        if not out[c]["articles"]:
+            continue
         fn = ROOT / c / "field-notes.html"
         rel = "%s/field-notes.html" % c
         if fn.is_file() and not any(a["rel"] == rel or a["kind"] == "field-notes" for a in out[c]["articles"]) \
@@ -148,6 +193,8 @@ def countries():
             add(c, rel, "live")
     order = {"field-notes": -1, "country": 0, "itinerary": 1, "top10": 2, "guide": 3}
     for c in out.values():
+        keep = set(fold_twins([a["rel"] for a in c["articles"]]))      # one entry per article (a draft and its live copy)
+        c["articles"] = [a for a in c["articles"] if a["rel"] in keep]
         c["articles"].sort(key=lambda a: (order.get(a["kind"], 9), a["title"].lower()))
         idx = next((a for a in c["articles"] if a["kind"] == "country"), None)
         c["label"] = (idx["title"] if idx and idx["title"] else c["country"].replace("-", " ").title())
@@ -256,95 +303,94 @@ def relink_apply(items):
 
 
 # ----------------------------------------------------------------------------- mentions
-TOKEN = re.compile(r"<[^>]+>|[^<]+")
-SKIP_TAGS = {"a", "h1", "h2", "h3", "h4", "h5", "h6", "figcaption", "button", "script", "style", "title", "nav", "svg", "figure"}
+# The rules are tools/crosslink.py's, imported, not copied (stress test 2026-11-15): the tab used to look for the first
+# mention on a PAGE, only on pages with no link to that article, and never in the field notes, while the launch's
+# cross-link pass links the first mention in every SECTION. The tab said "every page links..." and the launch then
+# added 13 links to Sweden; and without crosslink's name rules Link them wrote <a>Malmö</a> Castle.
+def _raw(rel):
+    """the page as the files hold it (newline=""): the offsets a mention item carries are offsets into this text, and
+    the apply reads the same way. ctx["html"] is read with newline translation, so on a CRLF page its offsets are not
+    the file's."""
+    return io.open(ROOT / rel, encoding="utf-8", errors="replace", newline="").read()
 
 
-def mention_names(rel, html):
-    """what a reader would call the place an article is about: its names, plus the first word of
-    a two-word name when it stands on its own ("Orgov" for the Orgov Observatory)"""
-    names = article_names(rel, html)
-    extra = [n.split()[0] for n in names if len(n.split()) == 2 and len(n.split()[0]) >= 5 and n.split()[0][0].isupper()]
-    return [n for n in dict.fromkeys(names + extra) if n[:1].isupper()]
-
-
-def first_mention(h, s0, e0, names):
-    """(start, end, text) of the first mention of any name in body text a link may wrap: not
-    already in a link, a heading, a caption, a button or the table of contents"""
-    rx = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")(?![\w-])")
-    stack = []                                      # (tag, skip)
-    for m in TOKEN.finditer(h, s0, e0):
-        t = m.group(0)
-        if t.startswith("<"):
-            tm = re.match(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)", t)
-            if not tm or t.endswith("/>"):
-                continue
-            tag = tm.group(2).lower()
-            if tag in ("br", "img", "source", "input", "hr", "meta", "link", "wbr"):
-                continue
-            if tm.group(1):
-                while stack and stack[-1][0] != tag:
-                    stack.pop()
-                if stack:
-                    stack.pop()
-            else:
-                cls = (re.search(r'class="([^"]*)"', t) or [None, ""])[1]
-                skip = tag in SKIP_TAGS or bool(re.search(r"caption|toc|hero|breadcrumb|card", cls))
-                stack.append((tag, skip))
-            continue
-        if any(sk for _, sk in stack):
-            continue
-        mm = rx.search(t)
-        if mm:
-            return m.start() + mm.start(), m.start() + mm.end(), mm.group(1)
-    return None
+def _same_article(a, b):
+    return live_twin(a) == live_twin(b)
 
 
 def mention_scan(ctx):
-    targets = [(r, mention_names(r, ctx["html"][r])) for r in ctx["set"]]
-    targets = [(r, n) for r, n in targets if n]
+    """crosslink.scan_mentions over the launching pages: the first bare mention of a sibling article in each section.
+    An item is `apply` when the tab can write it today; a link from a live page to a draft cannot be written yet (the
+    launch's own cross-link pass adds it once the draft is live), so it is listed as coming, not as a problem."""
+    from page_variants import blank_hidden
+    cache = {}
+
+    def html_of(rel):
+        if rel not in cache:
+            cache[rel] = blank_hidden(_raw(rel))
+        return cache[rel]
+    rels = list(ctx["set"])
+    targets = {r: cl.target_info(r, html_of(r)) for r in rels}
     items = []
-    for src in ctx["set"]:
-        if ctx["kind"][src] in ("country", "field-notes"):
-            continue
-        h = ctx["html"][src]
-        s0, e0 = body_span(h)
-        linked = {resolve_rel(m.group(1), src) for m in HREF.finditer(h, s0, e0)}
-        for trel, names in targets:
-            if trel == src or trel in linked:
-                continue
-            hit = first_mention(h, s0, e0, names)
-            if not hit:
-                continue
-            a, b, text = hit
-            ctxt = _text(h[max(s0, a - 160):b + 120])
-            items.append({"page": src, "target": trel, "text": text, "at": a, "end": b, "href": relpath(trel, src), "apply": True,
-                          "detail": "“%s” is not linked to your %s article" % (text, _title(trel, ctx)), "value": ctxt[:200]})
+    for country in ctx["countries"]:
+        mine = [r for r in rels if r.split("/")[-2] == country]
+        tg = {r: targets[r] for r in mine}
+        label = cl.country_label(country, tg)
+        for it in cl.scan_mentions(mine, html_of, tg, label):
+            src, trel = it["page"], it["target"]
+            if _same_article(src, trel):
+                continue                              # a draft and its live copy are one article
+            can = href_ok(it["href"], src)
+            row = {"page": src, "target": trel, "text": it["text"], "at": it["at"], "end": it["end"], "href": it["href"],
+                   "apply": can, "value": it["context"][:240], "why": it["why"],
+                   "detail": it["detail"] if can else "“%s” gets its link to your %s article at launch (it is still a draft)" % (it["text"], _title(trel, ctx))}
+            if not can:
+                row["ok"] = True
+            items.append(row)
     return items
 
 
 def mentions_apply(items):
-    """wrap each mention in a link to its article; the text at the recorded offsets must still be
-    the name, or the item is skipped"""
+    """wrap each mention in a link to its article. Every item is judged again here, on the file as it is now: the text
+    at the recorded offsets must still be the name, bare (not inside a link or a tag), not part of a longer name
+    (crosslink.mention_problem), and the href must be one the page may carry (href_ok: resolves, and never into
+    Drafts/ from a live page). A page is saved only if every link it had is still there byte for byte."""
     by_page, done, missed = {}, [], []
     for it in items:
         by_page.setdefault(it["page"], []).append(it)
     for page, its in by_page.items():
         p = ROOT / page
         raw = io.open(p, encoding="utf-8", newline="").read()
-        s = raw
-        for it in sorted(its, key=lambda x: -int(x["at"])):
-            a, b = int(it["at"]), int(it["end"])
-            if s[a:b] != it["text"]:
+        masked = cl.MASK.sub(lambda mm: " " * len(mm.group(0)), raw)
+        s0, _e0 = cl.body_span(masked)
+        s, page_done = raw, []
+        for it in sorted(its, key=lambda x: -int(x["at"]) if str(x.get("at", "")).lstrip("-").isdigit() else 0):
+            try:
+                a, b = int(it["at"]), int(it["end"])
+                text, href = it["text"], it.get("href") or ""
+            except (KeyError, TypeError, ValueError):
                 missed.append(it)
                 continue
-            if not SAFE_HREF.match(it.get("href") or ""):
+            if not isinstance(text, str) or not text or a < 0 or b <= a or s[a:b] != text or raw[a:b] != text:
+                missed.append(it)
                 continue
-            if "<" in it["text"] or ">" in it["text"] or cl.inside_anchor(raw, a) or cl.inside_anchor(raw, b - 1):
+            if not href_ok(href, page) or _same_article(resolve_rel(href, page) or "", page):
+                missed.append(it)                     # a link into Drafts/ from a live page, a self link, a dead link
+                continue
+            if "<" in text or ">" in text or cl.inside_anchor(raw, a) or cl.inside_anchor(raw, b - 1):
                 missed.append(it)                     # hard guard (2026-11-10): text inside an existing link is never linked
                 continue
-            s = s[:a] + '<a href="%s">%s</a>' % (it["href"], it["text"]) + s[b:]
-            done.append(it)
+            proper = kind_of(resolve_rel(href, page) or "") == "guide"
+            if cl.mention_problem(masked, a, b, text, proper, s0):
+                missed.append(it)                     # "Malmö Castle", "the Malmö train station": not the city
+                continue
+            s = s[:a] + '<a href="%s">%s</a>' % (href, text) + s[b:]
+            page_done.append(it)
+        before, after = cl._anchor_counts(raw), cl._anchor_counts(s)
+        if any(after.get(k, 0) < n for k, n in before.items()):
+            missed += page_done                       # an existing link would change: the page is not written
+            continue
+        done += page_done
         if s != raw:
             io.open(p, "w", encoding="utf-8", newline="").write(s)
     return done, missed
@@ -392,6 +438,9 @@ def c_voice(ctx):
                   tool={"kind": "review", "label": "See it in the editor"})
 
 
+UPDATED_LINE = re.compile(r'<(div|p)\b[^>]*class="[^"]*\bgg-updated\b[^"]*"[^>]*>.*?</\1>', re.S)
+
+
 def c_repeats(ctx):
     """a sentence that appears word for word in two of the launching pages (the de-template and
     overlap passes of workflows/publish_article.md, stage 2)"""
@@ -400,10 +449,12 @@ def c_repeats(ctx):
         return result("skip", "Needs two or more pages.")
     seen = {}
     for rel in pages:
-        t = _text(MASK.sub(" ", body_of(ctx["html"][rel])))
+        # the "Last updated ... Based on firsthand experience ... Contains affiliate links" footnote is the same line
+        # on every article by design (tools/updated_line.py): not a repeated sentence
+        t = _text(MASK.sub(" ", UPDATED_LINE.sub(" ", body_of(ctx["html"][rel]))))
         for sent in re.split(r"(?<=[.!?])\s+", t):
             w = _fold(sent).split()
-            if len(w) >= 9:
+            if len(w) >= 9 and not (w[:2] == ["last", "updated"] and "firsthand" in w):
                 seen.setdefault(" ".join(w), set()).add(rel)
     items = [{"page": sorted(v)[0], "detail": "Also in " + ", ".join(Path(x).name for x in sorted(v)[1:]), "value": k[:140]}
              for k, v in seen.items() if len(v) > 1]
@@ -418,33 +469,49 @@ def c_relink(ctx):
     return result("skip", RELINK_RETIRED)
 
 
+MENTION_NOTE = ("The first mention in each section, by the same rules the launch's cross-link pass uses (tools/crosslink.py): "
+                "never part of a longer name, never inside an existing link.")
+
+
 def c_mentions(ctx):
     items = mention_scan(ctx)
+    todo = [i for i in items if i["apply"]]
+    later = [i for i in items if not i["apply"]]
     if not items:
-        return result("pass", "Every page links to the other articles it mentions.")
-    return result("warn", "%s of places you wrote about %s linked to the article." % (count_label(len(items), "mention"), agree(len(items), "isn't", "aren't")),
-                  items, fix={"kind": "mentions", "label": "Link them"},
-                  note="Only the first mention on a page, and only where the page doesn't link to that article yet.")
+        return result("pass", "Every section links to the other articles it mentions.", note=MENTION_NOTE)
+    if not todo:
+        return result("pass", "The launch adds %s from the live pages to the new articles; nothing else is unlinked." % count_label(len(later), "link"),
+                      later, note=MENTION_NOTE)
+    return result("warn", "%s of places you wrote about %s linked to the article%s." % (
+        count_label(len(todo), "mention"), agree(len(todo), "isn't", "aren't"),
+        " (and the launch adds %d more from the live pages)" % len(later) if later else ""),
+        todo + later, fix={"kind": "mentions", "label": "Link them"}, note=MENTION_NOTE)
 
 
 def c_unlaunched(ctx):
     """links from a launching page to a draft that is not launching with it: after the publish
     they point at a page that does not exist"""
     items = []
+    launching = {live_twin(r) for r in ctx["set"]}
     for rel in ctx["set"]:
         for m in HREF.finditer(ctx["html"][rel]):
             t = resolve_rel(m.group(1), rel)
             if not t or not t.endswith(".html"):
                 continue
-            if t.startswith("Drafts/") and t not in ctx["set"] and not (ROOT / live_twin(t)).is_file():
+            if not rel.startswith("Drafts/"):
+                # a LIVE page: nothing under Drafts/ is on the site, whether or not that draft is launching
+                if t.startswith("Drafts/") or re.search(r"(?:^|/)Drafts/", H.unescape(m.group(1))):
+                    items.append({"page": rel, "detail": "A live page links into Drafts/, which is not on the site", "value": H.unescape(m.group(1))})
+                continue
+            if t.startswith("Drafts/") and live_twin(t) not in launching and not (ROOT / live_twin(t)).is_file():
                 items.append({"page": rel, "detail": "Links to %s, a draft that is not in this launch" % Path(t).name, "value": t})
     uniq = {(i["page"], i["value"]): i for i in items}
     items = list(uniq.values())
     if not items:
         return result("pass", "Every article these pages link to is live or launching with them.")
-    return result("fail", "%s to drafts that are not launching: they 404 once these are live." % count_label(len(items), "link"),
+    return result("fail", "%s to drafts that are not launching, or into Drafts/ from a live page: they 404 once these are live." % count_label(len(items), "link"),
                   items, tool={"kind": "editor", "label": "Open in the editor"},
-                  note="Launch those articles too (choose All articles), or unlink them.")
+                  note="Move those drafts into this country's launch folder so they launch too, or unlink them.")
 
 
 def c_internal(ctx):
@@ -471,8 +538,26 @@ def c_internal(ctx):
                 other = ctx["html"].get(t) or _read(ROOT / t)
                 if not re.search(r'\b(?:id|name)="%s"' % re.escape(frag), other):
                     items.append({"page": rel, "detail": "Links to a section %s does not have" % Path(t).name, "value": href})
+        # links the pass above never saw (stress test 2026-11-15): a route map's pins are <a> tags inside an inline
+        # <svg>, which MASK blanks, and a card or a hero chip opens its page from onclick="location.href='x.html'"
+        extra = set()
+        for sv in re.finditer(r"<svg\b.*?</svg>", h, re.S | re.I):
+            for m in re.finditer(r'<a\b[^>]*?\b(?:xlink:)?href="([^"]+)"', sv.group(0), re.I):
+                extra.add(("A map link to a file that does not exist", H.unescape(m.group(1))))
+        for m in re.finditer(r"location\.href\s*=\s*(?:'|&#39;|&apos;)([^'&\"+]+)(?:'|&#39;|&apos;)", MASK.sub(" ", h)):
+            extra.add(("A card opens a page that does not exist", H.unescape(m.group(1))))
+        for detail, href in sorted(extra):
+            t = resolve_rel(href, rel)
+            if not t or href.startswith("#") or (ROOT / t).exists():
+                continue
+            # a draft's menu opens ../destinations.html, right for the page's live address and wrong only for the
+            # draft folder's depth: what resolves from where the page will live is not a broken link
+            lt = resolve_rel(href, live_twin(rel)) if rel.startswith("Drafts/") else None
+            if lt and (ROOT / lt).exists():
+                continue
+            items.append({"page": rel, "detail": detail, "value": href})
     if not items:
-        return result("pass", "Every internal link, anchor and table-of-contents entry resolves.")
+        return result("pass", "Every internal link, anchor, map link, card and table-of-contents entry resolves.")
     return result("fail", count_label(len(items), "broken link") + ".", items, tool={"kind": "editor", "label": "Open in the editor"})
 
 
@@ -651,50 +736,122 @@ def _meta(html, prop, attr="property"):
     return H.unescape(m.group(1)) if m else None
 
 
+DOMAIN = "https://getawayguide.io/"
+TITLE_RE = re.compile(r"<title\b[^>]*>(.*?)</title>", re.S | re.I)
+
+
+def page_title(html):
+    t = TITLE_RE.search(html)
+    return H.unescape(re.sub(r"\s+", " ", t.group(1)).strip()) if t else ""
+
+
+def live_urls(rel):
+    """the addresses a page may call its own once live: https://getawayguide.io/<c>/<page>.html, and for a country
+    page the folder address too (greece/index.html's canonical is .../greece/)"""
+    lr = live_twin(rel)
+    out = {DOMAIN + lr}
+    if lr.endswith("/index.html"):
+        out.add(DOMAIN + lr[:-len("index.html")])
+    return out
+
+
+def _canonical(html):
+    m = re.search(r'<link\b[^>]*rel="canonical"[^>]*>', html, re.I)
+    if not m:
+        return None
+    h = re.search(r'href="([^"]*)"', m.group(0), re.I)
+    return H.unescape(h.group(1)) if h else ""
+
+
+def _norm_title(x):
+    """a title for comparing: case and a " - getawayguide" ending aside (Meteora's og:title capitalizes the brand, and a
+    title at the 60 cap drops the ending its headline still has)"""
+    return re.sub(r"\s*[-–—|]\s*getawayguide\s*$", "", re.sub(r"\s+", " ", x or "").strip(), flags=re.I).casefold()
+
+
+def _same_title(a, b):
+    return _norm_title(a) == _norm_title(b)
+
+
 def c_seo(ctx):
+    """what the publish rules require of every published page (.claude/skills/publish-country/SKILL.md): title and
+    og:title 60 or fewer and the same, description under 160 and the same as og:description, rel=canonical equal to
+    og:url and to the page's own address, og:type, JSON-LD datePublished + dateModified and a headline matching the
+    title. Until 2026-11-15 the canonical, og:url, the dates and the og:title were never read, and the headline was
+    skipped on drafts: a live page with all of them removed passed."""
     items = []
     for rel in ctx["set"]:
         h = ctx["html"][rel]
-        t = re.search(r"<title>(.*?)</title>", h, re.S)
-        title = H.unescape(t.group(1).strip()) if t else ""
-        desc = _meta(h, "description", "name") or ""
+        kind = ctx["kind"][rel]
+        title = page_title(h)
+        desc = (_meta(h, "description", "name") or "").strip()
         if not title:
             items.append({"page": rel, "detail": "No search title", "sev": "high"})
         elif len(title) > 60:
             items.append({"page": rel, "detail": "Search title is %d characters (60 or fewer)" % len(title), "value": title})
-        at_publish = rel.startswith("Drafts/") and ctx["kind"][rel] == "field-notes"
+        at_publish = rel.startswith("Drafts/") and kind == "field-notes"
         # an upgraded (Armenia-template) field-notes page leads its title with "<Country> Field Notes"
         # on purpose (Kevin, 2026-11-02; same test as audit.check_seo), so its h1 names that kind too
         lead = re.split(r"\s*(?::|\s[-–—]\s)\s*", title, maxsplit=1)[0].strip()
-        fn_titled = ctx["kind"][rel] == "field-notes" and lead.lower().endswith("field notes")
+        fn_titled = kind == "field-notes" and lead.lower().endswith("field notes")
         if "field notes" in title.lower() and not at_publish and not fn_titled:
             items.append({"page": rel, "detail": "“Field Notes” in the title is brand, nobody searches it", "value": title})
         if not desc:
             items.append({"page": rel, "detail": "No description", "sev": "high"})
         elif len(desc) >= 160:
             items.append({"page": rel, "detail": "Description is %d characters (under 160)" % len(desc), "value": desc})
-        if not _meta(h, "og:title"):
+        ogt = _meta(h, "og:title")
+        if not (ogt or "").strip():
             items.append({"page": rel, "detail": "No og:title"})
+        else:
+            if len(ogt.strip()) > 60:
+                items.append({"page": rel, "detail": "og:title is %d characters (60 or fewer)" % len(ogt.strip()), "value": ogt})
+            if title and not _same_title(ogt, title) and not at_publish:
+                items.append({"page": rel, "detail": "og:title differs from the search title", "value": ogt})
         ogd = _meta(h, "og:description")
-        if ogd is not None and ogd != desc:
+        if ogd is not None and ogd.strip() != desc:
             items.append({"page": rel, "detail": "og:description differs from the description", "value": ogd[:120]})
-        if ctx["kind"][rel] not in ("country",) and (_meta(h, "og:type") or "") != "article" and not at_publish:
+        if kind not in ("country",) and (_meta(h, "og:type") or "") != "article" and not at_publish:
             items.append({"page": rel, "detail": "og:type is %r, an article page is \"article\"" % _meta(h, "og:type")})
+        # canonical + og:url: the page's own live address, and the same one. A field-notes draft gets both from the
+        # publish; everything else must carry them (the launch of a full-article country does not write them)
+        canon, ogu, want = _canonical(h), _meta(h, "og:url"), live_urls(rel)
+        if not at_publish or canon is not None or ogu is not None:
+            if not canon:
+                if not at_publish:
+                    items.append({"page": rel, "detail": "No canonical link"})
+            elif canon not in want:
+                items.append({"page": rel, "detail": "The canonical link is not this page's address (%s)" % sorted(want)[-1], "value": canon})
+            if not ogu:
+                if not at_publish:
+                    items.append({"page": rel, "detail": "No og:url"})
+            elif ogu not in want:
+                items.append({"page": rel, "detail": "og:url is not this page's address (%s)" % sorted(want)[-1], "value": ogu})
+            if canon and ogu and canon != ogu and canon in want and ogu in want:
+                items.append({"page": rel, "detail": "The canonical link and og:url differ", "value": "%s / %s" % (canon, ogu)})
         ld = re.search(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', h, re.S)
-        if ld and '"headline"' in ld.group(1) and not rel.startswith("Drafts/"):
-            hm = re.search(r'"headline"\s*:\s*"([^"]*)"', ld.group(1))
-            if hm and title and hm.group(1).strip() not in title:
-                items.append({"page": rel, "detail": "The JSON-LD headline does not match the title", "value": hm.group(1)})
-        if ctx["kind"][rel] == "field-notes" and not at_publish:
+        if ld and '"headline"' in ld.group(1):
+            hm = re.search(r'"headline"\s*:\s*"((?:[^"\\]|\\.)*)"', ld.group(1))
+            try:
+                head = json.loads('"%s"' % hm.group(1)) if hm else ""
+            except Exception:
+                head = hm.group(1) if hm else ""
+            if hm and title and _norm_title(H.unescape(head)) not in _norm_title(title) and not at_publish:
+                items.append({"page": rel, "detail": "The JSON-LD headline does not match the title", "value": head})
+        if kind != "country" and not at_publish:        # a country page is a card grid: no Article block
+            for key in ("datePublished", "dateModified"):
+                if not (ld and re.search(r'"%s"\s*:\s*"\d{4}-\d\d-\d\d' % key, ld.group(1))):
+                    items.append({"page": rel, "detail": "No %s in the page's JSON-LD" % key})
+        if kind == "field-notes" and not at_publish:
             h1 = title_of(h)
-            want = "field notes" if fn_titled else "travel guide"
-            if h1 and not h1.lower().endswith(want):
+            want_h1 = "field notes" if fn_titled else "travel guide"
+            if h1 and not h1.lower().endswith(want_h1):
                 items.append({"page": rel, "detail": ("A field-notes page titled as field notes has the headline “<Country> Field Notes”"
                                                       if fn_titled else "A country guide headline reads “<Country> Travel Guide”"), "value": h1})
-    note = ("The canonical link, og:url and the JSON-LD dates are written by the publish (publish_country.py step 8), and so "
-            "are a field-notes draft's keyword title, headline and og:type.")
+    note = ("A field-notes draft gets its keyword title, headline, og:type, canonical link, og:url and JSON-LD dates from the "
+            "publish (publish_country.py step 8). Every other page must carry them already: the launch does not write them.")
     if not items:
-        return result("pass", "Titles, descriptions and share tags are in place and within length.", note=note)
+        return result("pass", "Titles, descriptions, share tags, canonical links and dates are in place and within length.", note=note)
     high = any(i.get("sev") == "high" for i in items)
     return result("fail" if high else "warn", count_label(len(items), "metadata problem") + ".", items,
                   tool={"kind": "seo", "label": "Open the Search tab"}, note=note)
@@ -733,11 +890,32 @@ def _covers_current(rel, slots):
         return None
 
 
+def _og_file(html):
+    """(the og:image as written, its repo path or None)"""
+    og = _meta(html, "og:image") or ""
+    m = re.match(r"https?://(?:www\.)?getawayguide\.io/(.+)$", og)
+    from urllib.parse import unquote
+    return og, (unquote(m.group(1).split("?")[0]) if m else None)
+
+
 def c_cards(ctx):
-    """the country-page card and the share image: present, this article's own, and one photo"""
-    items, recut = [], []
+    """the country-page card and the share image: present, this article's own, and one photo. A country page and a
+    field-notes page have no card, but they are shared too: their share image must be a file that exists (stress test
+    2026-11-15: Images/web/og/sweden.jpg deleted, nothing noticed)."""
+    items, recut, will = [], [], []
     for rel in ctx["set"]:
+        draft = rel.startswith("Drafts/")
         if ctx["kind"][rel] in ("country", "field-notes"):
+            og, f = _og_file(ctx["html"][rel])
+            what = "country page" if ctx["kind"][rel] == "country" else "field notes"
+            if og and f and (ROOT / f).is_file():
+                continue
+            if draft:               # the launch cuts it (retire_field_notes 5a, gen_og_images.ensure)
+                will.append({"page": rel, "ok": True, "detail": "The %s get%s a share image at launch" % (what, "s" if what == "country page" else "")})
+            elif not og:
+                items.append({"page": rel, "detail": "No share image on the %s" % what})
+            else:
+                items.append({"page": rel, "detail": "The share image file is missing", "value": og.rsplit("/", 1)[-1]})
             continue
         d = _thumbs(ctx, rel)
         sl = {s["key"]: s for s in d.get("slots", [])}
@@ -747,58 +925,185 @@ def c_cards(ctx):
         elif "/dest-cards/" in card:
             items.append({"page": rel, "detail": "The card is still the country's placeholder photo", "value": card.rsplit("/", 1)[-1]})
         country = rel.split("/")[-2]
+        own_card = bool(card) and "/dest-cards/" not in card
         if not og:
             items.append({"page": rel, "detail": "No share image"})
         elif og.rsplit("/", 1)[-1] in ("%s.jpg" % country, "og-image.jpg"):
-            items.append({"page": rel, "detail": "The share image is the country's, not this article's", "value": og.rsplit("/", 1)[-1]})
-        elif card and "/dest-cards/" not in card:
+            if draft and own_card:
+                # the launch cuts <country>-<page>.jpg from the card's photo itself (gen_og_images.ensure): nothing for
+                # Kevin to do, so not a warning on every draft (stress test 2026-11-15)
+                will.append({"page": rel, "ok": True, "detail": "Gets its own share image at launch, cut from its card photo"})
+            else:
+                items.append({"page": rel, "detail": "The share image is the country's, not this article's", "value": og.rsplit("/", 1)[-1]})
+        elif own_card:
             cur = _covers_current(rel, d.get("slots", []))
             if cur and cur.get("og") and cur["og"].get("how") == "recut" and not (cur.get("photo") or {}).get("path", "").startswith("web:"):
                 items.append({"page": rel, "detail": "The share image is not cut from the card's photo", "value": og.rsplit("/", 1)[-1]})
                 recut.append(rel)
     if not items:
-        return result("pass", "Every article has its own card photo and share image, cut from the same photo.")
-    return result("warn", count_label(len(items), "thumbnail problem") + ".", items,
+        return result("pass", "The launch cuts %s; every other page has its own card photo and share image." % count_label(len(will), "share image") if will
+                      else "Every article has its own card photo and share image, cut from the same photo, and the country page and field notes have theirs.", will)
+    return result("warn", count_label(len(items), "thumbnail problem") + ".", items + will,
                   tool={"kind": "thumbs", "label": "Open Thumbnails"},
                   fix={"kind": "share", "label": "Cut the share image from the card", "pages": recut} if recut else None)
 
 
+# ----------------------------------------------------------------------------- the site search (stress test 2026-11-15)
+def _search_index():
+    f = ROOT / "search-index.js"
+    try:
+        return json.loads(f.read_text(encoding="utf-8").partition("=")[2].rstrip().rstrip(";"))
+    except Exception:
+        return None
+
+
+def c_search(ctx):
+    """every live page is in the site search, and its row has a photo. gen_search_index.py writes the index without
+    photos, so every rebuild drops all of them until build_search_thumbs.py runs (North Macedonia, 2026-11-10); the
+    launch runs both, and this catches an index left without them, or a thumbnail file that is gone."""
+    live = [r for r in ctx["set"] if not r.startswith("Drafts/")]
+    drafts = [r for r in ctx["set"] if r.startswith("Drafts/")]
+    will = [{"page": r, "ok": True, "detail": "Joins the site search at launch"} for r in drafts]
+    if not live:
+        return result("pass", "The launch adds these pages to the site search.", will) if will else result("skip", "No live page in this set.")
+    idx = _search_index()
+    if idx is None:
+        return result("fail", "search-index.js is missing or unreadable.", [{"page": live[0], "detail": "No search index", "sev": "high"}],
+                      fix={"kind": "search", "label": "Rebuild the search index and its photos", "pages": live})
+    arts = {a.get("url"): a for a in idx.get("articles", [])}
+    lands = {c.get("url", "").split("/")[0]: c for c in idx.get("countries", [])}
+    pages = {p.get("url") for p in idx.get("pages", [])}
+    items = []
+
+    def photo(entry, rel, what):
+        t = (entry or {}).get("thumb")
+        if not t:
+            items.append({"page": rel, "detail": "No photo beside %s in the search results" % what})
+        elif not (ROOT / t).is_file():
+            items.append({"page": rel, "detail": "The search photo's file is missing", "value": t.rsplit("/", 1)[-1]})
+    for rel in live:
+        k, country = ctx["kind"][rel], rel.split("/")[0]
+        if k == "country":
+            c = lands.get(country)
+            if not c:
+                items.append({"page": rel, "detail": "The country is not in the site search"})
+            elif c.get("url") != rel:
+                items.append({"page": rel, "detail": "The search opens %s for this country, not the country page" % c.get("url")})
+            else:
+                photo(c, rel, "the country")
+        elif k == "field-notes":
+            if rel not in pages and rel not in arts and (lands.get(country) or {}).get("url") != rel:
+                items.append({"page": rel, "detail": "Not in the site search"})
+            elif (lands.get(country) or {}).get("url") == rel:
+                photo(lands[country], rel, "the country")
+        else:
+            if rel not in arts:
+                items.append({"page": rel, "detail": "Not in the site search"})
+            else:
+                photo(arts[rel], rel, "this article")
+    if not items:
+        return result("pass", "Every live page is in the site search, with its photo." + (" The launch adds the drafts." if will else ""), will)
+    return result("warn", count_label(len(items), "search problem") + ".", items + will,
+                  fix={"kind": "search", "label": "Rebuild the search index and its photos", "pages": sorted({i["page"] for i in items})})
+
+
+def c_draft_navs(ctx):
+    """a draft's menu is the site's current one. Every launch changes the menu (a new guide, its green dot) and
+    refreshes every draft's copy (tools/update_draft_nav.py, nav block only); this catches drafts left with an old
+    menu, as North Macedonia's launch left them (2026-11-10)."""
+    drafts = [r for r in ctx["set"] if r.startswith("Drafts/")]
+    if not drafts:
+        return result("skip", "No drafts in this set.")
+    try:
+        import update_draft_nav as udn
+        by_cont = udn.parse_countries(_raw("destinations.html"))
+    except Exception as e:
+        return result("error", "The menu could not be built: %s" % str(e)[:140])
+    navs, items = {}, []
+    for rel in drafts:
+        cur = _raw(rel)
+        if '<div class="nav-dropdown' not in cur:
+            continue
+        pfx = dp.depth_prefix(rel)
+        if pfx not in navs:
+            navs[pfx] = udn.build_nav(pfx, by_cont)
+        try:
+            new = udn.nav_swap(cur, navs[pfx])
+        except AssertionError:
+            new = None
+        if new is not None and new != cur:
+            items.append({"page": rel, "detail": "The menu is an older one than the site's"})
+    if not items:
+        return result("pass", "Every draft carries the site's current menu.")
+    return result("warn", count_label(len(items), "draft") + " %s an old menu." % agree(len(items), "carries", "carry"), items,
+                  fix={"kind": "draft-navs", "label": "Refresh the draft menus", "pages": [i["page"] for i in items]},
+                  note="Only the menu block is rewritten, byte for byte around it (tools/update_draft_nav.py).")
+
+
 def c_country_page(ctx):
-    idx = next((r for r in ctx["all_country"] if r.endswith("/index.html")), None)
+    arts = [r for r in ctx["set"] if ctx["kind"][r] not in ("country", "field-notes")]
+    idx = (next((r for r in ctx["set"] if ctx["kind"][r] == "country"), None)
+           or next((r for r in ctx["all_country"] if r.endswith("/index.html") and not r.startswith("Drafts/")), None)
+           or next((r for r in ctx["all_country"] if r.endswith("/index.html")), None))
     if not idx:
-        return result("skip", "This country has no country page.")
+        if not arts:
+            return result("skip", "This country has no country page.")
+        # articles and no country page at all (stress test 2026-11-15: this was a skip, and a lone promoted article
+        # was flagged nowhere): nothing on the site would list them
+        return result("warn", "%s and no country page: nothing on the site would list %s." % (
+            count_label(len(arts), "article"), agree(len(arts), "it", "them")),
+            [{"page": r, "detail": "No country page to carry its card" + ("" if r.startswith("Drafts/") else " (and this one is live already)")} for r in arts],
+            tool={"kind": "editor", "label": "Open in the editor"})
     h = _read(ROOT / idx)
     items = []
-    for rel in ctx["set"]:
-        if rel == idx or ctx["kind"][rel] in ("country", "field-notes"):
-            continue
+    for rel in arts:
         name = rel.rsplit("/", 1)[-1]
         if ("location.href='%s'" % name) not in h and ('href="%s"' % name) not in h:
             items.append({"page": rel, "detail": "No card on the country page", "value": idx})
+        if idx.startswith("Drafts/") and not rel.startswith("Drafts/"):
+            items.append({"page": rel, "detail": "Live, but the country page is still a draft: nothing on the site lists it", "value": idx})
     if not items:
         return result("pass", "Every launching article has a card on the country page.")
-    return result("warn", count_label(len(items), "article") + " missing from the country page.", items,
+    return result("warn", count_label(len({i["page"] for i in items}), "article") + " missing from the country page, or live ahead of it.", items,
                   tool={"kind": "editor-page", "label": "Open the country page", "rel": idx})
 
 
 def c_home_tile(ctx):
-    """the home page's Explore tile for a country with a live country page opens that page, not the field notes
-    (Kevin, 2026-10-24: "Turkiye card on home should link to the index card"). The launch does it (retire_field_notes
-    step 1b); this catches a tile left behind."""
+    """the home page's Explore tile for a guide country opens its country page, not the field notes (Kevin, 2026-10-24:
+    "Turkiye card on home should link to the index card"). The launch does it (retire_field_notes step 1b).
+    A country with NO tile: the launch adds one in a free cell, but with the grid full it writes nothing and logs ACTION
+    NEEDED, which nobody saw until after North Macedonia's launch (2026-11-10). So this asks the launch tool itself,
+    before the launch (retire_field_notes._home_tile, dry), and warns then. A country that has no tile on purpose
+    (Serbia) is marked so from the tab; the mark lives in .tmp/prelaunch/plan.json as home_tile: "none"."""
     h = _read(ROOT / "index.html"); dest = _read(ROOT / "destinations.html")
-    items, will = [], []
+    plan = load_plan()
+    items, will, noted, untiled, marked = [], [], [], [], []
     for country in ctx["countries"]:
         live = (ROOT / country / "index.html").is_file()
+        guide = live or any(ctx["kind"][r] == "country" and r.split("/")[-2] == country for r in ctx["set"])
         m = re.search(r'<a class="tile" href="%s/(field-notes|index)\.html">.*?</a>' % re.escape(country), h, re.S)
         if not m:
-            # a guide country with no tile (North Macedonia, 2026-11-10, passed here silently): the launch adds one in
-            # a free cell, or in the slot of the tile Kevin names (--replace-tile=<slug>) when the grid is full
-            if live:
-                items.append({"page": "index.html", "value": country,
-                              "detail": "No tile under Explore by Destination (the launch adds one; with the grid full, rerun it with --replace-tile=<slug>)"})
+            if not guide:
+                continue                              # field notes only: most countries have no tile, by design
+            if (plan.get(country) or {}).get("home_tile") == "none":
+                noted.append({"page": "index.html", "ok": True, "value": country, "detail": "No home tile, on purpose (your choice)"})
+                marked.append(country)
+                continue
+            try:
+                import retire_field_notes as rf
+                line = rf._home_tile(country, dry=True)[0][-1]
+            except Exception as e:
+                line = "ACTION NEEDED index.html: could not work out the home tile (%s)" % str(e)[:100]
+            needed = line.startswith("ACTION NEEDED")
+            line = re.sub(r"^(ACTION NEEDED )?index\.html: ", "", line)
+            if needed:
+                items.append({"page": "index.html", "value": country, "detail": rf_plain(line)})
+                untiled.append(country)
+            else:
+                will.append({"page": "index.html", "ok": True, "value": country, "detail": "The launch adds its tile (%s)" % line})
             continue
         if not live:
-            will.append({"page": "index.html", "detail": "Tile opens the field notes until the country page is live", "value": country})
+            will.append({"page": "index.html", "ok": True, "detail": "The tile opens the field notes until the country page is live; the launch rewires it", "value": country})
             continue
         if m.group(1) != "index" or "Read Guide" not in m.group(0):
             items.append({"page": "index.html", "detail": "The home tile still opens the field notes / says Read Notes", "value": country})
@@ -811,8 +1116,32 @@ def c_home_tile(ctx):
         if me and me.group(1) != "index":
             items.append({"page": "destinations.html", "detail": "The map's entry still opens the field notes, so its hover box says Field Notes", "value": country})
     if items:
-        return result("warn", count_label(len(items), "card") + " not treating this as a guide country (the launch tool's steps 1 and 1b fix it: python tools/retire_field_notes.py <slug> --keep-field-notes).", items)
-    return result("pass", "The home tile and the destinations card open the country page and say Read Guide." if ctx["countries"] else "No country in this set.", will)
+        if untiled:
+            return result("warn", "%s no tile under Explore by Destination and the launch cannot add one by itself." % (
+                "%s has" % untiled[0].replace("-", " ").title() if len(untiled) == 1 else "%d countries have" % len(untiled)),
+                items + will + noted, fix={"kind": "no-tile", "label": "No tile on purpose", "pages": untiled},
+                note="Tell Claude which tile makes way (the launch then runs with --replace-tile=<slug>), or press the button "
+                     "if this country should have no home tile.")
+        return result("warn", count_label(len(items), "card") + " not treating this as a guide country (the launch tool's steps 1 and 1b fix it: python tools/retire_field_notes.py <slug> --keep-field-notes).", items + will + noted)
+    if not ctx["countries"]:
+        return result("pass", "No country in this set.")
+    if noted and not will:
+        return result("pass", "No home tile, as you chose; the destinations card is in order.", noted,
+                      fix={"kind": "want-tile", "label": "It should have a tile", "pages": marked})
+    if will or noted:
+        return result("pass", "The launch sets up the home tile: nothing to do before it.", will + noted)
+    if not any((ROOT / c / "index.html").is_file() for c in ctx["countries"]):
+        return result("pass", "Not a guide country yet: no home tile is expected.")
+    return result("pass", "The home tile and the destinations card open the country page and say Read Guide.")
+
+
+def rf_plain(line):
+    """the launch tool's ACTION NEEDED line in the tab's words"""
+    m = re.search(r"has no tile under Explore by Destination and the grid is full \((\d+) tiles, (\d+) a row\)\.[^;]*(?:; field-notes tiles: (.*))?$", line)
+    if not m:
+        return re.sub(r"^ACTION NEEDED\s*", "", line)
+    return "No home tile, and the grid is full (%s tiles): the launch adds none until you say which tile makes way%s" % (
+        m.group(1), (" (field-notes tiles: %s)" % m.group(3)) if m.group(3) else "")
 
 
 def c_guide_cards(ctx):
@@ -883,6 +1212,11 @@ def c_explore(ctx):
         for t in re.findall(r'class="xm-c" href="([^"]+)"', h):
             if not (ROOT / rel).parent.joinpath(t.split("#")[0]).resolve().is_file():
                 items.append({"page": rel, "detail": "An Explore More card points at a page that is not there", "value": t}); pages.append(rel)
+        if n == 1:                                       # three cards, not one or none (stress test 2026-11-15)
+            blk = XM_RE.search(h)
+            cards = len(re.findall(r'class="xm-c"', blk.group(0))) if blk else 0
+            if cards != 3:
+                items.append({"page": rel, "detail": "%s in the Explore More block, three expected" % count_label(cards, "card")}); pages.append(rel)
     if not items:
         return result("pass", "The launch adds the Explore More cards to %s; every live page has three that resolve." % count_label(len(will), "draft") if will
                       else "Every page ends with three Explore More cards that resolve.", will)
@@ -913,7 +1247,7 @@ def c_coverage(ctx):
 
 def c_render(ctx):
     """load each page at phone, tablet and desktop width: broken images, sideways scroll, script errors"""
-    args = [sys.executable, str(TOOLS / "prelaunch_render.py")] + list(ctx["set"])
+    args = [sys.executable, str(TOOLS / "prelaunch_render.py")] + (["--site", ctx["site"]] if ctx.get("site") else []) + list(ctx["set"])
     try:
         pr = subprocess.Popen(args, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                               encoding="utf-8", errors="replace", creationflags=_NOWIN)
@@ -968,8 +1302,11 @@ PASS_TEXT = {
     "alt": "Every photo here has real alt text.",
     "dup-photos": "No photo here is used in another guide.",
     "city-maps": "Its maps are embedded and every key row lands on its pin.",
-    "seo": "Title, description and share tags are in place and within length.",
+    "seo": "Title, description, share tags, canonical link and dates are in place and within length.",
     "cards": "It has its own card and share image, cut from the same photo.",
+    "search-index": "It is in the site search, with its photo.",
+    "draft-navs": "Its menu is the site's current one.",
+    "explore": "It ends with three Explore More cards that resolve.",
     "dates": "The date under the subtitle matches dateModified.",
     "render": "Loads clean and sharp at 393, 820 and 1440 px.",
 }
@@ -1021,13 +1358,15 @@ CLAUDE = [
     ("alt", "Photos", "Every photo has real alt text", "Not missing, not a file name.", c_alt),
     ("dup-photos", "Photos", "No photo used in two articles", "Across the pages launching together.", c_dup_photos),
     ("city-maps", "Maps", "City and route maps are embedded and point true", "Each key row's link lands on its pin; itineraries have a route map.", c_city_maps),
-    ("seo", "Search & sharing", "Search title, description and share tags", "CLAUDE.md: title 60 characters or fewer, description under 160, og tags, headline matches.", c_seo),
-    ("cards", "Search & sharing", "Each article has its own card and share image", "Not the country's placeholder, and the share image cut from the card's photo.", c_cards),
+    ("seo", "Search & sharing", "Search title, description and share tags", "The publish rules: title and og:title 60 characters or fewer and the same, description under 160, canonical link and og:url are the page's own address, JSON-LD dates, headline matches.", c_seo),
+    ("cards", "Search & sharing", "Each article has its own card and share image", "Not the country's placeholder, the share image cut from the card's photo, and the country page's and field notes' share image is a file that exists.", c_cards),
+    ("search-index", "Search & sharing", "In the site search, with a photo", "Every live page has its row in search-index.js and the row's thumbnail exists (tools/gen_search_index.py, then tools/build_search_thumbs.py).", c_search),
     ("dates", "Search & sharing", "One date per page", "The date under the subtitle and dateModified agree.", c_dates),
     ("country-page", "Country", "The country page has a card for every article", "An article with no card is only findable by search.", c_country_page),
     ("home-tile", "Country", "Home tile and destinations card treat it as a guide", "A guide country's home tile and destinations card open its country page and say Read Guide; the card wears the In-Depth badge.", c_home_tile),
     ("guide-cards", "Country", "Field notes point to the new guides", "A field-notes section whose city has its own guide gets the guide card under its heading (tools/guide_cards.py).", c_guide_cards),
     ("explore", "Links", "Explore More cards at the end of every page", "Three related articles by Kevin's rules (tools/explore_more.py); pinned slots kept.", c_explore),
+    ("draft-navs", "Country", "Drafts carry the site's current menu", "A launch changes the menu; a draft left with the old one shows it in previews and carries it live (tools/update_draft_nav.py).", c_draft_navs),
     ("folders", "Country", "The country folder holds live pages only", "A retired page's address is a 301 in _redirects and the page is in Drafts/.Archive; nothing else sits in the folder (tools/site_archive.py).", c_folders),
     ("coverage", "Country", "Everything in the field notes made it into an article", "coverage_check.py (Sevanavank, the Black Wall and the plane once fell through).", c_coverage),
     ("render", "Rendering", "Loads clean and sharp at phone, tablet and desktop width", "Broken images, photos softer than the screen, sideways scroll and script errors at 393, 820 and 1440 px, and 1440 on a 1x monitor.", c_render),
@@ -1063,11 +1402,10 @@ def kevin_hints(ctx, rel):
                            "ok": not (open_c or pend)}
     except Exception as e:
         out["k-review"] = {"text": "Could not read the review: %s" % e}
-    t = re.search(r"<title>(.*?)</title>", h, re.S)
-    title = H.unescape(t.group(1).strip()) if t else ""
-    desc = _meta(h, "description", "name") or ""
+    title = page_title(h)
+    desc = (_meta(h, "description", "name") or "").strip()
     out["k-search"] = {"text": "%s (%d/60) · %s (%d/160)" % (title or "no title", len(title), desc or "no description", len(desc)),
-                       "ok": bool(title) and len(title) <= 70 and bool(desc) and len(desc) < 160}
+                       "ok": bool(title) and len(title) <= 60 and bool(desc) and len(desc) < 160}
     if ctx["kind"].get(rel) not in ("country", "field-notes"):
         d = _thumbs(ctx, rel)
         sl = {s["key"]: s for s in d.get("slots", [])}
@@ -1107,6 +1445,7 @@ JOBS = {}
 def _ctx(rels, client):
     # a retired field-notes page is a redirect stub (tools/retire_field_notes.py), not a page to check
     rels = [r for r in rels if (ROOT / r).is_file() and 'http-equiv="refresh"' not in _read(ROOT / r)]
+    rels = fold_twins(rels)                          # a draft and its promoted copy are one article (2026-11-15)
     cs = sorted({r.split("/")[-2] for r in rels})
     all_country = []
     for c in cs:
@@ -1143,9 +1482,49 @@ def _last_file(rels):
     return old if same else f
 
 
-def _run(jid, rels, only, client):
+def _clean_results(results):
+    """stored results as the tab may show them today. The relink check was retired on 2026-11-10, but last-run files
+    written before that still held its offers, and the tab drew them with an Apply button (stress test 2026-11-15:
+    "103 links could link to your own article instead of Google Maps" on North Macedonia). Whatever a file holds for
+    it, the answer is the retired one; a check that no longer exists is dropped."""
+    known = {c[0] for c in CLAUDE}
+    out = {k: v for k, v in (results or {}).items() if k in known and isinstance(v, dict)}
+    if "relink" in out:
+        out["relink"] = dict(c_relink(None), pass_text=PASS_TEXT.get("relink", ""))
+    return out
+
+
+def prune_last(keep=2, days=45):
+    """the last-run files are one per page set, and a page set changes with every draft added or launched, so they
+    piled up for good. Keep the newest `keep` per country; older ones go once they are `days` old, as does a file
+    that cannot be read. Only last-*.json inside .tmp/prelaunch/ is ever touched."""
+    try:
+        files = sorted(STATE.glob("last-*.json"), key=lambda f: f.stat().st_mtime, reverse=True)
+    except OSError:
+        return 0
+    seen, gone, now = {}, 0, time.time()
+    for f in files:
+        try:
+            rels = json.loads(f.read_text(encoding="utf-8")).get("rels") or []
+            country = rels[0].split("/")[-2] if rels and isinstance(rels[0], str) and "/" in rels[0] else ""
+        except Exception:
+            country = None
+        seen[country] = seen.get(country, 0) + 1
+        old = now - f.stat().st_mtime > days * 86400
+        if (country is None and old) or (country is not None and seen[country] > keep and old):
+            try:
+                if f.parent.resolve() == STATE.resolve() and f.name.startswith("last-") and f.suffix == ".json":
+                    f.unlink()
+                    gone += 1
+            except OSError:
+                pass
+    return gone
+
+
+def _run(jid, rels, only, client, site=None):
     job = JOBS[jid]
     ctx = _ctx(rels, client)
+    ctx["site"] = site
     ctx["progress"] = lambda text: job.__setitem__("detail", text)
     per_page = links_per_page(ctx)
     for cid, group, title, why, fn in CLAUDE:
@@ -1171,20 +1550,34 @@ def _run(jid, rels, only, client):
     src = _last_file(rels)
     last = STATE / ("last-" + _key(rels) + ".json")
     prev = json.loads(src.read_text(encoding="utf-8")) if src.is_file() and only else {"results": {}}
+    prev["results"] = _clean_results(prev.get("results"))
     prev["results"].update(job["results"])
     prev["rels"] = rels
     if not only or not prev.get("finished"):          # a partial re-run is not a new "Last run"
         prev["finished"] = job["finished"]
     job["last_finished"] = prev["finished"]
     last.write_text(json.dumps(prev, indent=1, ensure_ascii=False), encoding="utf-8")
+    try:
+        prune_last()
+    except Exception:
+        pass
 
 
-PLAN = STATE / "plan.json"
+PLAN = None
+
+
+def _plan_path():
+    return Path(PLAN) if PLAN is not None else _state.launch_file("plan.json", default=STATE / "plan.json")
+
+
+def _ticks_path():
+    return Path(TICKS) if TICKS is not None else _state.launch_file("ticks.json", default=STATE / "ticks.json")
 
 
 def load_plan():
     try:
-        return json.loads(PLAN.read_text(encoding="utf-8")) if PLAN.is_file() else {}
+        p = _plan_path()
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
     except Exception:
         return {}
 
@@ -1197,7 +1590,8 @@ def field_notes_plan(country):
 
 def _ticks():
     try:
-        return json.loads(TICKS.read_text(encoding="utf-8")) if TICKS.is_file() else {}
+        t = _ticks_path()
+        return json.loads(t.read_text(encoding="utf-8")) if t.is_file() else {}
     except Exception:
         return {}
 
@@ -1222,15 +1616,43 @@ def api_checks():
                     "pass_text": PASS_TEXT})
 
 
+def _rels(x):
+    """the page list of a request: real pages only, one spelling each, a draft and its live copy folded into one"""
+    if not isinstance(x, list):
+        return []
+    return fold_twins(list(dict.fromkeys(r for r in (safe_rel(v) for v in x) if r)))
+
+
+COUNTRY_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
+
+
+def known_country(c):
+    """a country slug the tab may store something under: a folder of the site or of the drafts"""
+    return isinstance(c, str) and bool(COUNTRY_RE.match(c)) and ((ROOT / c).is_dir() or bool(dp.draft_pages(c)))
+
+
 @bp.route("/api/launch/run", methods=["POST", "OPTIONS"])
 def api_run():
     if request.method == "OPTIONS":
         return "", 204
     d = request.get_json(force=True) or {}
-    rels = [r for r in (safe_rel(x) for x in d.get("rels") or []) if r]
+    if not isinstance(d, dict):
+        return jsonify({"ok": False, "error": "Bad request."}), 400
+    rels = _rels(d.get("rels"))
     if not rels:
         return jsonify({"ok": False, "error": "This country has no pages to check yet."}), 400
-    only = sorted(set(d.get("only") or []))
+    # `only` is a list of check ids. A bare string ("seo") used to be read letter by letter, so the job ran no check at
+    # all and still wrote a "run" (stress test 2026-11-15); an unknown id is refused rather than silently skipped
+    only = d.get("only") or []
+    if isinstance(only, str):
+        only = [only]
+    known = {c[0] for c in CLAUDE}
+    if not isinstance(only, list) or any(not isinstance(x, str) or x not in known for x in only):
+        return jsonify({"ok": False, "error": "No such check."}), 400
+    only = sorted(set(only))
+    # the render check loads the pages from THIS server, whatever its port (it was hard-coded to :5003, so a second
+    # server rendered the first one's tree; stress test 2026-11-15). 127.0.0.1, not localhost: IPv6 costs ~2 s a request
+    site = request.host_url.rstrip("/").replace("//localhost", "//127.0.0.1") + "/site/"
     jid = uuid.uuid4().hex[:10]
     with _lock:
         for k, j in JOBS.items():                    # a double click, or Run pressed again mid-run
@@ -1242,7 +1664,7 @@ def api_run():
         JOBS[jid] = {"state": "running", "results": {}, "current": None, "rels": rels, "only": only,
                      "started": datetime.now().isoformat(timespec="seconds")}
     client = bp_app["app"].test_client()
-    threading.Thread(target=_run, args=(jid, rels, set(d.get("only") or []), client), daemon=True).start()
+    threading.Thread(target=_run, args=(jid, rels, set(only), client, site), daemon=True).start()
     return jsonify({"ok": True, "job": jid})
 
 
@@ -1251,7 +1673,8 @@ def api_active():
     """a run still going on these pages (a country re-opened mid-run follows it instead of saying "Not run yet")"""
     if request.method == "OPTIONS":
         return "", 204
-    rels = sorted(r for r in (safe_rel(x) for x in (request.get_json(force=True) or {}).get("rels") or []) if r)
+    d = request.get_json(force=True) or {}
+    rels = sorted(_rels(d.get("rels") if isinstance(d, dict) else None))
     for k, j in list(JOBS.items()):
         if j["state"] == "running" and sorted(j["rels"]) == rels:
             return jsonify({"ok": True, "job": k, "only": j.get("only") or [], "started": j.get("started")})
@@ -1270,16 +1693,25 @@ def api_job(jid):
 def api_last():
     if request.method == "OPTIONS":
         return "", 204
-    rels = (request.get_json(force=True) or {}).get("rels") or []
-    f = _last_file(rels)
-    return jsonify(dict(json.loads(f.read_text(encoding="utf-8")), ok=True) if f.is_file() else {"ok": True, "results": {}})
+    d = request.get_json(force=True) or {}
+    rels = _rels(d.get("rels") if isinstance(d, dict) else None)
+    f = _last_file(rels) if rels else None
+    if not f or not f.is_file():
+        return jsonify({"ok": True, "results": {}})
+    try:
+        out = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        return jsonify({"ok": True, "results": {}})
+    out["results"] = _clean_results(out.get("results"))     # never a retired check's old offers
+    return jsonify(dict(out, ok=True))
 
 
 @bp.route("/api/launch/kevin", methods=["POST", "OPTIONS"])
 def api_kevin():
     if request.method == "OPTIONS":
         return "", 204
-    rels = [r for r in (safe_rel(x) for x in (request.get_json(force=True) or {}).get("rels") or []) if r]
+    d = request.get_json(force=True) or {}
+    rels = _rels(d.get("rels") if isinstance(d, dict) else None)
     ctx = _ctx(rels, bp_app["app"].test_client())
     ticks = _ticks()
     for r in rels:                                    # launched: the draft's ticks carry over to the live page
@@ -1309,16 +1741,22 @@ def api_plan():
         return "", 204
     if request.method == "POST":
         d = request.get_json(force=True) or {}
-        c, v = d.get("country") or "", d.get("field_notes")
-        if not c or v not in ("keep", "retire"):
+        if not isinstance(d, dict):
             return jsonify({"ok": False}), 400
+        c, v = d.get("country") or "", d.get("field_notes")
+        # a real country only: "../../etc" was stored as a key (stress test 2026-11-15)
+        if not known_country(c) or v not in ("keep", "retire"):
+            return jsonify({"ok": False, "error": "No such country."}), 400
         with _lock:
             p = load_plan()
             p.setdefault(c, {})["field_notes"] = v
             p[c]["at"] = datetime.now().isoformat(timespec="seconds")
-            STATE.mkdir(parents=True, exist_ok=True)
-            PLAN.write_text(json.dumps(p, indent=1, ensure_ascii=False), encoding="utf-8")
-    c = request.args.get("country") or (request.get_json(silent=True) or {}).get("country") or ""
+            _plan_path().parent.mkdir(parents=True, exist_ok=True)
+            _plan_path().write_text(json.dumps(p, indent=1, ensure_ascii=False), encoding="utf-8")
+    body = request.get_json(silent=True)
+    c = request.args.get("country") or (body.get("country") if isinstance(body, dict) else "") or ""
+    if not isinstance(c, str) or not COUNTRY_RE.match(c):
+        return jsonify({"ok": False, "error": "No such country."}), 400
     out = {"ok": True, "country": c, "field_notes": field_notes_plan(c)}
     if request.args.get("preview") != "1":            # the preview reads every page (~3 s): only when asked
         return jsonify(out)
@@ -1335,9 +1773,17 @@ def api_tick():
     if request.method == "OPTIONS":
         return "", 204
     d = request.get_json(force=True) or {}
-    key, cid = d.get("key") or "", d.get("id") or ""
-    if not key or not cid:
+    if not isinstance(d, dict):
         return jsonify({"ok": False}), 400
+    key, cid = d.get("key") or "", d.get("id") or ""
+    # a tick belongs to a page that exists (or to "country:<slug>") and to one of the listed checks: any string used
+    # to be stored, "../../x" and markup included (stress test 2026-11-15)
+    if isinstance(key, str) and key.startswith("country:"):
+        key = key if known_country(key.split(":", 1)[1]) else ""
+    else:
+        key = safe_rel(key) or ""
+    if not key or not isinstance(cid, str) or not re.match(r"^k-[a-z0-9-]{1,30}$", cid):
+        return jsonify({"ok": False, "error": "No such page or check."}), 400
     with _lock:
         t = _ticks()
         row = t.setdefault(key, {})
@@ -1347,8 +1793,8 @@ def api_tick():
             row.pop(cid, None)
             if not row:
                 t.pop(key, None)                      # an emptied row does not stay behind as {} (QA 2026-10-08)
-        STATE.mkdir(parents=True, exist_ok=True)
-        TICKS.write_text(json.dumps(t, indent=1, ensure_ascii=False), encoding="utf-8")
+        _ticks_path().parent.mkdir(parents=True, exist_ok=True)
+        _ticks_path().write_text(json.dumps(t, indent=1, ensure_ascii=False), encoding="utf-8")
     return jsonify({"ok": True, "tick": t.get(key, {}).get(cid)})
 
 
@@ -1358,7 +1804,11 @@ def api_fix():
     if request.method == "OPTIONS":
         return "", 204
     d = request.get_json(force=True) or {}
+    if not isinstance(d, dict):
+        return jsonify({"ok": False, "error": "no such fix"}), 400
     kind = d.get("kind")
+    if not isinstance(d.get("pages") or [], list) or not isinstance(d.get("items") or [], list):
+        return jsonify({"ok": False, "error": "pages and items are lists"}), 400
     if kind == "relink":
         # retired 2026-11-10: Maps pins and booking links are never rewritten (Kevin: "map links should be linked to
         # map pins like google maps or booking links")
@@ -1366,7 +1816,7 @@ def api_fix():
     if kind == "mentions":
         items = [i for i in d.get("items") or [] if isinstance(i, dict) and safe_rel(i.get("page"))]
         done, missed = mentions_apply(items)
-        return jsonify({"ok": True, "log": "%s linked%s." % (count_label(len(done), "mention"), ", %d skipped (the text moved; run again)" % len(missed) if missed else ""),
+        return jsonify({"ok": True, "log": "%s linked%s." % (count_label(len(done), "mention"), ", %d skipped (the text moved, or it is not a link this page may carry; run again)" % len(missed) if missed else ""),
                         "pages": sorted({i["page"] for i in done})})
     if kind == "photos":
         pages = [p for p in (safe_rel(x) for x in d.get("pages") or []) if p and p.startswith(dp.PREFIXES[:2])]
@@ -1393,11 +1843,18 @@ def api_fix():
     if kind == "archive":                            # tools/site_archive.py over the countries those files are in
         pages = [p for p in (safe_rel(x) for x in d.get("pages") or []) if p and not p.startswith(("Drafts/", "archive/"))]
         countries = sorted({p.split("/")[0] for p in pages if "/" in p})
+        if not countries:
+            # site_archive.py with no country sweeps EVERY country folder: an empty or all-invalid page list (a page
+            # deleted since the run) must do nothing (stress test 2026-11-15)
+            return jsonify({"ok": False, "log": "Nothing to archive: none of those pages exist any more. Run the checks again.", "pages": []}), 400
         r = subprocess.run([sys.executable, str(TOOLS / "site_archive.py")] + countries, cwd=str(ROOT), capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=300, creationflags=_NOWIN)
         return jsonify({"ok": r.returncode == 0, "log": (r.stdout or r.stderr).strip()[-800:], "pages": pages})
     if kind == "explore":
         pages = [p for p in (safe_rel(x) for x in d.get("pages") or []) if p]
+        if not pages:
+            # explore_more.py with no page rewrites the block on EVERY live page (stress test 2026-11-15)
+            return jsonify({"ok": False, "log": "Nothing to pick: none of those pages exist any more. Run the checks again.", "pages": []}), 400
         r = subprocess.run([sys.executable, str(TOOLS / "explore_more.py")] + pages, cwd=str(ROOT), capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=600, creationflags=_NOWIN)
         return jsonify({"ok": True, "log": (r.stdout or r.stderr).strip()[-800:], "pages": pages})
@@ -1426,6 +1883,43 @@ def api_fix():
             r = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300, creationflags=_NOWIN)
             logs.append((r.stdout or r.stderr).strip()[-300:])
         return jsonify({"ok": True, "log": "\n".join(logs), "pages": pages})
+    if kind in ("no-tile", "want-tile"):             # a country with no home tile on purpose (Serbia): plan.json
+        cs = [c for c in d.get("pages") or [] if known_country(c)]
+        if not cs:
+            return jsonify({"ok": False, "log": "No such country.", "pages": []}), 400
+        with _lock:
+            p = load_plan()
+            for c in cs:
+                row = p.setdefault(c, {})
+                if kind == "no-tile":
+                    row["home_tile"] = "none"
+                else:
+                    row.pop("home_tile", None)
+                row["at"] = datetime.now().isoformat(timespec="seconds")
+            _plan_path().parent.mkdir(parents=True, exist_ok=True)
+            _plan_path().write_text(json.dumps(p, indent=1, ensure_ascii=False), encoding="utf-8")
+        return jsonify({"ok": True, "pages": [], "log": ("Noted: %s has no home tile on purpose." if kind == "no-tile" else
+                                                         "Noted: %s should have a home tile.") % ", ".join(cs)})
+    if kind == "search":                             # the two steps the launch runs: the index, then its photos
+        pages = [p for p in (safe_rel(x) for x in d.get("pages") or []) if p]
+        if not pages:
+            return jsonify({"ok": False, "log": "Nothing to rebuild for: none of those pages exist any more.", "pages": []}), 400
+        logs, ok = [], True
+        for tool in ("gen_search_index.py", "build_search_thumbs.py"):
+            r = subprocess.run([sys.executable, str(TOOLS / tool)], cwd=str(ROOT), capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=900, creationflags=_NOWIN)
+            ok = ok and r.returncode == 0
+            tail = ((r.stdout or "").strip().splitlines() or [""])[-1]
+            logs.append("%s: %s" % (tool, tail if r.returncode == 0 else "failed: " + (r.stderr or r.stdout).strip()[-300:]))
+        return jsonify({"ok": ok, "log": "\n".join(logs), "pages": []})
+    if kind == "draft-navs":                         # tools/update_draft_nav.py over the countries those drafts are in
+        pages = [p for p in (safe_rel(x) for x in d.get("pages") or []) if p and p.startswith("Drafts/")]
+        slugs = sorted({p.split("/")[-2] for p in pages})
+        if not slugs:
+            return jsonify({"ok": False, "log": "No draft to refresh.", "pages": []}), 400
+        r = subprocess.run([sys.executable, str(TOOLS / "update_draft_nav.py")] + slugs, cwd=str(ROOT), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=600, creationflags=_NOWIN)
+        return jsonify({"ok": r.returncode == 0, "log": ((r.stdout or r.stderr).strip().splitlines() or [""])[-1], "pages": pages})
     return jsonify({"ok": False, "error": "no such fix"}), 400
 
 

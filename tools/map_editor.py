@@ -104,6 +104,14 @@ def _ensure_osm_now(cfg_path):
     except Exception as e:
         return f"could not compute the fetch box: {e}"
     osm.parent.mkdir(parents=True, exist_ok=True)
+    if sys.platform != "win32":
+        # macOS/Linux: the same query, UA and retries in Python (tools/overpass_fetch.py); the XPS keeps PowerShell
+        import overpass_fetch
+        try:
+            overpass_fetch.fetch(bbox, osm, log=lambda *_: None)
+        except Exception as e:
+            return "Overpass fetch failed for " + cfg["slug"] + ": " + str(e)[-400:]
+        return None
     ps = (ROOT / ".tmp" / f"_fetch_osm_{cfg['slug']}.ps1")
     ps.write_text(OVERPASS_PS.replace("__BBOX__", bbox).replace("__OUT__", str(osm).replace("'", "''")), encoding="utf-8")
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps)],
@@ -203,7 +211,10 @@ def _city_render(cfg_path, embed=False, article=None):
                 if r.is_file():
                     try:
                         PREV_PNG.mkdir(parents=True, exist_ok=True)
-                        os.replace(r, PREV_PNG / r.name)
+                        # shutil.move, not os.replace: in the cloud editor's box Images/ is its own mount, and a
+                        # rename across mounts fails (EXDEV), which left the preview raster published (2026-12-04)
+                        import shutil
+                        shutil.move(str(r), str(PREV_PNG / r.name))
                     except OSError:
                         pass
                 continue
@@ -359,7 +370,7 @@ ISO2 = {"albania": "al", "argentina": "ar", "armenia": "am", "australia": "au", 
         "japan": "jp", "kosovo": "xk", "latvia": "lv", "mexico": "mx", "montenegro": "me", "morocco": "ma",
         "netherlands": "nl", "new-zealand": "nz", "nicaragua": "ni", "north-macedonia": "mk", "peru": "pe",
         "philippines": "ph", "portugal": "pt", "serbia": "rs", "slovenia": "si", "spain": "es", "sweden": "se",
-        "switzerland": "ch", "tanzania": "tz", "thailand": "th", "turkiye": "tr", "vietnam": "vn", "uk": "gb"}   # the same table the article editor uses for its flags
+        "switzerland": "ch", "tanzania": "tz", "thailand": "th", "tunisia": "tn", "turkiye": "tr", "vietnam": "vn", "uk": "gb"}   # the same table the article editor uses for its flags
 
 
 def _country_name(slug):
@@ -432,7 +443,7 @@ def api_map(slug):
     view = request.args.get("view")
     try:
         svg, afs, vw, vh = edit_svg(cfg, view)
-    except (ValueError, KeyError, ZeroDivisionError) as e:
+    except (ValueError, KeyError, ZeroDivisionError, OSError) as e:      # OSError: a file the config names is missing
         return jsonify(error="could not build %s: %s" % (slug, e)), 400
     return jsonify(config=cfg, svg=svg, afs=afs, page=page_for(slug), embed_w=figure_width(cfg, view, vw, vh),
                    phone={"w": PHONE_W, "col": PHONE_COL})

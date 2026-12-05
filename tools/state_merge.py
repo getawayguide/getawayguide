@@ -9,6 +9,9 @@ paragraphs on neighboring lines changed. This driver reuses the code the editor 
                                              goes back to "sent", deletions kept (the editor's POST /comments rule)
     _state/redline/<slug>/decisions.json     key by key from the common copy (blog_cloud_sync.merge_decisions' rule)
     _state/picks/picks.json, ratings.json    key by key
+    _state/covers/*.json, photos/*.json,     key by key, and a key both sides changed merged inside it: objects field by
+      launch/*.json  (2026-12-04)            field, a list of names (hero_stars' shortlist) as a set, the timestamps
+                                             (MAX_KEYS) the later one; the same field set differently is a clash
     any other .json (to-do list, push         field by field: objects key by key, lists of {id: ...} records id by id,
       answers, push package, social docs,     the timestamps (updated, at, built, rev, seen_at) take the later one
       round files)
@@ -27,7 +30,7 @@ Installed per clone (git does not version a driver's command), by `python tools/
 and in _state/.gitattributes:  *.json merge=blogstate  *.md merge=blogstate  *.txt merge=blogstate
 
     python tools/state_merge.py BASE OURS THEIRS PATH      (git's call; the result is written over OURS)
-    python tools/state_merge.py --kind comments|keys|json|text|html BASE OURS THEIRS [PATH]
+    python tools/state_merge.py --kind comments|keys|json|text|html|store BASE OURS THEIRS [PATH]
 """
 import ast
 import datetime
@@ -58,6 +61,8 @@ def kind_for(path):
         return "comments"
     if re.search(r"(?:^|/)redline/[^/_][^/]*/decisions\.json$", p) or re.search(r"(?:^|/)picks/(?:picks|ratings)\.json$", p):
         return "keys"
+    if re.search(r"(?:^|/)(?:covers|photos|launch)/[^/]+\.json$", p):
+        return "store"
     if name.endswith(".json"):
         return "json"
     if name.endswith((".md", ".txt")):
@@ -156,7 +161,11 @@ def _ids(lst):
     return ids if len(set(ids)) == len(ids) else None
 
 
-def _merge_value(b, o, t, path):
+def _names(x):
+    return isinstance(x, list) and all(isinstance(e, (str, int, float)) and not isinstance(e, bool) for e in x)
+
+
+def _merge_value(b, o, t, path, sets=False):
     if o == t:
         return o
     if o == b:
@@ -167,10 +176,16 @@ def _merge_value(b, o, t, path):
         bb = b if isinstance(b, dict) else {}
         out = {}
         for k in list(o) + [k for k in t if k not in o] + [k for k in bb if k not in o and k not in t]:
-            v = _merge_value(bb.get(k, _MISSING), o.get(k, _MISSING), t.get(k, _MISSING), path + [k])
+            v = _merge_value(bb.get(k, _MISSING), o.get(k, _MISSING), t.get(k, _MISSING), path + [k], sets)
             if v is not _MISSING:
                 out[k] = v
         return out
+    if sets and _names(o) and _names(t) and (b is _MISSING or _names(b)):
+        # a list of names (Covers' shortlist per country): what either side added stays, what either side removed goes
+        bl = b if isinstance(b, list) else []
+        gone = (set(bl) - set(o)) | (set(bl) - set(t))
+        out = [e for e in o if e not in gone]
+        return out + [e for e in t if e not in gone and e not in out]
     if isinstance(o, list) and isinstance(t, list):
         bl = b if isinstance(b, list) else []
         oi, ti, bi = _ids(o), _ids(t), (_ids(bl) if bl else [])
@@ -178,7 +193,7 @@ def _merge_value(b, o, t, path):
             om, tm, bm = ({x["id"]: x for x in L} for L in (o, t, bl))
             out = []
             for i in oi + [i for i in ti if i not in om] + [i for i in bi if i not in om and i not in tm]:
-                v = _merge_value(bm.get(i, _MISSING), om.get(i, _MISSING), tm.get(i, _MISSING), path + [i])
+                v = _merge_value(bm.get(i, _MISSING), om.get(i, _MISSING), tm.get(i, _MISSING), path + [i], sets)
                 if v is not _MISSING:
                     out.append(v)
             return out
@@ -193,6 +208,27 @@ def merge_json(base, ours, theirs):
     b = _load(base, _MISSING) if (base or "").strip() else _MISSING
     o, t = _load(ours, None), _load(theirs, None)
     return dump_like(_merge_value(b, o, t, []), ours)
+
+
+def merge_store(base, ours, theirs):
+    """Covers' records, the straighten records, the Launch tab's plan and ticks (2026-12-04): objects key by key and field
+    by field from the common copy, lists of names as sets; a field both sides set differently is a clash. A side that is
+    missing or empty (a store the other computer never had) is the empty object, so two first copies merge key by key."""
+    b = _load(base, {}) if (base or "").strip() else {}
+    o, t = _load(ours, {}), _load(theirs, {})
+    if not all(isinstance(x, dict) for x in (b, o, t)):
+        raise Clash("not a JSON object on both sides")
+    return dump_like(_merge_value(b, o, t, [], sets=True), ours if (ours or "").strip() else theirs)
+
+
+def kind_for_logical(rel):
+    """the merge for a file the cloud names by its old place (state_paths.CARRIED: ".tmp/hero_picks.json" ...)"""
+    sys.path.insert(0, str(HERE))
+    try:
+        import state_paths as sp
+    finally:
+        sys.path.pop(0)
+    return kind_for(sp.carried_layout(rel)) if sp.carried(rel) else kind_for(rel)
 
 
 _MERGE_NS = {}
@@ -277,7 +313,8 @@ def merge_html(base, ours, theirs):
     return merged.replace("\n", eol) if eol != "\n" else merged
 
 
-MERGES = {"comments": merge_comments, "keys": merge_keys, "json": merge_json, "text": merge_text, "html": merge_html}
+MERGES = {"comments": merge_comments, "keys": merge_keys, "json": merge_json, "text": merge_text, "html": merge_html,
+          "store": merge_store}
 
 
 def merge(kind, base, ours, theirs):

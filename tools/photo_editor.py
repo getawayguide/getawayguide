@@ -99,6 +99,9 @@ PIPELINE = ["recompress_desktop.py", "add_picture_mobile.py", "gen_mobile_jpg.py
             "gen_mobile_webp.py", "fix_img_perf.py", "fix_case.py"]
 
 app = Flask(__name__)
+# remote access (tools/editor_remote.py, 2026-11-30): /editor/ over http, the server-side article folder, and the
+# opt-in sign-in for other devices. Off by default: then only this machine is answered, as before.
+import editor_remote as _remote
 
 
 def _origin_ok(o):
@@ -116,10 +119,112 @@ def _origin_ok(o):
     return u.scheme == "http" and u.hostname in ("127.0.0.1", "localhost")
 
 
+def _host_ok(h):
+    """The Host header names this machine: 127.0.0.1, localhost or [::1], any port (a test server is reached through
+    a page that still names :5003). A web page can point its own domain at 127.0.0.1 (DNS rebinding) and then talk to
+    this server as if it were the same origin, but its requests carry ITS name in Host (Fable's stress test 2026-11-23,
+    O7: a foreign Host was served). No Host at all is an HTTP/1.0 script, never a browser."""
+    if h is None:
+        return True
+    h = h.strip().lower()
+    if h.startswith("["):
+        host, _, rest = h[1:].partition("]")
+        port = rest[1:] if rest.startswith(":") else rest
+    else:
+        host, _, port = h.partition(":")
+    return host in ("127.0.0.1", "localhost", "::1") and (port == "" or port.isdigit())
+
+
+# The editor runs from file://, and a page from file:// sends Origin "null". So does a sandboxed frame on any web site,
+# so "null" alone can't tell the editor from a stranger (O7). A write from Origin "null" carries the key this server
+# keeps in .tmp/photo_editor/editor_key.js (an X-Editor-Key header, or ?ek= on a beacon): editor.html loads that file
+# with a <script> from the same folder, which a web page cannot read, and /site/ never serves it. Reads stay open.
+# The key is made once and kept, so every server (the live one, a restart, a test copy) and every open page agree.
+_EDITOR_KEY_FILE = ROOT / ".tmp" / "photo_editor" / "editor_key.js"
+_EDITOR_KEY = [None]
+
+
+def _editor_key_read():
+    try:
+        m = re.search(r'"([0-9a-f]{32,})"', _EDITOR_KEY_FILE.read_text(encoding="utf-8"))
+        return m.group(1) if m else None
+    except OSError:
+        return None
+
+
+def _editor_key():
+    """the key, made and written once if the file is missing (O_EXCL: two servers starting together agree)"""
+    import secrets
+    for _ in range(10):
+        k = _editor_key_read()
+        if k:
+            return k
+        try:
+            _EDITOR_KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
+            fd = os.open(str(_EDITOR_KEY_FILE), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            time.sleep(0.1)                       # another server is writing it this moment
+            continue
+        except OSError:
+            break
+        k = secrets.token_hex(24)
+        try:
+            os.write(fd, ('// the photo server\'s key for editor.html opened from file:// (tools/photo_editor.py, O7)\n'
+                          'window.__EDITOR_KEY = "%s";\n' % k).encode("utf-8"))
+        finally:
+            os.close(fd)
+        return k
+    return _EDITOR_KEY[0] or __import__("secrets").token_hex(24)
+
+
+def _editor_key_ok(given):
+    import hmac
+    if not given:
+        return False
+    if _EDITOR_KEY[0] is None:
+        _EDITOR_KEY[0] = _editor_key()
+    if hmac.compare_digest(str(given), _EDITOR_KEY[0]):
+        return True
+    k = _editor_key_read()                        # the file was made again (a .tmp clean-up, another server): it rules
+    if k and k != _EDITOR_KEY[0] and hmac.compare_digest(str(given), k):
+        _EDITOR_KEY[0] = k
+        return True
+    if not k:                                     # gone: written again, so the next page load has the key this server knows
+        try:
+            _EDITOR_KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
+            _EDITOR_KEY_FILE.write_text('window.__EDITOR_KEY = "%s";\n' % _EDITOR_KEY[0], encoding="utf-8")
+        except OSError:
+            pass
+    return False
+
+
+try:
+    _EDITOR_KEY[0] = _editor_key()
+except Exception:
+    pass
+
+
 @app.before_request
 def same_machine_only():
-    if not _origin_ok(request.headers.get("Origin")):
+    # a request from another device, or through a proxy (a Cloudflare tunnel, tailscale serve), is refused while remote
+    # mode is off (the default); on, it must be signed in (Cloudflare Access or the login cookie) and may only write from
+    # its own page. "null" and the 127.0.0.1 origins mean nothing there.
+    if _remote.is_remote(request.environ):
+        refused = _remote.gate(request)
+        if refused is not None:
+            return refused
+        if not _remote.origin_ok(request.headers.get("Origin"), request.environ.get("HTTP_HOST")):
+            return jsonify({"ok": False, "error": "origin not allowed"}), 403
+        return None
+    if not _host_ok(request.environ.get("HTTP_HOST")):
+        return jsonify({"ok": False, "error": "host not allowed"}), 403
+    o = request.headers.get("Origin")
+    if not _origin_ok(o):
         return jsonify({"ok": False, "error": "origin not allowed"}), 403
+    if o == "null" and request.method not in ("GET", "HEAD", "OPTIONS") and \
+            not _editor_key_ok(request.headers.get("X-Editor-Key") or request.args.get("ek")):
+        return jsonify({"ok": False, "error": "editor key required",
+                        "detail": "a write from a page with no origin needs the editor's key; reload the editor"}), 403
 
 
 @app.errorhandler(TypeError)
@@ -175,6 +280,7 @@ def _send_in_pieces(resp):
     Written in pieces, 0 in 20 were lost. Files from send_file already go out in pieces."""
     try:
         if resp.direct_passthrough or resp.is_streamed:
+            _file_in_64k(resp)
             return resp
         data = resp.get_data()
         if len(data) > 65536:
@@ -183,6 +289,18 @@ def _send_in_pieces(resp):
     except Exception:
         pass
     return resp
+
+
+def _file_in_64k(resp):
+    """A file (send_file: /site/, thumbnails, previews) leaves in 64 KB pieces too, not werkzeug's 8 KB. With the
+    2-minute idle timeout below, the socket is in timeout mode and every piece costs a wait on this machine: the
+    editor's 1 MB page took 1.6-2.3 s from /site/ and 0.33 s in 64 KB pieces (editor-perf, 2026-11-21). The same
+    bytes, headers, ranges and 304s; only the size of each write changes."""
+    from werkzeug.wsgi import FileWrapper
+    it = resp.response
+    it = getattr(it, "iterable", it)              # a Range request wraps the file in a _RangeWrapper
+    if isinstance(it, FileWrapper) and it.buffer_size < 65536:
+        it.buffer_size = 65536
 
 
 def _rel_clean(rel):
@@ -196,7 +314,7 @@ def cors(resp):
     """editor.html runs on a different origin (file:// or another local port)
     and its photo sidebar calls this API directly."""
     resp.headers["Access-Control-Allow-Origin"] = "*"
-    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Content-Encoding"   # the merge is sent gzipped
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Content-Encoding, X-Editor-Key"   # the merge is sent gzipped; the key (O7)
     resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     return resp
 
@@ -368,7 +486,7 @@ def hydrate_if_cloud(p, timeout_s=180):
         st = os.stat(p)
     except OSError:
         return
-    if not (st.st_file_attributes & (0x400000 | 0x1000)):    # RECALL | OFFLINE
+    if not (getattr(st, "st_file_attributes", 0) & (0x400000 | 0x1000)):    # RECALL | OFFLINE (Windows only; 0 on Linux/macOS)
         return
     try:
         import backup_lib
@@ -1067,11 +1185,85 @@ def ui():
     # the standalone photo tool that lived here was retired 2026-09-27; the article editor
     # (with the photo library inside it) is the one place to work now
     from flask import redirect
-    return redirect("/browser")
+    return redirect("/editor/" if _remote.is_remote(request.environ) else "/browser")
+
+
+# What /site/ never hands out (O7, Fable's stress test 2026-11-23: .env, .git/config and .tmp/kevin_todo.json were
+# served). Secrets and tool folders (.env*, .git*, .claude, .vscode, ...) anywhere, files named like credentials, and
+# the stores and the key under .tmp/. What the editor and the tabs fetch stays: articles and drafts (Drafts/.Archive
+# too), the site's CSS and photos, .tmp/folder-check.txt, the Queue's .tmp previews, shots and notes.
+_SITE_DENY_SEG = re.compile(r"^(?:\.env.*|\.git.*|\.claude|\.vscode|\.idea|\.ssh|\.aws|\.azure|\.config|\.cache|\.npmrc|"
+                            r"\.pypirc|\.netrc|\.wrangler|\.dev\.vars|\.venv|venv|__pycache__)$")
+_SITE_DENY_NAME = re.compile(r"^(?:credentials?|token|client_secrets?|service[-_]account)[^/]*\.json$|\.(?:pem|key|p12|pfx)$")
+_SITE_DENY_PREFIX = (".tmp/kevin_todo", ".tmp/ig/", ".tmp/away/", ".tmp/photo_editor/editor_key")
+# the same stores in the drafts repo (cloud editor v2 phase 2, BLOG_STATE=drafts): nothing under Drafts/_state/ is served
+# but a review round's own files, as under .tmp/redline/ (never its comments)
+_SITE_STATE_ALLOW = re.compile(r"^drafts/_state/redline/(?!_)[^/]+/.+$")
+# .tmp/ holds every tool's and agent's stores, notes, keys and logs, so nothing there is served unless it is on this list
+# (remote access, 2026-11-30). The list comes from every /site/ fetch in editor.html, review.js, queue.js, social.js and
+# launch.js, and two weeks of the live server's request log (~/Backup/_meta/editor.err*):
+#   folder-check.txt        the "is the connected folder this repo" check (editor.html folderIsThisRepo)
+#   previews/, screenshots/ the mockups and screenshots Kevin is handed as http://127.0.0.1:5003/site/.tmp/... links
+#   review_hub/shots/       the Queue tab's desktop and phone screenshots (queue_tab.SHOTS_DIR)
+#   redline/<round>/        a review round's own files, e.g. its baseline page (never redline/_comments, the comments)
+#   qa/                     the test suites' scratch pages, opened through /site/
+# and any .tmp file a Queue item links to (its links and shots in kevin_todo.json: a report such as live_link_report.md)
+_SITE_TMP_ALLOW = re.compile(r"^\.tmp/(?:folder-check\.txt|previews/.+|screenshots/.+|review_hub/shots/.+|qa/.+|"
+                             r"redline/(?!_)[^/]+/.+)$")
+_QUEUE_LINKED = {"mtime": None, "set": frozenset()}
+
+
+def _queue_linked(joined):
+    """is this .tmp path one a Queue item links to? (lower-case repo path; the store is read again when it changes)"""
+    try:
+        p = _queue_tab.todo_path()
+        mt = p.stat().st_mtime_ns
+    except Exception:
+        return False
+    if _QUEUE_LINKED["mtime"] != mt:
+        found = set()
+        try:
+            for it in json.loads(p.read_text(encoding="utf-8-sig")).get("items", []):
+                for d in (it.get("links"), it.get("shots")):
+                    for v in (d.values() if isinstance(d, dict) else ()):
+                        if isinstance(v, str) and not re.match(r"^[a-z][a-z0-9+.-]*:", v, re.I):
+                            found.add(unquote(_rel_clean(v)).split("#")[0].split("?")[0].lower())
+        except Exception:
+            pass
+        _QUEUE_LINKED.update(mtime=mt, set=frozenset(found))
+    return joined in _QUEUE_LINKED["set"]
+
+
+def _site_denied_path(rel):
+    segs = [s.rstrip(" .").lower() for s in rel.replace("\\", "/").split("/") if s not in ("", ".")]
+    if any(":" in s for s in segs):                   # an alternate data stream (.env::$DATA) or a drive
+        return True
+    if any(_SITE_DENY_SEG.match(s) for s in segs) or (segs and _SITE_DENY_NAME.search(segs[-1])):
+        return True
+    joined = "/".join(segs)
+    if any(joined.startswith(p) or joined + "/" == p for p in _SITE_DENY_PREFIX):
+        return True
+    if len(segs) > 1 and segs[0] == "drafts" and segs[1] == "_state":
+        return not _SITE_STATE_ALLOW.match(joined)
+    return bool(segs) and segs[0] == ".tmp" and not (_SITE_TMP_ALLOW.match(joined) or _queue_linked(joined))
+
+
+def _site_denied(rel):
+    """the path as asked AND as Windows resolves it (an 8.3 short name, a different case, a trailing dot all open the
+    same file)"""
+    if _site_denied_path(rel):
+        return True
+    try:
+        real = (ROOT / rel).resolve()
+        return _site_denied_path(real.relative_to(ROOT.resolve()).as_posix())
+    except (ValueError, OSError):
+        return False
 
 
 @app.route("/site/<path:rel>")
 def site(rel):
+    if _site_denied(rel):
+        abort(404)
     resp = send_from_directory(ROOT, rel)
     if rel.replace("\\", "/").startswith("Images/web/flags/"):
         # the Library redraws its album cards every 6 s and asked for every flag again each time: 480
@@ -1080,12 +1272,17 @@ def site(rel):
     return resp
 
 
+_remote.register(app, _site_denied)
+
+
 @app.route("/api/proof_rules")
 def api_proof_rules():
     """The editor's live proofing reads the same British -> American table and protected names as
     tools/americanize.py, so the underline and the batch sweep never disagree."""
     import americanize
-    return jsonify({"amer": dict(americanize.AMER), "keep": list(americanize.KEEP)})
+    # "our": the -our family with any suffix (neighbourhood, colourful), americanize.OUR_RX (2026-11-23); the editor has
+    # a copy for a server started before this, and tools/test_editor_marks.py checks the two agree
+    return jsonify({"amer": dict(americanize.AMER), "keep": list(americanize.KEEP), "our": americanize.OUR_RX.pattern})
 
 
 @app.route("/api/state")
@@ -1559,6 +1756,9 @@ def _serialized(fn):
 @app.route("/browser")
 def browser_page():
     # the library merged into the editor; #library selects the view client-side
+    if _remote.is_remote(request.environ):        # from another device only /editor/ works (it calls its own origin)
+        from flask import redirect
+        return redirect("/editor/" + ("?" + request.query_string.decode("latin-1") if request.query_string else ""))
     return send_file(ROOT / "editor.html")
 
 
@@ -1576,6 +1776,8 @@ def font_file(name):
 
 @app.route("/Images/<path:rel>")
 def image_file(rel):
+    if _site_denied("Images/" + rel.replace("\\", "/")):
+        abort(404)
     return send_from_directory(ROOT / "Images", rel)
 
 
@@ -1594,6 +1796,20 @@ _queue_tab.register(app)
 # the editor's Social tab: the IG post maker per country + its renders (tools/social_tab.py, 2026-11-08)
 import social_tab as _social_tab
 _social_tab.register(app)
+
+
+# editor.html (served at /browser) asks for queue.js and social.js at the server root, like review.js and
+# launch.js; both were 404 there, so the Queue and Social tabs had no script (stress test 2026-11-15)
+def _root_script(name):
+    def view():
+        return send_file(ROOT / name, mimetype="application/javascript")
+    view.__name__ = "root_" + name.replace(".", "_")
+    return view
+
+
+for _n in ("queue.js", "social.js"):
+    if not any(r.rule == "/" + _n for r in app.url_map.iter_rules()):
+        app.add_url_rule("/" + _n, view_func=_root_script(_n))
 
 
 # ---- the review inside the editor (review.js) -----------------------------------
@@ -1985,20 +2201,56 @@ def _task_watch():
     2 s, any task sent from the margin that nobody has answered is handed to _answer_tasks.
     Test stores (test__*) are left alone."""
     while True:
-        try:
-            for f in (_redline.COMMENTS.glob("*.json") if _redline.COMMENTS.exists() else []):
-                if f.stem.startswith("test__") or f.stem == "x" or ".before-" in f.name or ".corrupt-" in f.name:
-                    continue                      # backups are not live stores (a task was answered into one, 2026-10-16)
-                try:
-                    data = json.loads(f.read_text(encoding="utf-8"))
-                    if not isinstance(data, dict) or not isinstance(data.get("threads"), list):
-                        continue
-                    _answer_tasks(f.stem, data)
-                except Exception:
-                    continue                      # one bad store must not stop the stores after it
-        except Exception:
-            pass
+        _task_watch_pass()
         time.sleep(2)
+
+
+# Each tick used to read and parse all ~200 comment stores (2.7 MB) again: 60+ ms of CPU every 2 s, holding the
+# GIL from every request, and 14 hours of CPU in the live server's first 9 days (editor-perf, 2026-11-21). A store
+# is parsed again only when its size or mtime moves; between changes the tick reuses the threads that could need
+# an answer, cut where the old loop would have stopped (a thread that is not a dict, an id missing or unhashable),
+# and _answer_tasks still checks each against _answering on every tick, so what is sent and when is unchanged.
+_tw_cache = {}          # store path -> ((mtime_ns, size), the threads _answer_tasks could act on, or None: not a store)
+
+
+def _tw_candidates(threads):
+    out = []
+    for t in threads:
+        try:
+            if t.get("kind") in ("task", "rewrite") and t.get("status") == "sent" and not t.get("edit"):
+                hash(t["id"])
+                out.append(t)
+        except Exception:
+            break                                 # the old loop raised here and left the store
+    return out
+
+
+def _task_watch_pass():
+    try:
+        seen = set()
+        for f in (_redline.COMMENTS.glob("*.json") if _redline.COMMENTS.exists() else []):
+            if f.stem.startswith("test__") or f.stem == "x" or ".before-" in f.name or ".corrupt-" in f.name:
+                continue                          # backups are not live stores (a task was answered into one, 2026-10-16)
+            try:
+                st = f.stat()
+                sig = (st.st_mtime_ns, st.st_size)
+                seen.add(f)
+                hit = _tw_cache.get(f)
+                if hit and hit[0] == sig:
+                    cands = hit[1]
+                else:
+                    data = json.loads(f.read_text(encoding="utf-8"))
+                    cands = _tw_candidates(data["threads"]) if isinstance(data, dict) and isinstance(data.get("threads"), list) else None
+                    _tw_cache[f] = (sig, cands)
+                if cands is None:
+                    continue
+                _answer_tasks(f.stem, {"threads": cands})
+            except Exception:
+                continue                          # one bad store must not stop the stores after it
+        for f in [k for k in _tw_cache if k not in seen]:
+            _tw_cache.pop(f, None)
+    except Exception:
+        pass
 
 
 # only as the server: a tool that imports this module for its helpers (the ingest, the backup) must
@@ -2009,6 +2261,21 @@ if __name__ == "__main__" and os.environ.get("PHOTO_EDITOR_NO_WORKER") != "1":
         threading.Thread(target=_worker.warm, daemon=True, name="claude-warm").start()   # boot the worker with the editor
         # and the alt-text writer, so the first photo is quick (after a pause: _alt is defined further down this file)
         threading.Thread(target=lambda: (time.sleep(8), _alt().warm()), daemon=True, name="alt-warm").start()
+
+    def _video_backlog():
+        """Albums imported while the backup drive was out wait in .tmp/video_move/pending.json (tools/move_videos.py).
+        Two minutes after start, then hourly: drive back + backlog -> spawn `move_videos.py move --pending --apply`
+        (detached, below normal, one at a time by its own lock). The move itself verifies every file before a delete."""
+        time.sleep(120)
+        while True:
+            try:
+                import move_videos as _mv
+                if _mv.pending_due():
+                    _mv.spawn_pending()
+            except Exception as e:
+                print("video backlog check failed:", e)
+            time.sleep(3600)
+    threading.Thread(target=_video_backlog, daemon=True, name="video-backlog").start()
 
 
 def _compute_albums():
@@ -2028,15 +2295,19 @@ def _compute_albums():
                  if p.is_file() and not p.name.startswith("_manifest")
                  and p.suffix.lower() in IMG_EXTS
                  and not is_stray_thumb(p.name)]
-        vdir = d / "videos"
-        vids = [p for p in vdir.iterdir()
-                if p.is_file() and p.suffix.lower() in {".mp4", ".mov", ".m4v"}] if vdir.is_dir() else []
+        # videos may live on the external drive (tools/move_videos.py, 2026-11-30): counted from the album's
+        # _videos_moved.json record whether the drive is plugged in or not
+        import video_store as _vs
+        vids = _vs.album_videos(d, "videos")
         if not files and not vids:
             continue
+        on_drive = sum(1 for v in vids if v["where"] != "pc")
         out.append({"name": d.name, "onDisk": len(files),
                     "mb": round(sum(p.stat().st_size for p in files) / 1e6, 1),
                     "videos": len(vids),
-                    "videosMb": round(sum(p.stat().st_size for p in vids) / 1e6, 1)})
+                    "videosMb": round(sum(v["size"] for v in vids) / 1e6, 1),
+                    "videosOnDrive": on_drive,
+                    "driveOnline": _vs.drive_online() if on_drive else None})
     return {"albums": out}
 
 
@@ -2223,6 +2494,138 @@ def _merge_lines(mine, base, theirs):
     return "\n".join(out)
 
 
+# ---- the merge of last resort: block by block, whatever the formatting (2026-11-15) -------------------
+# The first save of an article the editor has never saved reformats it (indent, wrapped lines), so against
+# the raw file on disk every LINE differs and one outside edit anywhere read as a clash (Fable stress test
+# 2026-11-15: a never-saved draft + one edit to a far-away paragraph). The three copies are cut into blocks
+# (a paragraph, a bullet, a tag line) and compared with the white space taken out, so like is compared with
+# like. The editor's formatting is kept; a block only the outside change touched is taken from the disk.
+_MB_INLINE = ("a|b|i|em|strong|span|br|sup|sub|u|s|code|small|mark|del|ins|abbr|cite|q|kbd|var|time|wbr|"
+              "font|label|button|input|select|option|textarea")
+_MB_TAG = re.compile(r"<!--.*?-->|<(/?)([a-zA-Z][a-zA-Z0-9:-]*)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>", re.S)
+_MB_INLINE_RE = re.compile(r"^(?:%s)$" % _MB_INLINE, re.I)
+_MB_EDGE = re.compile(r"\s*(<!--.*?-->|</?(?!(?:%s)\b)[a-zA-Z][^>]*>|<br\b[^>]*>)\s*" % _MB_INLINE, re.S | re.I)
+
+
+class _MBUnit:
+    """one block of a file: its text, the white space around it, and the key it is compared by"""
+    __slots__ = ("lead", "core", "trail", "key", "_h")
+
+    def __init__(self, text):
+        core = text.strip()
+        i = text.find(core) if core else len(text)
+        self.lead, self.core, self.trail = text[:i], core, text[i + len(core):]
+        self.key = _MB_EDGE.sub(r"\1", re.sub(r"\s+", " ", core))
+        self._h = hash(self.key)
+
+    def __eq__(self, o):
+        return self.key == o.key
+
+    def __hash__(self):
+        return self._h
+
+    @property
+    def text(self):
+        return self.lead + self.core + self.trail
+
+
+def _merge_units(text):
+    """cut a file into blocks: a cut before every block-level opening tag and comment, after every block-level
+    closing tag, and at every line end inside <script>/<style>/<pre>. Joined, the blocks are the file again."""
+    cuts, pos, n = set(), 0, len(text)
+    while True:
+        m = _MB_TAG.search(text, pos)
+        if not m:
+            break
+        pos = m.end()
+        name = (m.group(2) or "").lower()
+        if not name:                                   # a comment
+            cuts.add(m.start()); cuts.add(m.end()); continue
+        if _MB_INLINE_RE.match(name):
+            continue
+        if m.group(1):
+            cuts.add(m.end())
+        else:
+            cuts.add(m.start())
+            if name in ("script", "style", "pre"):     # raw text: line by line, to its closing tag
+                e = re.compile(r"</%s\s*>" % name, re.I).search(text, m.end())
+                stop = e.start() if e else n
+                cuts.add(m.end())
+                for k in re.finditer(r"\n", text[m.end():stop]):
+                    cuts.add(m.end() + k.end())
+                cuts.add(stop)
+                pos = stop
+            elif m.group(0).endswith("/>") or name in ("meta", "link", "source", "img", "hr", "input", "col", "base"):
+                cuts.add(m.end())
+    cuts.discard(0); cuts.discard(n)
+    out, a = [], 0
+    for c in sorted(cuts) + [n]:
+        piece = text[a:c]; a = c
+        if not piece:
+            continue
+        if not piece.strip() and out:
+            out[-1].trail += piece                      # white space between blocks rides with the block before
+        else:
+            out.append(_MBUnit(piece))
+    return out
+
+
+def _merge_blocks(mine, base, theirs):
+    """Three-way merge on blocks compared without their white space. Returns the merged text in the EDITOR's
+    formatting (mine), or None when one block was changed differently by both sides."""
+    import difflib
+    M, B, T = _merge_units(mine), _merge_units(base), _merge_units(theirs)
+    if "".join(u.text for u in M) != mine:              # the cut must be lossless, or nothing is merged with it
+        return None
+
+    def ops(x):
+        return difflib.SequenceMatcher(None, B, x, autojunk=False).get_opcodes()
+    om, ot = ops(M), ops(T)
+    tch = [o for o in ot if o[0] != "equal"]
+    if not tch:
+        return mine
+    span = lambda o: set(range(o[1], o[2])) | {o[1]}
+    mch = [o for o in om if o[0] != "equal"]
+    same = set()                                         # the same change made by both: the editor's copy stands
+    for x in tch:
+        for y in mch:
+            if span(x) & span(y):
+                if (x[1], x[2]) == (y[1], y[2]) and T[x[3]:x[4]] == M[y[3]:y[4]]:
+                    same.add(x)
+                else:
+                    return None
+    tch = [o for o in tch if o not in same]
+    out, ti = [], 0
+    for tag, i1, i2, j1, j2 in om:
+        if tag != "equal":
+            out.extend(u.text for u in M[j1:j2]); continue
+        b = i1
+        while ti < len(tch) and tch[ti][1] < i2:
+            _, a1, a2, c1, c2 = tch[ti]
+            if a1 < i1 or a2 > i2:
+                return None                              # straddles one of the editor's changes
+            out.extend(u.text for u in M[j1 + (b - i1):j1 + (a1 - i1)])
+            new, old = T[c1:c2], M[j1 + (a1 - i1):j1 + (a2 - i1)]
+            if len(new) == len(old):                     # block for block: the editor's white space around the new text
+                out.extend(o.lead + t.core + o.trail for o, t in zip(old, new))
+            elif old and new:
+                if len(new) == 1:
+                    out.append(old[0].lead + new[0].core + old[-1].trail)
+                else:
+                    out.append(old[0].lead + new[0].core + new[0].trail)
+                    out.extend(t.text for t in new[1:-1])
+                    out.append(new[-1].lead + new[-1].core + old[-1].trail)
+            else:
+                out.extend(t.text for t in new)
+            b = a2; ti += 1
+        out.extend(u.text for u in M[j1 + (b - i1):j2])
+    for _, a1, a2, c1, c2 in tch[ti:]:                   # an addition after the last block
+        if a1 != len(B):
+            return None
+        out.extend(t.text for t in T[c1:c2])
+    return "".join(out)
+
+
 @app.route("/api/merge3", methods=["POST", "OPTIONS"])
 def api_merge3():
     """Three-way merge for the editor's save (saveFile in editor.html).
@@ -2254,6 +2657,15 @@ def api_merge3():
     d = json.loads(raw.decode("utf-8") or "{}")
     if not isinstance(d, dict) or not all(isinstance(d.get(k), str) for k in ("mine", "base", "theirs")):
         abort(400)                                      # all three sides, as text: an empty request merged to ""
+    # the line ends of the FILE (theirs, else the editor's copy): CRLF stays CRLF through a merge; a mixed file
+    # gets the one it has more of (a merged save wrote LF into Windows files; stress test 2026-11-15)
+    eol = "\n"
+    for k in ("theirs", "mine"):
+        crlf = d[k].count("\r\n")
+        lf = d[k].count("\n") - crlf
+        if crlf or lf:
+            eol = "\r\n" if crlf > lf else "\n"
+            break
     texts = [d[k].replace("\r\n", "\n") for k in ("mine", "base", "theirs")]
     import tempfile
     with tempfile.TemporaryDirectory(prefix="merge3-") as td:
@@ -2276,6 +2688,17 @@ def api_merge3():
         # change next to another changed paragraph raised the dialog over two edits that never touch
         # (QA 2026-10-08). A line-by-line pass settles those; anything truly overlapping stays a conflict.
         merged = _merge_lines(*texts)
+    how = "lines"
+    if merged is None:
+        # still a clash line by line: an article the editor has not saved yet is reformatted by its first
+        # save, so no line matches. Block by block, formatting aside (2026-11-15).
+        try:
+            merged = _merge_blocks(*texts)
+            how = "blocks"
+        except Exception:
+            merged = None
+    if merged is not None and eol != "\n":
+        merged = merged.replace("\n", eol)              # the merge runs on LF; the file's own line ends go back
     mine, base, theirs = texts
     # the file on disk itself is cut short (empty, or missing its end): say so, whatever git made of the merge; a
     # clash dialog over an empty file sent Kevin to compare two versions when one was no version at all (2026-11-06)
@@ -2292,7 +2715,8 @@ def api_merge3():
     if merged is not None and ((whole(base) or whole(mine)) and not whole(merged)
                                or len(merged) < 0.6 * min(len(base), len(mine))):
         return jsonify({"ok": True, "conflicts": 1, "merged": None, "why": "truncated"})
-    return jsonify({"ok": True, "conflicts": 0 if merged is not None else max(r.returncode, 1), "merged": merged})
+    return jsonify({"ok": True, "conflicts": 0 if merged is not None else max(r.returncode, 1), "merged": merged,
+                    "how": how if merged is not None else None})
 
 
 def _tidy_preview():
@@ -2489,21 +2913,45 @@ def api_resolve_original():
     # crop window can show the tilt instead of 0 and a new tilt replaces rather than stacks
     rec = straighten_records().get(hit.relative_to(ROOT).as_posix())
     if rec:
-        out["straighten"] = rec
+        out["straighten"] = _straighten_here(rec)
     return jsonify(out)
 
 
-STRAIGHTEN_FILE = ROOT / ".tmp" / "straighten.json"
+# where tools/state_paths.py keeps it (.tmp/, or Drafts/_state/photos once `state_migrate.py --add` moved it; 2026-12-04:
+# the cloud editor's box lost it when it slept), asked at each use; a test may set STRAIGHTEN_FILE to a path of its own
+STRAIGHTEN_FILE = None
+
+
+def _straighten_path():
+    return Path(STRAIGHTEN_FILE) if STRAIGHTEN_FILE is not None else _state.straighten_file(default=ROOT / ".tmp" / "straighten.json")
 
 
 def straighten_records():
     try:
-        return json.loads(STRAIGHTEN_FILE.read_text(encoding="utf-8"))
+        return json.loads(_straighten_path().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
 
 _STRAIGHTEN_LOCK = threading.Lock()
+
+
+def _straighten_here(rec):
+    """a record with its source index for THIS computer's source list: found by the label it carries (a record written
+    on another computer, or before the source list changed), else as it was"""
+    src = rec.get("src") if isinstance(rec, dict) else None
+    label = src.get("label") if isinstance(src, dict) else None
+    if not label:
+        return rec
+    try:
+        if SOURCES[int(src["root"])]["label"] == label:
+            return rec
+    except (IndexError, KeyError, TypeError, ValueError):
+        pass
+    for i, s in enumerate(SOURCES):
+        if s.get("label") == label:
+            return dict(rec, src=dict(src, root=i))
+    return rec
 
 
 def straighten_record(dest, src_root, src_path, angle):
@@ -2525,9 +2973,16 @@ def _straighten_record(dest, src_root, src_path, angle):
             base = prior["src"]
     except Exception:
         pass
+    if "label" not in base:
+        # the source's label too (2026-12-04): the records travel between the laptop and the cloud editor's box, whose
+        # source lists differ, so an index alone pointed at another folder there
+        try:
+            base = dict(base, label=SOURCES[int(base["root"])]["label"])
+        except (IndexError, KeyError, TypeError, ValueError):
+            pass
     recs[key] = {"angle": float(angle), "src": base}
     try:
-        _atomic_write(STRAIGHTEN_FILE, json.dumps(recs, indent=1))
+        _atomic_write(_straighten_path(), json.dumps(recs, indent=1))
     except OSError:
         pass
 
@@ -2538,6 +2993,14 @@ def _straighten_record(dest, src_root, src_path, angle):
 # transcribes it on this machine (int8 on the CPU: about 3.5x faster than real time; nothing leaves the laptop).
 # Whisper gets the open article's own names as its vocabulary (map links and headings), which turned "Khrushchevoe"
 # and "Vytola" into Krushevo and Bitola in the test, and the text then goes through americanize (Kevin's rule).
+# 2026-11-21 ("look into ways to improve the voice dictation too"): the vocabulary is cleaned and fitted to Whisper's
+# 224-token prompt (the old one ran past it, so Whisper kept only its END and lost the country and the first names;
+# numbered map pins, "Google Maps" and cut-off headings went in too), and the country's other pages and drafts fill the
+# rest, so a page with few names of its own still knows Kairouan and Tataouine (benchmark 2026-11-21, 12 spoken clips:
+# on country index pages 10/30 place names right became 23/30; .tmp/dictation_bench). Also: ?prev= (the text of the
+# pieces before, when the editor sends
+# a long dictation in pieces), ?warm=1 (load the model while he is still talking), and any audio file the WAV reader
+# cannot read (an iPhone memo in Apple Lossless) is decoded with PyAV, which faster-whisper already brings.
 WHISPER_DIR = Path(ROOT) / ".tmp" / "photo_editor" / "models" / "faster-whisper-small.en"
 _WHISPER = {"model": None}
 _WHISPER_LOCK = threading.Lock()
@@ -2551,33 +3014,257 @@ def _whisper():
     return _WHISPER["model"]
 
 
-def _dictation_prompt(rel):
-    """the article's own place names and headings, so Whisper spells them the way the page does"""
+def _decode_any(data):
+    """any audio file PyAV opens -> float32 mono at 16 kHz"""
+    import io as _io
+    import av
+    import numpy as np
+    rs = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=16000)
+    out = []
+    with av.open(_io.BytesIO(data), mode="r") as c:
+        for fr in c.decode(audio=0):
+            out += [f.to_ndarray().reshape(-1) for f in rs.resample(fr)]
+        out += [f.to_ndarray().reshape(-1) for f in rs.resample(None)]
+    if not out:
+        raise ValueError("no audio")
+    return np.concatenate(out).astype("float32") / 32768.0
+
+
+def _whisper_warm():
+    try:
+        with _WHISPER_LOCK:
+            _whisper()
+    except Exception:
+        pass
+
+
+_DICT_JUNK = {"google maps", "explore more", "general", "contents", "table of contents", "getting there", "getting around",
+              "where to stay", "where to eat", "what to do", "things to do", "practical notes", "overview", "introduction",
+              "map", "maps", "itinerary", "day trips", "food", "nightlife", "accommodation", "transport", "transportation",
+              "faq", "tips", "summary", "conclusion", "budget", "costs", "when to go", "best time to visit", "related", "more"}
+_DICT_SKIP = re.compile(r"(?i)^(day|step|stop|part)\s*\d|^(getting|day trips?|my|best|how|where|what|why|when|things|top|ultimate)\b")
+_DICT_TAIL = re.compile(r"(?i)\b(guide|itinerary|travel)$")
+_DICT_LOWER = re.compile(r"(?<![\w'’])[a-zà-ɏ][\wà-ɏ]+")
+_DICT_WORD = re.compile(r"[A-Za-zÀ-ɏ0-9][\wÀ-ɏ'’+-]*")
+_DICT_FILES = {}     # path -> ((mtime_ns, size), facts): each page is read and counted once while it is unchanged
+_DICT_RANKS = {}     # (the page, every file's signature) -> its ranked names
+
+
+def _dictation_names(h):
+    """the place names a page writes: its Google Maps link texts and its headings, split at dashes and colons; numbered
+    map pins, phrases that start lower case, long headings and the page furniture ("Google Maps") left out"""
     import html as _html
-    import draft_paths as _dp
-    page = (Path(ROOT) / rel).resolve()
-    if Path(ROOT).resolve() not in page.parents or page.suffix != ".html" or not page.is_file():
-        return ""
-    h = page.read_text(encoding="utf-8", errors="replace")
-    names = []
-    for t in (re.findall(r'<a href="https://www\.google\.com/maps/[^"]*"[^>]*>(.*?)</a>', h)
+    out = []
+    for t in (re.findall(r'<a href="https://www\.google\.com/maps/[^"]*"[^>]*>(.*?)</a>', h, re.S)
               + re.findall(r"<h[1-3]\b[^>]*>(.*?)</h[1-3]>", h, re.S)):
-        t = _html.unescape(re.sub(r"<[^>]+>", "", t)).strip()
-        if t and len(t) < 40 and t not in names:
-            names.append(t)
-    country = _dp.country_of(rel).replace("-", " ").title()
-    return ((country + ". ") if country else "") + ", ".join(names)[:800]
+        t = _html.unescape(re.sub(r"<[^>]+>", "", t))
+        for piece in re.split(r"\s+[—–-]\s+|[:(),/|]|\s+&\s+", t):
+            piece = re.sub(r"^The\s+", "", re.sub(r"\s+", " ", piece).strip(" .;'\"’“”"))
+            if (not piece or len(piece) < 3 or len(piece) > 32 or not piece[0].isupper() or len(piece.split()) > 4
+                    or not re.search(r"[A-Za-zÀ-ɏ]{3}", piece) or piece.lower() in _DICT_JUNK
+                    or _DICT_SKIP.match(piece) or _DICT_TAIL.search(piece)):
+                continue
+            out.append(piece)
+    return out
+
+
+def _dictation_file(p):
+    """what one page gives the vocabulary, cached while the file is unchanged (2026-11-30: the prompt used to read and
+    parse every page of the country on every piece, 150-290 ms with the Tunisia drafts grown; now 10-30 ms): its names
+    (map links and headings), the words it writes lower case, and how often each capitalized run of 1-4 words appears in
+    its text (nav, header and footer left out)"""
+    from collections import Counter
+    import html as _html
+    st = p.stat()
+    sig = (st.st_mtime_ns, st.st_size)
+    hit = _DICT_FILES.get(str(p))
+    if hit and hit[0] == sig:
+        return hit[1]
+    t = p.read_text(encoding="utf-8", errors="replace")
+    prose = _html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style|svg|nav|header|footer)\b.*?</\1>", " ", t)))
+    grams = Counter()
+    for sent in re.split(r"[.!?;:\n\"“”()\[\]|]+", prose):
+        w = _DICT_WORD.findall(sent)
+        for i, x in enumerate(w):
+            if x[0].isupper():
+                for k in range(1, min(4, len(w) - i) + 1):
+                    grams[tuple(w[i:i + k])] += 1
+    facts = (_dictation_names(t), frozenset(_DICT_LOWER.findall(prose)), grams)
+    if len(_DICT_FILES) > 600:
+        _DICT_FILES.clear()
+    _DICT_FILES[str(p)] = (sig, facts)
+    return facts
+
+
+def _dictation_ranked(rel, count_tokens):
+    """the vocabulary's candidates for THIS page, best first -> (names, country) or (None, None). The names come from
+    the page's own map links and headings and its country's other pages and drafts (as before); they are ranked by how
+    often this page writes them (its own links/headings count extra), then by how many of the country's other pages do:
+      1. the page's own subject: its own names it writes 3+ times (Houmt Souk on Djerba, Chott el Djerid on the Sahara
+         tour, Sidi Bou Said on Tunis), whatever their length;
+      2. then one-word names (the towns), then two-word, then longer ones, as on 2026-11-21 (one-word towns first was
+         that day's win);
+    and left out: words the pages also write lower case, names Whisper spells on its own (one token: Tunis, Spa, Lake;
+    or all common words: Great Mosque), and another page's one café (named by a single other page, never by this one).
+    Benchmark 2026-11-30 (.tmp/voice_vocab, 24 SAPI clips on 9 Tunisia drafts, alone and as a later piece): place
+    names 54/66 -> 53-54/66, WER 5.6-6.0% -> 4.3%, built in ~27 ms instead of ~220 ms."""
+    import draft_paths as _dp
+    root = Path(ROOT).resolve()
+    page = (Path(ROOT) / rel).resolve()
+    if root not in page.parents or page.suffix != ".html" or not page.is_file():
+        return None, None
+    country = _dp.country_of(rel)
+    files = []
+    if country:
+        if (Path(ROOT) / country).is_dir():
+            files += sorted((Path(ROOT) / country).glob("*.html"))
+        try:
+            files += [Path(ROOT) / r for r in _dp.draft_rels(country)]
+        except Exception:
+            pass
+    own = _dictation_file(page)
+    others, seen = [], {page}
+    for p in files[:80]:
+        try:
+            r = p.resolve()
+            if r in seen or not r.is_file():
+                continue
+            seen.add(r)
+            others.append((r, _dictation_file(r)))
+        except OSError:
+            continue
+    key = (str(page), _DICT_FILES[str(page)][0]) + tuple((str(p), _DICT_FILES[str(p)][0]) for p, _ in others)
+    if key in _DICT_RANKS:
+        return _DICT_RANKS[key], country
+    lower = set(own[1])
+    for _, f in others:
+        lower |= f[1]
+    base = count_tokens("")
+    tok = lambda s: count_tokens(s) - base
+    struct = {}
+    for n in own[0]:
+        struct[n] = struct.get(n, 0) + 1
+    cands = set(struct)
+    for _, f in others:
+        cands.update(f[0])
+    cl = country.replace("-", " ").lower() if country else ""
+    scored = []
+    for n in cands:
+        g = tuple(_DICT_WORD.findall(n))
+        if not g or n.lower() == cl:
+            continue
+        if len(g) == 1 and n.lower() in lower:                     # "Hike", "South": the pages also write it lower case
+            continue
+        if all(tok(" " + x) == 1 and (len(g) == 1 or x.lower() in lower) for x in g):
+            continue                                               # Tunis, Spa, Great Mosque: Whisper knows them
+        mine = own[2].get(g, 0)
+        pages = sum(1 for _, f in others if f[2].get(g))
+        if n not in struct and pages < 2:
+            continue                                               # another page's one café (Hsouna+, LEDIVIN)
+        score = min(mine, 12) + 3 * min(struct.get(n, 0), 2) + 1.5 * pages
+        scored.append((0 if (n in struct and mine >= 3) else 1, min(len(re.split(r"[\s-]+", n)), 3),
+                       0 if n in struct else 1, -score, -mine, n))
+    ranked = [x[-1] for x in sorted(scored)]
+    if len(_DICT_RANKS) > 50:
+        _DICT_RANKS.clear()
+    _DICT_RANKS[key] = ranked
+    return ranked, country
+
+
+def _dictation_prompt(rel, budget=200, count_tokens=None):
+    """the names that matter for this page as one line for Whisper's prompt: the country, then _dictation_ranked's
+    names, best first, fitted to `budget` tokens (Whisper reads 224 and drops the START of a longer one, which is where
+    the country and the page's first names were). A name adds nothing when its parts are already in (Enfidha-Hammamet
+    after Enfidha and Hammamet; Tunisian after Tunisia)."""
+    if count_tokens is None:
+        try:
+            tk = _whisper().hf_tokenizer
+            count_tokens = lambda s: len(tk.encode(s).ids)
+        except Exception:
+            count_tokens = lambda s: len(s) // 3
+    ranked, country = _dictation_ranked(rel, count_tokens)
+    if ranked is None:
+        return ""
+    head = (country.replace("-", " ").title() + ".") if country else ""
+    base = count_tokens("")
+    tok = lambda s: count_tokens(s) - base
+    used = count_tokens(head) + 1                                  # with the closing period
+    out, parts = [], ({country.replace("-", " ").lower()} if country else set())
+    for n in ranked:
+        bits = [b.lower() for b in re.split(r"[\s-]+", n) if b]
+        if len(bits) > 1 and all(b in parts or tok(" " + b) == 1 for b in bits):
+            continue                                               # Enfidha-Hammamet, Monastir station: nothing new
+        if len(bits) == 1 and any(bits[0].startswith(q) and len(bits[0]) - len(q) <= 3 for q in parts if len(q) > 4):
+            continue                                               # the same name again, or Tunisian(s) after Tunisia
+        cost = tok((", " if out else " ") + n)
+        if used + cost > budget:
+            if budget - used < 3:
+                break
+            continue
+        out.append(n)
+        used += cost
+        parts.update(bits)
+    line = (head + " " + ", ".join(out) + ".").strip() if out else head
+    while out and count_tokens(line) > budget:                     # BPE at the joins: never over
+        out.pop()
+        line = (head + " " + ", ".join(out) + ".").strip() if out else head
+    return line
+
+
+def _dictation_tail(prev, count_tokens, most=40):
+    """the end of the text before a piece, as Whisper's context: its last sentence or two, at most `most` tokens (a long
+    sentence alone: its last words). Whisper only needs the run-up; the rest of the 224 tokens are the names'."""
+    base = count_tokens("")
+    tok = lambda s: count_tokens(s) - base
+    keep = ""
+    for s in reversed(re.findall(r"[^.!?]+(?:[.!?]+|$)", re.sub(r"\s+", " ", prev or "").strip())):
+        s = s.strip()
+        if not s:
+            continue
+        if tok(" " + (s + " " + keep).strip()) > most:
+            if not keep:
+                words = s.split()
+                while words and tok(" " + " ".join(words)) > most:
+                    words.pop(0)
+                keep = " ".join(words)
+            break
+        keep = (s + " " + keep).strip()
+    return keep
+
+
+def _dictation_full_prompt(rel, prev="", count_tokens=None, limit=223):
+    """the prompt of one piece: the vocabulary, then the end of the text before it (`prev`, a long dictation's earlier
+    pieces: _dictation_tail, its last sentence or two), all inside the `limit` tokens Whisper reads (faster-whisper keeps
+    the last 223 tokens of a longer prompt). The vocabulary used to be cut to 150 tokens for every piece that carried
+    text before, and with the Tunisia drafts grown the towns at the end of the list fell off: "Tataouine" came back
+    "Tataouan" (test_dictation D6; Fable's stress test 2026-11-23, O6). Benchmark 2026-11-30 on later pieces: 45/66
+    place names right (150 + the whole 200 characters) -> 54/66 (200 + the tail), WER 7.6% -> 4.3%."""
+    if count_tokens is None:
+        try:
+            tk = _whisper().hf_tokenizer
+            count_tokens = lambda s: len(tk.encode(s).ids)
+        except Exception:
+            count_tokens = lambda s: len(s) // 3
+    keep = _dictation_tail(prev, count_tokens) if prev else ""
+    room = limit - (count_tokens(" " + keep) - count_tokens("") + 1 if keep else 0)
+    names = _dictation_prompt(rel, budget=min(200, room), count_tokens=count_tokens) if rel else ""
+    return (names + " " + keep).strip()
 
 
 @app.route("/api/transcribe", methods=["POST", "OPTIONS"])
 def api_transcribe():
-    """body: a WAV (16 kHz mono from the editor; any WAV soundfile reads); ?rel=<article> for the vocabulary.
+    """body: a WAV (16 kHz mono from the editor; any WAV soundfile reads, or any audio file PyAV reads); ?rel=<article>
+    for the vocabulary; ?prev=<the text just before> when a long dictation comes in pieces; ?warm=1 only loads the model.
     -> {ok, text, seconds, audio_seconds}"""
     if request.method == "OPTIONS":
         return "", 204
     if not (WHISPER_DIR / "model.bin").is_file():
         return jsonify({"ok": False, "error": "the dictation model is not on this computer (.tmp/photo_editor/models/"
                                               "faster-whisper-small.en): Claude can download it again"}), 503
+    if request.args.get("warm"):
+        if _WHISPER["model"] is None:
+            threading.Thread(target=_whisper_warm, daemon=True).start()
+        return jsonify({"ok": True, "warm": True})
     data = request.get_data(cache=False)
     if not data or len(data) > 200 * 1024 * 1024:
         return jsonify({"ok": False, "error": "no audio arrived"}), 400
@@ -2587,7 +3274,10 @@ def api_transcribe():
     try:
         a, sr = sf.read(_io.BytesIO(data), dtype="float32")
     except Exception:
-        return jsonify({"ok": False, "error": "the recording could not be read"}), 400
+        try:                                       # m4a / Apple Lossless / mp3 ...: PyAV, which faster-whisper brings
+            a, sr = _decode_any(data), 16000       # (its own decode_audio passes an argument PyAV 19 no longer takes)
+        except Exception:
+            return jsonify({"ok": False, "error": "the recording could not be read"}), 400
     if a.ndim > 1:
         a = a.mean(axis=1)
     if sr != 16000:
@@ -2597,10 +3287,11 @@ def api_transcribe():
     if dur < 0.4:
         return jsonify({"ok": True, "text": "", "seconds": 0, "audio_seconds": round(dur, 1)})
     rel = (request.args.get("rel") or "").replace("\\", "/")
-    prompt = _dictation_prompt(rel) if rel else ""
+    prev = re.sub(r"\s+", " ", request.args.get("prev") or "").strip()[-200:]
     t0 = time.time()
     try:
         with _WHISPER_LOCK:
+            prompt = _dictation_full_prompt(rel, prev)
             segs, _info = _whisper().transcribe(a, language="en", beam_size=5, vad_filter=True,
                                                 initial_prompt=prompt or None)
             text = " ".join(seg.text.strip() for seg in segs).strip()
@@ -4158,7 +4849,7 @@ def api_thumbs():
     # when a card carries no --pm of its own
     pick = {}
     try:
-        tp = json.loads((ROOT / ".tmp" / "thumb_picks.json").read_text(encoding="utf-8"))
+        tp = json.loads(_state.covers_file("thumb_picks.json", default=ROOT / ".tmp" / "thumb_picks.json").read_text(encoding="utf-8"))
         pick = tp.get(rel) or next((v for k, v in tp.items() if _dp.live_rel(k) == live), {}) or {}
     except Exception:
         pick = {}
@@ -4245,4 +4936,5 @@ if __name__ == "__main__":
             pass
     if os.environ.get("PHOTO_EDITOR_NO_WORKER") != "1":
         threading.Thread(target=_warm_every_album, daemon=True, name="warm-every-album").start()
+    _remote.start(app, int(os.environ.get("PHOTO_EDITOR_PORT", 5003)))      # nothing unless EDITOR_REMOTE=1
     app.run(port=int(os.environ.get("PHOTO_EDITOR_PORT", 5003)), debug=False, threaded=True)   # a test instance runs beside the live one

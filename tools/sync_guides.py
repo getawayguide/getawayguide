@@ -104,8 +104,9 @@ def saved_crops(live):
     import json
     sys.path.insert(0, str(ROOT / "tools"))
     import draft_paths as dp
+    import state_paths as sp                       # .tmp/, or Drafts/_state/covers (2026-12-04)
     try:
-        tp = json.loads((ROOT / ".tmp" / "thumb_picks.json").read_text(encoding="utf-8"))
+        tp = json.loads(sp.covers_file("thumb_picks.json", default=ROOT / ".tmp" / "thumb_picks.json").read_text(encoding="utf-8"))
     except Exception:
         return {}
     pick = tp.get(live) or next((v for k, v in tp.items() if dp.live_rel(k) == live), None) or {}
