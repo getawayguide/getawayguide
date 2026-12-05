@@ -36,6 +36,9 @@ site/Images/web/<rel>:
     costs a walk of the folder and NO request); only when something is new or changed is the prefix LISTed once
   * missing in R2: uploaded. In R2 and the local file is newer and differs (Content-MD5 against the ETag): uploaded. In R2
     and as new or newer than the local file: NEVER overwritten (the box's write wins; `run` brings it down)
+  * every upload is conditional (2026-12-05): a key the listing did not have goes up with If-None-Match: *, a replace with
+    If-Match: <the listed ETag>. A 412 means someone else (the box) wrote the key after the listing: skipped, counted as
+    "r2_moved", not settled, so the next run lists it again
   * bytes as they are (the ICC profile and all), Content-Type by extension, Cache-Control "private, no-cache" (a recut keeps
     the file name, so the immutable caching of r2_photos.py's content-addressed keys would be wrong here; the Worker sets
     its own header when it serves them anyway), the sha256 as metadata, Content-MD5 checked by R2
@@ -549,14 +552,37 @@ def local_files(root):
                 yield p, unicodedata.normalize("NFC", p.relative_to(root).as_posix())
 
 
-def _put(be, key, path, ctype, sha_hex, md5_b64):
-    """one upload; returns the ETag R2 gave it"""
+class Precondition(Exception):
+    """R2 answered 412: the object is no longer what the listing showed (someone else wrote it meanwhile)"""
+
+
+def put_condition(listed):
+    """the condition of an upload: a key the listing did not have must still be missing (If-None-Match: *), a listed one
+    must still be the version listed (If-Match: its ETag)"""
+    if listed is None:
+        return {"IfNoneMatch": "*"}
+    etag = str(listed[1] or "").strip('"')
+    return {"IfMatch": '"%s"' % etag} if etag else {}
+
+
+def _put(be, key, path, ctype, sha_hex, md5_b64, cond=None):
+    """one CONDITIONAL upload (put_condition); returns the ETag R2 gave it. A 412 raises Precondition: the box (or another
+    run) wrote the key after the listing, and its write wins (2026-12-05 launch test: the put used to be unconditional)."""
+    cond = dict(cond or {})
     if hasattr(be, "put_meta"):                      # the tests' stand-in
-        return be.put_meta(key, Path(path).read_bytes(), ctype, WEB_CACHE, sha_hex, md5_b64)
+        return be.put_meta(key, Path(path).read_bytes(), ctype, WEB_CACHE, sha_hex, md5_b64, **cond)
     be._count("a")
-    with open(path, "rb") as f:
-        r = be.s3.put_object(Bucket=be.bucket, Key=key, Body=f, ContentType=ctype, CacheControl=WEB_CACHE,
-                             ContentMD5=md5_b64, Metadata={"sha256": sha_hex})
+    try:
+        with open(path, "rb") as f:
+            r = be.s3.put_object(Bucket=be.bucket, Key=key, Body=f, ContentType=ctype, CacheControl=WEB_CACHE,
+                                 ContentMD5=md5_b64, Metadata={"sha256": sha_hex}, **cond)
+    except Exception as e:
+        resp = getattr(e, "response", None) or {}
+        code = str((resp.get("Error") or {}).get("Code") or "")
+        status = (resp.get("ResponseMetadata") or {}).get("HTTPStatusCode")
+        if status == 412 or code in ("PreconditionFailed", "412"):
+            raise Precondition(key) from None
+        raise
     return str(r.get("ETag") or "").strip('"') or base64.b64decode(md5_b64).hex()
 
 
@@ -567,7 +593,7 @@ def push(be, root=ROOT, work=None, ledger=None, caps=None, rate=None, dry=False,
     st = load_state(work)
     keys, settled = st.setdefault("keys", {}), st.setdefault("pushed", {})
     n = {"files": 0, "settled": 0, "candidates": 0, "pushed": 0, "bytes": 0, "identical": 0, "r2_newer": 0, "busy": 0,
-         "moved_meanwhile": 0, "errors": 0, "stopped": ""}
+         "moved_meanwhile": 0, "r2_moved": 0, "errors": 0, "stopped": ""}
     t_now = now if now is not None else time.time()
     cands = []
     for p, rel in local_files(root):
@@ -635,7 +661,16 @@ def push(be, root=ROOT, work=None, ledger=None, caps=None, rate=None, dry=False,
             if rate:
                 rate.wait()
             t0 = time.time()
-            etag = _put(be, key, p, CTYPE.get(p.suffix.lower(), "application/octet-stream"), sha_hex, md5_b64)
+            try:
+                etag = _put(be, key, p, CTYPE.get(p.suffix.lower(), "application/octet-stream"), sha_hex, md5_b64,
+                            cond=put_condition(r))
+            except Precondition:
+                # someone else wrote the key after the listing: theirs stays, nothing is settled, so the next run lists
+                # it again (and `run` brings the box's write down when it is newer)
+                with lock:
+                    n["r2_moved"] += 1
+                log("  skipped %s: R2's copy changed after the listing (someone else wrote it; the next run looks again)" % rel)
+                return
             if ledger:
                 ledger.record(key, s.st_size, sha_hex, "web", "", sha_hex, time.time() - t0, getattr(be, "name", ""))
         finally:

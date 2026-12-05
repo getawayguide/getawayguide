@@ -39,9 +39,15 @@ class Bucket:
         d, e, lm = self.o[key]
         return len(d), e, lm, dict(self.umeta.get(key) or {})
 
-    def put_meta(self, key, data, ctype, cache, sha, md5_b64):
+    def put_meta(self, key, data, ctype, cache, sha, md5_b64, IfNoneMatch=None, IfMatch=None):
         import base64
         assert hashlib.md5(data).digest() == base64.b64decode(md5_b64), "Content-MD5 would be refused"
+        self.conds = getattr(self, "conds", []) + [(key, IfNoneMatch, IfMatch)]
+        if getattr(self, "before_put", None):           # someone else writes between the listing and this put
+            self.before_put(key)
+        if IfNoneMatch == "*" and key in self.o or IfMatch is not None and (key not in self.o or IfMatch.strip('"') != self.o[key][1]):
+            self.puts += 1
+            raise wp.Precondition(key)                    # R2's 412
         self.puts += 1
         self.put(key, data, time.time())
         self.meta[key] = {"ctype": ctype, "cache": cache, "sha256": sha}
@@ -236,6 +242,60 @@ try:
     fin = wp.load_state(w5)
     ok("P13 a pull and a push saving the record at the same time keep each other's entries", set(fin["keys"]) ==
        {"site/Images/web/A/pulled.jpg", "site/Images/web/A/pushed.jpg"} and fin["pushed"] and fin["runs"] and fin["push_runs"], dict(fin))
+    # P14-P17 (2026-12-05 launch test): every put is conditional; a 412 (the box wrote the key after the listing) is skipped
+    site7, work7 = SCR / "site7", SCR / "work7"
+    w7 = site7 / "Images" / "web" / "Chile"
+    w7.mkdir(parents=True)
+    for nm in ("new.jpg", "old.jpg", "fine.jpg"):
+        (w7 / nm).write_bytes(b"laptop " + nm.encode())
+        os.utime(w7 / nm, (old_t, old_t))
+    b7 = Bucket()
+    b7.put("site/Images/web/Chile/old.jpg", b"R2 old", old_t - 5000)            # older than the laptop's: a replace
+    b7.put("site/Images/web/Chile/fine.jpg", b"R2 fine", old_t - 5000)
+
+    def box_writes(key):
+        if key.endswith(("new.jpg", "old.jpg")):
+            b7.put(key, b"BOX wrote it meanwhile", time.time())
+    b7.before_put = box_writes
+    n = wp.push(b7, site7, work7, log=lambda *a: None)
+    b7.before_put = None
+    c = {k.rsplit("/", 1)[-1]: (inm, im) for k, inm, im in b7.conds}
+    ok("P14 a new key goes up with If-None-Match: *, a replace with If-Match: the listed ETag",
+       c.get("new.jpg") == ("*", None) and c.get("old.jpg") == (None, '"%s"' % hashlib.md5(b"R2 old").hexdigest())
+       and c.get("fine.jpg") == (None, '"%s"' % hashlib.md5(b"R2 fine").hexdigest()), c)
+    ok("P15 a key the box wrote after the listing (new or replaced) is skipped: the box's bytes stay, reported as r2_moved",
+       b7.o["site/Images/web/Chile/new.jpg"][0] == b"BOX wrote it meanwhile" and b7.o["site/Images/web/Chile/old.jpg"][0]
+       == b"BOX wrote it meanwhile" and b7.o["site/Images/web/Chile/fine.jpg"][0] == b"laptop fine.jpg" and n["r2_moved"] == 2
+       and n["pushed"] == 1 and n["errors"] == 0, n)
+    rec = wp.load_state(work7)
+    ok("P16 the skipped ones are not settled or recorded as pushed (the next run looks again and leaves the box's newer copy)",
+       "Images/web/Chile/new.jpg" not in rec["pushed"] and "site/Images/web/Chile/new.jpg" not in rec["keys"]
+       and wp.push(b7, site7, work7, log=lambda *a: None)["r2_newer"] == 2 and b7.o["site/Images/web/Chile/new.jpg"][0]
+       == b"BOX wrote it meanwhile", rec["pushed"])
+
+    class _S3:                                              # the real client's path: the condition reaches put_object, a 412 is a skip
+        def __init__(self):
+            self.kw = None
+
+        def put_object(self, **kw):
+            self.kw = kw
+            e = Exception("An error occurred (PreconditionFailed) when calling the PutObject operation")
+            e.response = {"Error": {"Code": "PreconditionFailed"}, "ResponseMetadata": {"HTTPStatusCode": 412}}
+            raise e
+
+    class _Be:
+        bucket, s3 = "b", _S3()
+
+        def _count(self, k):
+            pass
+    try:
+        wp._put(_Be(), "site/Images/web/Chile/x.jpg", w7 / "fine.jpg", "image/jpeg", "ab", "1B2M2Y8AsgTpgAmY7PhCfg==",
+                cond=wp.put_condition(None))
+        raised = False
+    except wp.Precondition:
+        raised = True
+    ok("P17 the real put_object call carries IfNoneMatch='*' and R2's 412 becomes a skip (Precondition)",
+       raised and _Be.s3.kw.get("IfNoneMatch") == "*" and "IfMatch" not in _Be.s3.kw, _Be.s3.kw)
     # ============================================================== O: originals the box saved, down (the drafts say which)
     site6, work6 = SCR / "site6", SCR / "work6"
     art = site6 / "Images" / "Estonia" / "Estonia Before You Go"
