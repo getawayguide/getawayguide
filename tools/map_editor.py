@@ -1037,6 +1037,11 @@ function removeVia(e){
 function startDrag(e){
   e.preventDefault();
   const g=e.currentTarget; g.classList.add('drag');
+  // a waypoint's handle is placed by its OWN transform (translate(x y)); the drag goes after it. Setting the drag's
+  // translate in its place threw the circle to the svg's origin, off the map, and the clamp below then moved the
+  // waypoint to the frame's edge (Kevin, 2026-12-05: "dragging the circles to edit the route doesn't work"). Labels
+  // carry no transform of their own, so for them this is the same as before.
+  const t0=g.getAttribute('transform')||'';
   const inv=g.getScreenCTM().inverse();
   const p=(x,y)=>{const pt=g.ownerSVGElement.createSVGPoint();pt.x=x;pt.y=y;return pt.matrixTransform(inv);};
   const s=p(e.clientX,e.clientY);
@@ -1044,7 +1049,7 @@ function startDrag(e){
   function move(ev){
     const c=p(ev.clientX,ev.clientY);
     d={dx:c.x-s.x, dy:c.y-s.y};
-    g.setAttribute('transform',`translate(${d.dx} ${d.dy})`);
+    g.setAttribute('transform',(t0?t0+' ':'')+`translate(${d.dx} ${d.dy})`);
   }
   function up(){
     window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);
