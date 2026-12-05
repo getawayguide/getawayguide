@@ -16,11 +16,16 @@ commit of work that Kevin approved in the cloud editor.
           lint      lint_site.py
           launch    prelaunch.py (only with --full: it needs the photo tools, i.e. the editor box or a computer)
     python tools/cloud_push.py propose   --sha <sha> --base <sha> [--report out.json]   show it in the editor for approval
-    python tools/cloud_push.py push      --sha <sha> --remote <url|path> [--gate github|ruleset] [--github-api URL --slug o/n]
+    python tools/cloud_push.py push      --sha <sha> --remote <url|path> [--gate auto|app|github|ruleset] [--github-api URL --slug o/n]
         1. fetch the remote's main; refuse unless main is an ancestor of sha (fast-forward only; main moved -> sync-main)
-        2. the guard over main..sha, and (when PUSH_GATE_KEY is here) the Worker's "approved?" as a courtesy
-        3. --gate github: push sha to gate/<sha12> so the push-gate Action runs on it; wait for its check run to succeed
-        4. git push <remote> <sha>:refs/heads/main   (a plain push: never forced; the ruleset refuses anything else)
+        2. the Worker's answer for this sha (approved, unused, within the hour; allow_protected; who moves main), and the
+           guard over EVERY commit in main..sha (push_gate.scan: paths, content, guarded files only with Kevin's yes)
+        3. push sha to gate/<sha12> (the commit's objects reach the public repo; main does not move)
+        4. --gate app (2026-12-05, the Worker says mover "app"; auto picks it): the Worker moves main itself, with its own
+           GitHub App, after checking the range again (sync op push_finish). Nothing here can move main.
+           --gate github (the legacy path until Kevin set up the App): wait for the push-gate check run on gate/<sha12>,
+           then `git push <remote> <sha>:refs/heads/main` (plain, never forced), then tell the Worker (push_finish), which
+           checks main on GitHub and spends the approval
         5. remove gate/<sha12>
         Two runs of the same sha at once (the cloud's finish after Approve and the laptop's push watcher) both end 0 with
         main at the sha: a gate branch or a main the other run moved first is not a failure (tools/test_cloud_push_race.py).
@@ -28,6 +33,8 @@ commit of work that Kevin approved in the cloud editor.
         currency-rates commit) into the checked-out work, never a rebase; prints the new head, which needs a new approval
 
 Exit 0 = done / passed. Never prints a secret. There is no --force anywhere, by design.
+Exit codes of push: 2 main moved, 3 the guard refused, 4 not approved, 5 the gate branch, 6 push-gate failed, 7 the remote
+refused, 8 main is not the sha after the push, 9 the Worker refused to move main (app).
 """
 import argparse
 import json
@@ -84,8 +91,12 @@ def prepare(a):
     if "guard" in skip:
         raise SystemExit("cloud_push: the guard is never skipped")
     res = []
-    probs = push_gate.guard(repo, base, head)
-    res.append({"name": "guard", "ok": not probs, "secs": 0, "tail": "\n".join(probs) or "no draft, journal, state or secret in the range"})
+    t0 = time.time()
+    g = push_gate.scan(repo, base, head, allow_protected=True, worker=worker_url())
+    probs = g["problems"]
+    note = ("\nguarded files (your approval must allow them): " + ", ".join(g["protected"][:10])) if g["protected"] else ""
+    res.append({"name": "guard", "ok": not probs, "secs": round(time.time() - t0, 1),
+                "tail": ("\n".join(probs) or "no draft, journal, state or secret in %d commits (secrets by %s)" % (g["commits"], g["secrets"])) + note})
     changed = push_gate.changed_paths(repo, base, head)
     pages = [p for p in changed if p.endswith(".html") and os.path.isfile(os.path.join(repo, p)) and not p.startswith(("Drafts/", "archive/"))]
     if "package" not in skip:
@@ -100,7 +111,7 @@ def prepare(a):
         res.append(run_check(repo, "lint", [os.path.join("tools", "lint_site.py")]))
     if a.full and "launch" not in skip:
         res.append(run_check(repo, "launch", [os.path.join("tools", "prelaunch.py")]))
-    report = {"sha": head, "base": base, "files": len(changed), "pages": pages[:200], "checks": res,
+    report = {"sha": head, "base": base, "files": len(changed), "pages": pages[:200], "checks": res, "protected": g["protected"][:50],
               "skipped": sorted(skip) + ([] if a.full else ["launch (needs the photo tools: --full)"]), "ok": all(r["ok"] for r in res)}
     for r in res:
         say("  %-8s %s  %s" % (r["name"], "ok" if r["ok"] else "FAILED", (r["tail"].split("\n")[-1] if r["tail"] else "")[:160]))
@@ -124,19 +135,57 @@ def propose(a):
         if r.get("sha") != a.sha or not r.get("ok"):
             raise SystemExit("cloud_push: that report is not a passing prepare of this commit")
         summary = {"files": r.get("files"), "pages": r.get("pages", [])[:50], "checks": [{"name": c["name"], "ok": c["ok"]} for c in r.get("checks", [])],
-                   "skipped": r.get("skipped")}
-    h = {"Content-Type": "application/json", "User-Agent": "getawayguide-cloud-push/1"}
-    if os.environ.get("BLOG_SYNC_KEY"):                  # a computer; in a Claude session the network secret adds the header
-        h["X-Blog-Key"] = os.environ["BLOG_SYNC_KEY"]
-    body = json.dumps({"sha": a.sha, "base": a.base, "summary": summary}).encode()
-    req = urllib.request.Request(worker_url() + "/health?blogsync=push_propose", data=body, headers=h, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            j = json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        raise SystemExit("cloud_push: the Worker refused the proposal (HTTP %d)" % e.code)
+                   "skipped": r.get("skipped"), "protected": r.get("protected", [])[:50]}
+    # 2026-12-05 (M3): the Worker checks the sha itself (the twin's work head, a fast-forward of the public main) and builds
+    # the file list and the guard from GitHub; these checks show in the panel as reported by the proposer
+    code, j = worker_call("push_propose", {"sha": a.sha, "base": a.base, "summary": summary}, timeout=120)
+    if code != 200:
+        raise SystemExit("cloud_push: the Worker refused the proposal (HTTP %d): %s" % (code, str(j.get("error") or "")[:300]))
     say("cloud_push propose: %s is waiting for Kevin's Approve in the cloud editor" % a.sha[:12] if j.get("ok") else "cloud_push: %s" % j)
     return 0 if j.get("ok") else 1
+
+
+def worker_auth():
+    """a computer sends the sync key; the gate key works for the gate's ops; in a Claude session the environment's network
+    secret adds the report key for the Worker's host, so nothing is sent from here"""
+    h = {"User-Agent": "getawayguide-cloud-push/1"}
+    if os.environ.get("BLOG_SYNC_KEY"):
+        h["X-Blog-Key"] = os.environ["BLOG_SYNC_KEY"]
+    elif os.environ.get("PUSH_GATE_KEY"):
+        h["Authorization"] = "Bearer " + os.environ["PUSH_GATE_KEY"]
+    return h
+
+
+def worker_call(op, body=None, query="", timeout=60, base=None):
+    """-> (status, json) of a Worker sync op; (0, {}) when it does not answer. Never prints the key."""
+    h = worker_auth()
+    data = None
+    if body is not None:
+        h["Content-Type"] = "application/json"
+        data = json.dumps(body).encode()
+    url = (base or worker_url()) + "/health?blogsync=" + op + query
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method="POST" if data is not None else "GET"), timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8") or "{}")
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode("utf-8") or "{}")
+        except ValueError:
+            return e.code, {}
+    except (OSError, ValueError):
+        return 0, {}
+
+
+def gate_url():
+    return (os.environ.get("GATE_URL") or worker_url()).rstrip("/")
+
+
+def gate_info(sha):
+    """the Worker's answer for this sha: {approved, allow_protected, mover, ...}, or None when it does not answer"""
+    code, j = worker_call("push_gate", query="&sha=" + sha, timeout=30, base=gate_url())
+    if code == 0 or not isinstance(j, dict) or "approved" not in j:
+        return None
+    return j
 
 
 def remote_main(repo, remote):
@@ -185,18 +234,25 @@ def push(a):
     if main == sha:
         say("cloud_push: main is already at %s" % sha[:12])
         return 0
-    probs = push_gate.guard(repo, main, sha)
-    if probs:
-        for p in probs:
+    # the Worker's answer first (2026-12-05): approved AND unused within the hour, whether Kevin allowed guarded files
+    # (.github/, push_gate.py, cloud_push.py) on this approval, and who moves main ("app": the Worker itself)
+    info = gate_info(sha)
+    mode = a.gate
+    if mode == "auto":
+        mode = "app" if info and info.get("mover") == "app" else "github"
+    g = push_gate.scan(repo, main, sha, allow_protected=bool(info and info.get("allow_protected") is True), worker=gate_url())
+    if g["problems"]:
+        for p in g["problems"]:
             say("cloud_push: REFUSED, " + p)
         return 3
-    if os.environ.get("PUSH_GATE_KEY") and os.environ.get("GATE_URL"):
-        yes, why = push_gate.ask_worker(sha)
-        if not yes:
-            say("cloud_push: REFUSED, Kevin has not approved %s (%s)" % (sha[:12], why))
-            return 4
+    if info is not None and not info.get("approved"):
+        say("cloud_push: REFUSED, Kevin has not approved %s (%s)" % (sha[:12], info.get("why") or info.get("error") or ""))
+        return 4
+    if mode == "app" and info is None:
+        say("cloud_push: REFUSED, the Worker did not answer, and only the Worker moves main (app)")
+        return 9
     gate_ref = "refs/heads/gate/" + sha[:12]
-    if a.gate == "github":
+    if mode in ("github", "app"):
         r = git(repo, "push", "--quiet", a.remote, sha + ":" + gate_ref, check=False)
         # 2026-12-05: the cloud (Kevin's Approve starts a routine) and this computer's push watcher may push the same sha at
         # the same moment; the other one creating gate/<sha12> first ("reference already exists") is not a failure
@@ -205,6 +261,22 @@ def push(a):
             return 5
         if r.returncode:
             say("cloud_push: gate/%s was already there (another push of this commit)" % sha[:12])
+    if mode == "app":
+        # the Worker checks the approval, the fast-forward and the whole range on the public repo, then moves main with its
+        # own GitHub App (the ruleset lets nothing else update main); this computer or session holds no path to main
+        say("cloud_push: asking the Worker to move main to %s" % sha[:12])
+        code, j = worker_call("push_finish", {"sha": sha}, timeout=240, base=gate_url())
+        git(repo, "push", "--quiet", a.remote, ":" + gate_ref, check=False)
+        after = remote_main(repo, a.remote)
+        if code != 200 or not j.get("ok"):
+            if after == sha:
+                say("cloud_push: main is already at %s (another push of this commit got there first)" % sha[:12])
+                return 0
+            say("cloud_push: REFUSED by the Worker (HTTP %d): %s" % (code, str(j.get("error") or "no answer")[:400]))
+            return 9
+        say("cloud_push: main %s -> %s (fast-forward, by the Worker)" % (main[:12], after[:12]))
+        return 0 if after == sha else 8
+    if mode == "github":
         say("cloud_push: waiting for push-gate on %s" % sha[:12])
         if not wait_check(a.github_api, a.slug, sha, os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"), a.wait_min):
             git(repo, "push", "--quiet", a.remote, ":" + gate_ref, check=False)
@@ -214,17 +286,27 @@ def push(a):
     # main through only when it comes from here, after the approval check and push-gate above, and only for this exact sha
     r = git(repo, "push", "--porcelain", a.remote, sha + ":refs/heads/main", check=False, env={"CLOUD_PUSH_SHA": sha})      # plain: never forced
     out = (r.stdout + r.stderr).decode("utf-8", "replace")
-    if a.gate == "github":
+    if mode == "github":
         git(repo, "push", "--quiet", a.remote, ":" + gate_ref, check=False)
     if r.returncode:
         if remote_main(repo, a.remote) == sha:          # another push of this same commit moved main first (git: "cannot lock ref")
             say("cloud_push: main is already at %s (another push of this commit got there first)" % sha[:12])
+            spend(sha, info)
             return 0
         say("cloud_push: REFUSED by the remote: " + out.strip()[-600:])
         return 7
     after = remote_main(repo, a.remote)
     say("cloud_push: main %s -> %s (fast-forward)" % (main[:12], after[:12]))
+    if after == sha:
+        spend(sha, info)
     return 0 if after == sha else 8
+
+
+def spend(sha, info):
+    """the legacy path: tell the Worker main is at the sha, so the approval is used up (the Worker reads main on GitHub
+    itself before it believes it). Best effort: the approval runs out within the hour anyway."""
+    if info is not None:
+        worker_call("push_finish", {"sha": sha, "moved": True}, timeout=60, base=gate_url())
 
 
 def sync_main(a):
@@ -262,8 +344,10 @@ def main(argv=None):
     s.add_argument("--sha", required=True)
     s.add_argument("--remote", required=True)
     s.add_argument("--repo", default=".")
-    s.add_argument("--gate", choices=["github", "ruleset"], default="github",
-                   help="github: wait for the push-gate check on a gate/ branch; ruleset: the remote enforces it at push time")
+    s.add_argument("--gate", choices=["auto", "app", "github", "ruleset"], default="auto",
+                   help="auto: what the Worker says (app when its GitHub App moves main, else github); app: push gate/<sha12> and "
+                        "the Worker moves main; github: wait for the push-gate check on a gate/ branch; ruleset: the remote "
+                        "enforces it at push time")
     s.add_argument("--github-api", default="https://api.github.com")
     s.add_argument("--slug", default="getawayguide/getawayguide")
     s.add_argument("--wait-min", type=int, default=15)

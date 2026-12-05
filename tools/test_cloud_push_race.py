@@ -112,8 +112,15 @@ class Stand:
 
 
 def run_push(clone, sha, remote, api, out, key):
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", GATE_URL=api, PUSH_GATE_KEY=GATE_KEY, GH_TOKEN=GH_TOKEN, GIT_TERMINAL_PROMPT="0")
-    env.pop("GITHUB_TOKEN", None)
+    # 2026-12-05: the guard refuses without a secret list (fail closed), so the runs get a made-up .env of their own
+    env_file = os.path.join(os.path.dirname(clone), "test.env")
+    if not os.path.exists(env_file):
+        with open(env_file, "w") as f:
+            f.write("API_KEY=zq7-TESTONLY-race-Xk29fLm04PqR\n")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", GATE_URL=api, PUSH_GATE_KEY=GATE_KEY, GH_TOKEN=GH_TOKEN, GIT_TERMINAL_PROMPT="0",
+               PUSH_GATE_ENV_FILES=env_file)
+    for k in ("GITHUB_TOKEN", "BLOG_SYNC_KEY", "WORKER_URL", "PUSH_GATE_PRINTS"):
+        env.pop(k, None)
     r = subprocess.run([sys.executable, TOOL, "push", "--sha", sha, "--remote", remote, "--repo", clone, "--gate", "github",
                         "--github-api", api, "--slug", "test/site", "--wait-min", "1"], capture_output=True, env=env, creationflags=NOWIN)
     out[key] = (r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace").strip())

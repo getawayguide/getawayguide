@@ -6,6 +6,14 @@ name: push-gate
 # (2) the cloud editor's Worker says Kevin approved exactly this commit within the last hour. The check attaches to the
 # commit, so the following plain push of the same commit to main is accepted; any other commit is not.
 #
+# 2026-12-05 (launch test B1): THIS CHECK IS NOT A GUARD ANY MORE. A pushed commit can carry its own workflow that posts a
+# green `push-gate`, and any workflow a pusher brings can read this job's secrets. The guard is the Worker's mover: main
+# moves only by the cloud editor's GitHub App (the ruleset's single bypass actor, "Restrict updates" on main), after the
+# Worker checked the approval and every commit itself (get apps/worker/blog_push.mjs). Once Kevin finished those steps
+# (get apps/.tmp/cloud_editor_v2/fix_push/KEVIN_STEPS.md), take `push-gate` out of the ruleset's required checks, delete the
+# PUSH_GATE_KEY Actions secret, and this file can go. Until then it runs the guard from the PUBLIC main's copy of
+# tools/push_gate.py (not the pushed commit's), with the Worker's secret prints for the content scan (it refuses without).
+#
 # Secrets (Settings -> Secrets and variables -> Actions): PUSH_GATE_KEY (the same value as the Worker's secret) and
 # GATE_URL (https://getswoll.kevindphan.workers.dev). Never echo either.
 on:
@@ -23,11 +31,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: The guard and Kevin's approval of this exact commit
+      - name: The guard (main's own copy) and Kevin's approval of this exact commit
         env:
           PUSH_GATE_KEY: ${{ secrets.PUSH_GATE_KEY }}
           GATE_URL: ${{ secrets.GATE_URL }}
-        run: python tools/push_gate.py --sha "$GITHUB_SHA" --base origin/main
+        run: |
+          git show origin/main:tools/push_gate.py > "$RUNNER_TEMP/push_gate.py"
+          python "$RUNNER_TEMP/push_gate.py" --repo . --sha "$GITHUB_SHA" --base origin/main
