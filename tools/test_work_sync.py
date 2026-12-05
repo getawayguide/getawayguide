@@ -18,6 +18,14 @@ The real repo, its working tree, Drafts/ and Images/ are never touched (the scra
   W8  a new cloud file where the laptop has an untracked file of that name: a clash
   W9  a cloud page edit's photo: committed once it is on disk (that file only), then pushed
   W10 the public repo is never written: its refs unchanged; a public remote, the origin and a main branch are refused
+  The launch test's findings (2026-12-05):
+  W11 a pass killed after main moved: the next pass writes the file left behind (the journal), a `commit -a` keeps the edit
+  W12 400+ photo files committed (paths on stdin); a failed `git add` keeps the page on record for the next pass
+  W13 a --resolve choice survives a pass that stops on another file's clash
+  W14 JSON both sides changed (staged here, committed here): merged key by key in the file's formatting
+  W15 the one-line search-index.js changed on both sides: work's copy, the laptop's kept, listed for gen_search_index.py
+  W16 every spelling of the public repo refused (ssh/scp, case, .git, slashes, www., %-escapes, insteadOf); the twin is not
+  W17 the public repo never written
 """
 import json
 import os
@@ -269,6 +277,164 @@ def run(tmp):
     rc, _r, out = ws(laptop, twin, "--work", "main")
     ok("W10 a main branch is refused", rc == 1 and "refused" in out, out)
     ok("W10 still nothing in the public repo", git(public, "for-each-ref") == pub_refs)
+    later(tmp, laptop, cloud, twin, public, pub_refs)
+
+
+def later(tmp, laptop, cloud, twin, public, pub_refs):
+    """W11-W17: the launch test's findings of 2026-12-05 (get apps/.tmp/cloud_editor_v2/launch_test/backend/laptop h2/h2b)"""
+    sys.path.insert(0, HERE)
+    import work_sync as wsm
+
+    def sync():
+        return wsm.WorkSync(laptop, twin).once()
+
+    # W11 (K1): the pass is killed after main moved, before the file was written; the next pass writes it
+    g0 = git(cloud, "show", "origin/work:index.html") + "\n"
+    cloud_commit(cloud, twin, {"index.html": g0.replace("home 7\n", "home 7 KILLED-PASS EDIT\n")}, "cloud edit before a kill")
+    real = os.replace
+
+    def dying(src, dst):
+        if str(dst).endswith("index.html"):
+            raise KeyboardInterrupt("killed")
+        return real(src, dst)
+    wsm.os.replace = dying
+    try:
+        sync()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        wsm.os.replace = real
+    ok("W11 setup: main has the cloud edit, the file on disk does not", "KILLED-PASS" in git(laptop, "show", "HEAD:index.html")
+       and "KILLED-PASS" not in read(laptop, "index.html"))
+    rc, res, out = ws(laptop, twin)
+    ok("W11 the next pass finishes the killed one: the file written, status clean, no temp file left", rc == 0
+       and "KILLED-PASS" in read(laptop, "index.html") and git(laptop, "status", "--porcelain", "--", "index.html") == ""
+       and not os.path.exists(os.path.join(laptop, "index.html.work-sync.tmp")), out)
+    git(laptop, *ME, "commit", "-q", "-a", "-m", "an agent's commit -a", check=False)
+    ws(laptop, twin)
+    ok("W11 a later `git commit -a` and pass keep the cloud's edit on work", "KILLED-PASS" in git(twin, "show", "work:index.html"))
+
+    # W12 (M6): a cloud page pointing at 400 photo files with long names (over Windows' 32,767-character command line)
+    names = ["Images/web/El Salvador/La Ruta de las Flores/Waterfalls/Jumping Off Waterfall %03d-%s.%s" % (i, t, e)
+             for i in range(34) for t in ("1x", "2x", "3x", "mob-1x", "mob-2x", "mob-3x") for e in ("webp", "jpg")]
+    cloud_commit(cloud, twin, {"armenia/falls.html": "<html>\n" + "".join('<img src="../%s">\n' % n.replace(" ", "%20") for n in names) + "</html>\n"},
+                 "Photo tiers of armenia/falls.html")
+    for n in names:
+        put(laptop, n, "x" + n)
+    rc, res, out = ws(laptop, twin)
+    if res.get("photos_committed") != len(names):              # a file scanner may hold one fresh file: the next pass
+        rc, res, out = ws(laptop, twin)
+    tracked = git(laptop, "ls-tree", "-r", "--name-only", "HEAD", "--", "Images/web/El Salvador").splitlines()
+    ok("W12 %d photo files committed (paths on stdin, no WinError 206) and pushed" % len(names), rc == 0 and len(tracked) == len(names)
+       and git(twin, "rev-parse", "work") == git(laptop, "rev-parse", "main"), out[-600:])
+    # ... and a `git add` that fails once (index.lock held by another session): the page stays on record
+    cloud_commit(cloud, twin, {"armenia/lock.html": '<img src="../Images/web/Armenia/lock-1x.webp">\n'}, "Photo tiers of armenia/lock.html")
+    put(laptop, "Images/web/Armenia/lock-1x.webp", "lock bytes")
+    w = wsm.WorkSync(laptop, twin)
+    real_run = w.g.run
+
+    def failing(*a, **k):
+        if a and a[0] == "add":
+            raise wsm.Fail("git add: fatal: Unable to create '.git/index.lock': File exists.")
+        return real_run(*a, **k)
+    w.g.run = failing
+    w.once()
+    st = json.load(open(os.path.join(laptop, ".tmp", "work_sync", "state.json"), encoding="utf-8"))
+    ok("W12 a failed `git add` keeps the page on record", "armenia/lock.html" in (st.get("photos") or {}), st.get("photos"))
+    rc, res, out = ws(laptop, twin)
+    ok("W12 ... and the next pass commits its photo", rc == 0 and res.get("photos_committed") == 1
+       and "Images/web/Armenia/lock-1x.webp" in git(laptop, "ls-tree", "-r", "--name-only", "HEAD", "--", "Images/web/Armenia"), out)
+
+    # W13 (K3): a --resolve choice survives a pass that stops on another file's clash
+    b = git(cloud, "show", "origin/work:about.html") + "\n"
+    cloud_commit(cloud, twin, {"about.html": edit_line(b, 3, "about 3 CLOUD"), "notes.txt": edit_line(git(cloud, "show", "origin/work:notes.txt") + "\n", 5, "note 5 CLOUD")}, "cloud both")
+    put(laptop, "about.html", edit_line(read(laptop, "about.html").replace("\r\n", "\n"), 3, "about 3 LAPTOP"), crlf=True)
+    git(laptop, *ME, "commit", "-q", "-m", "laptop about 3", "--", "about.html")
+    notes_before = read(laptop, "notes.txt").replace("\r\n", "\n")
+    put(laptop, "notes.txt", edit_line(notes_before, 5, "note 5 LAPTOP UNCOMMITTED"), crlf=True)
+    rc, res, out = ws(laptop, twin)
+    ok("W13 a commit clash first", rc == 2 and res.get("kind") == "commits" and res.get("files") == ["about.html"], out)
+    tool(laptop, "--resolve", "about.html", "--take", "work")
+    rc, res, out = ws(laptop, twin)
+    ok("W13 then a file clash on another file", rc == 2 and res.get("kind") == "files" and res.get("files") == ["notes.txt"], out)
+    tool(laptop, "--resolve", "notes.txt", "--take", "laptop")
+    rc, res, out = ws(laptop, twin)
+    st = json.load(open(os.path.join(laptop, ".tmp", "work_sync", "state.json"), encoding="utf-8"))
+    ok("W13 both choices applied in one pass, then forgotten", rc == 0 and res.get("result") == "adopted" and "about 3 CLOUD" in read(laptop, "about.html")
+       and "LAPTOP UNCOMMITTED" in read(laptop, "notes.txt") and not st.get("resolutions") and not st.get("clash"), out)
+    put(laptop, "notes.txt", notes_before.replace("note 5 LAPTOP UNCOMMITTED", "note 5 CLOUD"), crlf=True)
+    git(laptop, "checkout", "-q", "--", "notes.txt")
+
+    # W14: JSON both sides changed: key by key (staged here + cloud; committed here + cloud), in the file's formatting
+    cloud_commit(cloud, twin, {"tools/explore_pins.json": '{"a": 1}\n', "tools/city_maps/tbilisi.json": '{\n "slug": "tbilisi",\n "zoom": 12\n}\n'}, "json files")
+    ws(laptop, twin)
+    cloud_commit(cloud, twin, {"tools/explore_pins.json": '{"a": 1, "c": 3}\n', "tools/city_maps/tbilisi.json": '{\n "slug": "tbilisi",\n "zoom": 13\n}\n'}, "cloud json")
+    put(laptop, "tools/explore_pins.json", '{"a": 1, "b": 2}\n', crlf=True)
+    git(laptop, "add", "--", "tools/explore_pins.json")                       # another session's staged change
+    put(laptop, "tools/city_maps/tbilisi.json", '{\n "slug": "tbilisi",\n "zoom": 12,\n "pins": []\n}\n', crlf=True)
+    git(laptop, *ME, "commit", "-q", "-m", "laptop map", "--", "tools/city_maps/tbilisi.json")
+    rc, res, out = ws(laptop, twin)
+    staged = subprocess.run(["git", "-C", laptop, "show", ":tools/explore_pins.json"], capture_output=True).stdout.decode()
+    tb = git(laptop, "show", "HEAD:tools/city_maps/tbilisi.json")
+    ok("W14 a staged JSON both sides changed: merged key by key, still staged, one-line formatting kept", rc == 0
+       and staged == '{"a": 1, "b": 2, "c": 3}\n' and read(laptop, "tools/explore_pins.json") == '{"a": 1, "b": 2, "c": 3}\r\n', (staged, out))
+    ok("W14 a JSON committed on both sides: joined (zoom from the cloud, pins from the laptop)", json.loads(tb) == {"slug": "tbilisi", "zoom": 13, "pins": []}
+       and tb == '{\n "slug": "tbilisi",\n "zoom": 13,\n "pins": []\n}', tb)
+    git(laptop, "reset", "-q", "--", "tools/explore_pins.json")
+    git(laptop, "checkout", "-q", "--", "tools/explore_pins.json")
+
+    # W15: the one-line search-index.js changed on both sides: work's copy, the laptop's kept, listed for its generator
+    cloud_commit(cloud, twin, {"search-index.js": 'window.__SEARCH_INDEX__={"pages":[1]};'}, "index")
+    ws(laptop, twin)
+    cloud_commit(cloud, twin, {"search-index.js": 'window.__SEARCH_INDEX__={"pages":[1,"cloud"]};'}, "cloud index")
+    put(laptop, "search-index.js", 'window.__SEARCH_INDEX__={"pages":[1,"laptop"]};')
+    git(laptop, *ME, "commit", "-q", "-m", "laptop index", "--", "search-index.js")
+    rc, res, out = ws(laptop, twin)
+    rc2, st = tool(laptop, "--status")
+    ok("W15 committed on both sides: no clash, work's copy taken, --status names the generator", rc == 0 and '"cloud"' in read(laptop, "search-index.js")
+       and res.get("regen") == ["search-index.js"] and "gen_search_index.py" in st, out + st)
+    cloud_commit(cloud, twin, {"search-index.js": 'window.__SEARCH_INDEX__={"pages":[1,"cloud",2]};'}, "cloud index 2")
+    put(laptop, "search-index.js", 'window.__SEARCH_INDEX__={"pages":[1,"cloud","LAPTOP-REGEN"]};')        # regenerated here, uncommitted
+    rc, res, out = ws(laptop, twin)
+    kept = [os.path.join(d, f) for d, _x, fs in os.walk(os.path.join(laptop, ".tmp", "work_sync", "clashes")) for f in fs
+            if f == "search-index.js" and d.endswith("laptop") and "generated" in d]
+    ok("W15 uncommitted here: work's copy on disk, the laptop's kept in the clash folder", rc == 0 and '2]' in read(laptop, "search-index.js")
+       and kept and "LAPTOP-REGEN" in open(kept[-1], encoding="utf-8").read(), out)
+    put(laptop, "search-index.js", 'window.__SEARCH_INDEX__={"pages":"regenerated"};')
+    git(laptop, *ME, "commit", "-q", "-m", "gen_search_index", "--", "search-index.js")
+    rc, res, out = ws(laptop, twin)
+    ok("W15 once the generator's copy is committed, the file leaves the list", rc == 0 and not res.get("regen")
+       and "regenerated" in git(twin, "show", "work:search-index.js"), out)
+
+    # W16 (K5): every spelling of the public repo is refused; the twin is not
+    class G:
+        def out(self, *a, **k):
+            return ""
+    for u in ["https://github.com/getawayguide/getawayguide.git", "git@github.com:getawayguide/getawayguide", "https://github.com/GetawayGuide/Getawayguide/",
+              "ssh://git@ssh.github.com:443/getawayguide/getawayguide.git", "https://github.com/getawayguide/getawayguide.git/.",
+              "https://x@github.com/getawayguide/getawayguide.git?x", "https://github.com//getawayguide//getawayguide",
+              "https://www.github.com/getawayguide/getawayguide", "github.com:getawayguide/getawayguide.git", "https://github.com/getawayguide/x/../getawayguide",
+              "https://github.com/getawayguide/getawayguide%2Egit"]:
+        try:
+            wsm.guard_remote(G(), u, "work")
+            refused = False
+        except wsm.Fail:
+            refused = True
+        ok("W16 public repo refused: " + u, refused)
+    try:
+        wsm.guard_remote(G(), wsm.TWIN, "work")
+        wsm.guard_remote(G(), "git@github.com:getawayguide/getawayguide-work.git", "work")
+        twin_ok = True
+    except wsm.Fail:
+        twin_ok = False
+    ok("W16 the twin itself is not refused", twin_ok)
+    git(laptop, "config", "url.%s.insteadOf" % public.replace("\\", "/"), "https://example.invalid/harmless.git")
+    rc, _r, out = ws(laptop, "https://example.invalid/harmless.git")
+    git(laptop, "config", "--unset", "url.%s.insteadOf" % public.replace("\\", "/"))
+    ok("W16 a URL git rewrites (insteadOf) to the origin is refused", rc == 1 and "refused" in out, out)
+
+    # W17
+    ok("W17 the public repo was never written through all of it", git(public, "for-each-ref") == pub_refs)
 
 
 if __name__ == "__main__":

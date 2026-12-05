@@ -24,10 +24,18 @@ push-gate). This tool is the laptop's half:
     Every file is planned first. If ANY file clashes (the same lines changed on both sides, a deleted file changed on the
     other side, a binary changed on both), NOTHING is touched: `main`, the index and the working tree stay exactly as they
     were, the three copies go to .tmp/work_sync/clashes/<stamp>/ (base, laptop, work), and --status says what to do.
-    `--resolve PATH --take laptop|work` settles one file (the other copy stays in the clash folder).
+    `--resolve PATH --take laptop|work` settles one file (the other copy stays in the clash folder); the choices are kept
+    until a pass has applied them, even when it stops on another file's clash first.
+    A file both sides COMMITTED that git's line merge cannot join gets the editor's merge too (paragraphs; .json key by key
+    in the file's own formatting) before it counts as a clash. A generated file (GENERATED: search-index.js, the sitemaps)
+    is never merged: work's copy is taken, the laptop's kept, and --status names the generator to run.
+  - A journal (state "apply") is written before the index and main move; a pass killed half way is finished (or undone)
+    by the next one before anything else, so a later `git commit -a` cannot revert the cloud's edit.
   - Photos: the box writes a cloud page edit's tier files to R2, never to git; r2_web_pull.py brings them to Images/web/ here.
     A page a cloud commit changed that points at an Images/web/ file git does not have gets that file committed here as
-    soon as it is on disk (`git commit -- <those files>` only), so the push never ships a page without its photos.
+    soon as it is on disk (`git commit -- <those files>` only, the paths on stdin), so the push never ships a page without
+    its photos. The page stays on record (state "photos") until that commit is made.
+  - The remote is compared in every spelling (repo_id: ssh/scp forms, case, .git, slashes, www./ssh., a query).
 
     python tools/work_sync.py --once [--dry-run] [--no-push] [--no-photos]   one pass (get apps blog_cloud_sync.py runs it
                                                                               every tick while blog_cloud.json "site_work" is on)
@@ -107,8 +115,8 @@ class Git:
     def tree_entries(self, commit, paths):
         """{path: (mode, sha)} of these paths in a commit (absent paths left out)"""
         out = {}
-        for i in range(0, len(paths), 200):
-            raw = self.run("ls-tree", "-r", "-z", "--full-tree", commit, "--", *paths[i:i + 200]).stdout
+        for part in chunks(paths):
+            raw = self.run("ls-tree", "-r", "-z", "--full-tree", commit, "--", *part).stdout
             for rec in raw.split(b"\0"):
                 if rec:
                     meta, _, p = rec.partition(b"\t")
@@ -119,8 +127,8 @@ class Git:
     def index_entries(self, paths):
         """{path: [(mode, sha, stage)]} of the index"""
         out = {}
-        for i in range(0, len(paths), 200):
-            raw = self.run("ls-files", "-s", "-z", "--", *paths[i:i + 200]).stdout
+        for part in chunks(paths):
+            raw = self.run("ls-files", "-s", "-z", "--", *part).stdout
             for rec in raw.split(b"\0"):
                 if rec:
                     meta, _, p = rec.partition(b"\t")
@@ -137,6 +145,24 @@ class Git:
 
 
 # ---------------------------------------------------------------------------------------------------------------- helpers
+def chunks(paths, limit=16000):
+    """paths in groups whose command line stays far below Windows' 32,767 characters (WinError 206 at ~400 photo paths,
+    launch test 2026-12-05); a command that can read its paths from stdin does that instead (--pathspec-from-file)"""
+    part, size = [], 0
+    for p in paths:
+        if part and (size + len(p) + 3 > limit or len(part) >= 200):
+            yield part
+            part, size = [], 0
+        part.append(p)
+        size += len(p) + 3
+    if part:
+        yield part
+
+
+def nul_list(paths):
+    return "\0".join(paths).encode("utf-8", "surrogateescape")
+
+
 def now():
     return time.strftime("%Y-%m-%dT%H:%M:%S")
 
@@ -156,28 +182,119 @@ def text_of(b):
 
 
 def merge_kind(path):
-    return "html" if path.lower().endswith((".html", ".htm")) else "text"
+    p = path.lower()
+    return "html" if p.endswith((".html", ".htm")) else "json" if p.endswith(".json") else "text"
+
+
+# Files a generator writes from the whole site. Two copies of one are never merged (search-index.js is one 1 MB line,
+# so any two edits clash): when both sides changed it, work's copy is taken, the laptop's is kept in the clash folder, and
+# the file is listed in state "regen" (and --status) for its generator to rewrite. The generators are NOT run here: they
+# read every page and cut thumbnails (gen_search_index.py calls build_search_thumbs.py), which is no job for a sync that
+# must not touch the working tree beyond the files work changed. The launch steps run them (publish_country.py, the
+# Launch tab's fix, push_package.py's checks).
+GENERATED = {
+    "search-index.js": "python tools/gen_search_index.py",
+    "search-index.json": "python tools/gen_search_index.py",
+    "sitemap.xml": "python tools/gen_sitemap.py",
+    "sitemap-images.xml": "python tools/image_sitemap.py",
+}
 
 
 def merge3(path, base, ours, theirs):
-    """state_merge's merge of three byte strings -> bytes, or raises state_merge.Clash"""
+    """state_merge's merge of three byte strings -> bytes, or raises state_merge.Clash. A .json file is merged as lines
+    first (its formatting kept), and when that clashes or does not parse, key by key (state_merge's JSON merge; a key both
+    sides set differently is still a clash), written in work's formatting."""
     t = [text_of(x) for x in (base, ours, theirs)]
     if any(x is None for x in t):
         raise state_merge.Clash("not text")
-    return state_merge.merge(merge_kind(path), t[0], t[1], t[2]).encode("utf-8")
+    kind = merge_kind(path)
+    if kind != "json":
+        return state_merge.merge(kind, t[0], t[1], t[2]).encode("utf-8")
+    try:
+        out = state_merge.merge("text", t[0], t[1], t[2])
+        json.loads(out.lstrip("﻿"))
+        return out.encode("utf-8")
+    except (state_merge.Clash, ValueError):
+        pass
+    return merge_json(t[0], t[1], t[2]).encode("utf-8")
+
+
+def merge_json(base, ours, theirs):
+    """key by key; the result in the formatting of work's copy (or ours), with its line ends and BOM, or a Clash when
+    neither copy's formatting is one json.dumps reproduces (a hand-formatted file is never reformatted)"""
+    eol = "\r\n" if theirs.count("\r\n") > theirs.count("\n") / 2 else "\n"
+    lf = [x.replace("\r\n", "\n") for x in (base, ours, theirs)]
+    try:
+        merged = state_merge.merge_json(lf[0], lf[1], lf[2])
+        obj = json.loads(merged)
+    except ValueError as e:
+        raise state_merge.Clash("not JSON (%s)" % e)
+    for sample in (lf[2], lf[1]):
+        bom = "﻿" if sample.startswith("﻿") else ""
+        try:
+            cur = json.loads(sample.lstrip("﻿"))
+        except ValueError:
+            continue
+        if state_merge.dump_like(cur, sample.lstrip("﻿")) == sample.lstrip("﻿"):
+            out = bom + state_merge.dump_like(obj, sample.lstrip("﻿"))
+            return out.replace("\n", eol) if eol != "\n" else out
+    raise state_merge.Clash("changed on both sides, and the file's formatting is not one the merge can write back")
+
+
+PUBLIC_ID = "github.com/getawayguide/getawayguide"
+
+
+def repo_id(url):
+    """'host/owner/repo' of a git URL in any spelling: https, ssh://, scp-like [user@]host:path, a user, a port, www. or
+    ssh. before github.com, any case, .git, trailing slashes, '/.', doubled slashes, %-escapes, a query or fragment. A local
+    path comes back with its slashes and case evened out the same way. (Launch test 2026-12-05, K5: four spellings of the
+    public repo got past the old pattern.)"""
+    u = str(url or "").strip().replace("\\", "/")
+    m = re.match(r"^([a-z][a-z0-9+.-]*)://(.*)$", u, re.I)
+    if m:
+        rest = m.group(2)
+    else:
+        m = re.match(r"^(?:[^@/]+@)?([^:/]{2,}):(?!//)(.*)$", u)           # scp-like (a Windows drive is one letter)
+        rest = (m.group(1) + "/" + m.group(2)) if m else u
+    rest = re.split(r"[?#]", rest, maxsplit=1)[0]
+    if m or "://" in u:
+        host, _, path = rest.partition("/")
+        host = host.rsplit("@", 1)[-1].split(":")[0].lower().rstrip(".")
+        if host.endswith("github.com"):
+            host = re.sub(r"^(?:www\.|ssh\.)+", "", host)
+    else:
+        host, path = "", rest
+    out = []
+    for part in urllib.parse.unquote(path).split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if out:
+                out.pop()
+            continue
+        out.append(part)
+    name = re.sub(r"(?:\.git)+$", "", "/".join(out).lower()).rstrip("/")
+    return host + "/" + name if host else name
 
 
 def same_remote(a, b):
-    n = lambda u: re.sub(r"(\.git)?/*$", "", str(u or "").strip().lower().replace("\\", "/"))
-    return bool(a) and bool(b) and n(a) == n(b)
+    return bool(a) and bool(b) and repo_id(a) == repo_id(b)
 
 
 def guard_remote(g, remote, branch):
-    """only the twin's work branch: never the public repo, never this checkout's origin, never main/master"""
-    if PUBLIC.search(remote or ""):
-        raise Fail("refused: %s is the public site repo; work_sync only talks to the private twin" % remote)
+    """only the twin's work branch: never the public repo, never this checkout's origin, never main/master. The remote is
+    checked as given, as git resolves it (a remote name, url.<base>.insteadOf) and, for a remote name, as its push URL."""
+    forms = [remote or ""]
+    resolved = g.out("ls-remote", "--get-url", remote or "", check=False)
+    if resolved:
+        forms.append(resolved)
+    if remote and re.fullmatch(r"[A-Za-z0-9._-]+", remote):
+        forms += [u for u in g.out("remote", "get-url", "--push", "--all", remote, check=False).splitlines() if u.strip()]
+    for u in forms:
+        if PUBLIC.search(u) or repo_id(u) == PUBLIC_ID:
+            raise Fail("refused: %s is the public site repo; work_sync only talks to the private twin" % remote)
     origin = g.out("remote", "get-url", "origin", check=False)
-    if origin and same_remote(origin, remote):
+    if origin and any(same_remote(origin, u) for u in forms):
         raise Fail("refused: %s is this checkout's origin (the public repo); work_sync only talks to the private twin" % remote)
     if branch in ("main", "master", "gh-pages") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,99}", branch):
         raise Fail("refused: the twin's branch must be work, not %r" % branch)
@@ -220,6 +337,7 @@ class WorkSync:
         self.state_path = self.dir / "state.json"
         self.state = self.load()
         self.log = []
+        self.auto_res = {}                                     # generated files a commit clash took from work this pass
 
     def load(self):
         try:
@@ -258,19 +376,23 @@ class WorkSync:
         head_ref = g.out("symbolic-ref", "-q", "HEAD", check=False)
         if head_ref != "refs/heads/" + self.branch:
             return {"result": "skipped", "why": "%s is not checked out here (HEAD is %s)" % (self.branch, head_ref or "detached")}
+        self.auto_res = {}
+        if not self.dry:
+            self.recover()
         g.run("fetch", "--no-tags", "--quiet", self.remote, "+refs/heads/%s:%s" % (self.work, FETCH_REF))
         L, W = g.rev("refs/heads/" + self.branch), g.rev(FETCH_REF)
         if not L or not W:
             raise Fail("no %s here or no %s on the twin" % (self.branch, self.work))
         out = {"main": L, "work": W}
+        self.regen_check(L, out)
         if L == W:
-            self.state.pop("clash", None)
+            self.settled()
             out.update(self.photos(L, L))
             if out.get("photos_committed") and self.do_push:
                 out["push"] = self.push(self.state_main(), W)
             return dict(out, result="same")
         if g.ancestor(W, L):                                   # only this computer has new commits: up to work
-            self.state.pop("clash", None)
+            self.settled()
             out.update(self.photos(L, L))
             return dict(out, result=self.push(self.state_main(), W) if self.do_push else "ahead")
         if g.ancestor(L, W):                                   # only work has new commits: a fast-forward of main
@@ -286,7 +408,8 @@ class WorkSync:
         if self.dry:
             return dict(out, result="would-adopt", how=how, files=len(plan["items"]), commit=N)
         self.apply(L, N, plan)
-        self.state.pop("clash", None)
+        self.regen_mark(plan, N, out)
+        self.settled()
         self.note("main %s -> %s (%s of work %s; %d file(s) brought up)" % (L[:10], N[:10], how, W[:10], len(plan["items"])))
         out.update(adopted=N, how=how, files=[i["path"] for i in plan["items"]], late=plan.get("late", []))
         out.update(self.photos(L, N))
@@ -297,6 +420,109 @@ class WorkSync:
 
     def state_main(self):
         return self.g.rev("refs/heads/" + self.branch)
+
+    def settled(self):
+        """no clash stands any more: the --resolve choices were applied (or are moot) and go with it. Until then they are
+        kept, even when a pass stops on another file's clash (launch test K3: the first choice used to be lost)."""
+        self.state.pop("clash", None)
+        self.state.pop("resolutions", None)
+
+    # ---- generated files: work's copy taken, the file listed for its generator ----
+    def regen_mark(self, plan, N, out):
+        regen = self.state.setdefault("regen", {})
+        took = self.g.tree_entries(N, sorted(set(plan.get("regen", [])) | set(self.auto_res))) if (plan.get("regen") or self.auto_res) else {}
+        for p in sorted(set(plan.get("regen", [])) | set(self.auto_res)):
+            regen[p] = {"at": now(), "took": (took.get(p) or (None, None))[1], "run": GENERATED.get(p, "")}
+            self.note("%s changed on both sides: work's copy taken (the laptop's stays in main's history, or in the clash "
+                      "folder when it was uncommitted); rewrite it with: %s"
+                      % (p, GENERATED.get(p, "its generator")))
+        if not regen:
+            self.state.pop("regen", None)
+        else:
+            out["regen"] = sorted(regen)
+
+    def regen_check(self, L, out):
+        """a generated file listed for its generator leaves the list once main holds another copy of it (rewritten)"""
+        regen = self.state.get("regen") or {}
+        if not regen:
+            return
+        cur = self.g.tree_entries(L, sorted(regen))
+        for p in list(regen):
+            if (cur.get(p) or (None, None))[1] != regen[p].get("took"):
+                regen.pop(p)
+        if regen:
+            out["regen"] = sorted(regen)
+        else:
+            self.state.pop("regen", None)
+
+    # ---- a pass killed after main moved: the journal brings the files left behind up ----
+    def recover(self):
+        """apply() writes a journal (state "apply") BEFORE it touches the index or main. A pass killed after that (the
+        900 s timeout of blog_cloud_sync, a power cut) left main at work's commit with the files still the old ones, and
+        the next `git commit -a` reverted the cloud's edit (launch test K1). Here, under the lock, before anything else:
+          main still the old commit -> the index entries this sync wrote (and only those still as written) are put back
+          main at the new commit (or a commit on top that left the file alone) -> each file still as it was before is
+              written now; one edited since stays, work's copy beside it in the clash folder"""
+        j = self.state.get("apply")
+        if not j:
+            return
+        g = self.g
+        cur = g.rev("refs/heads/" + self.branch)
+        enc = lambda ls: ("\n".join(ls) + "\n").encode("utf-8", "surrogateescape")
+        if cur == j.get("L"):
+            wrote = {line.split("\t", 1)[1]: line.split("\t", 1)[0].split()[1] for line in j.get("lines", [])}
+            idx = g.index_entries(sorted(wrote))
+            back = []
+            for line in j.get("undo", []):
+                p = line.split("\t", 1)[1]
+                now_i = (idx.get(p) or [(None, ZERO, 0)])[0][1]
+                if now_i == wrote.get(p):
+                    back.append(line)
+            if back:
+                g.run("update-index", "--index-info", input=enc(back))
+            self.note("an earlier pass stopped before main moved: %d index entr%s put back" % (len(back), "y" if len(back) == 1 else "ies"))
+        elif cur and j.get("N") and (cur == j["N"] or g.ancestor(j["N"], cur)):
+            paths = [w[0] for w in j.get("writes", [])]
+            same = None
+            if cur != j["N"]:
+                a, b = g.tree_entries(cur, paths), g.tree_entries(j["N"], paths)
+                same = {p for p in paths if a.get(p) == b.get(p)}
+            fixed, late, left = [], [], []
+            for p, w_was, data_sha in j.get("writes", []):
+                f = self.repo / p
+                tmp = f.with_name(f.name + ".work-sync.tmp")
+                if tmp.exists():
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+                data = None if data_sha is None else g.blob(data_sha)
+                have = f.read_bytes() if f.is_file() else None
+                if have == data:
+                    continue
+                if same is not None and p not in same:
+                    left.append(p)                             # committed again since: that commit stands
+                    self.keep(p, "late", data)
+                    continue
+                if g.wt_hash(p) != w_was:
+                    late.append(p)                             # edited since: kept, work's copy beside it
+                    self.keep(p, "late", data)
+                    continue
+                if data is None:
+                    f.unlink()
+                else:
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    tmp.write_bytes(data)
+                    os.replace(tmp, f)
+                fixed.append(p)
+            g.run("update-index", "-q", "--refresh", check=False)
+            self.note("an earlier pass stopped after main moved: %d file(s) brought up now%s%s" % (
+                len(fixed), ("; edited since, kept (work's copy in the clash folder): " + ", ".join(late)) if late else "",
+                ("; committed again since, left as committed: " + ", ".join(left)) if left else ""))
+        else:
+            self.note("an earlier pass's journal was dropped: main is no longer where it left it")
+        self.state.pop("apply", None)
+        self.save()
 
     # ---- up: main -> twin work ----
     def push(self, sha, W):
@@ -322,33 +548,66 @@ class WorkSync:
         tree, conflicted = parts[0].decode().strip(), [p.decode("utf-8", "surrogateescape") for p in parts[1:] if p]
         if r.returncode == 1:
             res = self.state.get("resolutions") or {}
-            todo = [p for p in conflicted if p not in res]
+            bases = g.out("merge-base", "--all", L, W).split()
+            base = bases[0] if bases else None
+            merged, todo = {}, []
+            for p in conflicted:
+                if p in res:
+                    continue
+                how = self.settle_commit_clash(p, base if len(bases) == 1 else None, L, W)
+                if how is None:
+                    todo.append(p)
+                else:
+                    merged[p] = how
             if todo:
-                base = g.out("merge-base", L, W)
                 return self.clash("commits", L, W, None, {"clashes": [{"path": p, "why": "changed on both sides (committed here and on work)",
                                                                        "base": base, "laptop": L, "work": W} for p in todo]})
-            tree = self.resolved_tree(tree, conflicted, L, W, res)
+            tree = self.resolved_tree(tree, conflicted, L, W, res, merged)
         if self.dry:
             return tree
         msg = "Merge the cloud's work into this computer's main (work_sync)\n\nwork %s, main %s" % (W[:12], L[:12])
         return g.out(*IDENT, "commit-tree", tree, "-p", L, "-p", W, "-m", msg)
 
-    def resolved_tree(self, tree, conflicted, L, W, res):
-        """merge-tree's tree with each conflicted file taken whole from the side Kevin chose (--resolve)"""
+    def settle_commit_clash(self, p, base, L, W):
+        """a file both sides COMMITTED differently that git's line merge could not join: the editor's merge (paragraphs,
+        JSON key by key) as for an uncommitted edit -> ("blob", mode, sha); a generated file -> ("work",) and listed for its
+        generator; else None (a clash for Kevin)"""
         g = self.g
+        ents = [g.tree_entries(c, [p]).get(p) if c else None for c in (base, L, W)]
+        if p in GENERATED:
+            self.auto_res[p] = "work"
+            return ("work",)
+        if not base or not all(ents):
+            return None
+        try:
+            data = merge3(p, g.blob(ents[0][1]), g.blob(ents[1][1]), g.blob(ents[2][1]))
+        except state_merge.Clash:
+            return None
+        self.note("%s committed on both sides: joined by the editor's merge" % p)
+        return ("blob", ents[2][0], g.hash_blob(data, write=True))
+
+    def resolved_tree(self, tree, conflicted, L, W, res, merged=None):
+        """merge-tree's tree with each conflicted file merged (settle_commit_clash) or taken whole from the side Kevin chose
+        (--resolve). The choices stay in the state until a pass has applied them (settled())."""
+        g = self.g
+        merged = merged or {}
         with tempfile.TemporaryDirectory(prefix="worksync-") as td:
             env = {"GIT_INDEX_FILE": os.path.join(td, "index")}
             g.run("read-tree", tree, env=env)
             lines = []
             for p in conflicted:
-                side = L if res[p] == "laptop" else W
+                how = merged.get(p)
+                if how and how[0] == "blob":
+                    lines.append("%s %s\t%s" % (how[1], how[2], p))
+                    continue
+                side = L if (res.get(p) == "laptop" and not how) else W
                 e = g.tree_entries(side, [p]).get(p)
                 lines.append(("%s %s\t%s" % (e[0], e[1], p)) if e else ("0 %s\t%s" % (ZERO, p)))
             g.run("update-index", "--index-info", input=("\n".join(lines) + "\n").encode("utf-8", "surrogateescape"), env=env)
             t = g.out("write-tree", env=env)
         for p in conflicted:
-            self.note("clash on %s settled: %s's copy" % (p, res[p]))
-            res.pop(p, None)
+            if p in res and p not in merged:
+                self.note("clash on %s settled: %s's copy" % (p, res[p]))
         return t
 
     # ---- the files work changed: a plan, then all or nothing ----
@@ -358,7 +617,7 @@ class WorkSync:
         paths = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\0") if p]
         h_ent, n_ent, i_ent = g.tree_entries(L, paths), g.tree_entries(N, paths), g.index_entries(paths)
         res = self.state.get("resolutions") or {}
-        items, clashes = [], []
+        items, clashes, regen = [], [], []
         for p in paths:
             h, n = h_ent.get(p), n_ent.get(p)
             hs, ns = (h[1] if h else None), (n[1] if n else None)
@@ -371,22 +630,26 @@ class WorkSync:
             item = {"path": p, "h": hs, "n": ns, "mode": n[0] if n else None, "i": i, "w": w}
             choice = res.get(p) if isinstance(res.get(p), str) else None
             try:
-                if i == hs:
-                    if w == hs or w == ns:                     # untouched here (or already work's text)
-                        item.update(new_i=ns, new_w=("smudge" if w != ns else None))
-                    else:                                      # an uncommitted edit here
-                        item.update(new_i=ns, new_w=self.merged_wt(p, hs, ns, w, choice))
-                else:                                          # staged by another session
-                    if i == ns:
-                        item.update(new_i=i, new_w=None)
-                    else:
-                        si = self.merged_index(p, hs, i, ns, choice)
-                        item.update(new_i=si, new_w=self.wt_after_index(p, i, si, w, choice) if w != si else None)
+                item.update(self.plan_item(p, hs, ns, i, w, choice))
             except state_merge.Clash as e:
-                clashes.append({"path": p, "why": str(e), "h": hs, "n": ns, "i": i, "w": w})
-                continue
+                if p in GENERATED and choice is None:          # a generated file: work's copy, rewritten later by its generator
+                    item.update(self.plan_item(p, hs, ns, i, w, "work"), regen=True)
+                    regen.append(p)
+                else:
+                    clashes.append({"path": p, "why": str(e), "h": hs, "n": ns, "i": i, "w": w})
+                    continue
             items.append(item)
-        return {"items": items, "clashes": clashes}
+        return {"items": items, "clashes": clashes, "regen": regen}
+
+    def plan_item(self, p, hs, ns, i, w, choice):
+        if i == hs:
+            if w == hs or w == ns:                             # untouched here (or already work's text)
+                return dict(new_i=ns, new_w=("smudge" if w != ns else None))
+            return dict(new_i=ns, new_w=self.merged_wt(p, hs, ns, w, choice))   # an uncommitted edit here
+        if i == ns:                                            # staged by another session
+            return dict(new_i=i, new_w=None)
+        si = self.merged_index(p, hs, i, ns, choice)
+        return dict(new_i=si, new_w=self.wt_after_index(p, i, si, w, choice) if w != si else None)
 
     def merged_wt(self, p, hs, ns, w, choice):
         """the working file's new bytes: the edit made here, on top of work's copy"""
@@ -455,6 +718,20 @@ class WorkSync:
             elif isinstance(nw, bytes):
                 writes.append((p, it["w"], nw))
         enc = lambda ls: ("\n".join(ls) + "\n").encode("utf-8", "surrogateescape")
+        regen = [it for it in plan["items"] if it.get("regen")]
+        if regen:                                              # the laptop's copies of generated files: kept beside
+            folder = self.dir / "clashes" / (time.strftime("%Y%m%d-%H%M%S") + "-generated")
+            for it in regen:
+                f = self.repo / it["path"]
+                if f.is_file() and it["w"] not in (it["h"], it["n"]):
+                    self.write(folder / "laptop" / it["path"], f.read_bytes())
+                if it["i"] and it["i"] not in (it["h"], it["n"]):
+                    self.write(folder / "staged" / it["path"], g.smudged(it["i"], it["path"]))
+        # the journal first: a pass killed from here on is finished (or undone) by the next one (recover)
+        self.state["apply"] = {"L": L, "N": N, "at": now(), "lines": lines, "undo": undo,
+                               "writes": [[p, w_was, None if data is None else g.hash_blob(data, write=True)]
+                                          for p, w_was, data in writes]}
+        self.save()
         if lines:
             g.run("update-index", "--index-info", input=enc(lines))
         r = g.run("update-ref", "-m", "work_sync: %s of work" % ("merge" if N != self.g.rev(FETCH_REF) else "fast-forward"),
@@ -462,6 +739,8 @@ class WorkSync:
         if r.returncode:
             if undo:
                 g.run("update-index", "--index-info", input=enc(undo))
+            self.state.pop("apply", None)
+            self.save()
             raise Fail("main moved at the last moment; nothing was changed, the next pass tries again")
         late = []
         for p, w_was, data in writes:
@@ -479,9 +758,7 @@ class WorkSync:
             tmp.write_bytes(data)
             os.replace(tmp, f)
         g.run("update-index", "-q", "--refresh", check=False)
-        res = self.state.get("resolutions") or {}
-        for it in plan["items"]:                               # a --resolve choice is used once
-            res.pop(it["path"], None)
+        self.state.pop("apply", None)                          # done: the journal goes (once() saves the state)
         if late:
             self.note("edited during the sync (kept as they are; work's copy beside them in the clash folder): " + ", ".join(late))
         plan["late"] = late
@@ -559,8 +836,12 @@ class WorkSync:
                         pending.setdefault(p, now())
         if not pending:
             return {}
+        # on record before any step that can fail (launch test M6: a `git add` that died left the pages forgotten, so
+        # their photos were never committed); a page leaves the list only once its photos are in a commit
+        self.state["photos"] = pending
+        self.save()
         head = self.state_main()
-        add, missing = [], {}
+        add, missing, ready = [], {}, []
         for page, seen in list(pending.items()):
             r = g.run("show", "%s:%s" % (head, page), check=False)
             if r.returncode:
@@ -576,27 +857,38 @@ class WorkSync:
                     q = posixpath.normpath(posixpath.join(posixpath.dirname(page), ref)) if not ref.startswith("/") else ref.lstrip("/")
                     if q.startswith("Images/web/"):
                         want.add(q)
-            lacking = [q for q in sorted(want) if g.run("cat-file", "-e", "%s:%s" % (head, q), check=False).returncode]
+            tracked = g.tree_entries(head, sorted(want)) if want else {}
+            lacking = [q for q in sorted(want) if q not in tracked]
             here = [q for q in lacking if (self.repo / q).is_file()]
             add += here
             left = [q for q in lacking if q not in here]
             if left:
                 missing[page] = left
             else:
-                pending.pop(page)
+                ready.append(page)
         out = {}
         if add and not self.dry:
             add = sorted(set(add))
-            g.run("add", "--", *add)
+            spec = nul_list(add)                               # on stdin: 400+ paths overflow Windows' command line
             msg = "Photos for the cloud editor's page edits (work_sync)\n\n" + "\n".join(add[:40]) + (
                 "\n... and %d more" % (len(add) - 40) if len(add) > 40 else "")
-            r = g.run(*IDENT, "commit", "-q", "-m", msg, "--only", "--", *add, check=False)
-            if r.returncode:
-                self.note("could not commit the photos yet (%s); the next pass tries again"
-                          % r.stderr.decode("utf-8", "replace").strip()[-200:])
+            try:
+                g.run("add", "--pathspec-from-file=-", "--pathspec-file-nul", input=spec)
+                r = g.run(*IDENT, "commit", "-q", "-m", msg, "--only", "--pathspec-from-file=-", "--pathspec-file-nul",
+                          input=spec, check=False)
+                err = r.stderr.decode("utf-8", "replace").strip()[-200:] if r.returncode else None
+            except (Fail, OSError) as e:
+                err = str(e)[-200:]
+            if err is not None:
+                self.note("could not commit the photos yet (%s); the next pass tries again" % err)
             else:
+                for page in ready:
+                    pending.pop(page, None)
                 out["photos_committed"] = len(add)
                 self.note("committed %d photo file(s) the cloud's page edits point at" % len(add))
+        elif not add:
+            for page in ready:                                 # everything they point at is in git already
+                pending.pop(page, None)
         if missing:
             out["photos_waiting"] = {p: len(v) for p, v in missing.items()}
             old = [p for p, seen in pending.items() if seen < time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() - 86400))]
@@ -630,6 +922,10 @@ def status(repo):
         say("  settle each: python tools/work_sync.py --resolve <path> --take laptop|work")
     if st.get("photos"):
         say("  pages waiting for their photos to reach this computer: %s" % ", ".join(sorted(st["photos"])[:8]))
+    for p, r in sorted((st.get("regen") or {}).items()):
+        say("  generated file taken from work after both sides changed it, to rewrite: %s  (%s)" % (p, r.get("run") or "its generator"))
+    if st.get("apply"):
+        say("  an earlier pass stopped mid-way (%s); the next pass finishes it first" % st["apply"].get("at"))
     return 2 if st.get("clash") else 0
 
 
