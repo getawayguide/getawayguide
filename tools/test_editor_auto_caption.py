@@ -181,12 +181,13 @@ with sync_playwright() as p:
         pg.wait_for_timeout(700)
         pg.evaluate("() => { const c = document.getElementById('crop-country'); if (!c.value) c.value = 'North Macedonia'; }")
 
-    # 7. the answer lands AFTER Insert but BEFORE the photo is placed (the bake is slower than the caption)
-    cfg(capMs=2500, altMs=2500, impMs=6000)
+    # 7. the answer lands AFTER Insert but BEFORE the photo is placed (the bake is slower than the caption). The answer
+    # waits 6 s: opening the dialog took over 2.5 s on a slow machine (2026-12-06), so the old 2.5 s answer was already in
+    cfg(capMs=6000, altMs=6000, impMs=12000)
     open2(PH_OF(4))
     at_insert = pg.evaluate("[document.getElementById('crop-caption').value, document.getElementById('crop-alt').value]")
     pg.click("#crop-go")
-    pg.wait_for_timeout(8500)
+    pg.wait_for_timeout(14500)
     u1 = pg.evaluate(UNDER, 1)
     ok("7 a caption that lands between Insert and placement goes under the photo (QA C1)", at_insert[0] == "" and (u1 or "").startswith("Timed caption"), (at_insert, u1))
     ok("7b ...and so does the alt text that lands in that window (the alt path shares the pattern)", (pg.evaluate(ALT, 1) or "").startswith("Timed alt"), pg.evaluate(ALT, 1))

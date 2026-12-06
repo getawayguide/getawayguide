@@ -159,8 +159,10 @@ try:
     byid = {i["id"]: i for i in t["items"]}
     cat_ids = [c["id"] for c in t["categories"]]
     moved = [i for i in t["items"] if i.get("moved_from") == "shadow"]
-    ok("M1 GET: no 'shadow' category, rounds first, the 7 standard categories (plus any Kevin or an agent added since)", st == 200 and "shadow" not in cat_ids and cat_ids[0] == "rounds" and len(cat_ids) >= 7
-       and all(c in cat_ids for c in ("rounds", "maps", "feedback", "social", "setup", "mine")) and "upgrades" not in cat_ids, cat_ids)
+    # (2026-12-06: his store no longer has "setup", and has "roadmap": the categories he keeps are his; the four the tab
+    # is built around stay)
+    ok("M1 GET: no 'shadow' category, rounds first, the core categories (plus any Kevin or an agent added since)", st == 200 and "shadow" not in cat_ids and cat_ids[0] == "rounds"
+       and all(c in cat_ids for c in ("rounds", "maps", "feedback", "mine")) and "upgrades" not in cat_ids, cat_ids)
     ok(f"M2 every one of the {len(shadow_items)} shadow items is now in rounds (moved_from=shadow; the store may already carry earlier migrations); none lost", len(moved) >= len(shadow_items) and all(byid[i["id"]]["cat"] == "rounds" for i in shadow_items)
        and len(t["items"]) == len(raw["items"]) + sum(1 for i in t["items"] if i.get("source", "").startswith("live") and i["id"] not in before_state), (len(moved), len(shadow_items), len(t["items"]), len(raw["items"])))
     live = lambda i: i.startswith(("round-", "shadow-"))          # live items legitimately go done here (the scratch redline folder is empty)

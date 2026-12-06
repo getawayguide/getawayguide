@@ -49,6 +49,17 @@ def ok(name, cond, info=""):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond else "  :: " + str(info)[:700]), flush=True)
 
 
+def until(cond, t=10.0):
+    """poll cond() until it holds or t seconds pass: a write and its redraw took seconds on a slow loopback (2026-12-06),
+    where a fixed 300-500 ms wait judged too early. -> the last value"""
+    end = time.time() + t
+    v = cond()
+    while not v and time.time() < end:
+        time.sleep(0.25)
+        v = cond()
+    return v
+
+
 def free_port():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
 
@@ -461,8 +472,15 @@ try:
 
         pg.fill("#qt-ta-text", "Zz UI to-do"); pg.select_option("#qt-ta-cat", "mine"); pg.fill("#qt-ta-link", "https://example.com/x")
         pg.locator("form[data-form='todo-add'] button[type=submit]").click(); pg.wait_for_timeout(400)
-        st, t = api.call("/api/todo?sync=0")
-        ui_item = next((i for i in t["items"] if i["title"] == "Zz UI to-do"), None)
+        end = time.time() + 10                          # the write and the redraw: 400 ms was too short on a slow loopback (2026-12-06)
+        while True:
+            st, t = api.call("/api/todo?sync=0")
+            ui_item = next((i for i in t["items"] if i["title"] == "Zz UI to-do"), None)
+            if ui_item and pg.locator(f".qt-todo[data-id='{ui_item['id']}']").count() or time.time() > end:
+                break
+            pg.wait_for_timeout(250)
+        if not ui_item:
+            raise SystemExit("U7: the to-do added from the form never reached the store")
         ok("U7 add from the form lands at the end of its category with the link, category opens", ui_item and ui_item["links"] == {"url": "https://example.com/x"} and [i["id"] for i in t["items"] if i["cat"] == "mine"][-1] == ui_item["id"]
            and pg.locator(".qt-cat[data-cat='mine'].open").count() == 1 and pg.locator(f".qt-todo[data-id='{ui_item['id']}']").count() == 1, ui_item)
         row = pg.locator(f".qt-todo[data-id='{ui_item['id']}']")
@@ -518,6 +536,7 @@ try:
            s8c[s8c.index("**Claude does the work, and you review it later.**") + 1] == d_line and [l for l in s8c if l != d_line] == [l for l in s8b if l != d_line], s8c[12:20])
         pg.fill("#qt-qa-title", "Zz UI queue item"); pg.select_option("#qt-qa-group", "1")
         pg.locator("form[data-form='queue-add'] button[type=submit]").click(); pg.wait_for_timeout(500)
+        until(lambda: any("**Zz UI queue item**" in l for l in md_lines()))
         s8d = md_lines(); zi = next((k for k, l in enumerate(s8d) if l.startswith("- [ ] **Zz UI queue item** (added by Kevin 20")), -1)
         ok("U8d add from the tab with a group picked lands after that group's last open item, as a '- [ ]' line; nothing else moves",
            zi > 0 and s8d[zi - 1] == rd_line and s8d[:zi] + s8d[zi + 1:] == s8c and "Zz UI queue item" in work_titles(), s8d[zi - 2:zi + 2] if zi > 0 else zi)
@@ -532,7 +551,9 @@ try:
         maps1 = [i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "maps"]
         ok("U10 dragging an item inside a category reorders just that category", maps1 == [maps0[2], maps0[0], maps0[1]], (maps0, maps1))
         pg.locator(".qt-cat[data-cat='maps'] .qt-todo[data-idx='2'] .qt-ib[data-act='todo-move'][data-dir='-1']").click(); pg.wait_for_timeout(300)
-        maps2 = [i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "maps"]
+        maps_now = lambda: [i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "maps"]
+        until(lambda: maps_now() != maps1)
+        maps2 = maps_now(); pg.wait_for_timeout(300)
         ok("U10b the arrow buttons reorder too (keyboard/phone way)", maps2 == [maps1[0], maps1[2], maps1[1]], (maps1, maps2))
 
         if have_shots:
@@ -554,7 +575,9 @@ try:
             pg.locator("#qt-viewer .qt-stsel").select_option("done"); pg.wait_for_timeout(300)
             pg.fill("#qv-note", "approved from the viewer"); pg.locator("#qt-viewer .ttl").click(); pg.wait_for_timeout(300)
             pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-            a = next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "map-a")
+            map_a = lambda: next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "map-a")
+            until(lambda: map_a()["status"] == "done" and map_a()["note"] == "approved from the viewer")
+            a = map_a()
             ok("U11f ← goes back; status and note from the viewer footer are saved; Esc closes", a["status"] == "done" and a["note"] == "approved from the viewer" and pg.locator("#qt-viewer").get_attribute("hidden") is not None, a)
             # swipe: a horizontal pointer gesture steps too
             pg.locator(".qt-todo[data-id='map-b'] .qt-chip.view").click(); pg.wait_for_selector("#qt-viewer:not([hidden])")
@@ -567,7 +590,9 @@ try:
 
         pg.locator(".qt-cat[data-cat='feedback'] .qt-catb").click(); pg.wait_for_timeout(150)
         pg.fill("#qt-rp-q-1", "65 at night, 50 by day"); pg.locator(".qt-todo[data-id='q-1'] form[data-form='todo-reply'] button").click(); pg.wait_for_timeout(400)
-        qq = next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "q-1")
+        q1 = lambda: next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "q-1")
+        until(lambda: q1().get("reply"))
+        qq = q1()
         ok("U12 a question's reply box writes the answer back (status done) for Claude to pick up", qq["reply"] == "65 at night, 50 by day" and qq["status"] == "done", qq)
 
         pg.set_viewport_size({"width": 393, "height": 852}); pg.wait_for_timeout(400)
@@ -618,9 +643,12 @@ try:
     st2, e2 = api2.call("/api/todo", {"op": "add", "cat": "mine", "title": "must not land"})
     ok("R2 the read-only server refuses writes (403) and the real files are untouched", st == 403 and st2 == 403 and REAL_MD.read_bytes() == real_md_before and (REAL_Q / "kevin_todo.json").read_bytes() == real_todo_before, (st, st2))
     st, t = api2.call("/api/todo")
-    ok("R3 the real inbox: 7 categories (no 'shadow' since 2026-11-07), hub items with shots, questions, Shadow items in rounds", st == 200 and len(t["categories"]) >= 7 and not any(c["id"] == "shadow" for c in t["categories"])
-       and all(i["cat"] == "rounds" for i in t["items"] if i["id"].startswith("shadow-")) and sum(1 for i in t["items"] if i.get("shots")) >= 30
-       and sum(1 for i in t["items"] if i["kind"] == "question") >= 15 and any(i["id"].startswith("shadow-") for i in t["items"]) and any(i["id"] == "round-athens-r2" for i in t["items"]), (st, len(t.get("items", []))))
+    # (2026-12-06: what his inbox holds is his: "setup" is gone, round-athens-r2 and most hub shots were settled; the
+    # shape the tab relies on is what is checked)
+    ok("R3 the real inbox: the core categories, no 'shadow' (since 2026-11-07), Shadow items in rounds, every item drawable", st == 200
+       and all(c in [x["id"] for x in t["categories"]] for c in ("rounds", "maps", "feedback", "mine")) and not any(c["id"] == "shadow" for c in t["categories"])
+       and all(i["cat"] == "rounds" for i in t["items"] if i["id"].startswith("shadow-")) and all(i.get("id") and i.get("cat") and i.get("kind") for i in t["items"]),
+       (st, [c["id"] for c in t.get("categories", [])], len(t.get("items", []))))
     with sync_playwright() as p:
         b = p.chromium.launch()
         for w, h, name in ((1440, 900, "desktop"), (393, 852, "phone")):
@@ -632,7 +660,7 @@ try:
             if name == "desktop":
                 pg.locator(".qt-cat[data-cat='maps'] .qt-catb").click(); pg.wait_for_timeout(300)
             pg.screenshot(path=str(SHOTS / f"queue-tab-{name}.png"), full_page=False)
-            ok(f"R4 real render at {w} px: cards, categories, no page errors", pg.locator(".qt-item").count() >= 10 and pg.locator(".qt-cat").count() >= 7 and not errs, errs[:2])
+            ok(f"R4 real render at {w} px: cards, categories, no page errors", pg.locator(".qt-item").count() >= 10 and pg.locator(".qt-cat").count() >= 4 and not errs, (pg.locator(".qt-item").count(), pg.locator(".qt-cat").count(), errs[:2]))
             n_real_open = sum(1 for l in queue_section(real_md_before.decode("utf-8-sig").replace("\r\n", "\n")) if OPEN_LINE.match(l))
             hdr = pg.locator(".qt-col[data-col='claude'] > h2 span").inner_text()
             ok(f"R4b real render at {w} px: one working card per open line in the real md ({n_real_open}), the header says so, every item is a card",

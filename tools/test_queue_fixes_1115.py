@@ -333,7 +333,12 @@ try:
         pg.click('details[data-fold="done:todo"] .qt-todo[data-id="m-8"] input[type=checkbox]'); pg.wait_for_timeout(1200)
         ok("UI9b a tick, then an un-tick a second later, both count", ditem("m-8")["status"] == "seen", ditem("m-8")["status"])
         Q("(() => { for (let k = 0; k < 6; k++) document.querySelector('.qt-todo[data-id=\"m-1\"] [data-act=\"todo-move\"][data-dir=\"1\"]').click(); })()"); pg.wait_for_timeout(3000)
-        pageo = Q("[...document.querySelectorAll('.qt-cat[data-cat=\"mine\"] [data-list=\"todo\"] .qt-todo')].map(r => r.dataset.id)")
+        PAGEO = "[...document.querySelectorAll('.qt-cat[data-cat=\"mine\"] [data-list=\"todo\"] .qt-todo')].map(r => r.dataset.id)"
+        for _ in range(48):                             # six writes in a row: up to 12 s more on a slow machine (2026-12-06)
+            if order("mine").index("m-1") == 6 and Q(PAGEO) == order("mine"):
+                break
+            pg.wait_for_timeout(250)
+        pageo = Q(PAGEO)
         ok("UI10 six fast Move-downs move the item six places; page order is the file's", order("mine").index("m-1") == 6 and pageo == order("mine"), (order("mine"), pageo))
         pg.focus('.qt-todo[data-id="m-1"] [data-act="todo-move"][data-dir="-1"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(1000); pg.keyboard.press("Enter"); pg.wait_for_timeout(1000)
         ok("UI11 the arrow keeps the focus after the redraw: Enter, Enter moves two places", order("mine").index("m-1") == 4, order("mine"))

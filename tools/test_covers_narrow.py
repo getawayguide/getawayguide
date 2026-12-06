@@ -44,8 +44,11 @@ sys.path.insert(0, sys.argv[1])
 tmp = pathlib.Path(sys.argv[2])
 import hero_picker as hp
 hp.CACHE = tmp / "cache"; hp.CACHE.mkdir(exist_ok=True)
-for k in ("PICKS", "STARS", "THUMB_PICKS", "MATCH_CACHE"):
-    setattr(hp, k, tmp / pathlib.Path(getattr(hp, k)).name)
+# its stores in the scratch folder (since 2026-12-04 PICKS / STARS / THUMB_PICKS are None until a test sets them: the
+# real ones come from tools/state_paths.py)
+for k, name in (("PICKS", "hero_picks.json"), ("STARS", "hero_stars.json"), ("THUMB_PICKS", "thumb_picks.json"),
+                ("MATCH_CACHE", "thumb_match_cache.json")):
+    setattr(hp, k, tmp / name)
 hp.warm = lambda folder, rows: None          # no thumbnail cutting or focus scoring in the background
 hp.app.run(host="127.0.0.1", port=int(sys.argv[3]), debug=False, threaded=True)
 """
@@ -82,11 +85,17 @@ def main():
     SHOTS.mkdir(parents=True, exist_ok=True)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="covers_narrow_"))
     port = free_port()
+    log = open(tmp / "picker.log", "wb")              # its output, so a picker that dies at start says why (C0)
     srv = subprocess.Popen([sys.executable, "-c", BOOT, str(ROOT / "tools"), str(tmp), str(port)], cwd=str(ROOT),
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           stdout=log, stderr=subprocess.STDOUT,
                            creationflags=0x08000000 if sys.platform == "win32" else 0)
     try:
-        ok("C0 the picker came up on a spare port", wait_port(port), port)
+        up = wait_port(port)
+        ok("C0 the picker came up on a spare port", up, port)
+        if not up:
+            log.flush()
+            print((tmp / "picker.log").read_text(encoding="utf-8", errors="replace")[-1500:])
+            raise SystemExit("the Covers picker did not start (its last lines are above)")
         url = f"http://127.0.0.1:{port}/"
         with sync_playwright() as p:
             b = p.chromium.launch()
@@ -174,6 +183,7 @@ def main():
             srv.wait(10)
         except Exception:                                  # noqa: BLE001
             pass
+        log.close()
         shutil.rmtree(tmp, ignore_errors=True)
     n_ok = sum(1 for c in checks if c[1])
     print(f"\n{n_ok}/{len(checks)} checks passed")
