@@ -35,6 +35,10 @@ Routes (registered on the photo server by queue_tab.register):
                                       -> {ok, answers, rev, package_version}; 409 {stale, conflicts, answers, error}
   GET  /api/push/file/shots/<file>    -> a screenshot from the package's shots/ folder
 
+The screenshots are in the cloud too (2026-12-06, tools/cloud_shots.py): R2 push_package/shots/<file> holds every open
+item's, `shoot` uploads what it makes, an item that settles (an answer, `done`) loses its R2 copy, and `archive` (after the
+push) deletes the pushed items' shots here and in R2, a held-back item's kept.
+
 When Kevin says "push":   python tools/push_package.py answers      (what he chose, replied, held back)
 
 Building and rebuilding:
@@ -820,6 +824,8 @@ def shoot(ids=None, missing=False, quality=68):
                     made.append(fn)
                     out(f"{fn} {round(got[1])}x{round(got[2])}")
         br.close()
+    if made:
+        cloud_kick()                                    # the new crops go up to R2 (the cloud editor shows them too)
     return made
 
 
@@ -940,6 +946,17 @@ def save_answers(store, old=None):
     if old is not None:                                 # answers to an older package: keep them beside, never lose them
         write_json_atomic(pkg_dir() / f"answers-{old.get('package') or 'old'}.json", old)
     write_json_atomic(answers_path(), store)
+    cloud_kick()                                        # an item he is done with loses its screenshots in R2
+
+
+def cloud_kick():
+    """the screenshots in R2 follow the package (tools/cloud_shots.py: uploads what an open item lacks, deletes a settled
+    item's), in the background; nothing unless the cloud is on and this is the real store"""
+    try:
+        import cloud_shots
+        cloud_shots.kick("push")
+    except Exception:
+        pass
 
 
 def answered(call, a):
@@ -1124,6 +1141,7 @@ def mark_done(iid, text, pkg=None):
         done = load_done(pkg["id"])
         done["items"][iid] = {"text": _clean(text, 400), "rev": work_rev(kinds[iid], store["answers"].get(iid)), "at": now_iso()}
         write_json_atomic(done_path(), done)
+    cloud_kick()                                        # settled now: its screenshots go from R2
     return done["items"][iid]
 
 
@@ -1714,6 +1732,15 @@ def main(argv):
         return 0
     if cmd == "archive":
         pkg, _v = load_package()
+        # the push is live: its screenshots go (R2 when the cloud is on, and this computer's copies), a held-back item's stay;
+        # before the answers move, since they say which items were held (tools/cloud_shots.py land_push)
+        if pkg:
+            try:
+                import cloud_shots
+                st = cloud_shots.land_local_and_cloud()
+                out(f"screenshots of the pushed items deleted: {st.get('local_deleted', 0)} here, {st.get('deleted', 0)} in R2")
+            except Exception as e:
+                out(f"screenshots left as they were ({e})")
         p = answers_path()
         if p.is_file():
             dst = pkg_dir() / f"answers-{(pkg or {}).get('id', 'old')}-{datetime.now():%Y%m%d-%H%M%S}.json"
@@ -1725,4 +1752,10 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    _rc = main(sys.argv[1:])
+    try:                                                # the screenshots' R2 upload or prune a command started (cloud_shots)
+        import cloud_shots
+        cloud_shots.flush()
+    except Exception:
+        pass
+    sys.exit(_rc)

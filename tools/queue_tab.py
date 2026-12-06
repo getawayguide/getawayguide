@@ -1090,6 +1090,13 @@ def save_todo(obj):
     obj.pop("_migrated", None)
     obj["updated"] = datetime.now().isoformat(timespec="seconds")
     write_bytes_atomic(todo_path(), json.dumps(obj, indent=1, ensure_ascii=False).encode("utf-8"))
+    # (2026-12-06) R2 keeps exactly the open to-dos' screenshots, so the cloud editor shows them and a done one's go
+    # (tools/cloud_shots.py, in the background, at most every 30 s; nothing unless the cloud is on and this is the real store)
+    try:
+        import cloud_shots
+        cloud_shots.kick("review")
+    except Exception:
+        pass
 
 
 def import_review_hub(obj, docs_dir=None):
