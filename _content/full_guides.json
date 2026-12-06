@@ -1,0 +1,8 @@
+[
+  {"name": "Armenia", "iso2": "am", "continent": "asia", "href": "armenia/index.html"},
+  {"name": "El Salvador", "iso2": "sv", "continent": "americas", "href": "el-salvador/index.html"},
+  {"name": "Greece", "iso2": "gr", "continent": "europe", "href": "greece/index.html"},
+  {"name": "North Macedonia", "iso2": "mk", "continent": "europe", "href": "north-macedonia/index.html"},
+  {"name": "Serbia", "iso2": "rs", "continent": "europe", "href": "serbia/index.html"},
+  {"name": "Türkiye", "iso2": "tr", "continent": "asia", "href": "turkiye/index.html"}
+]

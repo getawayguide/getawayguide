@@ -75,6 +75,8 @@ def prose_date(path, repo):
     pages already have a dateModified derived by the SEO tools, which is more careful than
     this because it diffs the visible prose rather than the file."""
     rel = os.path.relpath(path, repo).replace("\\", "/")
+    import git_history                   # no history would date every draft today without a word: stop instead
+    git_history.require(repo, "article_dates.py")
     r = subprocess.run(["git", "log", "-1", "--format=%ad", "--date=short", "--", rel],
                        cwd=repo, capture_output=True, text=True, encoding="utf-8",
                        errors="replace")

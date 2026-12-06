@@ -11,7 +11,7 @@ appending a second tag):
                is already correct sitewide, rather than re-derived from the path.
 
   --dates      datePublished / dateModified into the Article JSON-LD, read from
-               .tmp/seo_dates.json (see .tmp/seo_content_dates.py). Those dates come from
+               .tmp/seo_dates.json (see tools/seo/seo_content_dates.py). Those dates come from
                when the page's PROSE last changed, not `git log -1` - sitewide asset passes
                touched all 48 files on one day and publishing that as dateModified would be
                untrue and would look like a bulk refresh.
@@ -29,6 +29,8 @@ DATES = os.path.join(ROOT, ".tmp", "seo_dates.json")
 
 
 def pages():
+    import git_history          # `git ls-files` answers nothing without history: stop rather than pass over no page
+    git_history.require(ROOT, "seo_meta.py")
     out = subprocess.run(["git", "ls-files", "*.html"], capture_output=True, text=True,
                          cwd=ROOT).stdout.split()
     # a retired page's redirect stub (retire_field_notes.py) carries its own canonical to the page
@@ -124,7 +126,7 @@ def main():
     dates = {}
     if a.dates:
         if not os.path.exists(DATES):
-            sys.exit("missing %s - run .tmp/seo_content_dates.py first" % DATES)
+            sys.exit("missing %s - run tools/seo/seo_content_dates.py first" % DATES)
         dates = json.load(open(DATES, encoding="utf-8"))
 
     n_can = n_og = n_dt = 0

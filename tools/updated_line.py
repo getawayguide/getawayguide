@@ -102,6 +102,9 @@ def write(p, s):
 
 # ---- the date ------------------------------------------------------------------------------------
 def git_date(rel):
+    # no history (the cloud box ships without .git) would date every page today without a word: stop instead
+    import git_history
+    git_history.require(ROOT, "updated_line.py")
     try:
         out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", rel], cwd=ROOT, capture_output=True,
                              text=True, timeout=30).stdout.strip()

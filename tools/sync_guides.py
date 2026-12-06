@@ -41,16 +41,22 @@ def _write(p, s):
     io.open(ROOT / p, "w", encoding="utf-8", newline="").write(s)
 
 
-def guides():
+def guides(dated=True):
     """[(name, slug)] in launch order, newest first. FULL_GUIDES is kept alphabetical, so launch order
-    comes from the country pages' first commit (a page not committed yet is the newest)."""
+    comes from the country pages' first commit (a page not committed yet is the newest). Without git
+    history that order would be silently wrong, so a caller that needs it (dated) stops with an error
+    (tools/git_history.py); one that only needs the set (live_articles) gets it either way."""
     import subprocess
     from publish_country import FULL_GUIDES
+    import git_history
+    if dated:
+        git_history.require(ROOT, "sync_guides.py")
+    history = dated or git_history.problem(ROOT) is None
     out = []
     for name, _iso, _cont, href in FULL_GUIDES:
         slug = href.split("/")[0]
-        t = subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", href], cwd=ROOT,
-                           capture_output=True, text=True).stdout.split()
+        t = [] if not history else subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", href], cwd=ROOT,
+                                                  capture_output=True, text=True).stdout.split()
         out.append((int(t[-1]) if t else 1 << 40, name, slug))
     return [(n, s) for _t, n, s in sorted(out, reverse=True)]
 
@@ -66,7 +72,7 @@ def live_articles():
         r = p.relative_to(ROOT).as_posix()
         if not r.startswith(SKIP) and not is_stub(_read(r)):
             arts.append(r)
-    for _name, slug in guides():
+    for _name, slug in guides(dated=False):
         for p in sorted((ROOT / slug).glob("*.html")):
             if p.name not in ("index.html", "field-notes.html"):
                 arts.append(p.relative_to(ROOT).as_posix())

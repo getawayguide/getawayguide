@@ -43,8 +43,8 @@ never add those cards by hand.
 — sitewide asset passes touch every page at once, and publishing that everywhere is untrue
 and reads as a bulk refresh. A page published today has no commits yet, so it dates as today.
 
-The generators live in `.tmp/` (`seo_content_dates.py`, `seo_proposals.py`,
-`seo_descriptions.py`) and feed `tools/seo_apply.py` + `tools/seo_meta.py`. They read
+The generators live in `tools/seo/` (`seo_content_dates.py`, `seo_proposals.py`,
+`seo_descriptions.py`; moved out of `.tmp/` on 2026-12-05 so the cloud box carries them) and feed `tools/seo_apply.py` + `tools/seo_meta.py`. They read
 `git ls-files`, so the new page has to be staged before they can see it — the publish tool
 does that for you. The run asserts canonical, og:type and dates are present and logs
 `SEO metadata: complete`. If it says anything else, the country is not finished.

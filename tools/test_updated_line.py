@@ -46,8 +46,8 @@ RES = ("<html><body>\n<div class=\"page\" id=\"page-resources\">\n  <div class=\
 HOME = "<html><body><h1>Home</h1><footer></footer></body></html>\n"
 
 
-def build(tmp):
-    site = Path(tmp) / "site"
+def build(tmp, git=True, name="site"):
+    site = Path(tmp) / name
     for rel, body in (("el-salvador/santa-ana.html", GUIDE), ("armenia/armenia-itinerary.html", ITIN),
                       ("el-salvador/field-notes.html", FN), ("resources.html", RES), ("index.html", HOME),
                       ("archive/el-salvador/santa-ana.html", GUIDE)):
@@ -55,6 +55,14 @@ def build(tmp):
         p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "w", encoding="utf-8", newline="") as f:
             f.write(body)
+    # a page with no JSON-LD and no line yet is dated from git, and with no history the tool stops
+    # (tools/git_history.py, 2026-12-05), so the scratch site is a repository with one commit
+    if git:
+        g = lambda *a: subprocess.run(["git", "-C", str(site)] + list(a), capture_output=True, text=True)
+        g("init", "-q")
+        g("add", "-A")
+        g("-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false",
+          "commit", "-q", "-m", "scratch")
     return site
 
 
@@ -128,6 +136,12 @@ def main():
         check("field notes: an old hero date is removed", rd(f) == c, repr(rd(f)))
         # the tip box is affiliate_links.py's to remove, never this tool's
         check("the old tip box is left for affiliate_links.py", "affiliate-note" in a2)
+        # no git history (the cloud box ships without .git): a page that needs a git date stops the run out loud,
+        # instead of being dated today without a word
+        bare = build(tmp, git=False, name="nogit")
+        res = run(bare, "--apply")
+        check("no git history: --apply stops with an explicit error",
+              res.returncode != 0 and "needs git history" in (res.stderr or ""), (res.returncode, res.stderr[-300:]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("=" * 70)

@@ -15,7 +15,7 @@ Salvador is, and nothing on the site points at the field notes any more:
                          --replace-tile=<slug> names; with the grid full and no --replace-tile, the log says ACTION
                          NEEDED and lists the field-notes tiles that could make way. A new tile gets its photo
                          bands from tools/fit_backgrounds.py index.html (needs the photo server, :5003).
-  2. publish_country.py  FULL_GUIDES gains the country, so every nav built from now on lists it
+  2. _content/full_guides.json  FULL_GUIDES gains the country, so every nav built from now on lists it
                          as a guide (green dot) and not as field notes
   3. the nav             regenerated on every live page from destinations.html + FULL_GUIDES
   4. every other link    to <slug>/field-notes.html in a live page (other countries' field notes,
@@ -160,6 +160,10 @@ STUB = """<!DOCTYPE html>
 
 
 def apply(slug, dry=False, force=False, keep=False, replace_tile=None):
+    # live_pages() and the date steps read git history; without it (the cloud box ships no .git) they would quietly
+    # miss pages and misdate the rest, so stop before anything is written (tools/git_history.py, 2026-12-05)
+    import git_history
+    git_history.require(ROOT, "retire_field_notes.py")
     p = plan(slug)
     if p["retired"] and not keep:
         return ["%s is already retired" % p["page"]]
@@ -195,18 +199,18 @@ def apply(slug, dry=False, force=False, keep=False, replace_tile=None):
     log += tile_log
     if tile_new:
         log += fit_home_tiles(dry)
-    # 2. FULL_GUIDES
+    # 2. FULL_GUIDES, kept in _content/full_guides.json (2026-12-05; this step used to rewrite publish_country.py's
+    #    own source, which the cloud box cannot carry back). publish_country.py reads it at import.
     pcf = TOOLS / "publish_country.py"
-    src = io.open(pcf, encoding="utf-8", newline="").read()
-    m = re.search(r"^FULL_GUIDES = \[(.*?)\]", src, re.M)      # no $: the file may end lines in CRLF
-    if m and ('"%s/index.html"' % slug) not in m.group(1):
-        guides = re.findall(r'\("([^"]+)", "([a-z]{2})", "([a-z]+)", "([^"]+)"\)', m.group(1))
+    import publish_country as pcm
+    gf = ROOT / "_content" / "full_guides.json"
+    guides = pcm.load_full_guides(gf)
+    if not any(g[3] == "%s/index.html" % slug for g in guides):
         guides.append((name, iso2, cont, "%s/index.html" % slug))
         guides.sort(key=lambda g: g[0].lower())
-        line = "FULL_GUIDES = [%s]" % ", ".join('("%s", "%s", "%s", "%s")' % g for g in guides)
-        log.append("publish_country.py: FULL_GUIDES += %s" % name)
+        log.append("_content/full_guides.json: FULL_GUIDES += %s" % name)
         if not dry:
-            io.open(pcf, "w", encoding="utf-8", newline="").write(src[:m.start()] + line + src[m.end():])
+            pcm.save_full_guides(guides, gf)
     # 3. the nav on every live page
     if not dry:
         import importlib.util
@@ -489,8 +493,10 @@ def _finish(dry, page=None):
                        cwd=ROOT, capture_output=True, text=True)
     # 9. the currency converter on the live itineraries, the one launched with the country included
     #    (tools/currency_widget.py; Kevin, 2026-11-08). No network keeps the saved rates; it never fails the launch.
+    #    PUBLISH_NO_RATES=1 (the cloud box, where the twin's monthly Action owns the rates) applies the saved rates only.
+    rates = [] if os.environ.get("PUBLISH_NO_RATES", "") not in ("", "0") else ["--refresh-rates"]
     r = subprocess.run([sys.executable, str(TOOLS / "currency_widget.py"), "--live-only"]
-                       + ([] if dry else ["--refresh-rates", "--apply"]),
+                       + ([] if dry else rates + ["--apply"]),
                        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     lines = (r.stdout or "").strip().splitlines()
     log.append(("currency converter: %s" % (lines[-1] if lines else "-")) if r.returncode == 0

@@ -36,6 +36,9 @@ def changefreq(r):
     return "monthly"
 
 def git_lastmod(path):
+    # no history (the cloud box ships without .git) would make every <lastmod> today without a word: stop instead
+    import git_history
+    git_history.require(ROOT, "gen_sitemap.py")
     try:
         out = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%cs", "--", rel(path)],
                              capture_output=True, text=True, timeout=15).stdout.strip()

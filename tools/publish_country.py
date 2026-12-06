@@ -23,7 +23,8 @@ Does, in order:
   9. Affiliate links (optional, OFF): tools/affiliate_links.py on the new page. It only writes when .env
      has the program IDs AND AFFILIATE_LINKS=on; until then the log shows its dry-run line.
   10. Currency converter: tools/currency_widget.py --refresh-rates --apply --live-only (today's rates on every
-     live itinerary; keeps the saved rates when there is no network).
+     live itinerary; keeps the saved rates when there is no network). PUBLISH_NO_RATES=1 in the environment
+     skips --refresh-rates (the cloud box: the twin's monthly Action owns the rates).
 
 Usage:
   python tools/publish_country.py <slug> --name "Name" --iso2 xx --continent europe \
@@ -86,7 +87,28 @@ def insert_after_alpha(html, item_re, name_grp, new_name, make_line):
 # Countries that have FULL multi-page guides (not just field notes). They're folded into
 # their continent group in the merged dropdown and flagged with a green dot. (name, iso2,
 # continent, href-to-guide-index). New Zealand's guides are unfinished -> moved to Drafts, omitted.
-FULL_GUIDES = [("Armenia", "am", "asia", "armenia/index.html"), ("El Salvador", "sv", "americas", "el-salvador/index.html"), ("Greece", "gr", "europe", "greece/index.html"), ("North Macedonia", "mk", "europe", "north-macedonia/index.html"), ("Serbia", "rs", "europe", "serbia/index.html"), ("Türkiye", "tr", "asia", "turkiye/index.html")]
+# The list lives in _content/full_guides.json (2026-12-05): a launch adds to it (retire_field_notes.py),
+# and a tool editing its own source could not run in the cloud box. Read and written only through these two.
+FULL_GUIDES_FILE = os.path.join(ROOT, "_content", "full_guides.json")
+
+
+def load_full_guides(path=None):
+    """[(name, iso2, continent, href)] in the file's (alphabetical) order"""
+    import json
+    with open(path or FULL_GUIDES_FILE, encoding="utf-8") as f:
+        return [(g["name"], g["iso2"], g["continent"], g["href"]) for g in json.load(f)]
+
+
+def save_full_guides(guides, path=None):
+    """write the list, one guide per line, sorted the way the nav lists them"""
+    guides = sorted(guides, key=lambda g: g[0].lower())
+    import json
+    rows = ["  " + json.dumps(dict(zip(("name", "iso2", "continent", "href"), g)), ensure_ascii=False) for g in guides]
+    with open(path or FULL_GUIDES_FILE, "w", encoding="utf-8", newline="\n") as f:
+        f.write("[\n" + ",\n".join(rows) + "\n]\n")
+
+
+FULL_GUIDES = load_full_guides()
 NAV_SUBCOLS = [["europe", "africa"], ["asia", "americas", "oceania"]]  # left/right; empty groups skipped
 CONT_LABEL = {"europe": "Europe", "asia": "Asia", "americas": "Americas",
               "africa": "Africa", "oceania": "Oceania"}
@@ -176,6 +198,25 @@ def build_nav(pfx, by_cont):
              '        </div></div></div>']
     return head + "\n" + "\n".join(side)
 
+def remove_draft(src, dry=False):
+    """Delete the published draft file, then its folder only if nothing else is in it. Returns log lines."""
+    src_dir = os.path.dirname(src)
+    if dry:
+        others = [f for f in os.listdir(src_dir) if f != os.path.basename(src)] if os.path.isdir(src_dir) else []
+        return ["removed %s%s" % (rel(src), ("; %s/ kept (%d other file(s))" % (rel(src_dir), len(others))) if others
+                                  else "; removed %s/ (empty)" % rel(src_dir))]
+    if os.path.exists(src):
+        os.remove(src)
+    try:
+        left = os.listdir(src_dir)
+    except FileNotFoundError:
+        return ["removed %s" % rel(src)]
+    if left:
+        return ["removed %s; %s/ kept (%d other file(s))" % (rel(src), rel(src_dir), len(left))]
+    os.rmdir(src_dir)
+    return ["removed %s; removed %s/ (empty)" % (rel(src), rel(src_dir))]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slug")
@@ -200,6 +241,10 @@ def main():
     dst = os.path.join(ROOT, slug, "field-notes.html")
     if not os.path.exists(src): sys.exit("ERROR: draft not found: %s" % rel(src))
     if os.path.exists(dst) and not DRY: sys.exit("ERROR: live page already exists: %s" % rel(dst))
+    # the date steps (sync_guides, the SEO dates, updated_line, the sitemap) read git history: without it they would
+    # stop half way through the launch, so stop here, before anything is written (tools/git_history.py, 2026-12-05)
+    import git_history
+    git_history.require(ROOT, "publish_country.py")
 
     # 1. move + fix path depth (+ ensure the site-search script tag, which draft
     #    pages don't have — a subpage loads it from ../)
@@ -333,12 +378,9 @@ def main():
     else:
         log.append("WARN: thumbnail source not found: %s (add manually)" % thumb)
 
-    # 6. remove draft folder
-    if not DRY:
-        try: shutil.rmtree(src_dir)
-        except Exception:
-            os.system('rm -rf "%s"' % src_dir)
-    log.append("removed %s/" % rel(src_dir))
+    # 6. remove the draft: field-notes.html only, then its folder only if that left it empty. It used to rmtree the
+    #    whole folder, which would take any other draft kept beside it (cloud editor plan A, 2026-12-05).
+    log += remove_draft(src, DRY)
 
     # 6b. a new field-notes page is one more article: recount the home hero's "N and counting." and keep
     #     the posts page's Guides section in step (tools/sync_guides.py; Kevin, 2026-10-02)
@@ -539,8 +581,10 @@ def main():
         # The currency converter on the live itineraries (tools/currency_widget.py; Kevin, 2026-11-08): today's
         # mid-market rates, then the widget refreshed / inserted. With no network the refresh keeps the rates it
         # has and the apply still runs, so this never fails a launch.
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "currency_widget.py"),
-                            "--refresh-rates", "--apply", "--live-only"],
+        # PUBLISH_NO_RATES=1 (the cloud box, where the twin's monthly Action owns the rates) applies the saved rates only.
+        rates = [] if os.environ.get("PUBLISH_NO_RATES", "") not in ("", "0") else ["--refresh-rates"]
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "currency_widget.py")]
+                           + rates + ["--apply", "--live-only"],
                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         lines = (r.stdout or "").strip().splitlines()
         log.append(("currency converter: %s; %s" % (lines[0] if lines else "-", lines[-1] if lines else "-"))
@@ -585,9 +629,10 @@ def main():
         # committed anyway.
         subprocess.run(["git", "add", "--", rel(dst)], cwd=ROOT, capture_output=True, text=True)
         seo_ok = True
-        for script, why in [(os.path.join(".tmp", "seo_content_dates.py"), "prose dates"),
-                            (os.path.join(".tmp", "seo_proposals.py"), "title/H1 proposals"),
-                            (os.path.join(".tmp", "seo_descriptions.py"), "descriptions")]:
+        # tools/seo/ (they lived in the untracked .tmp/ until 2026-12-05, so the cloud box's pack never had them)
+        for script, why in [(os.path.join("tools", "seo", "seo_content_dates.py"), "prose dates"),
+                            (os.path.join("tools", "seo", "seo_proposals.py"), "title/H1 proposals"),
+                            (os.path.join("tools", "seo", "seo_descriptions.py"), "descriptions")]:
             p = os.path.join(ROOT, script)
             if not os.path.exists(p):
                 log.append("WARN: %s missing - SEO metadata NOT applied" % script)
@@ -675,8 +720,8 @@ def main():
                             % (slug, len(missing_nav), ", ".join(missing_nav[:3])))
         if not os.path.exists(dst):
             problems.append("live page %s was not written" % rel(dst))
-        if os.path.exists(src_dir):
-            problems.append("%s/ still exists" % rel(src_dir))
+        if os.path.exists(src):
+            problems.append("%s still exists" % rel(src))
         if problems:
             log.append("VERIFY FAILED:")
             log += ["    ! " + p for p in problems]
