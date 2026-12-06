@@ -7,7 +7,9 @@ column under 760 px: the stage first, the strip under it. The desktop layout is 
 The picker runs on a free port from this test, with every cache and store it could write (thumbnails, album index,
 picks, stars) pointed into a temp folder that is deleted at the end, and its background thumbnail warm-up switched
 off. The browser answers every image with a 1 px stub and every POST itself, so no save is ever sent and no photo is
-decoded. Nothing outside the temp folder is written (memory feedback_test_cleanup_never_in_real_folders).
+decoded. Nothing outside the temp folder is written (memory feedback_test_cleanup_never_in_real_folders). The albums are
+a fixture album of a few small photos made in the temp folder, so the test runs the same with no ~/Backup at all (a fresh
+clone, a cloud session) and never reads the real ones.
 
   C1  393 px, embedded as in the editor: no sideways scroll; the stage is on screen at full width and the strip is
       under it; the strip's hide arrow is gone
@@ -50,6 +52,9 @@ for k, name in (("PICKS", "hero_picks.json"), ("STARS", "hero_stars.json"), ("TH
                 ("MATCH_CACHE", "thumb_match_cache.json")):
     setattr(hp, k, tmp / name)
 hp.warm = lambda folder, rows: None          # no thumbnail cutting or focus scoring in the background
+# the albums: the fixture album this test made (2026-12-06, launch test 2 M2: with an empty HOME, as in a fresh clone or a
+# cloud session, there is no ~/Backup and the strip waited forever). Never Kevin's real albums.
+hp.BACKUP = tmp / "Backup"
 hp.app.run(host="127.0.0.1", port=int(sys.argv[3]), debug=False, threaded=True)
 """
 
@@ -74,6 +79,16 @@ def wait_port(port, t=40):
     return False
 
 
+def make_albums(backup):
+    """a fixture album (Greece, as the real ones are named) of six flat photos, wide enough to be hero-sharp (HERO_MIN) so the
+    default filter shows them: enough to fill the strip at every width"""
+    from PIL import Image
+    album = backup / "Greece"
+    album.mkdir(parents=True)
+    for i in range(6):
+        Image.new("RGB", (3000, 2000), (40 * i, 120, 200 - 30 * i)).save(album / ("IMG_%04d.jpg" % (100 + i)), quality=70)
+
+
 GEO = """() => { const r = e => { const b = e && e.getBoundingClientRect(); return b ? { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom), w: Math.round(b.width) } : null; };
   const main = document.querySelector('.main'), stage = document.querySelector('.main > .stage'), strip = document.getElementById('strip'), h = document.getElementById('side-handle');
   return { W: innerWidth, sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, mainSw: main.scrollWidth, mainCw: main.clientWidth,
@@ -84,6 +99,7 @@ GEO = """() => { const r = e => { const b = e && e.getBoundingClientRect(); retu
 def main():
     SHOTS.mkdir(parents=True, exist_ok=True)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="covers_narrow_"))
+    make_albums(tmp / "Backup")
     port = free_port()
     log = open(tmp / "picker.log", "wb")              # its output, so a picker that dies at start says why (C0)
     srv = subprocess.Popen([sys.executable, "-c", BOOT, str(ROOT / "tools"), str(tmp), str(port)], cwd=str(ROOT),

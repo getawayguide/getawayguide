@@ -269,6 +269,8 @@ def albums():
     picked = read_picks()
     starred = read_stars()
     out = []
+    if not BACKUP.is_dir():                 # no albums on this computer (a fresh clone, a cloud session): an empty list, not a 500
+        return out
     for p in sorted(BACKUP.iterdir()):
         if not p.is_dir() or p.name.startswith("_") or p.name.endswith(".replacing"):
             continue
