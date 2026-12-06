@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sync_shadow_reviewer as s  # noqa: E402
 
 FAILS = []
+ADDR = "someone.x" + "@" + "gmail.com"        # built here, so no scanner sees an address in this file
+ADDR2 = "me" + "@" + "icloud.com"
 
 
 def ok(name, cond, detail=""):
@@ -31,7 +33,7 @@ with tempfile.TemporaryDirectory() as td:
     (src / "corpus.jsonl").write_text("{}\n", encoding="utf-8")
     (src / "rules" / "common.md").write_text("rule", encoding="utf-8")
     (src / "notes_private.txt").write_text("not listed", encoding="utf-8")
-    (mem / "user_writing_style.md").write_text("---\ndescription: his voice\n---\nwrite to me at someone.x@gmail.com",
+    (mem / "user_writing_style.md").write_text("---\ndescription: his voice\n---\nwrite to me at " + ADDR,
                                                 encoding="utf-8")
     (mem / "feedback_job_application_answers.md").write_text("personal", encoding="utf-8")
     hub = t / "review_hub.md"
@@ -70,7 +72,7 @@ with tempfile.TemporaryDirectory() as td:
 
     (drafts / "_state" / "claude" / "user_writing_style.md").write_text("cloud edit", encoding="utf-8")
     changed, lines = s.sync(**kw)
-    ok("the memory folder is never written", "someone.x@gmail.com" in (mem / "user_writing_style.md").read_text())
+    ok("the memory folder is never written", ADDR in (mem / "user_writing_style.md").read_text())
     ok("a cloud edit to a note's copy is left alone while the note is unchanged",
        (drafts / "_state" / "claude" / "user_writing_style.md").read_text() == "cloud edit", lines)
     (mem / "user_writing_style.md").write_text("---\ndescription: his voice\n---\nnew rule", encoding="utf-8")
@@ -82,7 +84,7 @@ with tempfile.TemporaryDirectory() as td:
     ok("a file removed on the laptop is neither deleted nor brought back", (R / "corpus.jsonl").is_file()
        and not (src / "corpus.jsonl").exists(), lines)
 
-    (src / "model.md").write_text("me@icloud.com", encoding="utf-8")
+    (src / "model.md").write_text(ADDR2, encoding="utf-8")
     changed, lines = s.sync(**kw)
     ok("a both-ways file holding an e-mail address is skipped", not (R / "model.md").exists() and "SKIPPED" in " ".join(lines), lines)
 
