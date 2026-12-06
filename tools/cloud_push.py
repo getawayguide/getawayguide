@@ -15,6 +15,8 @@ commit of work that Kevin approved in the cloud editor.
           prose     prose_check.py on the changed live pages
           lint      lint_site.py
           launch    prelaunch.py (only with --full: it needs the photo tools, i.e. the editor box or a computer)
+        Runs in a plain clone of the twin (the "Prepare a push" routine, 2026-12-05): --head work falls back to
+        origin/work, a checkout with no push package lists the package check as skipped, and --json stays under 16 KB.
     python tools/cloud_push.py propose   --sha <sha> --base <sha> [--report out.json]   show it in the editor for approval
     python tools/cloud_push.py push      --sha <sha> --remote <url|path> [--gate auto|app|github|ruleset] [--github-api URL --slug o/n]
         1. fetch the remote's main; refuse unless main is an ancestor of sha (fast-forward only; main moved -> sync-main)
@@ -70,6 +72,34 @@ def rev(repo, ref):
     return git(repo, "rev-parse", "--verify", ref + "^{commit}").stdout.decode().strip()
 
 
+def rev_branch(repo, ref):
+    """rev(), or origin/<ref> when a plain clone of the twin has no local branch of that name (prepare --head work in a
+    clone that checked out main, or work detached)"""
+    r = git(repo, "rev-parse", "--verify", "-q", ref + "^{commit}", check=False)
+    if r.returncode and not ref.startswith(("origin/", "refs/")):
+        r2 = git(repo, "rev-parse", "--verify", "-q", "origin/" + ref + "^{commit}", check=False)
+        if r2.returncode == 0:
+            return r2.stdout.decode().strip()
+    return rev(repo, ref)
+
+
+REPORT_MAX = 15000          # the routine hands the report back as result.checks, which the Worker takes up to 16 KB
+
+
+def fit_report(report, limit=REPORT_MAX):
+    """keep the report's JSON under `limit` bytes: the page list and the checks' log tails are cut, longest first"""
+    size = lambda: len(json.dumps(report, indent=1).encode("utf-8"))
+    report["pages_total"] = len(report.get("pages") or [])
+    tail, npages = 1500, len(report.get("pages") or [])
+    while size() > limit and (tail > 100 or npages > 10):
+        tail, npages = max(100, tail // 2), max(10, npages // 2)
+        report["pages"] = report["pages"][:npages]
+        report["protected"] = report.get("protected", [])[:max(10, npages // 4)]
+        for c in report["checks"]:
+            c["tail"] = c["tail"][-tail:]
+    return report
+
+
 def run_check(repo, name, argv, timeout=1800):
     t = time.time()
     try:
@@ -84,7 +114,7 @@ def run_check(repo, name, argv, timeout=1800):
 
 def prepare(a):
     repo = a.repo
-    base, head = rev(repo, a.base), rev(repo, a.head)
+    base, head = rev_branch(repo, a.base), rev_branch(repo, a.head)
     if rev(repo, "HEAD") != head:
         raise SystemExit("cloud_push: check out %s first (the checks read the working tree)" % a.head)
     skip = set(x for x in (a.skip or "").split(",") if x)
@@ -101,8 +131,13 @@ def prepare(a):
     pages = [p for p in changed if p.endswith(".html") and os.path.isfile(os.path.join(repo, p)) and not p.startswith(("Drafts/", "archive/"))]
     if "package" not in skip:
         r1 = run_check(repo, "package", [os.path.join("tools", "push_package.py"), "rebuild", "--base", base])
-        r2 = run_check(repo, "package", [os.path.join("tools", "push_package.py"), "check"]) if r1["ok"] else r1
-        res.append(dict(r2, tail=(r1["tail"][-600:] + "\n" + r2["tail"]) if r1 is not r2 else r2["tail"]))
+        if not r1["ok"] and "no package.json yet" in r1["tail"]:
+            # a plain clone of the twin has no push package: it lives on the laptop (.tmp/push_package) or in the drafts
+            # repo's _state, neither of which a clone carries. That is not this commit failing a check.
+            skip.add("package (no push package in this checkout)")
+        else:
+            r2 = run_check(repo, "package", [os.path.join("tools", "push_package.py"), "check"]) if r1["ok"] else r1
+            res.append(dict(r2, tail=(r1["tail"][-600:] + "\n" + r2["tail"]) if r1 is not r2 else r2["tail"]))
     if "spelling" not in skip:
         res.append(run_check(repo, "spelling", [os.path.join("tools", "americanize.py"), "--dry-run", "--live"]))
     if "prose" not in skip and pages:
@@ -117,7 +152,7 @@ def prepare(a):
         say("  %-8s %s  %s" % (r["name"], "ok" if r["ok"] else "FAILED", (r["tail"].split("\n")[-1] if r["tail"] else "")[:160]))
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
-            json.dump(report, f, indent=1)
+            json.dump(fit_report(report), f, indent=1)
     say("cloud_push prepare: %s %s..%s, %d files" % ("PASSED" if report["ok"] else "FAILED", base[:12], head[:12], len(changed)))
     return 0 if report["ok"] else 1
 

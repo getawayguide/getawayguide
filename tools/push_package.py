@@ -60,6 +60,13 @@ Settled (Nov 11): each item is open / working / settled (see item_status). done.
   is open again (waits on Kevin) until he answers anew or Claude marks it done; answers.json is never touched by it
 Checks (Nov 11): all live and pre-push; checks.json, run in the background by the editor too:
   python tools/push_package.py checks [--only site,pull] stage the add list, lint, GitHub, the test suites
+  python tools/push_package.py checks --cloud [--base origin/main] [--head work] [--pack <commit|tree|PACK.json>]
+                                         [--only ...] [--json out.json]
+        the same checks in a plain clone of the twin, run by the "Prepare a push" routine (cloud editor plan C,
+        2026-12-05): pull = commits on --base that --head lacks (no fetch, the routine fetched), site = lint_site on
+        the tree as it is (nothing staged), editor = the box pack's tools/ tree vs --head's (--pack or BOX_PACK_COMMIT;
+        "unknown" when not given or not in this clone), then the test suites. Writes no checks.json; --json gets the
+        result (under 12 KB, so the routine can add the prepare summary within 16 KB). Exit 0 only when every check passed.
   python tools/push_package.py stage                     git add the add list (index only)
 """
 import hashlib
@@ -1232,6 +1239,111 @@ def run_checks(only=None):
     return res
 
 
+# ------------------------------------------------------------------------------------- checks in the cloud (plan C)
+CLOUD_RESULT_MAX = 12000            # result.checks (with the prepare summary beside it) must fit the Worker's 16 KB
+
+
+def _commit(ref):
+    """full sha of a commit ref, trying origin/<ref> when a plain clone has no local branch of that name; None if unknown"""
+    for r in (ref, "origin/" + ref):
+        sha = git("rev-parse", "--verify", "-q", r + "^{commit}", ok_fail=True).strip()
+        if sha:
+            return sha
+    return None
+
+
+def _tools_tree(ref):
+    return git("rev-parse", "--verify", "-q", ref + ":tools", ok_fail=True).strip() or None
+
+
+def cloud_editor_item(head_sha, pack=None):
+    """is the box on the tools/ that work has? the pack's commit (or its tools/ tree, or its PACK.json) vs head's tools/"""
+    pack = (pack or os.environ.get("BOX_PACK_COMMIT") or "").strip()
+    dirty = []
+    if pack and os.path.isfile(pack):                   # box/pack_inputs.py's PACK.json: blog_commit + the dirty files
+        try:
+            m = json.loads(Path(pack).read_text(encoding="utf-8-sig"))
+            pack, dirty = str(m.get("blog_commit") or "").strip(), [d for d in m.get("dirty") or [] if str(d).startswith("tools/")]
+        except (OSError, ValueError):
+            pack = ""
+    item = {"id": "editor", "label": "Editor", "t": time.time()}
+    unknown = lambda why: dict(item, ok=False, unknown=True, text=f"**Editor**: unknown, {why}.")
+    if not pack:
+        return unknown("no box pack commit was given (--pack or BOX_PACK_COMMIT)")
+    kind = git("cat-file", "-t", pack, ok_fail=True).strip()
+    pack = git("rev-parse", "--verify", "-q", pack, ok_fail=True).strip() or pack      # a ref or short sha -> the full sha
+    if kind == "tree":
+        have = git("rev-parse", "--verify", "-q", pack + "^{tree}", ok_fail=True).strip()
+    elif kind == "commit":
+        have = _tools_tree(pack)
+    else:
+        return unknown(f"the box pack's commit {pack[:12]} is not in this clone")
+    want = _tools_tree(head_sha) if head_sha else None
+    if not (have and want):
+        return unknown("tools/ could not be read at the pack or at the head")
+    if have == want and not dirty:
+        return dict(item, ok=True, text=f"**Editor**: the box runs the tools/ that work has (pack {pack[:12]}).")
+    t = (f"**Editor**: the box's tools/ differ from work's (pack {pack[:12]}, tools/ {have[:12]} vs {want[:12]}): rebuild the box pack."
+         if have != want else f"**Editor**: the box's pack {pack[:12]} matches work's tools/ but carried {len(dirty)} uncommitted tools/ file(s): rebuild it from a clean commit.")
+    return dict(item, ok=False, text=t)
+
+
+def _fit(res, limit=CLOUD_RESULT_MAX):
+    """keep the JSON under `limit` bytes: long texts are cut, longest first"""
+    size = lambda: len(json.dumps(res, ensure_ascii=False).encode("utf-8"))
+    cap = 2000
+    while size() > limit and cap > 80:
+        for c in res["items"]:
+            if len(c.get("text") or "") > cap:
+                c["text"] = c["text"][:cap - 1] + "…"
+        cap //= 2
+    return res
+
+
+def run_checks_cloud(base="origin/main", head="work", pack=None, only=None):
+    """the checks for the "Prepare a push" routine, in a plain clone of the twin at work's head (nothing staged, no fetch,
+    no checks.json): pull, site, editor, then the test suites. -> {at, t, cloud, base, head, sha, items}"""
+    want = lambda cid: not only or cid in only
+    base_sha, head_sha = _commit(base), _commit(head)
+    res = {"at": now_iso(), "t": time.time(), "cloud": True, "base": base, "head": head, "sha": head_sha, "items": []}
+    if want("pull"):
+        if not (base_sha and head_sha):
+            res["items"].append({"id": "pull", "label": "GitHub", "ok": False, "t": time.time(),
+                                 "text": f"**GitHub**: couldn't compare, {base if not base_sha else head} is not in this clone."})
+        else:
+            n = int(git("rev-list", "--count", f"{head_sha}..{base_sha}", ok_fail=True).strip() or 0)
+            res["items"].append({"id": "pull", "label": "GitHub", "ok": n == 0, "t": time.time(),
+                                 "text": f"**GitHub**: {head} has everything on {base}." if n == 0 else
+                                 f"**GitHub**: {n} commit{'s' if n != 1 else ''} on {base} {'are' if n != 1 else 'is'} not in {head} yet "
+                                 f"(`cloud_push.py sync-main` merges {'them' if n != 1 else 'it'})."})
+    if want("site"):
+        code, text, _s = _run([sys.executable, "tools/lint_site.py", "--quiet"])
+        m = re.search(r"(\d+) issue\(s\) across (\d+) live pages", text)
+        pages = re.search(r"(\d+) live pages", text)
+        t = (f"**Site check**: clean across {pages.group(1) if pages else 'all'} pages." if code == 0 else
+             f"**Site check**: {m.group(1) + ' problems' if m else 'failed'}. `python tools/lint_site.py` shows them.")
+        res["items"].append({"id": "site", "label": "Site check", "ok": code == 0, "text": t, "t": time.time()})
+    if want("editor"):
+        res["items"].append(cloud_editor_item(head_sha, pack))
+    for cid, label, files in SUITES:
+        if want(cid):
+            res["items"].append(_suite_item(cid, label, files))
+    return _fit(res)
+
+
+def _suite_item(cid, label, files):
+    bad, n = [], 0
+    for f in files:
+        if not (ROOT / "tools" / f).is_file():
+            continue
+        n += 1
+        code, text, _s = _run([sys.executable, f"tools/{f}"])
+        if code:
+            bad.append(f"{f[5:-3].replace('_', ' ')} ({_last_line(text)})")
+    return {"id": cid, "label": label, "ok": not bad, "t": time.time(),
+            "text": f"**{label}**: {n - len(bad)} of {n} suites pass." + (" Failing: " + "; ".join(bad) if bad else "")}
+
+
 def _newest(globs):
     m = 0.0
     for g in globs:
@@ -1580,6 +1692,16 @@ def main(argv):
             time.sleep(every)
     if cmd == "checks":
         only = rest[rest.index("--only") + 1].split(",") if "--only" in rest else None
+        if "--cloud" in rest:
+            arg = lambda k, d=None: rest[rest.index(k) + 1] if k in rest and rest.index(k) + 1 < len(rest) else d
+            res = run_checks_cloud(arg("--base", "origin/main"), arg("--head", "work"), arg("--pack"), only)
+            if arg("--json"):
+                with open(arg("--json"), "w", encoding="utf-8") as f:
+                    json.dump(res, f, ensure_ascii=False, indent=1)
+            for c in res["items"]:
+                out(("OK   " if c["ok"] else "?    " if c.get("unknown") else "FIX  ") + md_text(c["text"]))
+            # an unknown editor check (no pack commit to compare) is reported, not counted as a failure
+            return 0 if all(c["ok"] or c.get("unknown") for c in res["items"]) else 1
         res = run_checks(only)
         for c in res["items"]:
             out(("OK   " if c["ok"] else "FIX  ") + md_text(c["text"]))
