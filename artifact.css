@@ -2363,6 +2363,10 @@ svg text[font-weight="700"], svg text[font-weight="bold"], .cmhead,
 /* the map TITLES take the display face, like every other title on the site */
 .cmhead .cm-title, .cm-ov-title, .itinerary-map .rm-title {
   font-family:'Newsreader',Georgia,serif !important; }
+/* the desktop city-map title is SVG text asking for Newsreader, which the
+   ".cmmap text" rule above turned into Hanken Grotesk (2026-11-30) */
+.cmmap svg text[font-family^="Newsreader"] {
+  font-family:'Newsreader',Georgia,serif !important; }
 /* the article date and the privacy stamp are body copy, not code */
 .article-meta, .article-hero-meta, .ah .meta, .ah-banner .meta,
 .gg-updated, .privacy-updated, .article-date, .kick .date,

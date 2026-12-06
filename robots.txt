@@ -5,3 +5,4 @@ Disallow: /editor.html
 Disallow: /archive/
 
 Sitemap: https://getawayguide.io/sitemap.xml
+Sitemap: https://getawayguide.io/sitemap-images.xml

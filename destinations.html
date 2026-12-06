@@ -20,10 +20,6 @@
 <link rel="apple-touch-icon" href="/Images/web/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="getawayguide">
 <link rel="stylesheet" href="styles.css?v=17">
-<script src="https://cdn.amcharts.com/lib/4/core.js"></script>
-<script src="https://cdn.amcharts.com/lib/4/maps.js"></script>
-<script src="https://cdn.amcharts.com/lib/4/geodata/worldLow.js"></script>
-<script src="https://cdn.amcharts.com/lib/4/themes/animated.js"></script>
 <style>
 /* hide amCharts branding */
 a[href*="amcharts.com"]{display:none!important}
@@ -669,6 +665,11 @@ window.addEventListener('hashchange',applyHashFilter);
 })();
 </script>
 
+<!-- amCharts loads here, just before the map code that uses it, so it no longer blocks the page from drawing (page-speed pass 2026-11-20) -->
+<script src="https://cdn.amcharts.com/lib/4/core.js"></script>
+<script src="https://cdn.amcharts.com/lib/4/maps.js"></script>
+<script src="https://cdn.amcharts.com/lib/4/geodata/worldLow.js"></script>
+<script src="https://cdn.amcharts.com/lib/4/themes/animated.js"></script>
 <script>
 am4core.useTheme(am4themes_animated);
 
