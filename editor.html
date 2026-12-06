@@ -2262,7 +2262,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       <span class="spacer"></span>
       <button id="pv-close" title="Close (Esc)">&times;</button>
     </div>
-    <div class="stage"><iframe id="pv-frame" title="Article preview"></iframe></div>
+    <div class="stage"><iframe id="pv-frame" title="Article preview" sandbox="allow-scripts"></iframe></div>
   </div>
 </div>
 
@@ -3159,6 +3159,44 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
   const unparkSources = html => html.replace(/ data-ed-media=/g, ' media=');
   window.__parseDoc = parseDoc;
 
+  // Markup in a draft that would run code on the editor's own page (the cloud editor's launch test, 2026-12-05, M1). The
+  // article body goes into this page, whose own code is inline script, so an <img onerror> or a <details ontoggle> in a draft
+  // ran here, where it could reach the push's Approve button. Taken out of the body when a draft opens: every on* attribute,
+  // a javascript:/vbscript: URL or a data: URL of a page, an SVG animation of a link, <iframe srcdoc>, <object>, <embed>,
+  // <applet>, <base>, <frame>, <portal> and <meta http-equiv>. Never a <script>: the city maps carry one, and a script put in
+  // by innerHTML never runs. No real draft has any of it (237 checked), so for them nothing changes; the save keeps what the
+  // file has in every block that was not edited. The cloud's servers refuse a save that brings such markup in
+  // (get apps worker/draft_guard.mjs, the same rules).
+  const ED_BAD_TAG = /^(object|embed|applet|base|frame|frameset|portal)$/;
+  const ED_URL_ATTR = /^(href|src|xlink:href|action|formaction|data|poster|background|lowsrc|dynsrc|ping|cite|longdesc|codebase|manifest|icon|archive|profile|usemap)$/;
+  const ED_ANIM = /^(animate|set|animatemotion|animatetransform)$/;
+  const ED_URL_JUNK = new RegExp('[\\x00-\\x20\\x7f-\\x9f' + String.fromCharCode(0xa0, 0x2028, 0x2029, 0xfeff) + ']+', 'g');
+  function edBadUrl(v, framed) {
+    const s = String(v || '').replace(ED_URL_JUNK, '').toLowerCase();    // (the parser has decoded the entities already)
+    if (/^(javascript|vbscript|livescript):/.test(s)) return true;
+    if (/^data:(text\/html|application\/xhtml|text\/xml|application\/xml)/.test(s)) return true;
+    return !!framed && /^data:image\/svg/.test(s);
+  }
+  // root: an element or a template's content; returns how many things were taken out
+  function edNeutralize(root) {
+    let n = 0;
+    const walk = r => r.querySelectorAll('*').forEach(el => {
+      const t = el.localName.toLowerCase();
+      if (t === 'template') walk(el.content);
+      if (ED_BAD_TAG.test(t) || (t === 'meta' && el.hasAttribute('http-equiv'))
+          || (ED_ANIM.test(t) && /(^|:)href$/i.test((el.getAttribute('attributeName') || '').trim()))) { el.remove(); n++; return; }
+      const framed = /^(iframe|frame|object|embed|portal)$/.test(t);
+      for (const a of [...el.attributes]) {
+        const k = a.name.toLowerCase();
+        if (k.startsWith('on') || k === 'srcdoc' || (ED_URL_ATTR.test(k) && edBadUrl(a.value, framed))
+            || (ED_ANIM.test(t) && /^(to|from|values|by)$/.test(k) && a.value.split(';').some(x => edBadUrl(x, false)))) { el.removeAttribute(a.name); n++; }
+      }
+    });
+    walk(root);
+    return n;
+  }
+  window.__edNeutralize = edNeutralize;     // test seam
+
   // ---- the masthead: this page's hero as the site draws it, read-only ----
   function renderMasthead(html) {
     const m = document.getElementById('ed-masthead');
@@ -3454,6 +3492,8 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       const i = Math.min(cands.length - 1, (window.devicePixelRatio || 1) > 1.5 ? 1 : 0);
       return cands[i].url;
     };
+    // code in the draft's body is taken out before anything of it reaches this page (M1, edNeutralize above)
+    const unsafeN = edNeutralize(body);
     // Tool-written blocks (map figures, the Explore More section) are kept as the FILE has them: their source text
     // goes back verbatim when the block is unchanged at save time, because no serializer gives back a tool's exact
     // bytes (self-closing SVG tags, &#x27; in a legend), and a re-serialized block clashed with the tool's next run
@@ -3499,7 +3539,23 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       // photo line of the first save then differed from the file in attribute order
       if (v && !/^(blob:|data:|https?:)/.test(v)) { im.setAttribute('data-ed-src', v); im.setAttribute('src', 'data:,'); }
     });
-    editor.innerHTML = body.innerHTML;
+    {
+      // A second look (M1): DOMParser reads with scripting off and this page with it on, so markup hidden in a <noscript> or
+      // a mis-nested tag can read differently here. The body is parsed the way the editor will parse it, in an inert
+      // template, and if anything that would run is found there it is taken out and that clean copy goes in. Otherwise (every
+      // real draft) the body goes in exactly as before.
+      const html = body.innerHTML;
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      const again = edNeutralize(tpl.content);
+      if (again) editor.replaceChildren(tpl.content); else editor.innerHTML = html;
+      window.__edUnsafe = unsafeN + again;     // test seam
+      if (unsafeN + again) {
+        console.warn('editor: took ' + (unsafeN + again) + ' piece(s) of code-running markup out of this draft (M1)');
+        if (window.editorNotice) editorNotice('unsafe', '<span><b>This draft had markup that could run code</b> (' + (unsafeN + again) + ' piece' + (unsafeN + again === 1 ? '' : 's') +
+          ', such as an onerror or a javascript: link). The editor left it out; a block you edit is saved without it.</span>', '#8a2f24');
+      } else if (window.editorNotice) editorNotice('unsafe', '');     // (another draft's notice goes)
+    }
     // the headings as they read at open: a contents label follows its heading only when the heading is RENAMED in
     // this session. Every label used to be set to its heading's text on every save, which rewrote the curated
     // short labels of "In this guide" ("01 1. Explore …" on the top-10 pages; stress test 2026-11-06)
