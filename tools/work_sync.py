@@ -849,8 +849,13 @@ class WorkSync:
                 continue
             want = set()
             for m in IMG_REF.finditer(r.stdout.decode("utf-8", "replace")):
-                for part in re.split(r",\s*", m.group(1) or m.group(2) or ""):
-                    ref = urllib.parse.unquote(part.strip().split(" ")[0].split("?")[0].split("#")[0])
+                # only a srcset is a list ("url 576w, url 1728w"); a src, an href or a CSS url('...') is ONE path, which may hold
+                # raw spaces (url('../Images/web/El Salvador/...')): split at the space, it named "Images/web/El" and the page's
+                # photos never counted as here (2026-12-05, found by the cloud editor's live pages, which share this rule)
+                multi = m.group(1) is not None and re.match(r"(?:data-)?srcset\s*=", m.group(0), re.I)
+                for part in (re.split(r",\s*", m.group(1) or "") if multi else [m.group(1) or m.group(2) or ""]):
+                    part = part.strip().split(" ")[0] if multi else part.strip()
+                    ref = urllib.parse.unquote(part.split("?")[0].split("#")[0])
                     ref = re.sub(r"^https?://(?:www\.)?getawayguide\.io/", "/", ref, flags=re.I)   # og:image and the like
                     if not ref or re.match(r"^[a-z]+:", ref, re.I):
                         continue
