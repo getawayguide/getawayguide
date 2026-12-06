@@ -498,6 +498,24 @@ def cloud_list(kind="push", call=None):
     return {x["name"] for x in j.get("names") or [] if shot_name((x or {}).get("name"))}, ""
 
 
+def cloud_put(kind, path, job, take, call=None):
+    """one screenshot up through the Worker (sync op shots_put), as a cloud session sends it: the run's own job and take in
+    the query, no key from here (the environment adds the report key for the Worker's host) -> (ok, why).
+        POST <WORKER_URL>/health?blogsync=shots_put&kind=<push|review>&name=<file>&w=<px>&h=<px>&job=<job>&take=<take>
+             body: the JPEG or PNG bytes (Content-Type image/jpeg), at most 4 MB
+    The Worker decides which runs may write which kind (get apps worker/blog_shots.mjs)."""
+    f = Path(path)
+    if kind not in PREFIX or not (shot_name(f.name) and f.is_file()):
+        return False, "not a screenshot: %s %s" % (kind, f.name)
+    if not JOB_RE.match(job or "") or not TAKE_RE.match(take or ""):
+        return False, "--job and --take exactly as the payload gave them"
+    w, h = _dims(f)
+    code, j = (call or _worker_call)("POST", "shots_put", {"kind": kind, "job": job, "take": take, "name": f.name, "w": w, "h": h}, f.read_bytes())
+    if code == 200 and (j or {}).get("ok"):
+        return True, ""
+    return False, "HTTP %d %s" % (code, str((j or {}).get("error") or "")[:120])
+
+
 def cloud_shoot(pkg_dir, job, take, dry=False, call=None, shoot=None, log=None):
     """the Prepare routine's step -> {ok, shot, uploaded, failed, error?}"""
     log = log or say
@@ -532,12 +550,11 @@ def cloud_shoot(pkg_dir, job, take, dry=False, call=None, shoot=None, log=None):
         f = d / n
         if not (shot_name(n) and f.is_file()):
             continue
-        w, h = _dims(f)
-        code, j = call("POST", "shots_put", dict(q, name=n, w=w, h=h), f.read_bytes())
-        if code == 200 and j.get("ok"):
+        good, why = cloud_put("push", f, job, take, call=call)
+        if good:
             up += 1
         else:
-            failed.append("%s: HTTP %d %s" % (n, code, str(j.get("error") or "")[:120]))
+            failed.append("%s: %s" % (n, why))
     for x in failed[:10]:
         log("  FAILED " + x)
     log("cloud_shots cloud-shoot: %d made, %d uploaded, %d failed" % (len(made), up, len(failed)))

@@ -1,9 +1,17 @@
 """Screenshots for the Review Hub artifact (see .tmp/review_hub.md).
 
 Renders a change IN ITS ARTICLE, the section around it rather than the element alone, at
-1440 px (desktop) and 393 px (phone), device_scale_factor 1, against the photo server
-(http://127.0.0.1:5003/site/<repo path>). Writes JPEGs to .tmp/review_hub/shots/:
+1440 px (desktop) and 393 px (phone), device_scale_factor 1. Writes JPEGs to .tmp/review_hub/shots/:
     <id>-desktop.jpg   <id>-phone.jpg
+
+Where the pages come from (2026-12-06, launch test 2 M6: it used to be the laptop's photo server only, so no cloud session
+could make these): this checkout, served read only by tools/editor_stub_server.py's stand-in on a spare port
+(<stand-in>/site/<repo path>), on the laptop and in the cloud alike. --base URL renders from another server instead
+(--base http://127.0.0.1:5003/site/ is the laptop's photo server, the old way).
+
+In the cloud, --upload --job <job> --take <take> sends each shot to R2 review_hub/shots/<file> through the Worker (sync op
+shots_put, kind review; tools/cloud_shots.py cloud_put), with the run's own job and take copied from its payload and no key
+(the session's environment adds it). On the laptop the to-do store's save already keeps R2 in step (cloud_shots kick).
 
 Modes
     figure   the element matching --selector (nth match --nth), plus ~260 px of lead-in above
@@ -16,19 +24,21 @@ Usage
     python tools/review_hub_shot.py <id> "<repo path>" --mode figure --selector "figure[data-map=belgrade-routes]"
     python tools/review_hub_shot.py <id> "<repo path>" --mode top
     python tools/review_hub_shot.py --batch items.json      # [{"id","path","mode","selector","nth"}, ...]
+    python tools/review_hub_shot.py <id> "<repo path>" --mode top --upload --job <job> --take <take>     (a cloud session)
 
 Read-only: it only loads pages. Always 127.0.0.1 (localhost pays a ~2 s IPv6 timeout).
 """
 import argparse
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / ".tmp" / "review_hub" / "shots"
-BASE = "http://127.0.0.1:5003/site/"
+OUT = Path(os.environ.get("REVIEW_HUB_SHOTS_DIR") or (ROOT / ".tmp" / "review_hub" / "shots"))     # the env: a test's scratch folder
+BASE = None                     # <server>/site/: set by main() (the stand-in over this checkout, or --base)
 VIEWPORTS = {"desktop": (1440, 1000), "phone": (393, 852)}
 
 PREP = """() => {
@@ -95,7 +105,7 @@ async def shoot_one(browser, item):
         dst = OUT / f"{rid}-{vp}.jpg"
         await page.screenshot(path=str(dst), type="jpeg", quality=86, full_page=True,
                               clip={"x": 0, "y": top, "width": w, "height": max(1, bottom - top)})
-        done[vp] = str(dst.relative_to(ROOT)).replace("\\", "/")
+        done[vp] = (str(dst.relative_to(ROOT)) if dst.is_relative_to(ROOT) else str(dst)).replace("\\", "/")
         await ctx.close()
     return done
 
@@ -125,7 +135,16 @@ def main():
     ap.add_argument("--nth", type=int, default=0)
     ap.add_argument("--max", type=int, default=2600)
     ap.add_argument("--batch")
+    ap.add_argument("--base", help="render from this server's /site/ instead of the stand-in over this checkout")
+    ap.add_argument("--upload", action="store_true", help="send the shots to R2 through the Worker (a cloud session)")
+    ap.add_argument("--job")
+    ap.add_argument("--take")
     a = ap.parse_args()
+    if a.upload:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import cloud_shots
+        if not (cloud_shots.JOB_RE.match(a.job or "") and cloud_shots.TAKE_RE.match(a.take or "")):
+            ap.error("--upload needs --job and --take exactly as the payload gave them")
     if a.batch:
         items = json.loads(Path(a.batch).read_text(encoding="utf-8"))
     elif a.id and a.path:
@@ -134,7 +153,28 @@ def main():
         items = [{"id": a.id, "path": a.path, "mode": a.mode, "selector": a.selector, "nth": a.nth, "max": a.max}]
     else:
         ap.error("give <id> <path> or --batch")
-    res = asyncio.run(run(items))
+    global BASE
+    stub = None
+    if a.base:
+        BASE = a.base.rstrip("/") + "/"
+    else:
+        sys.path.insert(0, str(ROOT / "tools"))
+        from editor_stub_server import start_stub
+        stub = start_stub()
+        BASE = stub.base + "/site/"
+    try:
+        res = asyncio.run(run(items))
+    finally:
+        if stub:
+            stub.close()
+    if a.upload:
+        for rid, done in res.items():
+            for vp, rel in list((done or {}).items()):
+                if vp == "error":
+                    continue
+                good, why = cloud_shots.cloud_put("review", ROOT / rel, a.job, a.take)
+                done.setdefault("uploaded", {})[vp] = True if good else why
+                print(("up  " if good else "NOT UPLOADED ") + Path(rel).name + ("" if good else ": " + why), flush=True)
     sys.stdout.buffer.write((json.dumps(res, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
