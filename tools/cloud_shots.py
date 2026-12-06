@@ -452,13 +452,14 @@ def _worker_url():
     return (os.environ.get("WORKER_URL") or "https://getswoll.kevindphan.workers.dev").rstrip("/")
 
 
-def _worker_call(method, op, query, data=None, timeout=60):
-    """-> (status, json). No key is sent from here: the cloud environment adds the report key for the Worker's host."""
+def _worker_call(method, op, query, data=None, timeout=60, headers=None):
+    """-> (status, json). No key is sent from here in a cloud session: its environment adds the report key for the Worker's
+    host. `headers` carries the laptop's sync key when cloud_list asks with it."""
     import urllib.error
     import urllib.parse
     import urllib.request
     url = _worker_url() + "/health?blogsync=" + op + "&" + urllib.parse.urlencode(query)
-    h = {"User-Agent": "getawayguide-cloud-shots/1"}
+    h = dict(headers or {}, **{"User-Agent": "getawayguide-cloud-shots/1"})
     if data is not None:
         h["Content-Type"] = "image/jpeg"
     req = urllib.request.Request(url, data=data, headers=h, method=method)
@@ -472,6 +473,29 @@ def _worker_call(method, op, query, data=None, timeout=60):
             return e.code, {}
     except (OSError, ValueError) as e:
         return 0, {"error": str(e)[:200]}
+
+
+def cloud_list(kind="push", call=None):
+    """the file names R2 holds for a kind, asked of the Worker (sync op shots_list) as cloud-shoot asks -> (names | None, why).
+    A cloud session names its live push_prepare run (PUSH_SHOTS_JOB and PUSH_SHOTS_TAKE, copied from the payload; the
+    environment adds the report key); a computer with the sync key (BLOG_SYNC_KEY) sends that. PUSH_SHOTS_CLOUD=0: never ask.
+    push_package.validate uses it (2026-12-06, launch test 2 M1): in a clone the shots are in R2, not on disk."""
+    if os.environ.get("PUSH_SHOTS_CLOUD") == "0":
+        return None, "PUSH_SHOTS_CLOUD=0"
+    job, take = os.environ.get("PUSH_SHOTS_JOB", "").strip(), os.environ.get("PUSH_SHOTS_TAKE", "").strip()
+    q, hdr = {"kind": kind}, {}
+    if job or take:
+        if not (JOB_RE.match(job) and TAKE_RE.match(take)):
+            return None, "PUSH_SHOTS_JOB and PUSH_SHOTS_TAKE are not a job and a take as the payload gives them"
+        q.update(job=job, take=take)
+    elif os.environ.get("BLOG_SYNC_KEY"):
+        hdr["X-Blog-Key"] = os.environ["BLOG_SYNC_KEY"]
+    else:
+        return None, "the cloud was not asked: set PUSH_SHOTS_JOB and PUSH_SHOTS_TAKE to the run's job and take"
+    code, j = (call or _worker_call)("GET", "shots_list", q, headers=hdr)
+    if code != 200 or not (j or {}).get("ok"):
+        return None, "the Worker's list of shots: HTTP %d %s" % (code, str((j or {}).get("error") or "")[:160])
+    return {x["name"] for x in j.get("names") or [] if shot_name((x or {}).get("name"))}, ""
 
 
 def cloud_shoot(pkg_dir, job, take, dry=False, call=None, shoot=None, log=None):

@@ -15,6 +15,10 @@ ledger or bucket (checked at the end).
   S7 cloud-shoot        only the open items with a shoot spec and no shots in R2 are shot; each made file goes to shots_put with
                         the job and take; a bad job or take is refused before any call; a refused put is reported
   S8 push_package       archive deletes the pushed items' shots here (a held one's stay) before it moves the answers
+  S9 validate in a clone (launch test 2 M1): a listed shot that is not on disk counts when R2 holds it (sync op shots_list,
+                        asked with the run's job and take, or the sync key) or its item is settled; an open item's shot in
+                        neither place, or any missing shot when the cloud cannot be asked, is a problem; `check` end to end
+                        against a stand-in Worker
 
     python tools/test_cloud_shots.py
 """
@@ -250,6 +254,87 @@ def main():
         calls.clear()
         r = cs.cloud_shoot(str(pd), "nope", "1.x", call=fake, shoot=fake_shoot, log=lambda *_: None)
         check("S7 a bad job or take is refused before any call", r["ok"] is False and not calls, r)
+
+        # S9 validate in a clone: shots in R2 or settled count, nothing else does
+        pv = TMP / "clone" / "_state" / "push_package"
+        os.environ["PUSH_PACKAGE_DIR"] = str(pv)
+        wr(pv / "package.json", json.dumps({"id": "push-0000009", "base": "origin/main", "calls": [], "sections": [{"id": "s", "title": "S", "changes": [
+            {"id": "inr2", "title": "Open, in R2", "shots_id": "inr2", "shots": [tier("inr2", 1440)]},
+            {"id": "setl", "title": "Settled, pruned", "shots_id": "setl", "shots": [tier("setl", 393, False)]},
+            {"id": "gone", "title": "Open, nowhere", "shots_id": "gone", "shots": [tier("gone", 1440, False)]},
+            {"id": "here", "title": "Open, on disk", "shots_id": "here", "shots": [tier("here", 393, False)]}]}]}))
+        wr(pv / "answers.json", json.dumps({"package": "push-0000009", "rev": 1, "answers": {"setl": {"ok": True, "rev": {"ok": 1}}}}))
+        wr(pv / "shots" / "here-393-after.jpg", JPG("here"))
+        pkg9 = json.loads((pv / "package.json").read_text(encoding="utf-8"))
+        r2names = {"inr2-1440-before.jpg", "inr2-1440-after.jpg"}
+        v = pp.validate(pkg9, cloud=(r2names, ""))
+        check("S9 a shot R2 holds and a settled item's pruned one count; an open item's shot in neither place does not",
+              v == ["gone: missing shots/gone-1440-after.jpg (not here, not in the cloud)"], v)
+        v = pp.validate(pkg9, cloud=(None, "no key"))
+        check("S9 the cloud not asked: every shot that is not on disk is a problem, with the reason",
+              sorted(v) == sorted(["inr2: missing shots/inr2-1440-before.jpg (not here; no key)", "inr2: missing shots/inr2-1440-after.jpg (not here; no key)",
+                                   "setl: missing shots/setl-393-after.jpg (not here; no key)", "gone: missing shots/gone-1440-after.jpg (not here; no key)"]), v)
+        seen = []
+
+        def fake_list(method, op, q, data=None, headers=None):
+            seen.append((method, op, dict(q), dict(headers or {})))
+            return 200, {"ok": True, "names": [{"name": n, "size": 3} for n in sorted(r2names)] + [{"name": "../x.jpg"}]}
+        keep_env = {k: os.environ.pop(k, None) for k in ("PUSH_SHOTS_JOB", "PUSH_SHOTS_TAKE", "BLOG_SYNC_KEY", "PUSH_SHOTS_CLOUD")}
+        try:
+            n0 = cs.cloud_list("push", call=fake_list)
+            os.environ["PUSH_SHOTS_JOB"], os.environ["PUSH_SHOTS_TAKE"] = "j1abcdefg", "1.x"
+            n1 = cs.cloud_list("push", call=fake_list)
+            os.environ["PUSH_SHOTS_TAKE"] = "1.0123456789abcdef01"
+            n2 = cs.cloud_list("push", call=fake_list)
+            del os.environ["PUSH_SHOTS_JOB"], os.environ["PUSH_SHOTS_TAKE"]
+            os.environ["BLOG_SYNC_KEY"] = "sync-TESTONLY-0123456789abcdef"
+            n3 = cs.cloud_list("push", call=fake_list)
+            os.environ["PUSH_SHOTS_CLOUD"] = "0"
+            n4 = cs.cloud_list("push", call=fake_list)
+        finally:
+            for k in ("PUSH_SHOTS_JOB", "PUSH_SHOTS_TAKE", "BLOG_SYNC_KEY", "PUSH_SHOTS_CLOUD"):
+                os.environ.pop(k, None)
+        check("S9 cloud_list: nothing to ask with, a bad take or PUSH_SHOTS_CLOUD=0 never calls; the run's job and take go in the query"
+              " (no key from here), the sync key in a header; a name with .. is dropped",
+              n0[0] is None and n1[0] is None and n4[0] is None and len(seen) == 2
+              and n2[0] == r2names and seen[0][2] == {"kind": "push", "job": "j1abcdefg", "take": "1.0123456789abcdef01"} and seen[0][3] == {}
+              and n3[0] == r2names and seen[1][2] == {"kind": "push"} and seen[1][3] == {"X-Blog-Key": "sync-TESTONLY-0123456789abcdef"},
+              [n0, n1, n2, n3, n4, seen])
+        # end to end: `push_package.py check` asks a stand-in Worker (the clone's case: job and take from the payload)
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        hits = []
+
+        class W(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                hits.append(self.path)
+                body = json.dumps({"ok": True, "kind": "push", "names": [{"name": n, "size": 3} for n in sorted(r2names | {"gone-1440-after.jpg"})]}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), W)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        keep_url = os.environ.get("WORKER_URL")
+        os.environ.update(WORKER_URL="http://127.0.0.1:%d" % srv.server_address[1], PUSH_SHOTS_JOB="j1abcdefg", PUSH_SHOTS_TAKE="1.0123456789abcdef01")
+        try:
+            rc_ok = pp.main(["check"])
+            r2names.discard("inr2-1440-before.jpg")
+            rc_bad = pp.main(["check"])
+        finally:
+            srv.shutdown()
+            for k in ("PUSH_SHOTS_JOB", "PUSH_SHOTS_TAKE"):
+                os.environ.pop(k, None)
+            if keep_url is None:
+                os.environ.pop("WORKER_URL", None)
+            else:
+                os.environ["WORKER_URL"] = keep_url
+        check("S9 `push_package.py check` in a clone: passes on the Worker's list, fails when an open item's shot leaves R2",
+              rc_ok == 0 and rc_bad == 1 and len(hits) == 2 and all("blogsync=shots_list" in h and "job=j1abcdefg" in h for h in hits), [rc_ok, rc_bad, hits])
         os.environ["PUSH_PACKAGE_DIR"] = str(TMP / "push")       # back to the first scratch package
 
         # S8 push_package archive (the CLI): a fresh set of shots, a held item keeps them

@@ -685,9 +685,23 @@ def merge_fragment(path):
     return pkg
 
 
-def validate(pkg):
+def _cloud_shot_names():
+    """-> (names R2 holds under push_package/shots/ | None, why): tools/cloud_shots.py cloud_list"""
+    try:
+        import cloud_shots
+        return cloud_shots.cloud_list("push")
+    except Exception as e:                              # noqa: BLE001 - a check, never a crash
+        return None, f"the cloud could not be asked ({type(e).__name__})"
+
+
+def validate(pkg, cloud=None):
+    """the package's problems. A listed shot must be on disk; when one is not (a clone: the drafts repo ignores *.jpg and the
+    shots live in R2, 2026-12-06 launch test 2 M1), the cloud is asked once (cloud_shots.cloud_list, or `cloud` = (names,
+    why) from a test): a shot R2 holds counts, and so does a settled item's missing one (the keep rule deleted it from R2 when
+    Kevin was done with it). An open item's shot that is in neither place is still a problem."""
     problems = []
     seen = set()
+    missing = []
     for kind, e in all_entries(pkg):
         if e["id"] in seen:
             problems.append(f"duplicate id {e['id']!r}")
@@ -705,9 +719,22 @@ def validate(pkg):
         for t in e.get("shots") or []:
             for mode in ("before", "after"):
                 if t.get(mode) and not (pkg_dir() / t[mode]["src"]).is_file():
-                    problems.append(f"{e['id']}: missing {t[mode]['src']}")
+                    missing.append((e["id"], t[mode]["src"]))
             if not t.get("after"):
                 problems.append(f"{e['id']}: a {t.get('label')} tier with no after shot")
+    if missing:
+        names, why = cloud if cloud is not None else _cloud_shot_names()
+        settled = set()
+        if names is not None:
+            try:
+                store, _o = load_answers(pkg.get("id"))
+                settled = {i for i, s in statuses(pkg, store, load_done(pkg.get("id"))).items() if s.get("state") == "settled"}
+            except Exception:                           # noqa: BLE001 - no answers here: nothing counts as settled
+                settled = set()
+        for eid, src in missing:
+            if names is not None and (Path(src).name in names or eid in settled):
+                continue
+            problems.append(f"{eid}: missing {src}" + (" (not here, not in the cloud)" if names is not None else f" (not here; {why})"))
     return problems
 
 
