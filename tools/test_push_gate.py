@@ -42,9 +42,9 @@ R = {"pass": 0, "fail": []}
 SECRET = "zq7-TESTONLY-" + "Xk29fLm04PqR8sTv"          # a made-up value, long enough to be a secret
 ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t",
            GIT_COMMITTER_EMAIL="t@example.invalid", GIT_CONFIG_NOSYSTEM="1", GIT_TERMINAL_PROMPT="0")
-ENV.pop("PUSH_GATE_PRINTS", None)
-ENV.pop("GATE_URL", None)
-ENV.pop("WORKER_URL", None)
+for _k in ("PUSH_GATE_PRINTS", "GATE_URL", "WORKER_URL", "PUSH_GATE_KEY", "BLOG_SYNC_KEY"):
+    ENV.pop(_k, None)
+    os.environ.pop(_k, None)        # push_gate reads os.environ: a session's own prints or Worker must not decide G7 (2026-12-06)
 
 
 def ok(name, cond, extra=""):
