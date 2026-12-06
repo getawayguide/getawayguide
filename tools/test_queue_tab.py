@@ -176,6 +176,17 @@ def queue_section(text):
     {"id": "c-1", "author": "Kevin", "resolved": False, "replies": []}]}), encoding="utf-8")
 shot_d = ROOT / ".tmp" / "review_hub" / "shots" / "map-athens-city-desktop.jpg"
 shot_p = ROOT / ".tmp" / "review_hub" / "shots" / "map-athens-city-phone.jpg"
+# the viewer's two screenshots: the laptop's real ones, or (a fresh clone has no .tmp/review_hub) two drawn here, removed at the end
+DRAWN_SHOTS = []
+for _f, _wh in ((shot_d, (1440, 900)), (shot_p, (393, 852))):
+    if not _f.is_file():
+        try:
+            from PIL import Image
+            _f.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", _wh, (170, 190, 210)).save(_f, quality=60)
+            DRAWN_SHOTS.append(_f)
+        except Exception:
+            pass
 have_shots = shot_d.is_file() and shot_p.is_file()
 seed = {"categories": [{"id": i, "name": n} for i, n in [("rounds", "Review: rounds"), ("maps", "Review: maps"), ("upgrades", "Review: articles"), ("feedback", "Feedback for Claude"),
                                                         ("shadow", "Shadow reviewer"), ("social", "Social"), ("setup", "Setup before Friday"), ("mine", "My own to-dos")]],
@@ -308,22 +319,25 @@ try:
     out = dc.to_bytes()
     ok("Q9 a CRLF file with a BOM keeps both; a move changes only the moved line's place", err is None and out.startswith(b"\xef\xbb\xbf") and out.count(b"\r\n") == crlf.count(b"\r\n") and b"\n" not in out.replace(b"\r\n", b"")
        and sorted(out.split(b"\r\n")) == sorted(crlf.split(b"\r\n")) and out != crlf, err)
-    real = REAL_MD.read_bytes(); dr = qt.Doc(real); pr = qt.parse(dr); sec_r = queue_section(real.decode("utf-8-sig").replace("\r\n", "\n"))
-    ok("Q10 the REAL md (read only, in memory): every checkbox line is an item and the open count matches the file",
-       len(pr["queue"]) == sum(1 for l in sec_r if ITEM_LINE.match(l)) and pr["counts"]["open"] == sum(1 for l in sec_r if OPEN_LINE.match(l)) and pr["counts"]["open"] >= 1, (len(pr["queue"]), pr["counts"]))
-    w_r = [i for i in pr["queue"] if i["state"] != "done"]
-    if len(w_r) >= 2 and len({i["group"] for i in w_r}) >= 2:
-        last, first = w_r[-1], w_r[0]
-        dr2 = qt.Doc(real); err = qt.apply_queue_op(dr2, {"op": "move", "id": last["id"], "before": first["id"]})
-        a, b = real.decode("utf-8-sig").splitlines(), dr2.to_bytes().decode("utf-8-sig").splitlines()
-        mline = next(l for l in a if (lambda m: m and m.group(3) == last["text"])(qt.ITEM_RE.match(l)))
-        rest = lambda ls: [l for l in ls if l != mline and not (l[:1] in (" ", "\t") and l.strip())]     # its own sub-bullets travel with it
-        ok("Q10b ...the QA repro on the real md: the last open item dragged to the top moves only its own line(s); every heading and item keeps its place",
-           err is None and rest(b) == rest(a) and b.index(mline) < a.index(mline) and qt.parse(qt.Doc(dr2.to_bytes()))["counts"] == pr["counts"], err)
-        dr3 = qt.Doc(real); err = qt.apply_queue_op(dr3, {"op": "add", "title": "Zz real add"}); p3 = qt.parse(dr3)
-        z = next(i for i in p3["queue"] if i["title"] == "Zz real add"); after_z = p3["queue"][z["id"] + 1:]
-        ok("Q10c ...an add on the real md lands in the first group with open work, above every done item after it in that group, not under the archive",
-           err is None and z["group"] == w_r[0]["group"] and all(i["state"] == "done" or i["group"] != z["group"] for i in after_z) and z["id"] < len(p3["queue"]) - 1, (z, err))
+    if not REAL_MD.is_file():                 # a fresh clone (the cloud's push checks) has no real queue: nothing to read
+        print("SKIP Q10 (the real away_queue.md): no real queue in this checkout")
+    else:
+        real = REAL_MD.read_bytes(); dr = qt.Doc(real); pr = qt.parse(dr); sec_r = queue_section(real.decode("utf-8-sig").replace("\r\n", "\n"))
+        ok("Q10 the REAL md (read only, in memory): every checkbox line is an item and the open count matches the file",
+           len(pr["queue"]) == sum(1 for l in sec_r if ITEM_LINE.match(l)) and pr["counts"]["open"] == sum(1 for l in sec_r if OPEN_LINE.match(l)) and pr["counts"]["open"] >= 1, (len(pr["queue"]), pr["counts"]))
+        w_r = [i for i in pr["queue"] if i["state"] != "done"]
+        if len(w_r) >= 2 and len({i["group"] for i in w_r}) >= 2:
+            last, first = w_r[-1], w_r[0]
+            dr2 = qt.Doc(real); err = qt.apply_queue_op(dr2, {"op": "move", "id": last["id"], "before": first["id"]})
+            a, b = real.decode("utf-8-sig").splitlines(), dr2.to_bytes().decode("utf-8-sig").splitlines()
+            mline = next(l for l in a if (lambda m: m and m.group(3) == last["text"])(qt.ITEM_RE.match(l)))
+            rest = lambda ls: [l for l in ls if l != mline and not (l[:1] in (" ", "\t") and l.strip())]     # its own sub-bullets travel with it
+            ok("Q10b ...the QA repro on the real md: the last open item dragged to the top moves only its own line(s); every heading and item keeps its place",
+               err is None and rest(b) == rest(a) and b.index(mline) < a.index(mline) and qt.parse(qt.Doc(dr2.to_bytes()))["counts"] == pr["counts"], err)
+            dr3 = qt.Doc(real); err = qt.apply_queue_op(dr3, {"op": "add", "title": "Zz real add"}); p3 = qt.parse(dr3)
+            z = next(i for i in p3["queue"] if i["title"] == "Zz real add"); after_z = p3["queue"][z["id"] + 1:]
+            ok("Q10c ...an add on the real md lands in the first group with open work, above every done item after it in that group, not under the archive",
+               err is None and z["group"] == w_r[0]["group"] and all(i["state"] == "done" or i["group"] != z["group"] for i in after_z) and z["id"] < len(p3["queue"]) - 1, (z, err))
 
     # ----------------------------------------------------------------------------- API: the inbox
     st, t = api.call("/api/todo?sync=1")
@@ -583,7 +597,15 @@ try:
 finally:
     srv.kill()
 
+for _f in DRAWN_SHOTS:                            # only the files this run drew; nothing else in .tmp is touched
+    _f.unlink(missing_ok=True)
 # ----------------------------------------------------------------------------- REAL files, read-only render
+if not REAL_MD.is_file():                       # a fresh clone (the cloud's push checks, 2026-12-06) has no real queue to render
+    print("SKIP R1-R5 (the real queue's read-only render): no real queue in this checkout")
+    shutil.rmtree(SCRATCH, ignore_errors=True)
+    n = sum(1 for _, c, _ in checks if c)
+    print(f"\n{n}/{len(checks)} passed")
+    sys.exit(0 if n == len(checks) else 1)
 real_todo_before = (REAL_Q / "kevin_todo.json").read_bytes() if (REAL_Q / "kevin_todo.json").is_file() else b""
 real_md_before = REAL_MD.read_bytes()
 PORT2 = free_port()

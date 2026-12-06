@@ -21,7 +21,7 @@ card by the same distance; a scroll frame also re-found 80 anchors by selector (
   M8  layout() costs under 8 ms median / 16 ms p90 per scroll frame with 60 threads
   M9  the avatar hook: window.avatarFor present -> a 28 px picture (no disc) before the author's name; absent -> the initial
 
-    python tools/test_comment_margin.py          (needs the photo server on :5003, or PHOTO_EDITOR_PORT=<test port>)
+    python tools/test_comment_margin.py          (the photo server on :5003, PHOTO_EDITOR_PORT=<test port>, or the stand-in)
 Screenshots: .tmp/previews/comment-margin-*.png
 """
 import json
@@ -35,7 +35,12 @@ from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
-API = "http://127.0.0.1:" + os.environ.get("PHOTO_EDITOR_PORT", "5003")
+sys.path.insert(0, str(ROOT / "tools"))
+from editor_stub_server import photo_api  # noqa: E402
+# :5003, PHOTO_EDITOR_PORT's server, or (a fresh clone in the cloud, EDITOR_STUB_API=1) a read-only stand-in serving this
+# checkout (tools/editor_stub_server.py); a request the editor sends to :5003 goes to it
+PHOTO = photo_api()
+API = PHOTO.base
 REL = ".tmp/qa/test_margin/page.html"           # a path no real article has; the comments key it makes is stubbed below
 SHOTS = ROOT / ".tmp" / "previews"
 SHOTS.mkdir(parents=True, exist_ok=True)
@@ -223,7 +228,7 @@ def new_page(b, width=1440, height=900):
             posts.append(u)
             return route.fulfill(status=200, body='{"ok":true,"queued":[],"threads":[],"decisions":{},"kept":[],"warn":[],"why":[]}',
                                  headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
-        return route.continue_()
+        return route.continue_(url=PHOTO.url(u)) if PHOTO.url(u) != u else route.continue_()
     pg.route(re.compile(r"^http://127\.0\.0\.1:\d+/.*"), handler)
     pg.goto(API + "/browser", wait_until="domcontentloaded")
     pg.wait_for_timeout(1200)

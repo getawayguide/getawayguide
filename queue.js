@@ -330,6 +330,7 @@
   .pp-check:first-child{border-top:0}
   .pp-pill{font:600 9.5px/1 'Hanken Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:.32rem 0;border-radius:4px;background:var(--qt-green-bg);color:var(--qt-green)}
   .pp-pill.fix{background:var(--qt-amber-bg);color:var(--qt-amber)}
+  .pp-pill.info{background:transparent;color:var(--qt-faint);box-shadow:inset 0 0 0 1px currentColor}
   .pp-run>span:last-child{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--qt-mute)}
   .pp-clear{padding:12px 14px;font-size:13px;color:var(--qt-green);background:var(--qt-green-bg)}
   .pp-state{margin-top:8px;font-size:12.5px;line-height:1.45;padding:6px 9px;border-radius:6px}
@@ -1286,7 +1287,8 @@
   }
   function renderChecks() {
     const ck = (P.checks && P.checks.items) || [], running = P.checks && P.checks.running;
-    const rows = ck.map(c => `<div class="pp-check"><span class="pp-pill ${c.ok && !c.stale ? '' : 'fix'}">${c.ok && !c.stale ? 'Green' : c.stale ? 'Re-run' : 'Fix'}</span><span>${pmd(c.text)}${c.stale && c.ok ? ' <span style="color:var(--qt-faint)">(files changed since it ran)</span>' : ''}</span></div>`).join('');
+    // an "unknown" check (the cloud's editor check without a box pack, 2026-12-06) is information, not something to fix
+    const rows = ck.map(c => `<div class="pp-check"><span class="pp-pill ${c.ok && !c.stale ? '' : c.unknown && !c.stale ? 'info' : 'fix'}">${c.ok && !c.stale ? 'Green' : c.stale ? 'Re-run' : c.unknown ? 'Info' : 'Fix'}</span><span>${pmd(c.text)}${c.stale && c.ok ? ' <span style="color:var(--qt-faint)">(files changed since it ran)</span>' : ''}</span></div>`).join('');
     const ran = P.checks && P.checks.ran ? `Last run ${esc(shortDate(P.checks.ran))}.` : 'Not run yet.';
     return `<div class="qt-group">Checks</div><div class="qt-card">${rows}<div class="pp-check pp-run"><span></span><span>${running ? '<b>Running the checks…</b> this updates by itself.' : ran}
       <button type="button" class="qt-btn sm" data-act="pp-run-checks" ${running ? 'disabled' : ''}>${running ? 'Running…' : 'Run the checks'}</button></span></div></div>`;

@@ -2,7 +2,7 @@
 1-3,5": a "What's running now" strip, a system status line, one "Waiting on you" count, a held-back drawer).
 
 Scratch only: a temp tree <scratch>/ with <scratch>/.tmp as QUEUE_TAB_DIR (away_queue.md, kevin_todo.json, away/lock.json,
-push_package/, held_back/ with a COPY of the real restore.py and a made-up held_back.json) and its own pages under
+push_package/, held_back/ with a COPY of the real restore.py, or of RESTORE_PY in a fresh clone, and a made-up held_back.json) and its own pages under
 <scratch>/el-salvador/ etc., served by the standalone `python tools/queue_tab.py --serve <port>`. The real .tmp, the
 real pages and the photo server are never touched; probes (powercfg, the process list) are off under QUEUE_TAB_DIR.
 
@@ -112,6 +112,53 @@ ORIGINAL = PAGE_HEAD + BEFORE + BLOCK + AFTER + PAGE_TAIL       # the page befor
 CUT = PAGE_HEAD + BEFORE + AFTER + PAGE_TAIL                    # the working copy now
 
 
+# .tmp/held_back/restore.py as of 2026-11-10 (the laptop's copy wins when it is there)
+RESTORE_PY = r'''"""Put a held-back route map back on its page, byte for byte.
+
+usage: python .tmp/held_back/restore.py <page-slug> [--dry-run]
+       python .tmp/held_back/restore.py --list
+
+<page-slug> is a key of held_back.json: el-tunco, ruta-de-las-flores, santa-ana, thessaloniki,
+fethiye-oludeniz, yerevan. The saved file <page-slug>.html holds exactly the characters that were cut
+(including the one newline that went with the block), and held_back.json records the 160 characters
+on each side of the cut. The block goes back between them; nothing else on the page is touched.
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+meta = json.load(open(os.path.join(HERE, "held_back.json"), encoding="utf-8"))
+
+if len(sys.argv) < 2 or sys.argv[1] == "--list":
+    for k, m in meta.items():
+        print(f"{k:20} {m['page']}  ({m['data_map']}, config {m['config']})")
+    sys.exit(0)
+
+key = sys.argv[1]
+m = meta[key]
+page = os.path.join(ROOT, m["page"])
+with open(page, encoding="utf-8", newline="") as f:
+    html = f.read()
+with open(os.path.join(HERE, key + ".html"), encoding="utf-8", newline="") as f:
+    block = f.read()
+if f'data-map="{m["data_map"]}"' in html:
+    sys.exit(f"{m['page']} already has the {m['data_map']} map")
+anchor = m["text_before_cut"] + m["text_after_cut"]
+n = html.count(anchor)
+if n != 1:
+    sys.exit(f"the text around the cut is found {n} times on {m['page']} (the page changed since); "
+             f"put the block back by hand right after: {m['text_before_cut'][-80:]!r}")
+at = html.index(anchor) + len(m["text_before_cut"])
+new = html[:at] + block + html[at:]
+if "--dry-run" in sys.argv:
+    print(f"would restore {len(block)} chars into {m['page']} at char {at}")
+else:
+    with open(page, "w", encoding="utf-8", newline="") as f:
+        f.write(new)
+    print(f"restored the {m['data_map']} map on {m['page']}")
+'''
+
+
 def seed():
     T.mkdir(parents=True)
     (T / "away").mkdir()
@@ -171,14 +218,20 @@ def seed():
             pp.mark_done(iid, "Held back: off the page.", pkg)
     finally:
         del os.environ["PUSH_PACKAGE_DIR"]
-    # pages and the held-back folder (restore.py is the real one, copied)
+    # pages and the held-back folder
     (SCRATCH / "el-salvador").mkdir()
     (SCRATCH / "el-salvador" / "el-tunco.html").write_bytes(CUT.encode("utf-8"))
     (SCRATCH / "el-salvador" / "santa-ana.html").write_bytes(b"<p>Santa Ana changed since the cut.</p>\r\n")
     (SCRATCH / "Drafts" / "Upcoming" / "kosovo").mkdir(parents=True)
     (SCRATCH / "Drafts" / "Upcoming" / "kosovo" / "index.html").write_text("<h1>Kosovo</h1>", encoding="utf-8")
     HB.mkdir()
-    shutil.copy2(ROOT / ".tmp" / "held_back" / "restore.py", HB / "restore.py")
+    # restore.py: the real one when this checkout has it (the laptop's .tmp/held_back/), else the copy above, so the suite
+    # also runs in a fresh clone in the cloud, which has no .tmp/ (2026-12-06)
+    real = ROOT / ".tmp" / "held_back" / "restore.py"
+    if real.is_file():
+        shutil.copy2(real, HB / "restore.py")
+    else:
+        (HB / "restore.py").write_text(RESTORE_PY, encoding="utf-8")
     meta = {"el-tunco": {"page": "el-salvador/el-tunco.html", "data_map": "el-tunco-routes", "reason": "Kevin held it back from the push (2026-11-10)",
                          "config": "tools/itinerary_maps/el-tunco-routes.json", "text_before_cut": BEFORE, "text_after_cut": AFTER, "removed_chars": len(BLOCK)},
             "santa-ana": {"page": "el-salvador/santa-ana.html", "data_map": "santa-ana-routes", "reason": "Kevin held it back from the push (2026-11-10)",

@@ -71,6 +71,38 @@ FETCH_REF = "refs/work-sync/work"
 ZERO = "0" * 40
 SHA = re.compile(r"^[0-9a-f]{40}$")
 IMG_REF = re.compile(r"""(?:src|href|srcset|content|data-[a-z-]+)\s*=\s*["']([^"']*Images/web/[^"']*)["']|url\(\s*['"]?([^'")]*Images/web/[^'")]*)""", re.I)
+# a path a script BUILDS is no file (2026-12-06, editor.html's flags: new URL('Images/web/flags/' + iso + '.png') read as a
+# missing "Images/web/flags"): a template placeholder, a string the script goes on concatenating, or a last segment with
+# no file extension is skipped (the same rule in get apps' worker/blog_live.mjs pagePhotos)
+BUILT = re.compile(r"\$\{|\{\{|\{%|<%")
+CONCAT_AFTER = re.compile(r"""^['"]?\s*\+""")
+HAS_EXT = re.compile(r"\.[A-Za-z0-9]{2,5}$")
+
+
+def page_photos(page, text):
+    """the Images/web/ files a page points at (relative, root-relative or getawayguide.io links), as sorted repo paths"""
+    want = set()
+    for m in IMG_REF.finditer(text):
+        # only a srcset is a list ("url 576w, url 1728w"); a src, an href or a CSS url('...') is ONE path, which may hold
+        # raw spaces (url('../Images/web/El Salvador/...')): split at the space, it named "Images/web/El" and the page's
+        # photos never counted as here (2026-12-05, found by the cloud editor's live pages, which share this rule)
+        multi = m.group(1) is not None and re.match(r"(?:data-)?srcset\s*=", m.group(0), re.I)
+        if not multi and CONCAT_AFTER.match(text[m.end():m.end() + 8]):
+            continue
+        for part in (re.split(r",\s*", m.group(1) or "") if multi else [m.group(1) or m.group(2) or ""]):
+            part = part.strip().split(" ")[0] if multi else part.strip()
+            if BUILT.search(part):
+                continue
+            ref = urllib.parse.unquote(part.split("?")[0].split("#")[0])
+            if not HAS_EXT.search(ref.split("/")[-1]):
+                continue
+            ref = re.sub(r"^https?://(?:www\.)?getawayguide\.io/", "/", ref, flags=re.I)   # og:image and the like
+            if not ref or re.match(r"^[a-z]+:", ref, re.I):
+                continue
+            q = posixpath.normpath(posixpath.join(posixpath.dirname(page), ref)) if not ref.startswith("/") else ref.lstrip("/")
+            if q.startswith("Images/web/"):
+                want.add(q)
+    return sorted(want)
 
 
 class Fail(Exception):
@@ -847,21 +879,7 @@ class WorkSync:
             if r.returncode:
                 pending.pop(page)                              # the page is gone
                 continue
-            want = set()
-            for m in IMG_REF.finditer(r.stdout.decode("utf-8", "replace")):
-                # only a srcset is a list ("url 576w, url 1728w"); a src, an href or a CSS url('...') is ONE path, which may hold
-                # raw spaces (url('../Images/web/El Salvador/...')): split at the space, it named "Images/web/El" and the page's
-                # photos never counted as here (2026-12-05, found by the cloud editor's live pages, which share this rule)
-                multi = m.group(1) is not None and re.match(r"(?:data-)?srcset\s*=", m.group(0), re.I)
-                for part in (re.split(r",\s*", m.group(1) or "") if multi else [m.group(1) or m.group(2) or ""]):
-                    part = part.strip().split(" ")[0] if multi else part.strip()
-                    ref = urllib.parse.unquote(part.split("?")[0].split("#")[0])
-                    ref = re.sub(r"^https?://(?:www\.)?getawayguide\.io/", "/", ref, flags=re.I)   # og:image and the like
-                    if not ref or re.match(r"^[a-z]+:", ref, re.I):
-                        continue
-                    q = posixpath.normpath(posixpath.join(posixpath.dirname(page), ref)) if not ref.startswith("/") else ref.lstrip("/")
-                    if q.startswith("Images/web/"):
-                        want.add(q)
+            want = set(page_photos(page, r.stdout.decode("utf-8", "replace")))
             tracked = g.tree_entries(head, sorted(want)) if want else {}
             lacking = [q for q in sorted(want) if q not in tracked]
             here = [q for q in lacking if (self.repo / q).is_file()]

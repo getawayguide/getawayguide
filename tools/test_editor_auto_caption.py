@@ -2,7 +2,8 @@
 2026-11-08: "it should fire in the photo editor like the alt text refill").
 
 Headless, nothing on disk is written: the fixture is the Ohrid draft read into memory, /api/caption, /api/alt_text and
-/api/import are played by the test, saves go to a stub. Needs the photo server on :5003 for the photo library.
+/api/import are played by the test, saves go to a stub. The photo library is the photo server's on :5003, or in a fresh
+clone (the cloud push checks, EDITOR_STUB_API=1) tools/editor_stub_server.py's made-up album.
 
     python tools/test_editor_auto_caption.py
 """
@@ -15,6 +16,9 @@ from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from editor_stub_server import photo_api  # noqa: E402
+PHOTO = photo_api()                     # :5003, PHOTO_EDITOR_PORT's server, or the read-only stand-in (no photo server here)
 SLOT = "display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:2/3;border-radius:2px"
 PH = "width:100%;height:100%;background:#F2F0E9"
 
@@ -63,6 +67,8 @@ with sync_playwright() as p:
             pg.wait_for_timeout(0)
         r.fulfill(json={"ok": True, "caption": "Auto caption number %d" % n, "model": "test"})
 
+    if PHOTO.url("http://127.0.0.1:5003/") != "http://127.0.0.1:5003/":        # not :5003: the editor's calls go to PHOTO
+        pg.route(re.compile(r"^http://127\.0\.0\.1:5003/.*"), lambda r: r.continue_(url=PHOTO.url(r.request.url)))   # registered first, so it runs last
     pg.route("**/api/caption", caption_route)
     pg.route("**/api/alt_text", lambda r: r.fulfill(json={"ok": True, "alt": "A test alt text"}))
     pg.route("**/api/import", lambda r: r.fulfill(json={"ok": True, "src": "Images/North Macedonia/Ohrid/__cap_test.jpg"}))
@@ -72,7 +78,7 @@ with sync_playwright() as p:
     pg.evaluate(OPEN, [fixture(), "ohrid.html"])
     pg.wait_for_timeout(2000)
     ALBUM = "North Macedonia (2026)"
-    names = [n for n in pg.request.get("http://127.0.0.1:5003/api/browse?root=5&path=North%20Macedonia%20(2026)").json()["photos"] if n.lower().endswith(".jpg")][:6]
+    names = [n for n in pg.request.get(PHOTO.base + "/api/browse?root=5&path=North%20Macedonia%20(2026)").json()["photos"] if n.lower().endswith(".jpg")][:6]
     assert len(names) >= 4, names
     PH_OF = lambda i: {"root": 5, "path": ALBUM + "/" + names[i], "name": names[i]}
 

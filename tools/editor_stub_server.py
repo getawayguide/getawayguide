@@ -19,12 +19,13 @@ Which server:
 
 The stand-in is a small threaded HTTP server on a free port that serves this checkout read only:
   /browser, /editor.html       editor.html
-  /site/<path>, /<path>        files of the checkout (no path outside it, nothing under .git/)
+  /site/<path>, /<path>        files of the checkout (no path outside it; no dot-folder but .tmp/, no .env, no key files)
   /api/proof_rules             the real table from tools/americanize.py
   /api/browse                  a made-up album: PHOTOS (JPEG names)
   /api/photo_meta              a portrait photo with an original
-  an image request             a small JPEG drawn here (any /api/ path with thumb, full, preview, photo, image, crop or
-                               stage in it, or any .jpg/.jpeg/.webp/.png that is not a file of the checkout)
+  an image request             a small JPEG drawn here (/thumb, /bthumb, /preview, /erased, /full, /photo, /orig; any
+                               /api/ path with thumb, full, preview, photo, image, crop or stage in it; any
+                               .jpg/.jpeg/.webp/.png that is not a file of the checkout)
   any other /api/ GET          {"ok": true};  any POST: {"ok": true}
 Every response carries Access-Control-Allow-Origin: * (the editor runs from file:// or another port). Nothing is written.
 """
@@ -41,6 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = "http://127.0.0.1:5003"
 PHOTOS = ["IMG_%04d.jpg" % n for n in range(4101, 4109)]
+SECRET_NAMES = {"credentials.json", "token.json", "client_secret.json"}
 IMAGE_HINTS = ("thumb", "full", "preview", "photo", "image", "crop", "stage")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "application/javascript", ".mjs": "application/javascript", ".css": "text/css",
          ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -90,8 +92,11 @@ class _Handler(BaseHTTPRequestHandler):
     def _file(self, rel):
         rel = urllib.parse.unquote(rel).lstrip("/")
         p = (ROOT / rel).resolve()
-        if not rel or ROOT.resolve() not in p.parents or ".git" in p.relative_to(ROOT.resolve()).parts or not p.is_file():
+        if not rel or ROOT.resolve() not in p.parents or not p.is_file():
             return False
+        parts = p.relative_to(ROOT.resolve()).parts
+        if any(x.startswith(".") and x != ".tmp" for x in parts) or p.name in SECRET_NAMES or p.suffix.lower() in (".pem", ".key"):
+            return False                                    # .env, .git/, credentials: never served, even on loopback
         self._send(200, p.read_bytes(), TYPES.get(p.suffix.lower(), "application/octet-stream"))
         return True
 
@@ -133,6 +138,8 @@ class _Handler(BaseHTTPRequestHandler):
             if any(h in path.lower() for h in IMAGE_HINTS) and "meta" not in path.lower():
                 return self._image()
             return self._json({"ok": True})
+        if path.split("/")[1] in ("thumb", "bthumb", "preview", "erased", "full", "photo", "orig"):
+            return self._image()                            # the photo server's own image routes (/thumb?root=&path=, ...)
         if self._file(path):
             return
         if path.lower().endswith((".jpg", ".jpeg", ".webp", ".png")):
@@ -179,6 +186,12 @@ class PhotoApi:
 class _Server(ThreadingHTTPServer):
     request_queue_size = 128                                # a page opens many connections at once (the default 5 dropped some)
     daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        import sys
+        if isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            return                                          # the browser closed a socket it no longer needed: not news
+        super().handle_error(request, client_address)
 
 
 def start_stub():

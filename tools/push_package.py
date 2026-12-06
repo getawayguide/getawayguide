@@ -65,12 +65,14 @@ Settled (Nov 11): each item is open / working / settled (see item_status). done.
 Checks (Nov 11): all live and pre-push; checks.json, run in the background by the editor too:
   python tools/push_package.py checks [--only site,pull] stage the add list, lint, GitHub, the test suites
   python tools/push_package.py checks --cloud [--base origin/main] [--head work] [--pack <commit|tree|PACK.json>]
-                                         [--only ...] [--json out.json]
+                                         [--pack-dirty N] [--only ...] [--json out.json]
         the same checks in a plain clone of the twin, run by the "Prepare a push" routine (cloud editor plan C,
         2026-12-05): pull = commits on --base that --head lacks (no fetch, the routine fetched), site = lint_site on
         the tree as it is (nothing staged), editor = the box pack's tools/ tree vs --head's (--pack or BOX_PACK_COMMIT;
-        "unknown" when not given or not in this clone), then the test suites. Writes no checks.json; --json gets the
-        result (under 12 KB, so the routine can add the prepare summary within 16 KB). Exit 0 only when every check passed.
+        "unknown" when not given or not in this clone; --pack-dirty or BOX_PACK_DIRTY: the uncommitted tools/ files the
+        pack carried), then the test suites. The editor suites read from tools/editor_stub_server.py's stand-in
+        (EDITOR_STUB_API=1), never a running photo server. Writes no checks.json; --json gets the result (under 12 KB, so
+        the routine can add the prepare summary within 16 KB). Exit 0 only when every check passed ("unknown" is info).
   python tools/push_package.py stage                     git add the add list (index only)
 """
 import hashlib
@@ -1197,9 +1199,32 @@ def _run(cmd, timeout=900):
         return 124, f"timed out after {timeout}s", time.time() - t
 
 
+BOX_CHARS = "╔╗╚╝═║╟╢╠╣─│┌┐└┘├┤┬┴┼━┃"
+EXC_LINE = re.compile(r"^(?:[\w.]+\.)?\w*(?:Error|Exception|Exit)\b:?")
+SKIP_LINE = re.compile(r"^\s*skip(?:ped)?\b[: ]*(.*)$", re.I)
+
+
 def _last_line(text):
-    lines = [l.strip() for l in text.splitlines() if l.strip() and not l.strip().startswith(("warning:", "Traceback"))]
-    return lines[-1][:160] if lines else ""
+    """the line that says what went wrong (2026-12-06: the cloud showed only Playwright's box-drawn banner, ╔════╗): banner
+    frames and rule lines are dropped; a missing browser is named as such; else the exception line, else the first FAIL with
+    the suite's summary, else the summary"""
+    lines = []
+    for l in text.splitlines():
+        s = l.strip().strip(BOX_CHARS).strip()
+        if not s or set(s) <= set("=-_*~#") or s.startswith(("warning:", "Traceback", 'File "')):
+            continue
+        lines.append(s)
+    if not lines:
+        return ""
+    if any("Executable doesn't exist" in l or "playwright install" in l for l in lines):
+        return "no browser: Playwright's Chromium is not installed here (python -m playwright install --with-deps chromium)"
+    exc = [l for l in lines if EXC_LINE.match(l)]
+    if exc:
+        return exc[-1][:200]
+    fails = [l for l in lines if l.startswith("FAIL")]
+    if fails:
+        return f"{fails[0][:150]} ({lines[-1][:60]})"
+    return lines[-1][:160]
 
 
 def run_checks(only=None):
@@ -1243,16 +1268,7 @@ def run_checks(only=None):
             if cid in old:
                 res["items"].append(old[cid])
             continue
-        bad, n = [], 0
-        for f in files:
-            if not (ROOT / "tools" / f).is_file():
-                continue
-            n += 1
-            code, text, _s = _run([sys.executable, f"tools/{f}"])
-            if code:
-                bad.append(f"{f[5:-3].replace('_', ' ')} ({_last_line(text)})")
-        res["items"].append({"id": cid, "label": label, "ok": not bad, "t": time.time(),
-                             "text": f"**{label}**: {n - len(bad)} of {n} suites pass." + (" Failing: " + "; ".join(bad) if bad else "")})
+        res["items"].append(_suite_item(cid, label, files))
     write_json_atomic(checks_path(), res)
     return res
 
@@ -1274,10 +1290,12 @@ def _tools_tree(ref):
     return git("rev-parse", "--verify", "-q", ref + ":tools", ok_fail=True).strip() or None
 
 
-def cloud_editor_item(head_sha, pack=None):
-    """is the box on the tools/ that work has? the pack's commit (or its tools/ tree, or its PACK.json) vs head's tools/"""
+def cloud_editor_item(head_sha, pack=None, pack_dirty=None):
+    """is the box on the tools/ that work has? the pack's commit (or its tools/ tree, or its PACK.json) vs head's tools/.
+    pack_dirty: how many uncommitted tools/ files the pack carried (the Worker's BOX_PACK_DIRTY, from PACK.json at deploy)"""
     pack = (pack or os.environ.get("BOX_PACK_COMMIT") or "").strip()
-    dirty = []
+    nd = str(pack_dirty if pack_dirty is not None else os.environ.get("BOX_PACK_DIRTY") or "").strip()
+    dirty = ["?"] * int(nd) if nd.isdigit() else []
     if pack and os.path.isfile(pack):                   # box/pack_inputs.py's PACK.json: blog_commit + the dirty files
         try:
             m = json.loads(Path(pack).read_text(encoding="utf-8-sig"))
@@ -1318,10 +1336,14 @@ def _fit(res, limit=CLOUD_RESULT_MAX):
     return res
 
 
-def run_checks_cloud(base="origin/main", head="work", pack=None, only=None):
+def run_checks_cloud(base="origin/main", head="work", pack=None, only=None, pack_dirty=None):
     """the checks for the "Prepare a push" routine, in a plain clone of the twin at work's head (nothing staged, no fetch,
     no checks.json): pull, site, editor, then the test suites. -> {at, t, cloud, base, head, sha, items}"""
     want = lambda cid: not only or cid in only
+    # the editor suites read from tools/editor_stub_server.py's stand-in, never a photo server that may be running here: a
+    # fresh clone tests ITS OWN editor.html (on the laptop :5003 serves the working tree's), and the cloud has none at all
+    os.environ["EDITOR_STUB_API"] = "1"
+    os.environ.pop("PHOTO_EDITOR_PORT", None)
     base_sha, head_sha = _commit(base), _commit(head)
     res = {"at": now_iso(), "t": time.time(), "cloud": True, "base": base, "head": head, "sha": head_sha, "items": []}
     if want("pull"):
@@ -1342,7 +1364,7 @@ def run_checks_cloud(base="origin/main", head="work", pack=None, only=None):
              f"**Site check**: {m.group(1) + ' problems' if m else 'failed'}. `python tools/lint_site.py` shows them.")
         res["items"].append({"id": "site", "label": "Site check", "ok": code == 0, "text": t, "t": time.time()})
     if want("editor"):
-        res["items"].append(cloud_editor_item(head_sha, pack))
+        res["items"].append(cloud_editor_item(head_sha, pack, pack_dirty))
     for cid, label, files in SUITES:
         if want(cid):
             res["items"].append(_suite_item(cid, label, files))
@@ -1350,16 +1372,31 @@ def run_checks_cloud(base="origin/main", head="work", pack=None, only=None):
 
 
 def _suite_item(cid, label, files):
-    bad, n = [], 0
+    """run a group's suites. A suite the checkout lacks is a failure (2026-12-06: it used to be skipped without a word, so a
+    fresh clone that never had three of them passed); the checks a passing suite skipped (its "SKIP ..." lines: the real
+    queue, a laptop-only screenshot) are named beside the result, not counted as failures"""
+    bad, missing, skipped, n = [], [], [], 0
     for f in files:
         if not (ROOT / "tools" / f).is_file():
+            missing.append(f)
             continue
         n += 1
         code, text, _s = _run([sys.executable, f"tools/{f}"])
+        name = f[5:-3].replace('_', ' ')
         if code:
-            bad.append(f"{f[5:-3].replace('_', ' ')} ({_last_line(text)})")
-    return {"id": cid, "label": label, "ok": not bad, "t": time.time(),
-            "text": f"**{label}**: {n - len(bad)} of {n} suites pass." + (" Failing: " + "; ".join(bad) if bad else "")}
+            bad.append(f"{name} ({_last_line(text)})")
+        else:
+            sk = [m.group(1).strip() for m in map(SKIP_LINE.match, text.splitlines()) if m]
+            if sk:
+                skipped.append(f"{name}: {len(sk)} skipped ({sk[0][:110]})")
+    t = f"**{label}**: {n - len(bad)} of {n} suites pass."
+    if missing:
+        t += f" Missing from this checkout ({len(missing)}): " + ", ".join(missing) + "."
+    if bad:
+        t += " Failing: " + "; ".join(bad)
+    if skipped:
+        t += " Skipped inside passing suites: " + "; ".join(skipped)
+    return {"id": cid, "label": label, "ok": not bad and not missing, "t": time.time(), "text": t}
 
 
 def _newest(globs):
@@ -1712,12 +1749,12 @@ def main(argv):
         only = rest[rest.index("--only") + 1].split(",") if "--only" in rest else None
         if "--cloud" in rest:
             arg = lambda k, d=None: rest[rest.index(k) + 1] if k in rest and rest.index(k) + 1 < len(rest) else d
-            res = run_checks_cloud(arg("--base", "origin/main"), arg("--head", "work"), arg("--pack"), only)
+            res = run_checks_cloud(arg("--base", "origin/main"), arg("--head", "work"), arg("--pack"), only, arg("--pack-dirty"))
             if arg("--json"):
                 with open(arg("--json"), "w", encoding="utf-8") as f:
                     json.dump(res, f, ensure_ascii=False, indent=1)
             for c in res["items"]:
-                out(("OK   " if c["ok"] else "?    " if c.get("unknown") else "FIX  ") + md_text(c["text"]))
+                out(("OK   " if c["ok"] else "INFO " if c.get("unknown") else "FIX  ") + md_text(c["text"]))
             # an unknown editor check (no pack commit to compare) is reported, not counted as a failure
             return 0 if all(c["ok"] or c.get("unknown") for c in res["items"]) else 1
         res = run_checks(only)

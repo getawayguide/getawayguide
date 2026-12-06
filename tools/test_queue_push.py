@@ -1,8 +1,9 @@
 """The Queue tab's Push package section (queue.js + tools/push_package.py; Kevin, 2026-11-10: "make the push package a
 separate section on the queue tab ... I should be able to respond to each one of them and click on the options offered").
 
-Scratch only: a temp QUEUE_TAB_DIR holding away_queue.md, kevin_todo.json and push_package/ (a COPY of the real
-package.json and its shots; answers.json starts empty), served by the standalone `python tools/queue_tab.py --serve
+Scratch only: a temp QUEUE_TAB_DIR holding away_queue.md, kevin_todo.json and push_package/ (package.json is the
+fixture tools/fixtures/push_package.json, the Nov 11 package with its calls; its shots are drawn here; answers.json starts
+empty), served by the standalone `python tools/queue_tab.py --serve
 <port>`; the editor is opened from disk with window.QUEUE_API pointed at it. The real .tmp/push_package/answers.json,
 .tmp/kevin_todo.json and the photo server are never touched.
 
@@ -45,7 +46,9 @@ from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-REAL_PKG = ROOT / ".tmp" / "push_package"
+# the package: a fixed copy of the Nov 11 package (calls call-1..call-10, the nmlaunch section), so the suite runs the same
+# on the laptop and in a fresh clone in the cloud, which has no .tmp/ (2026-12-06: it read the real .tmp/push_package)
+FIXTURE = ROOT / "tools" / "fixtures" / "push_package.json"
 PREVIEWS = ROOT / ".tmp" / "previews"
 PREVIEWS.mkdir(parents=True, exist_ok=True)
 checks = []
@@ -116,22 +119,40 @@ def answers():
 N = {}                                  # the package's own counts (calls, options, sections), read at seed time
 
 
+def draw_shots(pk):
+    """every before/after screenshot the package names, as a small JPEG of its own size (the viewer and the cards only
+    need a real image that loads)"""
+    from PIL import Image
+    seen = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("src"), str) and o["src"].startswith("shots/") and o["src"] not in seen:
+                seen.add(o["src"])
+                w, h = max(8, min(int(o.get("w") or 400), 800)), max(8, min(int(o.get("h") or 300), 800))
+                f = PKG / o["src"]
+                f.parent.mkdir(parents=True, exist_ok=True)
+                Image.new("RGB", (w, h), (200 - len(seen) % 90, 190, 170 + len(seen) % 60)).save(f, quality=60)
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(pk)
+    (PKG / "shots").mkdir(exist_ok=True)
+
+
 def seed():
     PKG.mkdir(parents=True)
-    # The fixture is a package WITH calls (call-1..call-6, the nmlaunch section). After a push the live package.json starts
-    # empty, so fall back to the newest archived package-<id>.json that still has them (2026-11-13: the suite failed on
-    # KeyError 'call-1' the first time it ran after the Nov 11 push reset the package).
-    fixture = REAL_PKG / "package.json"
-    if "call-1" not in {c.get("id") for c in json.loads(fixture.read_text(encoding="utf-8")).get("calls", [])}:
-        archived = sorted(REAL_PKG.glob("package-push-*.json"), key=lambda f: f.stat().st_mtime, reverse=True)
-        fixture = next(f for f in archived if "call-1" in {c.get("id") for c in json.loads(f.read_text(encoding="utf-8")).get("calls", [])})
-    shutil.copy2(fixture, PKG / "package.json")
+    # The fixture is a package WITH calls (call-1..call-6, the nmlaunch section), committed so the suite never depends on
+    # what the live package holds today (it starts empty after a push) or on .tmp/ being there at all.
+    shutil.copy2(FIXTURE, PKG / "package.json")
     pk = json.loads((PKG / "package.json").read_text(encoding="utf-8"))
     N.update(calls=len(pk["calls"]), opts=sum(len(c["options"]) for c in pk["calls"]),
              secs=len(pk["sections"]) + (1 if pk.get("unreviewed_pages") else 0), id=pk["id"],
              nm=next((len(x["changes"]) for x in pk["sections"] if x["id"] == "nmlaunch"), 0),
              items=len(pk["calls"]) + sum(len(x["changes"]) for x in pk["sections"]) + len(pk.get("unreviewed_pages") or []))
-    shutil.copytree(REAL_PKG / "shots", PKG / "shots")
+    draw_shots(pk)
     (SCRATCH / "away_queue.md").write_text("# Away queue: test\n\n## Queue (in order)\n- [ ] **One.** Something.\n2. [ ] **Two.** Else.\n", encoding="utf-8")
     TODO.write_text(json.dumps({"categories": [{"id": "rounds", "name": "Review"}, {"id": "mine", "name": "My own to-dos"}, {"id": "push", "name": "Push package"}],
                                 "items": [{"id": "t1", "cat": "mine", "kind": "todo", "title": "Buy film", "status": "new"}]}, indent=1), encoding="utf-8")

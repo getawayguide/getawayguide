@@ -5,7 +5,7 @@ renders it on the site. The editor draws it the same way, as ONE read-only block
 Headless, nothing on disk is written: the live Armenia itinerary's TEXT is handed to window.loadFile through a stub
 handle whose save lands in window.__disk; the photo server (:5003) is only read from (/browser, /site/*.css, /Images).
 
-  R1  it renders as on the page: grid, menu (USD first, the local currency left out), 1 USD = 361 AMD, flags, the
+  R1  it renders as on the page: grid, menu (USD first, the local currency left out), 1 USD = <the page's AMD rate> AMD, flags, the
       as-of line; the fallback line is hidden; the block is contenteditable=false + data-ed-ro; the article opens clean
   R2  it cannot be typed into: a click selects it whole (toolbar shown), typing / Enter change nothing
   R3  Delete at the end of the paragraph above and Backspace at the start of the block below leave it alone
@@ -17,7 +17,7 @@ handle whose save lands in window.__disk; the photo server (:5003) is only read 
   R7  a review round with a change in the paragraph beside it anchors, is accepted and saved; a comment next to it anchors
   R8  screenshots at 1440 (.tmp/qa/cconv/)
 
-    python tools/test_editor_currency_block.py          (needs the photo server on :5003)
+    python tools/test_editor_currency_block.py          (the photo server on :5003, PHOTO_EDITOR_PORT=<port>, or the stand-in)
 """
 import difflib
 import os
@@ -30,7 +30,12 @@ from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
-API = "http://127.0.0.1:" + os.environ.get("PHOTO_EDITOR_PORT", "5003")
+sys.path.insert(0, str(ROOT / "tools"))
+from editor_stub_server import photo_api  # noqa: E402
+# :5003, PHOTO_EDITOR_PORT's server, or (a fresh clone in the cloud, EDITOR_STUB_API=1) a read-only stand-in serving this
+# checkout (tools/editor_stub_server.py); a request the editor sends to :5003 goes to it
+PHOTO = photo_api()
+API = PHOTO.base
 REL = ".tmp/qa/cconv/page.html"            # a path no real article has: comments and rounds are stubbed below
 OUT = ROOT / ".tmp" / "qa" / "cconv"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -54,6 +59,9 @@ SRC = LINE.strip()
 # the as-of line follows the block's data-asof, which the monthly rates refresh moves (Nov 8 -> Nov 11, 2026)
 _y, _m, _d = re.search(r'data-asof="(\d{4})-(\d\d)-(\d\d)"', SRC).groups()
 ASOF = "Mid-market rates, %s %d, %s." % (["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][int(_m) - 1], int(_d), _y)
+# 1 USD in dram as currency.js shows it (100 and up: rounded, with commas), from the block's data-rates, which the monthly
+# refresh moves too (361 until the Dec 2026 refresh made it 360)
+AMD_PER_USD = "{:,}".format(round(float(re.search(r'AMD:([0-9.]+)', SRC).group(1))))
 assert LINE.startswith("    <div class=\"cconv\"") and SRC.endswith("</div></div>"), LINE[:80]
 
 OPEN = """async ([text, name]) => { folderHandle = null; window.__disk = text; window.__writes = 0; window.__saved = null;
@@ -119,8 +127,8 @@ def new_page(b, threads=None, review=None, images=False):
         if req.method == "POST":
             return route.fulfill(status=200, body='{"ok":true,"queued":[],"threads":[],"decisions":{},"kept":[],"warn":[],"why":[]}',
                                  headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
-        return route.continue_()
-    pg.route(re.compile(r"^http://127\.0\.0\.1:5003/.*"), handler)
+        return route.continue_(url=PHOTO.url(u)) if PHOTO.url(u) != u else route.continue_()
+    pg.route(re.compile(r"^http://127\.0\.0\.1:(5003|%d)/.*" % PHOTO.port), handler)
     pg.goto(API + "/browser", wait_until="domcontentloaded")
     pg.wait_for_timeout(1200)
     return ctx, pg, errs, dialogs
@@ -179,7 +187,7 @@ def t_R1(pg):
     open_text(pg)
     st = pg.evaluate(STATE)
     ok("R1 the block is drawn as on the page (grid of three, outlined sides, the as-of line)", st["n"] == 1 and st["drawn"] and st["chrome"] == "cconv" and st["cols"] == 3 and st["border"] == "1px" and st["asof"] == ASOF, (ASOF, st))
-    ok("R1 the menu lists USD EUR GBP AUD CAD CHF with USD chosen; 1 USD = 361 AMD · Dram", st["opts"] == ["USD", "EUR", "GBP", "AUD", "CAD", "CHF"] and st["sel"] == "USD" and st["a"] == "1" and st["b"] == "361" and st["lbl"] == "AMD · Dram", st)
+    ok("R1 the menu lists USD EUR GBP AUD CAD CHF with USD chosen; 1 USD = %s AMD · Dram" % AMD_PER_USD, st["opts"] == ["USD", "EUR", "GBP", "AUD", "CAD", "CHF"] and st["sel"] == "USD" and st["a"] == "1" and st["b"] == AMD_PER_USD and st["lbl"] == "AMD · Dram", st)
     ok("R1 the US and Armenian flags are drawn (as backgrounds, no <img> for the photo code to meet)", st["flags"] == ["us", "am"] and st["flagW"] == 20 and st["imgs"] == 0, st)
     ok("R1 the file's fallback line is hidden behind the drawing", st["fbShown"] is False, st)
     ok("R1 the block is read-only (contenteditable=false, data-ed-ro), paired with its source (data-ed-src-id), inert to the pointer", st["ce"] == "false" and st["ro"] == "1" and st["srcId"] is not None and st["inert"] == "none", st)

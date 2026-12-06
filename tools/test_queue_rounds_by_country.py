@@ -2,8 +2,8 @@
 "in queue organize review rounds by country and add flag and collapsability since I work on things by country. Shadow
 reviewer just becomes part of regular article review from now on so merge that as part of the review: rounds").
 
-Everything runs against a SCRATCH COPY of the real .tmp/kevin_todo.json (so the migration is tested on his real items)
-plus a fake redline folder, served by the standalone `python tools/queue_tab.py --serve <port>`; the editor is loaded from
+Everything runs against a SCRATCH COPY of the real .tmp/kevin_todo.json (so the migration is tested on his real items;
+in a fresh clone, which has no store, against the made-up store FIXTURE_TODO below, 2026-12-06) plus a fake redline folder, served by the standalone `python tools/queue_tab.py --serve <port>`; the editor is loaded from
 file:// with window.QUEUE_API pointed at that port. The live photo server (:5003) is never touched and the real store
 is never written (checked byte for byte at the end).
 
@@ -97,20 +97,43 @@ def start_server(port, env):
 import state_paths as _state  # noqa: E402  (the real queue: .tmp/, or Drafts/_state/queue after the phase 2 flip)
 REAL_TODO = _state.queue_dir(default=ROOT / ".tmp") / "kevin_todo.json"
 REAL_MD = _state.queue_dir(default=ROOT / ".tmp") / "away_queue.md"
-real_todo_before = REAL_TODO.read_bytes()
-real_md_before = REAL_MD.read_bytes()
+# A fresh clone (the cloud's push checks, 2026-12-06) has no store: a made-up one in the shape his had before the merge (a
+# 'shadow' category with items to move, rounds in three countries, an editor item for Other), so every check still runs.
+_E = lambda a: {"editor": a}
+FIXTURE_TODO = {"categories": [{"id": i, "name": n} for i, n in (("rounds", "Review: rounds"), ("maps", "Review: maps"), ("feedback", "Feedback for Claude"),
+                                                                ("shadow", "Shadow reviewer"), ("social", "Social"), ("setup", "Setup before Friday"), ("mine", "My own to-dos"), ("later", "Later"))],
+                "items": [
+    {"id": "round-athens-r2", "cat": "rounds", "kind": "review", "title": "Athens, round 2", "status": "seen", "links": _E("Drafts/Full Articles/greece/athens.html"), "round": {"slug": "athens-r2", "changes": 2, "left": 2}},
+    {"id": "round-athens-r3", "cat": "rounds", "kind": "review", "title": "Athens, round 3", "status": "new", "links": _E("Drafts/Full Articles/greece/athens.html"), "round": {"slug": "athens-r3", "changes": 2, "left": 2}},
+    {"id": "round-istanbul-r5", "cat": "rounds", "kind": "review", "title": "Istanbul, round 5", "status": "new", "links": _E("Drafts/Full Articles/turkiye/istanbul.html"), "round": {"slug": "istanbul-r5", "changes": 2, "left": 2}},
+    {"id": "round-top10-greece-r2", "cat": "rounds", "kind": "review", "title": "Top 10 Greece, round 2", "status": "new", "note": "after Athens", "links": _E("Drafts/Full Articles/greece/top-10-greece.html"), "round": {"slug": "top10-greece-r2", "changes": 2, "left": 2}},
+    {"id": "round-prizren-r2", "cat": "rounds", "kind": "review", "title": "Prizren, round 2", "status": "new", "links": _E("Drafts/Upcoming/kosovo/prizren.html"), "round": {"slug": "prizren-r2", "changes": 2, "left": 2}},
+    {"id": "yerevan-photos", "cat": "rounds", "kind": "todo", "title": "Yerevan: swap two photos", "status": "new", "reply": "the market one", "links": _E("armenia/yerevan.html")},
+    {"id": "map-a", "cat": "maps", "kind": "review", "title": "Map A", "status": "new", "links": {}},
+    {"id": "q-1", "cat": "feedback", "kind": "question", "title": "Which ferry?", "status": "new", "links": {}},
+    {"id": "m-1", "cat": "mine", "kind": "todo", "title": "Buy film", "status": "new", "links": {}},
+    {"id": "shadow-athens", "cat": "shadow", "kind": "todo", "title": "Athens: answer the Shadow reviewer", "status": "new", "note": "start with the ferry", "country": "Greece", "links": _E("Drafts/Full Articles/greece/athens.html")},
+    {"id": "shadow-istanbul", "cat": "shadow", "kind": "todo", "title": "Istanbul: answer the Shadow reviewer", "status": "seen", "country": "TÃ¼rkiye", "links": _E("Drafts/Full Articles/turkiye/istanbul.html")},
+    {"id": "shadow-yerevan", "cat": "shadow", "kind": "todo", "title": "Yerevan: answer the Shadow reviewer", "status": "new", "country": "Armenia", "links": _E("armenia/yerevan.html")},
+]}
+for _i in FIXTURE_TODO["items"]:                     # every stored item carries these, as his do
+    _i.setdefault("shots", None); _i.setdefault("summary", ""); _i.setdefault("note", None); _i.setdefault("reply", None)
+FIXTURE_MD = "# Away queue: test\n\n## Queue (in order)\n- [ ] **One.** Something.\n2. [ ] **Two.** Else.\n"
+HAVE_REAL = REAL_TODO.is_file() and REAL_MD.is_file()
+real_todo_before = REAL_TODO.read_bytes() if HAVE_REAL else json.dumps(FIXTURE_TODO, ensure_ascii=False, indent=1).encode("utf-8")
+real_md_before = REAL_MD.read_bytes() if HAVE_REAL else FIXTURE_MD.encode("utf-8")
 SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="queue_rounds_test_"))
 TODO = SCRATCH / "kevin_todo.json"
 RL = SCRATCH / "redline"
-shutil.copyfile(REAL_TODO, TODO)
-shutil.copyfile(REAL_MD, SCRATCH / "away_queue.md")
+TODO.write_bytes(real_todo_before)
+(SCRATCH / "away_queue.md").write_bytes(real_md_before)
 RL.mkdir(); (RL / "_comments").mkdir()
 raw = json.loads(real_todo_before.decode("utf-8-sig"))
 had_shadow_cat = any(c["id"] == "shadow" for c in raw["categories"])
 shadow_items = [i for i in raw["items"] if i["cat"] == "shadow"]
 rounds_items = [i for i in raw["items"] if i["cat"] == "rounds"]
 before_state = {i["id"]: (i["status"], i.get("note"), i.get("reply")) for i in raw["items"]}
-print(f"real store: {len(raw['items'])} items, shadow category present: {had_shadow_cat}, {len(shadow_items)} shadow items, {len(rounds_items)} rounds items")
+print(f"{'real' if HAVE_REAL else 'made-up (no real store in this checkout)'} store: {len(raw['items'])} items, shadow category present: {had_shadow_cat}, {len(shadow_items)} shadow items, {len(rounds_items)} rounds items")
 
 # ----------------------------------------------------------------------------- pure functions
 import queue_tab as qt   # noqa: E402
@@ -381,7 +404,7 @@ finally:
     srv.kill()
     shutil.rmtree(SCRATCH, ignore_errors=True)
 
-ok("Z1 the REAL store and queue are byte-identical to before the run", REAL_TODO.read_bytes() == real_todo_before and REAL_MD.read_bytes() == real_md_before, "")
+ok("Z1 the REAL store and queue are byte-identical to before the run (nothing to compare in a fresh clone, which has none)", not HAVE_REAL or REAL_TODO.read_bytes() == real_todo_before and REAL_MD.read_bytes() == real_md_before, "")
 n = sum(1 for _, c, _ in checks if c)
 print(f"\n{n}/{len(checks)} passed; screenshots in {SHOTS}\\queue-rounds-*.png")
 sys.exit(0 if n == len(checks) else 1)
