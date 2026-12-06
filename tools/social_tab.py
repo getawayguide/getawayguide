@@ -63,6 +63,15 @@ swapping"): each row is packed from its first slot and a drop inserts. A store s
 gaps between photos or two photos in one slot is migrated on the page's first read (migrate_store; never on a poll), after
 a copy of the state folder to .tmp/ig/<slug>/state.bak-<time>. post/main.nshort = how many Shortlist slots to draw.
 
+The Social tab in the cloud (2026-12-06, get apps .tmp/cloud_editor_v2/launch_social_checks/PLAN.md section B): the cloud
+editor's box runs this same file. Its .tmp/ig and .tmp/previews/social-pilot are prefix mounts of the R2 bucket (social/ig,
+social/previews: tools/social_migrate.py put them there), and the documents come and go through the drafts repo like the
+editor's other state. Two things differ in the box (BOX_ROOT set): the page's own address is relative (the box answers
+under the Worker's /blogapi/ed, never at 127.0.0.1), and the free renders skip the Pictures copy. Once the cloud is the
+Social tab's master, get apps' blog_cloud.json "social_cloud": true makes THIS laptop's tab read-only (cloud_master(): every
+save, render, seed, import, library add and email is refused with a plain 409, the reads still answer, and a first read never
+writes), so two copies never drift apart.
+
 Standalone (tests):  python tools/social_tab.py --serve 5041
 """
 import hashlib
@@ -114,6 +123,45 @@ def state_dir(slug):
     if os.environ.get("SOCIAL_IG_DIR"):
         return ig_dir() / slug / "state"
     return _state.social_state_dir(slug, default=ig_dir() / slug / "state")
+
+
+CLOUD_CFG = ROOT.parent / "get apps" / "blog_cloud.json"
+READONLY_MSG = ("The Social tab lives in the cloud editor now: open it there to change a post, render or email. "
+                "This computer's copy is read-only.")
+_cloud_seen = {}
+
+
+def cloud_master():
+    """True when the cloud editor is the Social tab's master and this is the LAPTOP (get apps blog_cloud.json
+    "social_cloud": true; SOCIAL_CLOUD=1/0 overrides it, SOCIAL_CLOUD_CFG names another file). Never in the box (BOX_ROOT):
+    it IS the cloud. A test store (SOCIAL_IG_DIR) never reads the real file. Read at each call (cached by mtime), so the
+    switch needs no restart."""
+    if os.environ.get("BOX_ROOT"):
+        return False
+    v = os.environ.get("SOCIAL_CLOUD")
+    if v in ("0", "1"):
+        return v == "1"
+    if os.environ.get("SOCIAL_IG_DIR") and not os.environ.get("SOCIAL_CLOUD_CFG"):
+        return False
+    f = Path(os.environ.get("SOCIAL_CLOUD_CFG") or CLOUD_CFG)
+    try:
+        m = f.stat().st_mtime_ns
+    except OSError:
+        return False
+    if _cloud_seen.get("f") != str(f) or _cloud_seen.get("m") != m:
+        try:
+            on = json.loads(f.read_text(encoding="utf-8-sig")).get("social_cloud") is True
+        except Exception:
+            on = False                       # an unreadable file is not a switch: the tab stays as it was
+        _cloud_seen.update(f=str(f), m=m, on=on)
+    return bool(_cloud_seen.get("on"))
+
+
+def readonly_refusal():
+    """the 409 every write route answers while cloud_master() (None otherwise)"""
+    if not cloud_master():
+        return None
+    return jsonify({"ok": False, "error": READONLY_MSG, "code": "cloud", "readonly": True}), 409
 
 
 def _rel(p: Path):
@@ -691,10 +739,11 @@ def _smtp_send(cfg, req, job):
 def _smtp_error(e):
     """a plain reason, without anything from .env"""
     import smtplib
+    where = "the Worker's secrets" if os.environ.get("BOX_ROOT") else ".env"     # the cloud box gets them from the Worker
     if isinstance(e, smtplib.SMTPAuthenticationError):
-        return "Gmail refused the sign-in: check GMAIL_SMTP_USER and GMAIL_APP_PASSWORD in .env (an app password, not your Google password)"
+        return "Gmail refused the sign-in: check GMAIL_SMTP_USER and GMAIL_APP_PASSWORD in %s (an app password, not your Google password)" % where
     if isinstance(e, smtplib.SMTPRecipientsRefused):
-        return "Gmail refused the recipient: check IG_EMAIL_TO in .env"
+        return "Gmail refused the recipient: check IG_EMAIL_TO in %s" % where
     if isinstance(e, smtplib.SMTPDataError) and e.smtp_code == 552:
         return "Gmail says the email is too big"
     if isinstance(e, (OSError, smtplib.SMTPServerDisconnected, smtplib.SMTPConnectError)) and not isinstance(e, smtplib.SMTPException):
@@ -835,6 +884,7 @@ SHIM = r"""
   }
   const ready = load().then(() => { setInterval(poll, 6000); }).catch(e => { console.error(e); throw e; });
   async function write(path, data) {
+    if (window.SOCIAL_READONLY) throw Object.assign(new Error(window.SOCIAL_READONLY), { code: 'permission-denied' });
     writing++;
     try {
       const r = await fetch(API + '/api/social/' + SLUG + '/db', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: data === null ? 'delete' : 'set', path, data }) });
@@ -866,13 +916,15 @@ SHIM = r"""
 """
 
 
-def page_html(slug, api_base, embed=False):
+def page_html(slug, api_base, embed=False, readonly=False):
     """tools/ig_post_page.html with the shim and the suite's fonts injected before its first script; embed = inside the
-    Social tab's iframe (the page drops its header, the tab drives it)"""
+    Social tab's iframe (the page drops its header, the tab drives it); readonly = the laptop while the cloud is the master
+    (cloud_master(): the shim refuses writes with the reason)"""
     html = PAGE.read_text(encoding="utf-8")
-    inject = ("<script>window.SOCIAL_API=%s;window.SOCIAL_SLUG=%s;window.SOCIAL_BLOB=%s;window.SOCIAL_EMBED=%s;</script><script>%s</script>"
+    inject = ("<script>window.SOCIAL_API=%s;window.SOCIAL_SLUG=%s;window.SOCIAL_BLOB=%s;window.SOCIAL_EMBED=%s;window.SOCIAL_READONLY=%s;</script><script>%s</script>"
               "<link rel=\"stylesheet\" href=\"%s/site/fonts.css\">" % (
-                  json.dumps(api_base), json.dumps(slug), json.dumps("%s/api/social/%s/blob/" % (api_base, slug)), "true" if embed else "false", SHIM, api_base))
+                  json.dumps(api_base), json.dumps(slug), json.dumps("%s/api/social/%s/blob/" % (api_base, slug)), "true" if embed else "false",
+                  json.dumps(READONLY_MSG) if readonly else "false", SHIM, api_base))
     i = html.find("<script")
     return html[:i] + inject + html[i:] if i >= 0 else inject + html
 
@@ -916,7 +968,8 @@ def api_social():
                                     "stories_carousel": len(r["stories_carousel"]), "stories_free": len(r["stories_free"])},
                         "updated": max([f.stat().st_mtime for f in st.rglob("*.json")] or [0]) if st.is_dir() else 0,
                         "running": _running(d.name)})
-    return jsonify({"ok": True, "countries": out, "out_dir": _rel(out_dir()) or str(out_dir())})
+    return jsonify({"ok": True, "countries": out, "out_dir": _rel(out_dir()) or str(out_dir()),
+                    "readonly": READONLY_MSG if cloud_master() else ""})
 
 
 @bp.route("/social/<slug>/page")
@@ -924,8 +977,11 @@ def social_page(slug):
     slug = _slug(slug)
     if not slug or not manifest(slug):
         return Response("no such country in .tmp/ig", status=404, mimetype="text/plain")
-    api_base = request.url_root.rstrip("/")
-    return Response(page_html(slug, api_base, embed=request.args.get("embed") in ("1", "true")), mimetype="text/html", headers={"Cache-Control": "no-store"})
+    # the cloud box answers under the Worker's /blogapi/ed (its own Host is 127.0.0.1, rewritten by its gate): there the page
+    # names everything relative to itself, <prefix>/social/<slug>/page -> <prefix>/api/social/... (2026-12-06)
+    api_base = "../.." if os.environ.get("BOX_ROOT") else request.url_root.rstrip("/")
+    return Response(page_html(slug, api_base, embed=request.args.get("embed") in ("1", "true"), readonly=cloud_master()),
+                    mimetype="text/html", headers={"Cache-Control": "no-store"})
 
 
 @bp.route("/api/social/<slug>/db", methods=["GET", "POST", "OPTIONS"])
@@ -936,6 +992,18 @@ def api_db(slug):
     man = manifest(slug) if slug else None
     if not man:
         return jsonify({"ok": False, "error": "no such country in .tmp/ig (run tools/ig_post.py \"<Country>\" first)"}), 404
+    if request.method == "GET" and cloud_master():
+        docs = read_store(slug)
+        if "catalog/main" not in docs or (docs["catalog/main"].get("source") == "manifest" and len(docs["catalog/main"].get("items") or []) != len(man.get("photos") or [])):
+            docs["catalog/main"] = catalog_from_manifest(man, slug)           # what ensure_store would write, in memory only
+        v = version_of(slug)
+        if request.args.get("version") and request.args["version"] == v:
+            return "", 304
+        return jsonify({"ok": True, "version": v, "docs": docs, "slug": slug, "country": man.get("country"), "readonly": READONLY_MSG})
+    if request.method == "POST":
+        ro = readonly_refusal()
+        if ro:
+            return ro
     with _lock:
         if request.method == "GET":
             v = version_of(slug)
@@ -1007,6 +1075,9 @@ def api_render(slug):
     man = manifest(slug) if slug else None
     if not man:
         return jsonify({"ok": False, "error": "no such country"}), 404
+    ro = readonly_refusal()
+    if ro:
+        return ro
     kind = (_json().get("kind") or "carousel").strip()
     with _lock:
         if _running(slug):
@@ -1034,7 +1105,8 @@ def api_post(slug):
         return jsonify({"ok": False, "error": "no such country"}), 404
     ps = post_state(slug, man)
     return jsonify(dict(ps, ok=True, country=man.get("country") or slug, handle=ig_handle(), avatar="Images/web/icons/icon-192.png",
-                        render=free_render(slug, ps["slides"]), email=email_summary(read_email(slug)), direct=smtp_config() is not None))
+                        render=free_render(slug, ps["slides"]), email=email_summary(read_email(slug)), direct=smtp_config() is not None,
+                        readonly=READONLY_MSG if cloud_master() else ""))
 
 
 @bp.route("/api/social/<slug>/email", methods=["GET", "POST", "OPTIONS"])
@@ -1049,6 +1121,9 @@ def api_email(slug):
         return jsonify({"ok": False, "error": "no such country"}), 404
     if request.method == "GET":
         return jsonify({"ok": True, "email": email_summary(read_email(slug))})
+    ro = readonly_refusal()
+    if ro:
+        return ro
     try:
         with _lock:
             req, job, already = request_email(slug, man)
@@ -1076,6 +1151,9 @@ def api_seed(slug):
     man = manifest(slug) if slug else None
     if not man:
         return jsonify({"ok": False, "error": "no such country"}), 404
+    ro = readonly_refusal()
+    if ro:
+        return ro
     if not (SEEDS / (slug + ".json")).is_file():
         return jsonify({"ok": False, "error": "no tools/ig_carousel/%s.json to seed from" % slug}), 400
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
@@ -1100,6 +1178,9 @@ def api_import(slug):
     slug = _slug(slug)
     if not slug or not manifest(slug):
         return jsonify({"ok": False, "error": "no such country"}), 404
+    ro = readonly_refusal()
+    if ro:
+        return ro
     src = Path(str(_json().get("dir") or "")).expanduser()
     if not src.is_absolute():
         src = ROOT / src
@@ -1263,6 +1344,9 @@ def api_add(slug):
     slug = _slug(slug)
     if not slug or not manifest(slug):
         return jsonify({"ok": False, "error": "no such country"}), 404
+    ro = readonly_refusal()
+    if ro:
+        return ro
     body = _json()
     names = body.get("names") or []
     if not isinstance(names, list) or not names or len(names) > 300:

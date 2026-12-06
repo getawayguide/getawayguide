@@ -68,6 +68,7 @@
     background-repeat:no-repeat;background-position:right 2px center}
   .so-country:focus-visible{outline:2px solid var(--so-green);outline-offset:4px;border-radius:4px}
   .so-meta{font-size:12px;color:var(--so-mute);margin:0 0 7px;font-variant-numeric:tabular-nums}
+  .so-ro{font-size:12px;line-height:1.45;margin:0 0 7px;padding:4px 9px;border-radius:4px;background:#F3EBD7;color:#5a4316;max-width:46rem}
   .so-spacer{flex:1}
   /* the output type: a two-way switch, the Launch tab's soft-green "on" */
   .so-seg{display:inline-flex;gap:2px;background:#fff;border:1px solid var(--so-line);border-radius:999px;padding:3px;margin-bottom:1px}
@@ -279,6 +280,7 @@
     try {
       const j = await api('/api/social');
       S.countries = j.countries || []; S.state = 'ok'; S.error = ''; S.loadedAt = Date.now();
+      S.readonly = j.readonly || '';                       // the cloud is the Social tab's master (2026-12-06): this copy only reads
       if (!cur()) S.slug = S.countries.length ? S.countries[0].slug : '';
     } catch (e) {
       if (e.status === 404) S.state = 'old'; else if (e.status === 0) S.state = 'down'; else { S.state = S.countries.length ? 'ok' : 'error'; S.error = e.message; }
@@ -414,7 +416,7 @@
     const tabs = T.views.map(([id, label], i) => (i && T.maker.includes(T.views[i - 1][0]) && !T.maker.includes(id) ? '<span class="sep" aria-hidden="true"></span>' : '')
       + `<button type="button" class="so-tab ${v === id ? 'on' : ''}" data-act="view" data-view="${id}" role="tab" aria-selected="${v === id}">${label}${badge(id)}</button>`).join('');
     const jobLine = job ? `<span class="so-job ${job.status === 'done' ? 'ok' : job.status === 'failed' ? 'bad' : 'run'}" title="${esc((job.log || '').split('\n').filter(Boolean).slice(-1)[0] || '')}">${esc(job.kind.replace('-', ' '))} · ${esc(job.status)}${job.status === 'running' ? ' · ' + esc(((job.log || '').trim().split('\n').pop() || '').slice(0, 60)) : ''}</span>` : '';
-    const running = !!(job && ['queued', 'running'].includes(job.status)) || c.running, off = running || S.busy;
+    const running = !!(job && ['queued', 'running'].includes(job.status)) || c.running, off = running || S.busy || !!S.readonly;
     const hasPlan = pg ? pg.hasPlan : c.has_plan;
     const rbtn = (kind, label, ok, why, primary) => `<button class="so-btn sm ${primary ? 'primary' : ''}" data-act="render" data-kind="${kind}" ${off || !ok ? 'disabled' : ''} title="${esc(ok ? why : why)}">${label}</button>`;
     let acts = '';
@@ -425,9 +427,9 @@
       const help = personal ? `<button class="so-ib sm" type="button" data-act="help" title="${esc(SHORTCUTS)}" aria-label="Keyboard shortcuts">?</button>` : '';
       // the post's ratio, one for every slide (Instagram shows a carousel at one ratio); the crop editor has it too
       const ratio = personal && pg && v !== 'caption' ? `<div class="so-seg sm" role="group" aria-label="Aspect ratio">${RATIOS.map(([r, tip]) => `<button type="button" class="${pg.aspect === r ? 'on' : ''}" data-act="aspect" data-aspect="${r}" aria-pressed="${pg.aspect === r}" title="${esc(tip)}">${r}</button>`).join('')}</div>` : '';
-      const add = personal && v === 'all' ? `<button class="so-btn sm" data-act="library" title="Add photos to this country from the photo library">${I.plus}<span>Add photos</span></button>` : '';
+      const add = personal && v === 'all' ? `<button class="so-btn sm" data-act="library" ${S.readonly ? 'disabled' : ''} title="Add photos to this country from the photo library">${I.plus}<span>Add photos</span></button>` : '';
       const prev = personal && pg && v !== 'caption' ? `<button class="so-btn sm" data-act="preview" title="${v === 'final' ? 'The slides, big, on black (P)' : 'These photos, big, on black (P)'}">${I.eye}<span>Preview</span></button>` : '';
-      const seedBtn = S.type === 'blog' && c.has_seed && !hasPlan ? `<button class="so-btn sm" data-act="seed" ${S.busy ? 'disabled' : ''} title="Build the itinerary plan from tools/ig_carousel/${esc(c.slug)}.json">Seed plan</button>` : '';
+      const seedBtn = S.type === 'blog' && c.has_seed && !hasPlan ? `<button class="so-btn sm" data-act="seed" ${S.busy || S.readonly ? 'disabled' : ''} title="Build the itinerary plan from tools/ig_carousel/${esc(c.slug)}.json">Seed plan</button>` : '';
       const canRender = pg && (personal ? k.final > 0 : hasPlan);
       const renderBtn = pg && (personal || hasPlan) ? `<button class="so-btn sm primary" data-act="rendernow" ${off || !canRender ? 'disabled' : ''} title="${personal ? (k.final ? 'Render the Final row at 1080 px from the originals' : 'Put a photo in the Final row first') : 'Render the carousel at 1080 × 1350'}">Render</button>` : '';
       acts = `${jobLine}${filter}${ratio}${add}${prev}${help}${seedBtn}${renderBtn}`;
@@ -451,6 +453,7 @@
     wrap.querySelector('.so-top').innerHTML = `<div><span class="so-eyebrow">Editor suite · Social</span>
           <div class="so-pick">${c.flag ? `<img src="${esc(siteUrl(c.flag))}" alt="" width="26" height="19">` : ''}<select class="so-country" aria-label="Country" data-act="country">${S.countries.map(x => `<option value="${esc(x.slug)}" ${x.slug === c.slug ? 'selected' : ''}>${esc(x.country)}</option>`).join('')}</select></div></div>
         <div class="so-meta">${c.photos} photos · ${c.pages} article${c.pages === 1 ? '' : 's'}${c.drafts ? ' (drafts)' : ''}</div>
+        ${S.readonly ? `<div class="so-ro" role="note">${esc(S.readonly)}</div>` : ''}
         <div class="so-seg" role="group" aria-label="Output type">${Object.keys(TYPES).map(t => `<button type="button" class="${S.type === t ? 'on' : ''}" data-act="type" data-type="${t}" aria-pressed="${S.type === t}" title="${esc(TYPES[t].hint)}">${TYPES[t].label}</button>`).join('')}</div>
         <span class="so-spacer"></span>
         ${c.artifact ? `<a class="so-btn art" href="${esc(c.artifact)}" target="_blank" rel="noopener" title="The claude.ai artifact for ${esc(c.country)} (its own store)">${I.ext}<span>claude.ai</span></a>` : ''}`;
