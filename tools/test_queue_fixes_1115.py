@@ -48,6 +48,18 @@ def ok(name, cond, info=""):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond else "  :: " + str(info)[:700]), flush=True)
 
 
+def until(cond, t=12.0, page=None):
+    """poll cond() until it holds or t seconds pass -> its last value. A write and its redraw took seconds on this
+    machine's slow loopback (2026-12-06), where the fixed 1-2 s waits judged too early; with a page, the pause is the
+    page's own (Playwright only delivers its request events while it is called)"""
+    end = time.time() + t
+    v = cond()
+    while not v and time.time() < end:
+        (page.wait_for_timeout(250) if page else time.sleep(0.25))
+        v = cond()
+    return v
+
+
 def free_port():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
 
@@ -97,7 +109,10 @@ def seed():
               {"id": "new-itinerary", "cat": "mine", "kind": "review", "title": "New itinerary", "status": "new", "country": "Serbia", "links": {}},
               {"id": "fix-links", "cat": "mine", "kind": "review", "title": "8 dead links", "status": "new", "links": {"preview": ".tmp/previews/x.html"}}]
     TODO.write_text(json.dumps({"categories": [{"id": i, "name": n} for i, n in (("rounds", "Review"), ("maps", "Review: maps"), ("feedback", "Feedback for Claude"),
-                                                                                    ("social", "Social"), ("mine", "My own to-dos"))], "items": items}, indent=1), encoding="utf-8")
+                                                                                    ("social", "Social"), ("mine", "My own to-dos"))], "items": items,
+                           # which review countries are Upcoming is pinned here (his drags' record), not read from the
+                           # Drafts/Upcoming folders, which a fresh clone (the cloud's push checks) does not have
+                           "upcoming_override": {"greece": True, "serbia": False, "croatia": False, "albania": False}}, indent=1), encoding="utf-8")
     for s in ("athens", "naxos", "belgrade", "split", "tirana"):
         d = RL / f"{s}-r1"
         d.mkdir(exist_ok=True)
@@ -291,26 +306,32 @@ try:
         Q("window.__queueReload()"); pg.wait_for_timeout(3200); a = vals()
         openc("social"); pg.wait_for_timeout(300); b = vals()
         Q("(() => { const s = document.querySelector('.qt-todo[data-id=\"map-b\"] .qt-stsel'); s.value = 'needs-changes'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); pg.wait_for_timeout(900)
+        until(lambda: ditem("map-b")["status"] == "needs-changes", page=pg); pg.wait_for_timeout(300)     # and its redraw
         ok("UI1 typed text survives the quiet refresh, a plain redraw and a status change on another row", a == b == vals() == want and ditem("map-b")["status"] == "needs-changes", (a, b, vals()))
         Q("window.__queue.loadedAt = Date.now() - 70000"); la = Q("window.__queue.loadedAt"); pg.wait_for_timeout(11000)
         ok("UI2 the minute refresh waits while text is unsent", Q("window.__queue.loadedAt") == la and vals() == want, vals())
         pg.click('.qt-todo[data-id="map-a"] [data-act="todo-edit"]'); pg.fill("#qt-te-note", "note in progress")
         Q("(() => { const s = document.querySelector('.qt-todo[data-id=\"map-b\"] .qt-stsel'); s.value = 'seen'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); pg.wait_for_timeout(900)
+        until(lambda: ditem("map-b")["status"] == "seen", page=pg); pg.wait_for_timeout(300)
         ok("UI3 an edit form's typed note survives it too", Q("(document.getElementById('qt-te-note') || {}).value") == "note in progress", "")
         opts = Q("[...document.querySelectorAll('#qt-te-cat option')].map(o => o.value)")
         pg.select_option("#qt-te-cat", "social"); pg.click(".qt-edit button[type=submit]"); pg.wait_for_timeout(1200)
+        until(lambda: ditem("map-a")["cat"] == "social" and Q("!!document.querySelector('.qt-cat[data-cat=\"social\"] .qt-todo[data-id=\"map-a\"]')"), page=pg)
         ok("UI4 the edit form's category picker moves the item, with its note", "social" in opts and ditem("map-a")["cat"] == "social" and ditem("map-a")["note"] == "note in progress" and Q("!!document.querySelector('.qt-cat[data-cat=\"social\"] .qt-todo[data-id=\"map-a\"]')"), (opts, ditem("map-a")))
         pg.focus("#qt-ta-text"); pg.keyboard.press("Enter"); pg.wait_for_timeout(1200)
+        until(lambda: any(i["title"] == "half typed" for i in disk()["items"]) and Q("document.getElementById('qt-ta-text').value") == "", page=pg)
         ok("UI5 Add sends it and empties its own box only", Q("document.getElementById('qt-ta-text').value") == "" and any(i["title"] == "half typed" and i["cat"] == "social" for i in disk()["items"]) and vals()[1] == "for Claude" and vals()[3] == "half a reply", vals())
         # replies
         posts = []
         pg.on("request", lambda r: posts.append(r.post_data) if r.method == "POST" and "/api/todo" in r.url else None)
-        pg.focus("#qt-rp-f-2"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(1200); n0 = len(posts)
+        pg.focus("#qt-rp-f-2"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(1200)
+        until(lambda: ditem("f-2").get("reply") == "half a reply" and Q("!!document.querySelector('.qt-todo[data-id=\"f-2\"] [data-act=\"reply-edit\"]')"), page=pg); n0 = len(posts)
         pg.click('.qt-todo[data-id="f-2"] [data-act="reply-edit"]'); pg.wait_for_timeout(400)
         ok("UI6 'edit' on a saved reply opens it in the box and writes nothing", Q("(document.getElementById('qt-rp-f-2') || {}).value") == "half a reply" and ditem("f-2")["reply"] == "half a reply" and len(posts) == n0, (ditem("f-2")["reply"], posts[n0:]))
         pg.fill("#qt-rp-f-2", "edited"); pg.click('.qt-todo[data-id="f-2"] [data-act="reply-cancel"]'); pg.wait_for_timeout(300)
         r1 = ditem("f-2")["reply"]
         pg.click('.qt-todo[data-id="f-2"] [data-act="reply-edit"]'); pg.fill("#qt-rp-f-2", "second reply"); pg.click('.qt-todo[data-id="f-2"] .qt-reply button[type=submit]'); pg.wait_for_timeout(1200)
+        until(lambda: ditem("f-2")["reply"] == "second reply", page=pg); pg.wait_for_timeout(300)
         ok("UI7 Cancel keeps the saved reply; Send saves the new one", r1 == "half a reply" and ditem("f-2")["reply"] == "second reply", (r1, ditem("f-2")["reply"]))
         pg.route("**/api/todo", lambda r: r.abort() if r.request.method == "POST" else r.continue_())
         pg.fill("#qt-rp-map-b", "this send fails"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(2200)
@@ -324,13 +345,18 @@ try:
             for _ in range(n):
                 pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2); pg.wait_for_timeout(15)
             pg.wait_for_timeout(2200)
+            until(lambda: ditem("m-8")["status"] == "done" and Q("!document.querySelector('.qt-cat[data-cat=\"mine\"] .qt-todo[data-id=\"m-8\"]')"), page=pg); pg.wait_for_timeout(400)
             res.append((ditem("m-8")["status"] == "done", Q("(() => { const r = document.querySelector('.qt-cat[data-cat=\"mine\"] .qt-todo[data-id=\"m-8\"]'); return !r; })()"), bad_toast()))
             call("/api/todo", {"op": "toggle", "id": "m-8", "done": False}); Q("window.__queueReload()"); pg.wait_for_timeout(2500)
+            until(lambda: Q("(() => { const b = document.querySelector('.qt-cat[data-cat=\"mine\"] .qt-todo[data-id=\"m-8\"] input[type=checkbox]'); return !!b && !b.checked; })()"), page=pg)
         others = [i["id"] for i in disk()["items"] if i["cat"] == "mine" and i["status"] == "done"]
         ok("UI9 2 or 3 quick clicks on a checkbox are one press: that item is done, no neighbor is ticked, the page agrees with the file, no error", res == [(True, True, False), (True, True, False)] and not others, (res, others))
         Q("document.querySelector('.qt-todo[data-id=\"m-8\"]').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(150)
-        pg.click('.qt-todo[data-id="m-8"] input[type=checkbox]'); pg.wait_for_timeout(1200); Q("document.querySelector('details[data-fold=\"done:todo\"]').open = true"); pg.wait_for_timeout(300)
+        pg.click('.qt-todo[data-id="m-8"] input[type=checkbox]'); pg.wait_for_timeout(1200)
+        until(lambda: ditem("m-8")["status"] == "done" and Q("!!document.querySelector('details[data-fold=\"done:todo\"] .qt-todo[data-id=\"m-8\"]')"), page=pg)
+        Q("document.querySelector('details[data-fold=\"done:todo\"]').open = true"); pg.wait_for_timeout(300)
         pg.click('details[data-fold="done:todo"] .qt-todo[data-id="m-8"] input[type=checkbox]'); pg.wait_for_timeout(1200)
+        until(lambda: ditem("m-8")["status"] == "seen" and Q("!!document.querySelector('.qt-cat[data-cat=\"mine\"] .qt-todo[data-id=\"m-8\"]')"), page=pg)
         ok("UI9b a tick, then an un-tick a second later, both count", ditem("m-8")["status"] == "seen", ditem("m-8")["status"])
         Q("(() => { for (let k = 0; k < 6; k++) document.querySelector('.qt-todo[data-id=\"m-1\"] [data-act=\"todo-move\"][data-dir=\"1\"]').click(); })()"); pg.wait_for_timeout(3000)
         PAGEO = "[...document.querySelectorAll('.qt-cat[data-cat=\"mine\"] [data-list=\"todo\"] .qt-todo')].map(r => r.dataset.id)"
@@ -340,10 +366,16 @@ try:
             pg.wait_for_timeout(250)
         pageo = Q(PAGEO)
         ok("UI10 six fast Move-downs move the item six places; page order is the file's", order("mine").index("m-1") == 6 and pageo == order("mine"), (order("mine"), pageo))
-        pg.focus('.qt-todo[data-id="m-1"] [data-act="todo-move"][data-dir="-1"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(1000); pg.keyboard.press("Enter"); pg.wait_for_timeout(1000)
+        # each Enter waits for its write and the redraw before the next one (on a slow loopback the second Enter came
+        # while the first was still in flight); the focus must still be on the arrow after the redraw for it to count
+        pg.focus('.qt-todo[data-id="m-1"] [data-act="todo-move"][data-dir="-1"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(1000)
+        until(lambda: order("mine").index("m-1") == 5 and Q(PAGEO) == order("mine"), page=pg); pg.wait_for_timeout(200)
+        pg.keyboard.press("Enter"); pg.wait_for_timeout(1000)
+        until(lambda: order("mine").index("m-1") == 4 and Q(PAGEO) == order("mine"), page=pg)
         ok("UI11 the arrow keeps the focus after the redraw: Enter, Enter moves two places", order("mine").index("m-1") == 4, order("mine"))
         call("/api/todo", {"op": "add", "title": "added in tab B", "cat": "mine", "id": "zz-tabb"})
         Q("document.querySelector('.qt-todo[data-id=\"m-2\"] [data-act=\"todo-move\"][data-dir=\"1\"]').click()"); pg.wait_for_timeout(2200)
+        until(lambda: order("mine").index("m-2") == 1 and Q(PAGEO) == order("mine"), page=pg)
         ok("UI12 a stale tab's move after another tab added an item lands, keeps that item, no error", order("mine").index("m-2") == 1 and "zz-tabb" in order("mine") and not bad_toast(), (order("mine"), Q("(document.querySelector('.qt-toast') || {}).textContent")))
 
         def drag(src, dst, esc=False):
@@ -359,25 +391,38 @@ try:
         s = drag(f'.qt-todo[data-id="{o0[3]}"]', f'.qt-todo[data-id="{o0[0]}"]', esc=True)
         ok("UI13 Escape mid-drag lets go and the release moves nothing", not s["drag"] and not s["cls"] and not s["line"] and order("mine") == o0, s)
         drag(f'.qt-todo[data-id="{o0[3]}"]', f'.qt-todo[data-id="{o0[0]}"]')
+        until(lambda: order("mine")[0] == o0[3] and Q(PAGEO) == order("mine"), page=pg)
         ok("UI14 a drag still reorders", order("mine")[0] == o0[3] and sorted(order("mine")) == sorted(o0), order("mine"))
         # Review: a new to-do is in sight; country rows move with their arrows
         Q("localStorage.setItem('qt:cgsec:shut', JSON.stringify(['rounds/back']))"); pg.reload(); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cols"); pg.wait_for_timeout(700)
         pg.fill("#qt-ta-text", "review thing with no country"); pg.select_option("#qt-ta-cat", "rounds"); pg.keyboard.press("Enter"); pg.wait_for_timeout(1300)
+        VIS = "(() => { const r = [...document.querySelectorAll('.qt-todo')].find(x => x.textContent.includes('review thing with no country')); return r ? r.getBoundingClientRect().height : 0; })()"
+        until(lambda: Q(VIS) > 0, page=pg)
         vis = Q("(() => { const r = [...document.querySelectorAll('.qt-todo')].find(x => x.textContent.includes('review thing with no country')); return r ? r.getBoundingClientRect().height : 0; })()")
         ok("UI15 a to-do added to Review is in sight right after Add (its part was folded, its group closed)", vis > 0, vis)
         keys = lambda: Q("[...document.querySelectorAll('.qt-cat[data-cat=\"rounds\"] .qt-cgs[data-part=\"back\"] .qt-cg')].map(g => g.dataset.cg)")
         k0 = keys()
-        pg.focus(f'.qt-cg[data-cg="{k0[0]}"] [data-act="cg-move"][data-dir="1"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(1100); pg.keyboard.press("Enter"); pg.wait_for_timeout(1100)
+        # the fixture pins the parts (upcoming_override): Greece is Upcoming; Serbia, Croatia, Albania and Other are Backlog
+        ok("UI16a the Review parts follow the store's Upcoming record, not the Drafts folders: Greece in Upcoming, the rest and Other in Backlog",
+           sorted(k0) == ["_other", "albania", "croatia", "serbia"] and k0[-1] == "_other", k0)
+        if k0:
+            pg.focus(f'.qt-cg[data-cg="{k0[0]}"] [data-act="cg-move"][data-dir="1"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(1100)
+            until(lambda: keys()[1:2] == k0[:1], page=pg); pg.wait_for_timeout(200)          # the first write and its redraw
+            pg.keyboard.press("Enter"); pg.wait_for_timeout(1100)
+            until(lambda: keys()[2:3] == k0[:1], page=pg)
         k1 = keys()
-        movable = len([k for k in k0 if k != "_other"])      # which countries sit in Backlog follows the real Drafts/Upcoming folders
-        ok("UI16 a country row moves with its arrow from the keyboard (focus kept, never past Other); Other has no arrows; nothing lost", movable >= 2 and k1.index(k0[0]) == min(2, movable - 1) and sorted(k1) == sorted(k0) and k1[-1] == "_other"
+        movable = len([k for k in k0 if k != "_other"])
+        ok("UI16 a country row moves with its arrow from the keyboard (focus kept, never past Other); Other has no arrows; nothing lost", movable >= 2 and k1.index(k0[0]) == min(2, movable - 1) and sorted(k1) == sorted(k0) and k1[-1:] == ["_other"]
            and Q("document.querySelectorAll('.qt-cg[data-cg=\"_other\"] [data-act=\"cg-move\"]').length") == 0 and len(order("rounds")) == 6, (k0, k1))
         ups = lambda: Q("[...document.querySelectorAll('.qt-cat[data-cat=\"rounds\"] .qt-cgs[data-part=\"up\"] .qt-cg')].map(g => g.dataset.cg)")
         u0 = ups()
-        if u0:                                           # which countries are Upcoming follows the real Drafts/Upcoming folders
+        ok("UI16c ...and Upcoming holds Greece", u0 == ["greece"], u0)
+        if u0:
             pg.focus(f'.qt-cg[data-cg="{u0[-1]}"] [data-act="cg-move"][data-dir="1"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(1800)
+            until(lambda: ups() == u0[:-1] and keys()[:1] == u0[-1:], page=pg)
             mid = (ups(), keys())
             pg.focus(f'.qt-cg[data-cg="{u0[-1]}"] [data-act="cg-move"][data-dir="-1"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(1800)
+            until(lambda: ups() == u0 and keys() == k1, page=pg)
             ok("UI16b Down on the last Upcoming country moves it to the top of Backlog, and Up brings it back to the end of Upcoming", mid[0] == u0[:-1] and mid[1][0] == u0[-1] and ups() == u0 and keys() == k1, (u0, mid, ups(), keys()))
         # Claude's column
         hdr = Q("document.querySelector('[data-col=\"claude\"] h2 span').textContent")
@@ -385,13 +430,16 @@ try:
         ok("UI17 the header's running count is the strip's (1), and Hold is not offered on the running item", "(1 running" in hdr and Q("document.querySelector('#qs-run .qs-h .n').textContent") == "1" and hb is True, (hdr, hb))
         qo = lambda: [i["title"] for i in call("/api/queue")[1]["queue"] if i["state"] != "done"]
         Q("(() => { const b = document.querySelectorAll('[data-list=\"queue\"] .qt-item')[1].querySelector('[data-act=\"move\"][data-dir=\"1\"]'); for (let k = 0; k < 4; k++) b.click(); })()"); pg.wait_for_timeout(3500)
+        until(lambda: qo().index("Refresh menus") == 5, t=15, page=pg); pg.wait_for_timeout(500)      # four writes in a row
         ok("UI18 four instant Move-downs on one queue row move it four places", qo().index("Refresh menus") == 5, qo())
         pg.fill("#qt-qa-title", "A new item"); ext = MD.read_bytes() + b"\n"; MD.write_bytes(ext); pg.focus("#qt-qa-title"); pg.keyboard.press("Enter"); pg.wait_for_timeout(1800)
+        until(lambda: Q("(() => { const t = document.querySelector('.qt-toast'); return !!t && !t.hidden && /changed/.test(t.textContent); })()"), page=pg)   # the refusal is back
         ok("UI19 an Add refused because the file changed keeps the title in its box and writes nothing", Q("document.getElementById('qt-qa-title').value") == "A new item" and MD.read_bytes() == ext, Q("(document.querySelector('.qt-toast') || {}).textContent"))
         # the viewer
         foc = lambda: Q("(() => { const a = document.activeElement; return a ? (a.id || a.dataset.act || a.tagName) : null; })()")
         inv = lambda: Q("document.getElementById('qt-viewer').contains(document.activeElement)")
         Q("window.__queueOpenViewer('round-athens-r1', 'rounds')"); pg.wait_for_timeout(1500)
+        until(lambda: ditem("round-athens-r1")["status"] == "seen" and foc() == "close", page=pg)     # the seen-write, then the focus
         v1 = (foc(), ditem("round-athens-r1")["status"])
         out = 0
         for k in range(16):
@@ -399,6 +447,7 @@ try:
         Q("document.getElementById('qt-ta-text').focus()"); back = inv()
         ok("UI20 the viewer: focus on Close after the seen-write, Tab never leaves it, focus sent outside comes back", v1 == ("close", "seen") and out == 0 and back, (v1, out, back))
         pg.focus("#qv-note"); pg.keyboard.type("typed then Escape"); pg.keyboard.press("Escape"); pg.wait_for_timeout(1300)
+        until(lambda: ditem("round-athens-r1").get("note") == "typed then Escape", page=pg)
         ok("UI21 Escape closes the viewer and saves the note being typed", Q("document.getElementById('qt-viewer').hidden") and ditem("round-athens-r1")["note"] == "typed then Escape", ditem("round-athens-r1")["note"])
         # the Push package
         if Q("!document.querySelector('#qt-push').classList.contains('open')"):
@@ -407,14 +456,18 @@ try:
         if pgB.evaluate("!document.querySelector('#qt-push').classList.contains('open')"):
             pgB.click("#qt-push .pp-fold"); pgB.wait_for_timeout(300)
         pg.fill("#pp-rp-call-2", "A wrote this first"); pg.keyboard.press("Enter"); pg.wait_for_timeout(1300)
+        until(lambda: answers().get("call-2", {}).get("reply") == "A wrote this first", page=pg)
         pgB.fill("#pp-rp-call-2", "B typed this second"); pgB.keyboard.press("Enter"); pgB.wait_for_timeout(1800)
+        until(lambda: pgB.evaluate("(() => { const t = document.querySelector('.qt-toast'); return !!t && !t.hidden && !!t.textContent.trim(); })()"), page=pgB)   # B's refusal is back
         ok("UI22 a push reply refused because another tab wrote first is still in its box; the other reply stands", pgB.evaluate("(document.getElementById('pp-rp-call-2') || {}).value") == "B typed this second" and answers()["call-2"]["reply"] == "A wrote this first", pgB.inner_text(".qt-toast"))
         ctxB.close()
         whole = (PP / "answers.json").read_bytes()
         (PP / "answers.json").write_bytes(whole[:40])
         Q("window.__push.load()"); pg.wait_for_timeout(1300)
+        until(lambda: "could not be read" in pg.inner_text("#pp-head"), page=pg)
         head = pg.inner_text("#pp-head")
         ctxC, pgC, _e = page(); pgC.wait_for_timeout(1200)
+        until(lambda: "could not be read" in pgC.evaluate("document.getElementById('qt-push').innerText"), page=pgC)
         st = pgC.evaluate("({ hidden: document.getElementById('qt-push').hidden, text: document.getElementById('qt-push').innerText })")
         reads = []
         pgC.on("request", lambda r: reads.append(time.time()) if r.method == "GET" and r.url.endswith("/api/push") else None)
@@ -424,6 +477,7 @@ try:
         ok("UI24 the retries back off (at most 3 reads in 21 s, not one every 4 s)", len(reads) <= 3, len(reads))
         (PP / "answers.json").write_bytes(whole)
         pgC.click("#qt-push [data-act='pp-retry']"); pgC.wait_for_timeout(2200)
+        until(lambda: "could not be read" not in pgC.inner_text("#pp-head") and "need" in pgC.inner_text("#pp-head"), page=pgC)
         ok("UI25 Try again brings the section back", "could not be read" not in pgC.inner_text("#pp-head") and "need" in pgC.inner_text("#pp-head"), pgC.inner_text("#pp-head")[:120])
         ctxC.close()
         ok("UI26 no page errors", not errs, errs[:3])

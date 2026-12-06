@@ -1276,6 +1276,11 @@ def sync_live(obj):
             _set_status(it, "done", now)
             it["summary"] = "All answered."
             changed = True
+    # (2026-12-06) a new item whose article is on no disk here (no draft, no live page: always so in a fresh clone) went
+    # to the END of rounds, out of its country's run, and the next read's migrate() regrouped it and rewrote the store
+    # with nothing new. Grouped now, before this save, as every write already is.
+    if changed:
+        group_runs(obj)
     return changed and json.dumps(obj["items"], sort_keys=True, default=str) != snapshot
 
 

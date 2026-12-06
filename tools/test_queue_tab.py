@@ -53,13 +53,14 @@ def ok(name, cond, info=""):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond else "  :: " + str(info)[:700]), flush=True)
 
 
-def until(cond, t=10.0):
+def until(cond, t=10.0, page=None):
     """poll cond() until it holds or t seconds pass: a write and its redraw took seconds on a slow loopback (2026-12-06),
-    where a fixed 300-500 ms wait judged too early. -> the last value"""
+    where a fixed 300-500 ms wait judged too early. With a page the pause is the page's own (Playwright only delivers
+    its request events while it is called). -> the last value"""
     end = time.time() + t
     v = cond()
     while not v and time.time() < end:
-        time.sleep(0.25)
+        (page.wait_for_timeout(250) if page else time.sleep(0.25))
         v = cond()
     return v
 
@@ -507,6 +508,8 @@ try:
         pg.wait_for_selector(f".qt-cat[data-cat='mine'] .qt-todo[data-id='{ui_item['id']}'] input[type=checkbox]")
         tick(f".qt-cat[data-cat='mine'] .qt-todo[data-id='{ui_item['id']}'] input[type=checkbox]", "done")
         pg.locator(".qt-todo[data-id='map-c'] .qt-stsel").select_option("needs-changes"); pg.wait_for_timeout(300)
+        until(lambda: next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "map-c")["status"] == "needs-changes"
+              and pg.locator(".qt-todo[data-id='map-c'] .qt-stsel.needs-changes").count() == 1, page=pg)
         st, t = api.call("/api/todo?sync=0")
         ok("U7c the status select writes needs-changes", next(i for i in t["items"] if i["id"] == "map-c")["status"] == "needs-changes" and pg.locator(".qt-todo[data-id='map-c'] .qt-stsel.needs-changes").count() == 1, st)
 
@@ -530,7 +533,10 @@ try:
         md_lines = lambda: MD.read_bytes().decode("utf-8").split("\n")
         fx = FIXTURE.split("\n")
         ga_line = "25. [ ] **Add Google Analytics.** You'd create the account."
+        open_titles = lambda: [i["title"] for i in api.call("/api/queue")[1]["queue"] if i["state"] != "done"]
+        settled = lambda before: md_lines() != before and work_titles() == open_titles()     # written, and the list redrawn from it
         drag(".qt-item[data-idx='7'] .qt-grip", ".qt-item[data-idx='0']", "before")      # the QA repro: the last item of "Needs you" to the very top
+        until(lambda: settled(fx) and work_titles()[:1] == ["Add Google Analytics"], page=pg)
         s8 = md_lines(); q8 = api.call("/api/queue")[1]["queue"]
         ok("U8 dragging the last card (in 'Needs you') above the first moves ONLY its line, to just above the first card; the 'Needs you' heading and Confirm Google Remote Desktop stay; nothing renumbered",
            s8.index(ga_line) == s8.index("- [~] **Running bullet C.** Found 3 bugs so far.") - 1 and [l for l in s8 if l != ga_line] == [l for l in fx if l != ga_line]
@@ -538,18 +544,20 @@ try:
            and work_titles()[0] == "Add Google Analytics" and pg.locator("[data-list='queue'] > .qt-qgh").first.locator(".nm").inner_text().startswith("No input from you"), (s8[8:14], work_titles()[:3]))
         rd_line = "- [ ] **Confirm Google Remote Desktop is working.** Check it before the 13th. (added by Kevin 2026-11-10)"
         pg.locator(".qt-item[data-idx='7'] .qt-ib[data-act='move'][data-dir='-1']").click(); pg.wait_for_timeout(500)
+        until(lambda: settled(s8), page=pg)
         s8b = md_lines()
         ok("U8b the up arrow on the first card of a group crosses the heading: it lands at the end of the group above (after its last open item), only its line moved",
            s8b.index(rd_line) == s8b.index("18. [-] **Email content for Kit.** The welcome series.") + 1 and [l for l in s8b if l != rd_line] == [l for l in s8 if l != rd_line]
            and next(i for i in api.call("/api/queue")[1]["queue"] if i["title"] == "Confirm Google Remote Desktop is working")["group"] == 1, s8b[14:26])
         d_line = "- [ ] **Pending bullet D.** Looks for drift. (added by Kevin 2026-11-10)"
         drag(".qt-item[data-idx='2'] .qt-grip", ".qt-qgh[data-group='1']", "after")     # onto a heading: the top of that group
+        until(lambda: settled(s8b), page=pg)
         s8c = md_lines()
         ok("U8c dropping a card on a group heading puts it first in that group (right under the heading); nothing else moves",
            s8c[s8c.index("**Claude does the work, and you review it later.**") + 1] == d_line and [l for l in s8c if l != d_line] == [l for l in s8b if l != d_line], s8c[12:20])
         pg.fill("#qt-qa-title", "Zz UI queue item"); pg.select_option("#qt-qa-group", "1")
         pg.locator("form[data-form='queue-add'] button[type=submit]").click(); pg.wait_for_timeout(500)
-        until(lambda: any("**Zz UI queue item**" in l for l in md_lines()))
+        until(lambda: any("**Zz UI queue item**" in l for l in md_lines()) and "Zz UI queue item" in work_titles(), page=pg)
         s8d = md_lines(); zi = next((k for k, l in enumerate(s8d) if l.startswith("- [ ] **Zz UI queue item** (added by Kevin 20")), -1)
         ok("U8d add from the tab with a group picked lands after that group's last open item, as a '- [ ]' line; nothing else moves",
            zi > 0 and s8d[zi - 1] == rd_line and s8d[:zi] + s8d[zi + 1:] == s8c and "Zz UI queue item" in work_titles(), s8d[zi - 2:zi + 2] if zi > 0 else zi)
@@ -557,26 +565,32 @@ try:
            [l for l in s8d if not ITEM_LINE.match(l) and not l.startswith("   - ")] == [l for l in fx if not ITEM_LINE.match(l) and not l.startswith("   - ")], "")
         cats0 = [c["id"] for c in api.call("/api/todo?sync=0")[1]["categories"]]
         drag(".qt-cat[data-idx='1'] .qt-cath .qt-grip", ".qt-cat[data-idx='0'] .qt-cath", "before")
+        until(lambda: [c["id"] for c in api.call("/api/todo?sync=0")[1]["categories"]] != cats0 and pg.locator(".qt-cat").first.get_attribute("data-cat") != cats0[0], page=pg)
         cats1 = [c["id"] for c in api.call("/api/todo?sync=0")[1]["categories"]]
         ok("U9 dragging a category header above the first reorders the categories (persisted)", cats1 == [cats0[1], cats0[0]] + cats0[2:] and pg.locator(".qt-cat").first.get_attribute("data-cat") == cats0[1], (cats0[:3], cats1[:3]))
         maps0 = [i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "maps"]
         drag(".qt-cat[data-cat='maps'] .qt-todo[data-idx='2'] .qt-grip", ".qt-cat[data-cat='maps'] .qt-todo[data-idx='0']", "before")
+        maps_dom = lambda: pg.evaluate("[...document.querySelectorAll(\".qt-cat[data-cat='maps'] .qt-todo\")].map(r => r.dataset.id)")
+        until(lambda: (lambda m: m != maps0 and maps_dom() == m)([i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "maps"]), page=pg)
         maps1 = [i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "maps"]
         ok("U10 dragging an item inside a category reorders just that category", maps1 == [maps0[2], maps0[0], maps0[1]], (maps0, maps1))
         pg.locator(".qt-cat[data-cat='maps'] .qt-todo[data-idx='2'] .qt-ib[data-act='todo-move'][data-dir='-1']").click(); pg.wait_for_timeout(300)
         maps_now = lambda: [i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "maps"]
-        until(lambda: maps_now() != maps1)
+        until(lambda: maps_now() != maps1, page=pg)
+        until(lambda: maps_dom() == maps_now(), page=pg)
         maps2 = maps_now(); pg.wait_for_timeout(300)
         ok("U10b the arrow buttons reorder too (keyboard/phone way)", maps2 == [maps1[0], maps1[2], maps1[1]], (maps1, maps2))
 
         if have_shots:
             api.call("/api/todo", {"op": "reorder", "cat": "maps", "order": ["map-a", "map-b", "map-c"]})   # the drags above reversed them; the viewer walks the category in order
             pg.evaluate("window.__queueReload()"); pg.wait_for_timeout(600)
+            until(lambda: maps_dom() == ["map-a", "map-b", "map-c"], page=pg)
             pg.locator(".qt-todo[data-id='map-a'] .qt-chip.view").click(); pg.wait_for_selector("#qt-viewer:not([hidden]) img", timeout=10000)
             pg.wait_for_function("document.querySelector('#qt-viewer img') && document.querySelector('#qt-viewer img').naturalWidth > 0", timeout=10000)
             src = pg.get_attribute("#qt-viewer img", "src"); pos = pg.inner_text("#qt-viewer .pos")
             ok("U11 the viewer opens on the item's desktop screenshot, served from /site, with its position in the category", "map-athens-city-desktop.jpg" in src and pos.startswith("1 /") and "Review: maps" in pos, (src, pos))
             pg.wait_for_timeout(400)
+            until(lambda: next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "map-a")["status"] == "seen", page=pg)
             ok("U11b opening marks a new item seen", next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "map-a")["status"] == "seen", "")
             pg.click("#qt-viewer [data-act='dev'][data-dev='phone']"); pg.wait_for_timeout(200)
             ok("U11c Phone switches the screenshot", "map-athens-city-phone.jpg" in pg.get_attribute("#qt-viewer img", "src"), pg.get_attribute("#qt-viewer img", "src"))
@@ -589,7 +603,7 @@ try:
             pg.fill("#qv-note", "approved from the viewer"); pg.locator("#qt-viewer .ttl").click(); pg.wait_for_timeout(300)
             pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
             map_a = lambda: next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "map-a")
-            until(lambda: map_a()["status"] == "done" and map_a()["note"] == "approved from the viewer")
+            until(lambda: map_a()["status"] == "done" and map_a()["note"] == "approved from the viewer", page=pg)
             a = map_a()
             ok("U11f ← goes back; status and note from the viewer footer are saved; Esc closes", a["status"] == "done" and a["note"] == "approved from the viewer" and pg.locator("#qt-viewer").get_attribute("hidden") is not None, a)
             # swipe: a horizontal pointer gesture steps too
@@ -604,7 +618,7 @@ try:
         pg.locator(".qt-cat[data-cat='feedback'] .qt-catb").click(); pg.wait_for_timeout(150)
         pg.fill("#qt-rp-q-1", "65 at night, 50 by day"); pg.locator(".qt-todo[data-id='q-1'] form[data-form='todo-reply'] button").click(); pg.wait_for_timeout(400)
         q1 = lambda: next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "q-1")
-        until(lambda: q1().get("reply"))
+        until(lambda: q1().get("reply"), page=pg)
         qq = q1()
         ok("U12 a question's reply box writes the answer back (status done) for Claude to pick up", qq["reply"] == "65 at night, 50 by day" and qq["status"] == "done", qq)
 
@@ -613,6 +627,7 @@ try:
         for kid in ("k-1", "k-2", "k-3", "k-4", "k-5"):
             api.call("/api/todo", {"op": "add", "id": kid, "cat": "feedback", "title": "Key rule " + kid})
         pg.evaluate("window.__queueReload()"); pg.wait_for_timeout(700)
+        until(lambda: pg.locator("#qt-rp-k-5").count() == 1, page=pg)
         kposts = []
         pg.on("request", lambda r: kposts.append(r.post_data or "") if r.method == "POST" and "/api/todo" in r.url else None)
         kitem = lambda i: next(x for x in api.call("/api/todo?sync=0")[1]["items"] if x["id"] == i)
@@ -625,24 +640,29 @@ try:
         pg.keyboard.type("line one"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("line two")
         v1 = pg.input_value("#qt-rp-k-1")
         pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
+        until(lambda: kitem("k-1").get("reply") and "line one" in pg.evaluate("(document.querySelector(\".qt-todo[data-id='k-1'] .qt-note\") || {}).innerText || ''"), page=pg)
         k1 = kitem("k-1")
         shown = pg.evaluate("(document.querySelector(\".qt-todo[data-id='k-1'] .qt-note\") || {}).innerText || ''")
         ok("K1 My to-do reply: Shift+Enter is a new line, Enter sends once, the line break is stored and shown",
            v1 == "line one\nline two" and k1["reply"] == "line one\nline two" and nposts("k-1") == 1 and "line one\nline two" in shown, (v1, k1.get("reply"), nposts("k-1"), shown))
         pg.fill("#qt-rp-k-2", "sent with ctrl"); pg.focus("#qt-rp-k-2"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(800)
+        until(lambda: kitem("k-2").get("reply"), page=pg); pg.wait_for_timeout(300)
         ok("K2 Ctrl+Enter still sends a reply, once", kitem("k-2")["reply"] == "sent with ctrl" and nposts("k-2") == 1, (kitem("k-2").get("reply"), nposts("k-2")))
         pg.fill("#qt-rp-k-3", "held down"); pg.focus("#qt-rp-k-3")
         pg.keyboard.down("Enter"); pg.keyboard.down("Enter"); pg.keyboard.down("Enter"); pg.keyboard.up("Enter"); pg.wait_for_timeout(900)
+        until(lambda: kitem("k-3").get("reply"), page=pg); pg.wait_for_timeout(300)
         ok("K3 a held-down Enter (auto-repeat) sends once and adds no line", kitem("k-3")["reply"] == "held down" and nposts("k-3") == 1, (kitem("k-3").get("reply"), nposts("k-3")))
         pg.fill("#qt-rp-k-4", "enter and send")
         pg.evaluate("() => { const t = document.getElementById('qt-rp-k-4'); t.focus(); t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); t.form.querySelector('button[type=submit]').click(); }")
         pg.wait_for_timeout(900)
+        until(lambda: kitem("k-4").get("reply"), page=pg); pg.wait_for_timeout(300)
         ok("K3b Enter and a click on Send in the same moment send once", kitem("k-4")["reply"] == "enter and send" and nposts("k-4") == 1, (kitem("k-4").get("reply"), nposts("k-4")))
         # the edit form's note
         pg.locator(".qt-todo[data-id='k-5'] [data-act='todo-edit']").click(); pg.wait_for_timeout(300)
         pg.click("#qt-te-note"); pg.keyboard.type("note one"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("note two")
         h5 = hint(".qt-todo[data-id='k-5'] .qt-khint")
         pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
+        until(lambda: kitem("k-5").get("note") and pg.locator("#qt-te-note").count() == 0, page=pg)
         k5 = kitem("k-5")
         ok("K4 the edit form's note: Shift+Enter is a new line, Enter saves, the break is kept", k5.get("note") == "note one\nnote two" and pg.locator("#qt-te-note").count() == 0 and h5 and "Enter saves" in h5,
            (k5.get("note"), pg.locator("#qt-te-note").count(), h5))
@@ -663,8 +683,10 @@ try:
             pg.click("#qv-note"); pg.keyboard.press("Control+a"); pg.keyboard.type("first"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("second")
             hv = hint("#qt-viewer .qt-khint")
             pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
+            until(lambda: kitem("map-b").get("note") == "first\nsecond" and pg.evaluate("document.activeElement && document.activeElement.classList.contains('qv-x')"), page=pg)   # the save, then the focus
             foc = pg.evaluate("document.activeElement && document.activeElement.classList.contains('qv-x')")
             pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
+            until(lambda: kitem("map-b").get("note") == "first\nsecond", page=pg); pg.wait_for_timeout(300)
             mb = kitem("map-b")
             ok("K6 the viewer's note: Shift+Enter is a new line, Enter saves it once (Close after it writes nothing more)",
                mb.get("note") == "first\nsecond" and nposts("map-b", "note") - n0 == 1 and foc and hv and "Enter saves" in hv, (mb.get("note"), nposts("map-b", "note") - n0, foc, hv))
