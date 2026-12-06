@@ -1653,8 +1653,12 @@
                : t.status === 'failed' ? '<span class="chip fail">couldn\'t do it</span>' : t.status === 'answered' ? '<span class="chip done">Claude replied</span>'
                : t.status === 'proposed' ? '<span class="chip wait">Claude proposed · tick to accept</span>' : t.status === 'rejected' ? '<span class="chip fail">rejected</span>'
                : `<span class="chip sent"><span class="spin"></span>waiting for Claude<span class="age" data-since="${esc(t.sentAt || t.created || '')}"></span></span>`;
+    // the cloud editor (its staged copy carries the suite-api meta) has no Claude Code session beside it: its own words
+    // (launch test 2026-12-05, #11)
     const waitNote = isTask(t) && !t.resolved && (t.status === 'sent' || !t.status) && ageSec(t.sentAt || t.created) > 120
-      ? '<div class="lbl wait-note">Nothing has picked this up yet. Claude answers from the Claude Code session (say <b>answer my tasks</b>, or run <b>/loop answer my editor tasks</b> to have it checked every minute), or on its own with an API key in .env.</div>' : '';
+      ? (document.querySelector('meta[name="suite-api"]')
+        ? '<div class="lbl wait-note">Nothing has picked this up yet. Send <b>Answer the comments sent to Claude</b> from <a href="/getblog/?phone=1#!jobs">Laptop jobs</a>, or say <b>answer my tasks</b> in the Claude Code session on the computer.</div>'
+        : '<div class="lbl wait-note">Nothing has picked this up yet. Claude answers from the Claude Code session (say <b>answer my tasks</b>, or run <b>/loop answer my editor tasks</b> to have it checked every minute), or on its own with an API key in .env.</div>') : '';
     d.innerHTML = `<div class="who">${av(t.author)}<b>${esc(t.author)}</b><span class="tm">${when(t.created)}${t.edited ? ' · edited' : ''}</span>${chip}
         <span class="acts">${!t.resolved && (!isTask(t) || t.status === 'failed') && t.author !== 'Shadow reviewer' ? '<button class="claude" data-a="send" title="Send to Claude: the edit lands in this text while you keep writing">' + CLAUDE_MARK + '</button>' : ''}${t.resolved ? '' : '<button class="yes" data-a="resolve" title="Resolve thread">&#10003;</button>'}
           <span class="menu"><button class="ico" data-a="more" title="More thread actions">&#8943;</button>

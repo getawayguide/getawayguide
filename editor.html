@@ -15341,7 +15341,9 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
         let tries = 0;
         const settled = () => {
           if (my !== loadMaps._gen) return;
-          let ok = false; try { ok = /127\.0\.0\.1:5002/.test(frame.contentWindow.location.href); } catch (e) { ok = false; }
+          // the map editor's own address, wherever it is served (the cloud editor's is <origin>/blogapi/ed/maps/, so the
+          // laptop-only test reloaded it three times there: launch test 2026-12-05, #2)
+          let ok = false; try { const h = frame.contentWindow.location.href; ok = /127\.0\.0\.1:5002/.test(h) || h.indexOf((window.__MAPS_ORIGIN || 'http://127.0.0.1:5002') + '/') === 0; } catch (e) { ok = false; }
           if (ok || ++tries > 3) return;
           frame.src = 'http://127.0.0.1:5002/?suite=1'; setTimeout(settled, 2500);
         };

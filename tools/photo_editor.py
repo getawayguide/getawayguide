@@ -780,10 +780,13 @@ def jobs_list():
     if cs.get("running"):
         out.insert(0, {"id": "compress:" + cs["running"], "kind": "compress", "label": "Compressing photos: " + cs["running"].split("/")[-1],
                        "status": "running", "progress": 0.0, "note": "", "started": None, "ended": None})
+    # in the editor box (BOX_ROOT, get apps/box) the editor's open-page heartbeat stops at the Worker, so a page counts as
+    # open only for a minute after its save queued it (OPEN_GRACE): said as it is there (launch test 2026-12-05, #11)
+    note = "about a minute after its last save" if os.environ.get("BOX_ROOT") else "after the page is closed"
     for r in cs.get("queued", []):
         if r != cs.get("running"):
             out.append({"id": "compress:" + r, "kind": "compress", "label": "Photos to compress: " + r.split("/")[-1],
-                        "status": "queued", "progress": 0.0, "note": "after the page is closed", "started": None, "ended": None})
+                        "status": "queued", "progress": 0.0, "note": note, "started": None, "ended": None})
     return out
 
 

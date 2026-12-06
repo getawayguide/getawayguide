@@ -726,7 +726,7 @@ def _save_locked():
     # one pick per ARTICLE when one is linked; explore mode (no article) keeps the country slot
     picks[body.get("article") or body["country"]] = body
     _atomic_write(_store("hero_picks.json"), json.dumps(picks, indent=1, ensure_ascii=False))
-    out = {"ok": True, "saved": str(_store("hero_picks.json"))}
+    out = {"ok": True, "saved": "hero_picks.json"}    # the store's name, not the server's own path (launch test 2026-12-05, #11)
     # With an article open in the editor, Save also BUILDS the hero: the eight files under
     # Images/web/<Country>/ cut from the archive original at the chosen angle. The editor
     # then rewrites the page's hero block from the result; nothing here touches an article.
@@ -1869,6 +1869,7 @@ async function loadAlbums() {
              data-pick-sharpen="${r.pickSharpen || 0}"
              data-stars="${(r.stars || []).join('|')}">${r.picked ? '✓ ' : '· '}${albumLabel(r)}</option>`
   ).join('');
+  loadAlbums.done = true;
   const done = rows.filter(r => r.picked).length;
   $('tally').innerHTML = `<b>${done}</b> of ${rows.length} picked`;
   $('album').onchange = loadStrip;
@@ -1899,7 +1900,9 @@ window.addEventListener('message', async ev => {
 // this again when it is
 function articleAlbum() {
   const d = ARTICLE;
-  if (!d || !$('album').options.length) { applyArticle(); return; }
+  // no albums at all once the list is in (a box with none): the article's own photos are the strip, or it stayed empty and
+  // article_photos was never asked (launch test 2026-12-05, #9)
+  if (!d || !$('album').options.length) { applyArticle(); if (!d || !loadAlbums.done || !$('album').options.length) return; }
   const fold = s => (s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // Türkiye = Turkiye
   const opts = [...$('album').options].filter(o => o.value !== '__article__');
   // the NEWEST trip to that country, as the editor's sidebar and Blog Picks choose. The first in the
@@ -1916,6 +1919,7 @@ function articleAlbum() {
     } else {
       const alb = sp.split('/')[0], so = alb && opts.find(o => o.value === alb); if (so) opt = so;
     } }
+  if (!opt && !opts.length) opt = $('album').querySelector('option[value="__article__"]');
   if (opt && $('album').value !== opt.value) { $('album').value = opt.value; loadStrip(); }
   // a different article in the SAME album: the photo, tilt and crops were still the last article's,
   // under a chip naming the new one (QA 2026-10-08). loadStrip is where they reset.
@@ -2002,6 +2006,7 @@ var STRIP_GEN = STRIP_GEN || 0; var STRIP_CACHE = STRIP_CACHE || new Map();   //
 /* the strip is for choosing, so by default it hides what could never be a hero */
 function render(restore) {
   const sel = $('album').selectedOptions[0];
+  if (!sel) return;              // no album to draw (an empty list): sel.dataset threw (launch test 2026-12-05, #9)
   const keep = cur;              // the innerHTML rebuild below drops .on
   const mode = $('filter').value;
   const shape = $('shape').value;
@@ -2318,7 +2323,7 @@ async function toggleStar(t) {
   STARS = r.starred ? STARS.concat([t.dataset.p])
                     : STARS.filter(x => x !== t.dataset.p);
   const sel = $('album').selectedOptions[0];
-  sel.dataset.stars = STARS.join('|');
+  if (sel) sel.dataset.stars = STARS.join('|');
   { const n = document.querySelector('#picks-only span'); if (n) n.textContent = STARS.length || ''; }
   if (PICKS_ONLY && !r.starred) { render(true); }
 }
@@ -2602,10 +2607,15 @@ $('save').onclick = async () => {
                  article: ARTICLE ? ARTICLE.rel : '',
                  slug: ARTICLE ? (ARTICLE.heroSlug || (ARTICLE.rel || '').split('/').pop().replace(/\.html$/, '')) : '' };
   let r;
+  // an error page (a 500 from the server or the cloud's front) is not JSON: .json() threw "Unexpected token '<'" and the
+  // saving toast stayed up (launch test 2026-12-05, #8). Said plainly, and nothing below runs.
   try {
-    r = await (await fetch('save', { method: 'POST',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
-  } finally { $('save').disabled = false; }
+    const resp = await fetch('save', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    try { r = await resp.json(); } catch (e) { r = null; }
+    if (!resp.ok || !r) return toast(r && r.error ? 'Not saved: ' + r.error : 'Not saved: the Covers server answered ' + resp.status, 8000);
+  } catch (e) { return toast('Not saved: the Covers server did not answer', 8000); }
+  finally { $('save').disabled = false; }
   if (ARTICLE) PICKS[ARTICLE.rel] = body;
   if (r && r.built !== undefined) {
     if (!r.built) { toast('Pick saved, but the hero files did not build: ' + (r.log || '').slice(-120)); }
