@@ -32,6 +32,7 @@ Every response carries Access-Control-Allow-Origin: * (the editor runs from file
 import io
 import json
 import os
+import re
 import socket
 import threading
 import urllib.parse
@@ -209,6 +210,82 @@ def photo_api():
     if (port == "5003" or os.environ.get("EDITOR_STUB_API") == "0") and _answers(LIVE):
         return PhotoApi(LIVE)
     return start_stub()
+
+
+# ------------------------------------------------------------------------------------- the laptop's servers, sealed off
+# 2026-12-06 (launch test 2, M3): the editor's API base falls back to http://127.0.0.1:5003 (editor.html), so the suites that
+# open editor.html from file:// or a test port sent 437 requests (POSTs too) to Kevin's LIVE photo server while the push
+# checks ran. A suite calls laptop_guard() once, before its browser: every browser context made after that refuses each
+# request to the laptop's servers (:5002 maps, :5003 photo server, :5004 Covers, :5009 keeper, :5017 picker) that none of
+# the suite's own routes answered or moved to its stand-in, as if the server were not there (the cloud's case), and counts
+# it. check() is the suite's last check: no response came from one of those servers.
+LAPTOP_PORTS = (5002, 5003, 5004, 5009, 5017)
+LAPTOP_RE = re.compile(r"^https?://(?:127\.0\.0\.1|localhost|\[::1\]):(?:%s)(?=[/?#]|$)" % "|".join(map(str, LAPTOP_PORTS)), re.I)
+
+
+class LaptopGuard:
+    def __init__(self, allow=None):
+        """allow: the one laptop server a person chose on purpose (photo_api() with EDITOR_STUB_API=0 or PHOTO_EDITOR_PORT=5003:
+        its PhotoApi or base URL); requests to it pass. Nothing else on those ports ever does."""
+        base = getattr(allow, "base", allow) or ""
+        self.allow = base.rstrip("/") if base and LAPTOP_RE.match(base) else None
+        self.refused, self.leaks, self.contexts = [], [], 0
+
+    def _allowed(self, u):
+        return bool(self.allow) and (u == self.allow or u.startswith(self.allow + "/"))
+
+    def _route(self, route):
+        u = route.request.url
+        if self._allowed(u):
+            return route.fallback()
+        self.refused.append(route.request.method + " " + u[:160])
+        return route.abort("connectionrefused")
+
+    def _response(self, r):
+        try:
+            if not LAPTOP_RE.match(r.url) or self._allowed(r.url):
+                return
+            srv = (r.headers or {}).get("server", "")
+            if srv and "basehttp" not in srv.lower():       # a real server answered (the photo server is Werkzeug), not a route
+                self.leaks.append("%s %s (%s)" % (r.request.method, r.url[:160], srv[:40]))
+        except Exception:                                   # noqa: BLE001 - a closing page: nothing to learn
+            pass
+
+    def watch(self, ctx):
+        """seal one browser context (laptop_guard() does it for every context by itself)"""
+        ctx.route(LAPTOP_RE, self._route)
+        ctx.on("response", self._response)
+        self.contexts += 1
+        return ctx
+
+    def check(self):
+        """-> (name, ok, info) for the suite's ok()/check()"""
+        return ("no request reached the laptop's servers (:%s; %d refused here as if they were off, in %d browser contexts)"
+                % ("/".join(map(str, LAPTOP_PORTS)), len(self.refused), self.contexts),
+                not self.leaks and self.contexts > 0, self.leaks[:5] or "no browser context was watched")
+
+
+_GUARD = None
+
+
+def laptop_guard(allow=None):
+    """the process's LaptopGuard, watching every browser context (Browser.new_context, Browser.new_page) made from now on"""
+    global _GUARD
+    if _GUARD is not None:
+        return _GUARD
+    _GUARD = g = LaptopGuard(allow)
+    from playwright.sync_api import Browser
+    real_ctx, real_page = Browser.new_context, Browser.new_page
+
+    def new_context(self, *a, **k):
+        return g.watch(real_ctx(self, *a, **k))
+
+    def new_page(self, *a, **k):
+        pg = real_page(self, *a, **k)
+        g.watch(pg.context)
+        return pg
+    Browser.new_context, Browser.new_page = new_context, new_page
+    return g
 
 
 if __name__ == "__main__":                                   # python tools/editor_stub_server.py: serve the stand-in until Ctrl+C

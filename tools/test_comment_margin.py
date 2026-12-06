@@ -43,6 +43,10 @@ from editor_stub_server import photo_api  # noqa: E402
 # :5003, PHOTO_EDITOR_PORT's server, or (a fresh clone in the cloud, EDITOR_STUB_API=1) a read-only stand-in serving this
 # checkout (tools/editor_stub_server.py); a request the editor sends to :5003 goes to it
 PHOTO = photo_api()
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard(PHOTO)
 API = PHOTO.base
 REL = ".tmp/qa/test_margin/page.html"           # a path no real article has; the comments key it makes is stubbed below
 SHOTS = ROOT / ".tmp" / "previews"
@@ -231,7 +235,7 @@ def new_page(b, width=1440, height=900):
             posts.append(u)
             return route.fulfill(status=200, body='{"ok":true,"queued":[],"threads":[],"decisions":{},"kept":[],"warn":[],"why":[]}',
                                  headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
-        return route.continue_(url=PHOTO.url(u)) if PHOTO.url(u) != u else route.continue_()
+        return route.continue_(url=PHOTO.url(u)) if PHOTO.url(u) != u else route.fallback()     # fallback: the laptop guard next
     pg.route(re.compile(r"^http://127\.0\.0\.1:\d+/.*"), handler)
     pg.goto(API + "/browser", wait_until="domcontentloaded")
     pg.wait_for_timeout(1200)
@@ -485,7 +489,9 @@ def main():
             ok("t_M10 ran", False, repr(e)[:400])
         ok("M0 no script errors during the run", not errs, errs)
         ok("M0 nothing was written: no save, no file POST", pg.evaluate("window.__writes") == 0 and not [u for u in posts if "/api/import" in u or "/api/pipeline" in u or "/api/upload" in u], [u for u in posts][:5])
-        ctx.close(); b.close()
+        ctx.close()
+        ok(*GUARD.check())
+        b.close()
     n_ok = sum(1 for c in checks if c[1])
     print(f"\n{n_ok}/{len(checks)} checks passed")
     return 0 if n_ok == len(checks) else 1

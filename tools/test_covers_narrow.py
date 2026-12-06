@@ -33,6 +33,10 @@ import tempfile
 import time
 
 from playwright.sync_api import sync_playwright
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard()
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -130,7 +134,7 @@ def main():
                         return route.fulfill(status=200, body="{}", headers={"Content-Type": "application/json"})
                     if rq.resource_type == "image":
                         return route.fulfill(status=200, body=PNG, headers={"Content-Type": "image/png"})
-                    return route.continue_()
+                    return route.fallback()             # the laptop guard next (M3)
                 pg.route("**/*", handler)
                 pg.goto(url + ("?embed=1" if embed else ""))
                 pg.wait_for_function("document.querySelectorAll('#strip .t').length > 0 || /No photos|nothing/i.test(document.getElementById('strip').textContent)", timeout=60000)
@@ -192,6 +196,7 @@ def main():
 
             ok("C6 no page errors", not errs, errs[:3])
             ok("C6 no POST was made (nothing saved)", not posts, posts[:3])
+            ok(*GUARD.check())
             b.close()
     finally:
         srv.kill()

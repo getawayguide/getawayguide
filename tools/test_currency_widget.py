@@ -288,6 +288,8 @@ def main():
         # the rendered widget + JS off (file://, so the photo server is not needed)
         try:
             from playwright.sync_api import sync_playwright
+            from editor_stub_server import laptop_guard
+            GUARD = laptop_guard()   # M3 (2026-12-06): the laptop's servers refused; checked last
         except ImportError:
             check("playwright available for the render checks", False)
             return
@@ -321,6 +323,7 @@ def main():
             check("flag paths resolve from the script's folder", pg.eval_on_selector(
                 ".cconv-lbl img", "e => e.src").endswith("/Images/web/flags/mk.png"))
             check("no page errors", not errs, "; ".join(errs))
+            check(*GUARD.check())
             b.close()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

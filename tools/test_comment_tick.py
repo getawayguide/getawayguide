@@ -30,6 +30,10 @@ import re
 import sys
 
 from playwright.sync_api import sync_playwright
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard()
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -276,6 +280,7 @@ def main():
         ok("T10 ...without touching the article or any other decision", pg.evaluate(STATE, "g25") == "undecided" and pg.evaluate(STATE, "g01") is True)
         ok("T6 nothing else was posted anywhere", not real_calls, real_calls[:4])
         ok("T6 no script errors", not errs, errs[:2])
+        ok(*GUARD.check())
         b.close()
     n_ok = sum(1 for c in checks if c[1])
     print(f"\n{n_ok}/{len(checks)} checks passed")

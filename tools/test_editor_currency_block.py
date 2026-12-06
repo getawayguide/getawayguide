@@ -35,6 +35,10 @@ from editor_stub_server import photo_api  # noqa: E402
 # :5003, PHOTO_EDITOR_PORT's server, or (a fresh clone in the cloud, EDITOR_STUB_API=1) a read-only stand-in serving this
 # checkout (tools/editor_stub_server.py); a request the editor sends to :5003 goes to it
 PHOTO = photo_api()
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard(PHOTO)
 API = PHOTO.base
 REL = ".tmp/qa/cconv/page.html"            # a path no real article has: comments and rounds are stubbed below
 OUT = ROOT / ".tmp" / "qa" / "cconv"
@@ -127,7 +131,7 @@ def new_page(b, threads=None, review=None, images=False):
         if req.method == "POST":
             return route.fulfill(status=200, body='{"ok":true,"queued":[],"threads":[],"decisions":{},"kept":[],"warn":[],"why":[]}',
                                  headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
-        return route.continue_(url=PHOTO.url(u)) if PHOTO.url(u) != u else route.continue_()
+        return route.continue_(url=PHOTO.url(u)) if PHOTO.url(u) != u else route.fallback()     # fallback: the laptop guard next
     pg.route(re.compile(r"^http://127\.0\.0\.1:(5003|%d)/.*" % PHOTO.port), handler)
     pg.goto(API + "/browser", wait_until="domcontentloaded")
     pg.wait_for_timeout(1200)
@@ -332,6 +336,7 @@ with sync_playwright() as p:
                 fn(b)
             except Exception as e:
                 ok(fn.__name__ + " ran", False, repr(e)[:400])
+    ok(*GUARD.check())
     b.close()
 bad = [c for c in checks if not c[1]]
 print("\n%d checks, %d failed" % (len(checks), len(bad)))

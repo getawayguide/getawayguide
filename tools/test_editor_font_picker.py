@@ -56,6 +56,10 @@ from editor_stub_server import photo_api  # noqa: E402
 # only read from: PHOTO_EDITOR_PORT's spare, :5003 with EDITOR_STUB_API=0, else the read-only stand-in serving this checkout
 # (tools/editor_stub_server.py; 2026-12-06: the push checks timed out on a busy :5003, and the cloud has none)
 SPARE = photo_api().base
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard(SPARE)
 LIVE_RE = re.compile(r"^http://127\.0\.0\.1:5003(/.*)$")
 OUT = ROOT / ".tmp" / "qa" / "fontpicker"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -125,7 +129,7 @@ def new_page(b):
         m = LIVE_RE.match(u)
         if m:
             return route.continue_(url=SPARE + m.group(1))
-        return route.continue_()
+        return route.fallback()
     pg.route(re.compile(r"^http://127\.0\.0\.1:(5003|%s)/.*" % SPARE.rsplit(":", 1)[1]), handler)
     pg.goto(SPARE + "/browser", wait_until="domcontentloaded")
     pg.wait_for_timeout(1500)
@@ -376,6 +380,7 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT / "editor-fontpicker-1440.png"))
     ok("no page errors through the checks", not errs, errs[:3])
     ctx.close()
+    ok(*GUARD.check())
     b.close()
 
 bad = [c for c in checks if not c[1]]

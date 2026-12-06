@@ -19,6 +19,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from editor_stub_server import photo_api  # noqa: E402
 PHOTO = photo_api()                     # :5003, PHOTO_EDITOR_PORT's server, or the read-only stand-in (no photo server here)
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard(PHOTO)
 SLOT = "display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:2/3;border-radius:2px"
 PH = "width:100%;height:100%;background:#F2F0E9"
 
@@ -246,6 +250,7 @@ with sync_playwright() as p:
     timed = pg.evaluate(TIMED); last = max(timed) if timed else None
     ok("11b ...and Insert with a box he cleared puts no late caption under the photo", len(timed) == n_imp + 1 and last is not None and pg.evaluate(UNDER, last) is None, (last, timed, pg.evaluate(UNDER, last) if last else None))
     ok("no script errors", not errs, errs[:3])
+    ok(*GUARD.check())
     b.close()
 
 bad = 0

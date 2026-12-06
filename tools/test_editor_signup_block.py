@@ -42,6 +42,10 @@ from editor_stub_server import photo_api  # noqa: E402
 # only read from: PHOTO_EDITOR_PORT's spare, :5003 with EDITOR_STUB_API=0, else the read-only stand-in serving this checkout
 # (tools/editor_stub_server.py; 2026-12-06: the push checks timed out on a busy :5003, and the cloud has none)
 SPARE = photo_api().base
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard(SPARE)
 LIVE_RE = re.compile(r"^http://127\.0\.0\.1:5003(/.*)$")
 REL = ".tmp/qa/signup/page.html"           # a path no real article has: comments and rounds are stubbed below
 OUT = ROOT / ".tmp" / "qa" / "signup"
@@ -123,7 +127,7 @@ def new_page(b, threads=None, review=None, images=False, signup_on=False):
         m = LIVE_RE.match(u)
         if m:                                   # the editor's fixed :5003 -> the spare server
             return route.continue_(url=SPARE + m.group(1))
-        return route.continue_()
+        return route.fallback()                 # the laptop guard next
     pg.route(re.compile(r"^http://127\.0\.0\.1:(5003|%s)/.*" % SPARE.rsplit(":", 1)[1]), handler)
     pg.goto(SPARE + "/browser", wait_until="domcontentloaded")
     pg.wait_for_timeout(1500)
@@ -339,6 +343,7 @@ with sync_playwright() as p:
                 fn(b)
             except Exception as e:
                 ok(fn.__name__ + " ran", False, repr(e)[:400])
+    ok(*GUARD.check())
     b.close()
 bad = [c for c in checks if not c[1]]
 print("\n%d checks, %d failed" % (len(checks), len(bad)))

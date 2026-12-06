@@ -38,6 +38,10 @@ import urllib.error
 import urllib.request
 
 from playwright.sync_api import sync_playwright
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard()
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -717,6 +721,7 @@ try:
         ok("U15 an old photo server (404) shows the restart message", "restart" in msg.lower() and "/api/queue" in msg, msg[:120])
         pg2.close()
         ok("U16 no page errors through the whole run", not errors, errors[:3])
+        ok(*GUARD.check())
         b.close()
 finally:
     srv.kill()

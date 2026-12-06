@@ -34,6 +34,10 @@ import urllib.error
 import urllib.request
 
 from playwright.sync_api import sync_playwright
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard()
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -333,7 +337,7 @@ try:
         pg.click('.qt-todo[data-id="f-2"] [data-act="reply-edit"]'); pg.fill("#qt-rp-f-2", "second reply"); pg.click('.qt-todo[data-id="f-2"] .qt-reply button[type=submit]'); pg.wait_for_timeout(1200)
         until(lambda: ditem("f-2")["reply"] == "second reply", page=pg); pg.wait_for_timeout(300)
         ok("UI7 Cancel keeps the saved reply; Send saves the new one", r1 == "half a reply" and ditem("f-2")["reply"] == "second reply", (r1, ditem("f-2")["reply"]))
-        pg.route("**/api/todo", lambda r: r.abort() if r.request.method == "POST" else r.continue_())
+        pg.route("**/api/todo", lambda r: r.abort() if r.request.method == "POST" else r.fallback())
         pg.fill("#qt-rp-map-b", "this send fails"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(2200)
         ok("UI8 a reply whose write fails is still in its box", Q("(document.getElementById('qt-rp-map-b') || {}).value") == "this send fails", "")
         pg.unroute("**/api/todo"); pg.fill("#qt-rp-map-b", ""); pg.wait_for_timeout(7200)          # the red toast goes
@@ -496,6 +500,7 @@ try:
             const r = el.getBoundingClientRect(); if (r.width && r.height && (r.width < 23.5 || r.height < 23.5)) { const k = (el.dataset.act || el.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); out[k] = (out[k] || 0) + 1; } } return out; })()""")
         ok("UI28 at 393 px nothing he taps in the lists is under 24 px, and nothing scrolls sideways", not small and pg.evaluate("document.documentElement.scrollWidth <= 393 && document.getElementById('queue-root').scrollWidth <= 393"), small)
         ctx.close()
+        ok(*GUARD.check())
         br.close()
 finally:
     srv.kill()

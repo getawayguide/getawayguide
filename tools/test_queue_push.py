@@ -42,6 +42,10 @@ import urllib.error
 import urllib.request
 
 from playwright.sync_api import sync_playwright
+# 2026-12-06 (launch test 2, M3): every browser context of this suite refuses the laptop's servers (:5002-:5004, :5009,
+# :5017) unless a route of its own answered; the last check proves no request reached them (tools/editor_stub_server.py)
+from editor_stub_server import laptop_guard  # noqa: E402
+GUARD = laptop_guard()
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -555,6 +559,7 @@ def ui_checks(port):
         ok("UI an old server (no /api/push): the queue and to-do still draw, and the section says to re-click the shortcut",
            "re-click the Editor Suite shortcut" in old["msg"] and old["todo"] >= 1 and old["queue"] == 2, old)
         ctx.close()
+        ok(*GUARD.check())
         b.close()
     ok("UI no script errors", not errs, errs[:3])
 

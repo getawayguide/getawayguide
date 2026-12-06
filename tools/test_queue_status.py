@@ -354,6 +354,8 @@ def api_checks(port, ro_port):
 # ----------------------------------------------------------------------------- UI
 def ui_checks(port):
     from playwright.sync_api import sync_playwright
+    from editor_stub_server import laptop_guard
+    GUARD = laptop_guard()   # M3 (2026-12-06): the laptop's servers refused; checked last
     errs = []
     with sync_playwright() as pw:
         b = pw.chromium.launch()
@@ -444,6 +446,7 @@ def ui_checks(port):
         sw2 = pg.evaluate("() => ({ doc: document.documentElement.scrollWidth, root: document.querySelector('#queue-root').scrollWidth, cw: document.querySelector('#queue-root').clientWidth })")
         ok("UI 393 px: no sideways scroll, drawer open too", sw["doc"] <= 393 and sw["root"] <= sw["cw"] and sw2["doc"] <= 393 and sw2["root"] <= sw2["cw"], (sw, sw2))
         ctx.close()
+        ok(*GUARD.check())
         b.close()
     ok("UI no script errors", not errs, errs[:3])
 
