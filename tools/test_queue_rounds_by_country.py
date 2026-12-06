@@ -266,7 +266,9 @@ try:
         ctx.add_init_script(f"window.QUEUE_API = 'http://127.0.0.1:{PORT}'; try {{ if (!sessionStorage.getItem('qrt')) {{ localStorage.clear(); sessionStorage.setItem('qrt', '1'); }} }} catch (e) {{}}")
         pg = ctx.new_page(); errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
-        pg.goto(EDITOR + "#queue"); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=20000); pg.wait_for_timeout(300)
+        # opened and reloaded up to DOMContentLoaded, then the drawn tab is the wait: the "load" event also waits for every flag
+        # and image over this box's loopback, and a reload timed out on it at 30 s (2026-12-06) with the tab long since drawn
+        pg.goto(EDITOR + "#queue", wait_until="domcontentloaded"); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=45000); pg.wait_for_timeout(300)
         ok("U0 every category drawn, rounds first, no page errors", pg.locator(".qt-cat").count() == len(t["categories"]) and pg.locator(".qt-cat").first.get_attribute("data-cat") == "rounds" and not errors, (pg.locator(".qt-cat").count(), errors[:2]))
         pg.screenshot(path=str(SHOTS / "queue-rounds-before-open.png"))
         pg.locator(".qt-cat[data-cat='rounds'] .qt-catb").click(); pg.wait_for_timeout(300)
@@ -277,7 +279,7 @@ try:
         ok("U1b every country row is collapsed by default", pg.locator(".qt-cat[data-cat='rounds'] .qt-cg.open").count() == 0 and pg.locator(".qt-cat[data-cat='rounds'] .qt-todo").count() == 0, "")
         first = cg.first; k0 = keys[0]
         flag = first.locator("img.fl")
-        pg.wait_for_function("document.querySelector('.qt-cg img.fl') && document.querySelector('.qt-cg img.fl').naturalWidth > 0", timeout=10000)
+        pg.wait_for_function("document.querySelector('.qt-cg img.fl') && document.querySelector('.qt-cg img.fl').naturalWidth > 0", timeout=45000)
         ok("U2 the country row shows the nav's local flag (natural size loaded), the country name and its open count",
            flag.count() == 1 and f"/site/Images/web/flags/" in flag.get_attribute("src") and pg.evaluate("document.querySelector('.qt-cg img.fl').naturalWidth") > 0
            and first.locator(".nm").inner_text() == next(i["group"]["name"] for i in rn if i["group"] and i["group"]["key"] == k0) and first.locator(".cnt .n").first.inner_text() == str(n_open(k0)),
@@ -298,7 +300,7 @@ try:
         ok("U3c the country's done items are out of its list, in the column's one Done section (2026-11-08)", pg.locator(f".qt-cg[data-cg='{k0}'] details[data-fold]").count() == 0
            and not any(pg.locator(f".qt-cg[data-cg='{k0}'] .qt-todo[data-id='{d}']").count() for d in done_ids) and in_done == len(done_ids), (len(done_ids), in_done))
         pg.screenshot(path=str(SHOTS / "queue-rounds-desktop.png"))
-        pg.reload(); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=20000); pg.wait_for_timeout(400)
+        pg.reload(wait_until="domcontentloaded"); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=45000); pg.wait_for_timeout(400)
         ok("U4 the open country survives a reload (localStorage), the others stay folded", pg.locator(f".qt-cg[data-cg='{k0}'].open").count() == 1 and pg.locator(".qt-cg.open").count() == 1, pg.locator(".qt-cg.open").count())
         pg.locator(f".qt-cg[data-cg='{k0}'] .qt-cgb").click(); pg.wait_for_timeout(200)
         ok("U4b clicking again folds it", pg.locator(".qt-cg.open").count() == 0, "")
@@ -325,11 +327,24 @@ try:
         others = lambda lst: [x for x in lst if x not in set(sub0)]
         ok("U5 the up arrow swaps the first two of that country; every other item keeps its place; persisted", sub1 == [sub0[1], sub0[0]] + sub0[2:] and others(all1) == others(all0) and [x for x in all1 if x in set(sub0)] == sub1, (sub0[:3], sub1[:3]))
 
-        def settled():
+        def settled(timeout=45000):
             # moves show at once since 2026-11-30 (Fable's idea 9): a row that moved no longer means its write is back, and an
             # answer landing while the helper measures redraws the rows under it. Wait for the tab's writes to land.
-            try: pg.wait_for_function("() => { const q = window.__queue; return !q || !((q.tpend && q.tpend.length) || q.tinflight); }", timeout=8000)
+            # 2026-12-06: the server does each write in 50-200 ms, but on this box the browser waits 2-20 s for the answer
+            # (the loopback, guard or no guard), so U6/U6b/U7/U9/U11b read the store before the drop's write was in. The
+            # wait ends as soon as the tab has nothing in flight; the long limit costs nothing on a fast machine.
+            try: pg.wait_for_function("() => { const q = window.__queue; return !q || !((q.tpend && q.tpend.length) || q.tinflight); }", timeout=timeout)
             except Exception: pass
+
+        def poll_store(cond, timeout=45):
+            # the store as the server has it, read again until cond holds or the time is up; the caller judges the last read
+            end = time.time() + timeout
+            while True:
+                j = api.call("/api/todo?sync=0")[1]
+                if cond(j) or time.time() > end:
+                    return j
+                pg.wait_for_timeout(250)                # Playwright's own wait, so the page's events keep flowing
+        open_ids = lambda j: [i["id"] for i in j["items"] if i["cat"] == "rounds" and i["status"] != "done"]
 
         def drag(src_sel, dst_sel, where="before"):
             settled()
@@ -343,10 +358,12 @@ try:
             y = d["y"] + (3 if where == "before" else d["height"] - 3)
             pg.mouse.move(s["x"] + s["width"] / 2, s["y"] + s["height"] / 2); pg.mouse.down()
             pg.mouse.move(s["x"] + s["width"] / 2, s["y"] + 12, steps=3); pg.mouse.move(d["x"] + 30, y, steps=8); pg.mouse.move(d["x"] + 30, y + (1 if where == "before" else -1), steps=2)
-            pg.mouse.up(); pg.wait_for_timeout(2000)          # the write and the redraw (O9: 500 ms was sometimes too short)
+            # the write and the redraw: the drop's move is in tpend from the pointerup on, so wait for the tab to have no write
+            # in flight (a fixed 2 s here failed whenever the answer took longer, 2026-12-06), then a beat for the redraw
+            pg.mouse.up(); pg.wait_for_timeout(300); settled(); pg.wait_for_timeout(300)
         drag(f".qt-cg[data-cg='{kk}'] .qt-todo[data-idx='1'] .qt-grip", f".qt-cg[data-cg='{kk}'] .qt-todo[data-idx='0']", "before")
         sub2 = pg.evaluate(f"[...document.querySelectorAll(\".qt-cg[data-cg='{kk}'] [data-list='todo'] > .qt-todo\")].map(r => r.dataset.id)")
-        all2 = [i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "rounds" and i["status"] != "done"]
+        all2 = open_ids(poll_store(lambda j: [x for x in open_ids(j) if x in set(sub0)] == sub0))
         ok("U6 dragging an item above the first inside its country reorders just that country (back to the original run); persisted", sub2 == sub0 and others(all2) == others(all1) and [x for x in all2 if x in set(sub0)] == sub0, (sub1[:3], sub2[:3]))
         # a drag onto another country's row is refused (no drop line, nothing written)
         kk2 = next(k for k in keys if k != kk and n_open(k) >= 1)
@@ -365,7 +382,7 @@ try:
         if gi > 0:
             drag(f".qt-cg[data-cg='{kk}'] .qt-cgh .qt-grip", f".qt-cg[data-idx='0'] .qt-cgh", "before")
             keys2 = pg.evaluate("[...document.querySelectorAll(\".qt-cat[data-cat='rounds'] .qt-cg\")].map(g => g.dataset.cg)")
-            all4 = [i["id"] for i in api.call("/api/todo?sync=0")[1]["items"] if i["cat"] == "rounds" and i["status"] != "done"]
+            all4 = open_ids(poll_store(lambda j: open_ids(j)[:len(sub0)] == sub0))
             ok("U7 dragging a country row to the top moves its whole run first (his order inside it kept, Other still last); persisted", keys2[0] == kk and keys2[-1] == "_other" and all4[:len(sub0)] == sub0 and keys2 == [kk] + [k for k in keys if k != kk], (keys2, keys))
         else:
             drag(f".qt-cg[data-idx='1'] .qt-cgh .qt-grip", f".qt-cg[data-idx='0'] .qt-cgh", "before")
@@ -386,7 +403,7 @@ try:
         row = pg.locator(f".qt-cg[data-cg='{kk}'] .qt-todo").first; rid = row.get_attribute("data-id")
         row.locator(".qt-stsel").select_option("needs-changes")
         try:                                            # wait for the redraw, not a fixed 0.7 s (a busy machine is slower)
-            pg.wait_for_selector(f".qt-cg[data-cg='{kk}'] .qt-cgh .n.needs", timeout=8000)
+            pg.wait_for_selector(f".qt-cg[data-cg='{kk}'] .qt-cgh .n.needs", timeout=45000)   # the write's answer can take 20 s here
         except Exception:
             pass
         hdr = pg.locator(f".qt-cg[data-cg='{kk}'] .qt-cgh .n.needs")
@@ -420,8 +437,9 @@ try:
             kb = next((k for k in dom_back if k in back), back[0])
             had_folder = (ROOT / "Drafts" / "Upcoming" / kb).exists()
             drag(f".qt-cg[data-cg='{kb}'] .qt-cgh .qt-grip", ".qt-cgsec[data-part='up']", "after")
-            pg.wait_for_timeout(700)
-            up2 = set(api.call("/api/todo?sync=0")[1].get("upcoming") or [])
+            up2 = set(poll_store(lambda j: kb in set(j.get("upcoming") or [])).get("upcoming") or [])
+            try: pg.wait_for_selector(f".qt-cgs[data-part='up'] .qt-cg[data-cg='{kb}']", timeout=10000)
+            except Exception: pass
             ok("U11b a Backlog country dragged onto the Upcoming heading moves there, is saved, and its folder stays put",
                kb in up2 and pg.locator(f".qt-cgs[data-part='up'] .qt-cg[data-cg='{kb}']").count() == 1 and (ROOT / "Drafts" / "Upcoming" / kb).exists() == had_folder,
                (kb, sorted(up2)))
@@ -447,7 +465,7 @@ try:
                not vis("back") and vis("up") and pg.locator(".qt-cgsec[data-part='back'].shut .qt-cgsecb[aria-expanded='false']").count() == 1
                and n_back >= 1 and "folded away" in pg.locator(".qt-cgsec[data-part='back']").inner_text().lower(), (n_back, pg.locator(".qt-cgsec[data-part='back']").inner_text()))
             pg.screenshot(path=str(SHOTS / "queue-parts-backlog-folded.png"))
-            pg.reload(); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=20000); pg.wait_for_timeout(500)
+            pg.reload(wait_until="domcontentloaded"); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=45000); pg.wait_for_timeout(500)
             ok("F3 the folded Backlog survives a reload (localStorage qt:cgsec:shut), Upcoming is still open",
                not vis("back") and vis("up") and "rounds/back" in (pg.evaluate("localStorage.getItem('qt:cgsec:shut')") or ""), pg.evaluate("localStorage.getItem('qt:cgsec:shut')"))
             # a reorder inside Upcoming while Backlog is folded: every rounds item is still in the stored order
@@ -490,7 +508,7 @@ try:
             for part in ("up", "back"):
                 if pg.locator(f".qt-cgsec[data-part='{part}'].shut").count():
                     pg.locator(f".qt-cgsec[data-part='{part}'] .qt-cgsecb").click(); pg.wait_for_timeout(200)
-            pg.reload(); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=20000); pg.wait_for_timeout(500)
+            pg.reload(wait_until="domcontentloaded"); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=45000); pg.wait_for_timeout(500)
             ok("F8 opened again, both parts are open after a reload too", vis("up") and vis("back") and pg.locator(".qt-cgsec.shut").count() == 0, "")
             pg.locator(".qt-cgsec[data-part='back'] .qt-cgsecb").focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(250)
             ok("F9 the heading works from the keyboard (Enter folds it)", not vis("back"), "")
