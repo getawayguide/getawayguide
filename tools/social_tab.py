@@ -351,12 +351,12 @@ def start_render(slug, kind, country):
         cmd = [sys.executable, str(TOOLS / "ig_carousel.py"), country, "pins", "--out", str(out_dir() / "pins")]
     elif kind == "free":
         cmd = [sys.executable, str(TOOLS / "ig_post.py"), country, "render", "--state", str(st), "--force", "--out", str(render_folder(slug, "free"))]
-        if os.environ.get("SOCIAL_IG_DIR"):
-            cmd.append("--no-copy")                     # a test run never writes Pictures\IG
+        if os.environ.get("SOCIAL_IG_DIR") or os.environ.get("BOX_ROOT"):
+            cmd.append("--no-copy")                     # a test run never writes Pictures\IG, and the cloud box has none
     elif kind in ("stories-carousel", "stories-free"):
         k = kind.split("-")[1]
         cmd = [sys.executable, str(TOOLS / "ig_story.py"), country, "render", "--kind", k, "--state", str(st), "--out", str(render_folder(slug, kind))]
-        if k == "free" and os.environ.get("SOCIAL_IG_DIR"):
+        if k == "free" and (os.environ.get("SOCIAL_IG_DIR") or os.environ.get("BOX_ROOT")):
             cmd.append("--no-copy")
     else:
         raise ValueError("kind must be carousel, free, pins, stories-carousel or stories-free")
@@ -1153,6 +1153,25 @@ def _orig_key(p):
     return str(p).replace("\\", "/").lower()
 
 
+def original_file(o):
+    """a manifest's `original` as a file: repo-relative, '~/Backup/<album>/<file>' (backup_dir()), or absolute"""
+    s = str(o or "").replace("\\", "/")
+    if s.startswith("~/Backup/"):
+        return backup_dir() / s[len("~/Backup/"):]
+    if s.startswith("~/"):
+        return Path.home() / s[2:]
+    return ROOT / s                                           # an absolute path stays itself
+
+
+def library_original(f):
+    """what a library pick's manifest entry stores: '~/Backup/<album>/<file>' for a file in the photo library, so the
+    manifest means the same on the laptop and in the cloud box (2026-12-05; it used to store C:/Users/.../Backup/...)"""
+    try:
+        return "~/Backup/" + Path(f).resolve().relative_to(backup_dir().resolve()).as_posix()
+    except ValueError:
+        return str(Path(f).resolve()).replace("\\", "/")
+
+
 def _write_json(f, data):
     tmp = f.with_name(f.name + ".%d.tmp" % os.getpid())
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -1169,7 +1188,7 @@ def add_library_photos(slug, album, names):
     man_f = base / "manifest.json"
     man = json.loads(man_f.read_text(encoding="utf-8"))
     photos = man.setdefault("photos", [])
-    have = {_orig_key((ROOT / p["original"]) if not Path(p["original"]).is_absolute() else p["original"]) for p in photos if p.get("original")}
+    have = {_orig_key(original_file(p["original"]).resolve()) for p in photos if p.get("original")}
     ids = {p["id"] for p in photos}
     web = base / "web"
     web.mkdir(parents=True, exist_ok=True)
@@ -1196,7 +1215,7 @@ def add_library_photos(slug, album, names):
             skipped.append("%s (%s)" % (name, str(e)[:80]))
             continue
         rel = _rel(f)
-        photos.append({"id": pid, "original": rel or str(f.resolve()).replace("\\", "/"), "article": "library",
+        photos.append({"id": pid, "original": rel or library_original(f), "article": "library",
                        "article_title": "Photo library: " + album, "section": "", "caption": "", "alt": "", "time": t, "gps": gps,
                        "w": w, "h": h, "web": _rel(dst) or str(dst), "web_bytes": dst.stat().st_size, "icc": bool(icc),
                        "source": "library", "album": album, "name": name})
@@ -1230,7 +1249,7 @@ def api_library(slug):
     names = []
     for p in man.get("photos") or []:
         o = p.get("original") or ""
-        k = _orig_key((ROOT / o).resolve() if not Path(o).is_absolute() else Path(o).resolve())
+        k = _orig_key(original_file(o).resolve())
         if k.startswith(root):
             names.append(Path(o).name)
     return jsonify({"ok": True, "names": names})

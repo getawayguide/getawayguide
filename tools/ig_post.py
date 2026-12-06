@@ -86,6 +86,19 @@ IMAGES = ROOT / "Images"
 TMP = ROOT / ".tmp" / "ig"
 PICTURES = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Pictures" / "IG"
 
+
+def original_path(o):
+    """A manifest photo's `original` as a file. Three forms: repo-relative (Images/...), '~/Backup/<album>/<file>' (a
+    photo-library pick, written that way since 2026-12-05 so a manifest means the same on the laptop and in the cloud
+    box, whose ~/Backup is the album farm; SOCIAL_BACKUP_DIR stands in for ~/Backup in tests), or an absolute path (the
+    older library picks: tools/social_migrate.py --rewrite turns them into the ~/Backup form)."""
+    s = str(o or "").replace("\\", "/")
+    if s.startswith("~/Backup/"):
+        return Path(os.environ.get("SOCIAL_BACKUP_DIR") or (Path.home() / "Backup")) / s[len("~/Backup/"):]
+    if s.startswith("~/"):
+        return Path.home() / s[2:]
+    return ROOT / s                                      # an absolute path stays itself
+
 SRGB = ImageCms.createProfile("sRGB")
 SRGB_BYTES = ImageCms.ImageCmsProfile(SRGB).tobytes()
 
@@ -501,7 +514,7 @@ def cmd_render(args):
             continue
         crop = doc.get("crop") or {}
         aspect = crop.get("aspect") if crop.get("aspect") in ASPECTS else post_aspect
-        img, (cx, cy, fw, rot) = render_one(ROOT / p["original"], crop, aspect, size)
+        img, (cx, cy, fw, rot) = render_one(original_path(p["original"]), crop, aspect, size)
         dst = out_dir / ("%02d-%s.jpg" % (n, pid))
         save_srgb(img, dst, OUT_Q if not args.preview else 86, subsampling=0 if not args.preview else None)
         out("  %02d %-36s %s %dx%d  crop cx=%.0f cy=%.0f w=%.0f rot=%+.1f  %s" % (

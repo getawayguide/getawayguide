@@ -222,7 +222,7 @@ def cmd_render(args):
             out("  ! %s: %s is not in the manifest, left empty" % (key, ref["id"]))
             continue
         dst = work / (key + ".png")
-        cut(ROOT / p["original"], ref.get("crop"), w, h).save(dst, "PNG")  # lossless: the slide PNG is the only encode
+        cut(ig_post.original_path(p["original"]), ref.get("crop"), w, h).save(dst, "PNG")  # lossless: the slide PNG is the only encode
         imgs[key] = dst.as_uri()
         out("  cut %-6s %4dx%-4d %s" % (key, w, h, p["original"]))
     html = ("<!doctype html><html><head><meta charset='utf-8'><link rel='stylesheet' href='%s'><style>%s</style>"
@@ -332,7 +332,7 @@ def cmd_pins(args):
             sub = pin["sub"]
         p = man[pin["photo"]]
         f = work / (page.stem + ".png")
-        cut(ROOT / p["original"], pin.get("crop"), PIN_W, PIN_PHOTO_H).save(f, "PNG")
+        cut(ig_post.original_path(p["original"]), pin.get("crop"), PIN_W, PIN_PHOTO_H).save(f, "PNG")
         name = "%s-%s" % (slug, page.stem)
         names.append(name)
         esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;")

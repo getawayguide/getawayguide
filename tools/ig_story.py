@@ -208,7 +208,7 @@ def cmd_render(args):
             out("  ! %s: %s is not in the manifest, left empty" % (key, ref["id"]))
             continue
         f = work / (key + ".png")
-        ig_carousel.cut(ROOT / p["original"], ref.get("crop"), w, h).save(f, "PNG")
+        ig_carousel.cut(ig_post.original_path(p["original"]), ref.get("crop"), w, h).save(f, "PNG")
         imgs[key] = f.as_uri()
         out("  cut %-40s %4dx%-4d %s" % (key, w, h, p["original"]))
     build = ("ST.carousel(PLAN, SVG)" if args.kind == "carousel" else "ST.free(FRAMES)")
