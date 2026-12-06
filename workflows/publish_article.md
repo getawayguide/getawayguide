@@ -77,6 +77,9 @@ between pages while it is still easy to cut.
 
 Everything in this stage moves words around, so all of it happens before prose.
 
+Section order, heading names and intro shape come from `workflows/writing_standard.md` for the page type (Kevin,
+2026-11-30: "make this the standard for writing things from now on"). Writers start from it, never from older briefs.
+
 - [ ] Hero chosen (`python tools/hero_picker.py`)
 - [ ] Section order and day grouping final
 - [ ] Every city or guide page opens with an intro BEFORE the contents box, the way
@@ -228,6 +231,18 @@ not drift. If `archive/` shows up in `git status` afterwards, that is a bug:
 `git checkout HEAD -- archive/`.
 
 Do not push until Kevin asks.
+
+**Offline backup (added 2026-12-01).** After a launch, and whenever the external drive (D:) is plugged in and
+`python tools/offline_backup.py status` shows a set over 7 days old, run `python tools/offline_backup.py`
+(`--dry-run` first if unsure). It mirrors the site, Drafts, tools, get apps and Claude's memory to `D:\Projects`,
+writes verified git bundles of all three repos, adds journals and photos (never videos), and rewrites
+`D:\Projects\RESTORE.md`. It also backs up Anki (`%APPDATA%\Anki2`, databases via SQLite's backup API). Photo
+originals (`Images/`, not `Images/web/`) are never removed from the drive. If it exits 3 (HELD), a mirror set would
+remove more than 5% or 500 files: read the list, then rerun with `--allow-removals` only if the removals are expected.
+Removed and replaced files wait 30 days in `D:\Projects\_superseded\`. Automatic run: the Task Scheduler task
+"Offline backup to D" (`tools/offline_backup_task.xml`; `offline-backup` in `tools/jobs.json`, launchd on a Mac)
+runs `--if-due 7` at logon and when a disk is attached; it does nothing unless D: is in and a set is due, a held set
+waits for Kevin, and each run leaves one line in `.tmp/offline_backup/auto.log`.
 
 ## Drafts are version-controlled now
 

@@ -15,30 +15,55 @@
   "district_labels": [
     {
       "text": "DOWNTOWN",
-      "lat": 30.045,
-      "lon": 31.2355
+      "lat": 30.040109,
+      "lon": 31.244901,
+      "fixed": true,
+      "mobile": {
+        "lat": 30.063267,
+        "lon": 31.234167,
+        "fixed": true
+      }
     },
     {
       "text": "ISLAMIC CAIRO",
-      "lat": 30.0405,
-      "lon": 31.26
+      "lat": 30.02166,
+      "lon": 31.247742,
+      "fixed": true,
+      "mobile": {
+        "lat": 30.022756,
+        "lon": 31.246691,
+        "fixed": true
+      }
     },
     {
       "text": "COPTIC CAIRO",
-      "lat": 30.006,
-      "lon": 31.2305
+      "lat": 30.000132,
+      "lon": 31.247032,
+      "fixed": true,
+      "mobile": {
+        "lat": 29.993074,
+        "lon": 31.223621,
+        "fixed": true
+      }
     },
     {
       "text": "GIZA",
-      "lat": 29.98,
-      "lon": 31.132
+      "lat": 29.980138,
+      "lon": 31.126277,
+      "fixed": true,
+      "mobile": {
+        "lat": 29.989078,
+        "lon": 31.131341,
+        "fixed": true
+      }
     }
   ],
   "day_trips": [
     {
       "name": "Saqqara & Memphis",
       "time": "Full Day",
-      "match": "saqqara"
+      "match": "saqqara",
+      "href": "https://www.google.com/maps/place/Step+Pyramid+of+Djoser/@29.8712634,31.216775,17z/data=!3m1!4b1!4m6!3m5!1s0x14584bd553b25c81:0x8c577a7fabef89d!8m2!3d29.8712634!4d31.216775!16zL20vMHN2dzA?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "desktop": {
@@ -46,7 +71,7 @@
   },
   "mobile": {
     "pad": 1.15,
-    "init_w": 0.85,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -56,61 +81,89 @@
       "lat": 29.9753,
       "lon": 31.1376,
       "cat": "see",
-      "match": "great sphinx"
+      "match": "great sphinx",
+      "href": "https://www.google.com/maps/place/Great+Sphinx+of+Giza/@29.9752687,31.1375674,17z/data=!3m1!4b1!4m6!3m5!1s0x14584f62a3aea979:0xc9d3f0a64066bda9!8m2!3d29.9752687!4d31.1375674!16zL20vMDFraG1n?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Tahrir Square",
       "lat": 30.044397,
       "lon": 31.235717,
       "cat": "see",
-      "match": "tahrir square"
+      "match": "tahrir square",
+      "shift_mobile": [
+        1.2,
+        2.7
+      ],
+      "href": "https://www.google.com/maps/place/Tahrir+Square,+Cairo+Governorate,+Egypt/@30.0444343,31.2331302,17z/data=!3m1!4b1!4m6!3m5!1s0x145840c623362e7d:0xede7c66693c5f18e!8m2!3d30.0443967!4d31.2357173!16s%2Fg%2F11cscc3_zx?entry=ttu&g_ep=EgoyMDI2MDcyMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "The Egyptian Museum in Cairo",
       "lat": 30.048317,
       "lon": 31.233667,
       "cat": "see",
-      "match": "the egyptian museum in c"
+      "match": "the egyptian museum in c",
+      "shift_mobile": [
+        -1.7,
+        -3.9
+      ],
+      "href": "https://www.google.com/maps/place/The+Egyptian+Museum+in+Cairo/@30.0459597,31.2239431,15.09z/data=!4m14!1m7!3m6!1s0x14584534984a8ad1:0x45764c5bc4ec261a!2sThe+Grand+Egyptian+Museum!8m2!3d29.9931986!4d31.1244409!16zL20vMGRoOTN3!3m5!1s0x1458b14d72adf029:0x9a38f9bbb6edbfe4!8m2!3d30.0483167!4d31.2336674!16zL20vMDE5cGpo?entry=ttu&g_ep=EgoyMDI2MDcyMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Grand Egyptian Museum",
       "lat": 29.994575,
       "lon": 31.119074,
       "cat": "see",
-      "match": "grand egyptian museum"
+      "match": "grand egyptian museum",
+      "href": "https://www.google.com/maps/place/The+Grand+Egyptian+Museum/@29.9931986,31.1244409,17z/data=!3m1!4b1!4m6!3m5!1s0x14584534984a8ad1:0x45764c5bc4ec261a!8m2!3d29.9931986!4d31.1244409!16zL20vMGRoOTN3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Khan el-Khalili",
       "lat": 30.047739,
       "lon": 31.262254,
       "cat": "see",
-      "match": "khan el-khalili"
+      "match": "khan el-khalili",
+      "href": "https://www.google.com/maps/place/Khan+el-Khalili/@30.0477432,31.2596735,17z/data=!3m1!4b1!4m6!3m5!1s0x145840eb2c0e580f:0x1761e0e461027d11!8m2!3d30.0477386!4d31.2622538!16s%2Fm%2F026lzw2?entry=ttu&g_ep=EgoyMDI2MDcyMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Citadel of Saladin",
       "lat": 30.028746,
       "lon": 31.259714,
       "cat": "see",
-      "match": "citadel of saladin"
+      "match": "citadel of saladin",
+      "href": "https://www.google.com/maps/place/Saladin+Citadel/@30.0287503,31.2571341,17z/data=!3m1!4b1!4m6!3m5!1s0x145840ac90c2ed63:0x2fdb96e4e9f72e6f!8m2!3d30.0287457!4d31.2597144!16zL20vMDg0ZjZx?entry=ttu&g_ep=EgoyMDI2MDcyMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Hanging Church",
       "lat": 30.005239,
       "lon": 31.230169,
       "cat": "see",
-      "match": "hanging church"
+      "match": "hanging church",
+      "href": "https://www.google.com/maps/place/Hanging+Church/@30.0053458,31.2042422,13z/data=!4m6!3m5!1s0x1458471046a8759f:0xd4e2e0e982021bba!8m2!3d30.0052389!4d31.2301689!16s%2Fm%2F02x6xdt?entry=ttu&g_ep=EgoyMDI2MDcyMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Nine Pyramids View Hotel",
       "lat": 29.967179,
       "lon": 31.1460213,
       "cat": "stay",
-      "match": "nine pyramids"
+      "match": "nine pyramids",
+      "href": "https://www.google.com/maps/place/Nine+Pyramids+View+Hotel/@29.967179,31.1460213,17z/data=!4m9!3m8!1s0x14584f7b213deab1:0xe3081abb62ba435d!5m2!4m1!1i2!8m2!3d29.967179!4d31.1460213!16s%2Fg%2F11m9tg3rtp?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
     "lat": 30.01182,
     "lon": 31.22288
   },
-  "roads": "major"
+  "roads": "major",
+  "proj_lock": {
+    "desktop": [
+      0.54494207,
+      0.54954436,
+      161323.4852
+    ],
+    "mobile": [
+      0.54437978,
+      0.54958073,
+      173848.6059
+    ]
+  }
 }

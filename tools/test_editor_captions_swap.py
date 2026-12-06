@@ -15,7 +15,7 @@ Kevin: "add ability to fill out captions on your own ... switch vertical photos 
      swap. The save writes the moved pictures byte-for-byte as they were, just in their new frames.
   4. The sidebar's drag-to-insert (application/x-photo) still shows its drop line and opens the crop dialog.
 
-Headless, nothing on disk is written: the fixture is the Ohrid draft read into memory (canonical/og:url masked so no
+Headless, nothing on disk is written: the fixture is a fixed copy of the Ohrid draft (tools/fixtures/) read into memory (canonical/og:url masked so no
 tool can mistake it for the real page), the stub file handle keeps the save in window.__disk, and every photo-server
 route that could touch a file (/api/pipeline/queue, /api/caption) is intercepted. Photos are shown from :5003.
 
@@ -45,7 +45,9 @@ PH_STYLE = ("width:100%;height:100%;background:#F2F0E9;border:1px dashed #C9C3B4
 def fixture():
     """The Ohrid draft with: no page identity, no caption on pair 1 and landscape 1, and pair 2's right half an
     empty [PHOTO] marker (the form adoptPlaceholders turns into a slot)."""
-    src = ROOT / "Drafts" / "Upcoming" / "north-macedonia" / "ohrid.html"
+    # a fixed copy, not the draft itself: the draft moved to the live site at the North Macedonia launch and the
+    # test could not start (stress test 2026-11-15). This is the draft as it was signed off (Drafts commit b2fc720).
+    src = ROOT / "tools" / "fixtures" / "editor_captions_swap_ohrid.html.fixture"
     html = src.read_text(encoding="utf-8")
     html = html.replace("https://getawayguide.io/north-macedonia/ohrid.html", "https://example.invalid/zz-test/ohrid-test.html")
     pairs = [m for m in re.finditer(r'<div class="img-pair">[\s\S]*?</div>', html)]
@@ -91,6 +93,17 @@ def pairs_of(html):
 
 def pictures(block):
     return re.findall(r'<picture>[\s\S]*?</picture>', block)
+
+
+def cap_written(pg):
+    """wait for a Write caption round to finish (the button is enabled again), not a fixed time: before the (mocked)
+    /api/caption the editor asks the live photo server for the page's context (/api/locate), and on a busy box that
+    alone took 1-2.5 s, past the old fixed 1.5 s wait, so the answer landed after the check (2026-11-30)"""
+    try:
+        pg.wait_for_function("() => { const b = document.getElementById('img-cap-write'); return !!b && !b.disabled; }", timeout=20000)
+    except Exception:
+        pass                                      # still writing after 20 s: the checks below say so
+    pg.wait_for_timeout(300)
 
 
 def stem(ref):
@@ -197,7 +210,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(200)
     before4 = pg.evaluate("document.querySelectorAll('#editor .img-pair')[3].nextElementSibling.textContent")
     pg.click("#img-cap-write")
-    pg.wait_for_timeout(1500)
+    cap_written(pg)
     req = [c for c in caption_calls if c][-1] if [c for c in caption_calls if c] else {}
     w = pg.evaluate("""() => { const pair = document.querySelectorAll('#editor .img-pair')[3]; const cap = pair.nextElementSibling; const s = getSelection();
       return { text: cap.textContent, caretIn: !!(s.rangeCount && cap.contains(s.anchorNode)),
@@ -216,7 +229,7 @@ with sync_playwright() as p:
         pg.locator("#editor .img-pair").nth(3).locator("img").nth(1).click()
         pg.wait_for_timeout(200)
         pg.click("#img-cap-write")
-        pg.wait_for_timeout(1200)
+        cap_written(pg)
         msg = pg.evaluate("[...document.querbody ? [] : document.querySelectorAll('body > div')].map(d => d.textContent).join(' | ')") if False else \
             pg.evaluate("[...document.querySelectorAll('body > *')].filter(d => d.id !== 'editor-wrap' && /caption/i.test(d.textContent) && d.getBoundingClientRect().height < 200).map(d => d.textContent.trim()).join(' | ')")
         txt = pg.evaluate("document.querySelectorAll('#editor .img-pair')[3].nextElementSibling.textContent")

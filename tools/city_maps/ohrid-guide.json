@@ -177,8 +177,12 @@
   "district_labels": [
     {
       "text": "OLD TOWN",
-      "lat": 41.1135,
-      "lon": 20.7955
+      "lat": 41.11349,
+      "lon": 20.79532,
+      "mobile": {
+        "lat": 41.11657,
+        "lon": 20.79516
+      }
     },
     {
       "text": "NEW TOWN",

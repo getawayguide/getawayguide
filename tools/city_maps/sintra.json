@@ -5,7 +5,7 @@
   "osm": ".tmp/sintra_osm.json",
   "article": "Drafts/Field Notes/portugal/field-notes.html",
   "embed": {
-    "pre": "eferrer\">travesseiro</a> pastry (a flaky almond-cream roll from Piriquita)</li>\n    </ul>\n",
+    "pre": "lled queijadas. I didn't stop, but it's the classic Sintra snack</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"other\""
   },
   "hint": [
@@ -17,35 +17,66 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "OLD TOWN",
+      "lat": 38.7975,
+      "lon": -9.39,
+      "mobile": {
+        "lat": 38.797616,
+        "lon": -9.389845,
+        "fixed": true
+      }
+    }
+  ],
   "pois": [
     {
       "name": "Pena Palace",
       "cat": "see",
       "match": "pena palace",
-      "lat": 38.787966,
-      "lon": -9.387128
+      "lat": 38.787585,
+      "lon": -9.390609,
+      "href": "https://www.google.com/maps/place/National+Palace+of+Pena/@38.7875851,-9.3906089,17z/data=!3m1!4b1!4m6!3m5!1s0xd1edabff29c5a67:0x77271a7dcb673b58!8m2!3d38.7875851!4d-9.3906089!16zL20vMDI5OGYx?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Castelo dos Mouros",
       "cat": "see",
       "match": "castelo dos mouros",
-      "lat": 38.792412,
-      "lon": -9.388669
+      "lat": 38.792556,
+      "lon": -9.389338,
+      "href": "https://www.google.com/maps/place/The+Moorish+Castle/@38.7913238,-9.3893139,17z/data=!4m10!1m2!2m1!1sCastelo+dos+Mouros+Sintra!3m6!1s0xd1edac752cb070d:0x24f7fbfe228323e0!8m2!3d38.792556!4d-9.3893376!15sChlDYXN0ZWxvIGRvcyBNb3Vyb3MgU2ludHJhWhsiGWNhc3RlbG8gZG9zIG1vdXJvcyBzaW50cmGSAQZjYXN0bGXgAQA!16zL20vMDVyeHo4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Quinta da Regaleira",
       "cat": "see",
       "match": "quinta da regaleira",
-      "lat": 38.795112,
-      "lon": -9.396203
+      "lat": 38.796307,
+      "lon": -9.396024,
+      "href": "https://www.google.com/maps/place/Quinta+da+Regaleira/@38.7963069,-9.3960244,17z/data=!3m1!4b1!4m6!3m5!1s0xd1edac264c6d47b:0xbfe1c516d48a6523!8m2!3d38.7963069!4d-9.3960244!16s%2Fm%2F02x6wp2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Casa Piriquita",
+      "cat": "eat",
+      "match": "casa piriquita",
+      "lat": 38.79667,
+      "lon": -9.390532,
+      "href": "https://www.google.com/maps/place/Casa+Piriquita/@38.7964894,-9.3906503,17z/data=!4m10!1m2!2m1!1stravesseiro+Piriquita+Sintra!3m6!1s0xd1edac0197b469b:0xaa1c7d54bf379de2!8m2!3d38.7966697!4d-9.3905318!15sChx0cmF2ZXNzZWlybyBQaXJpcXVpdGEgU2ludHJhWh4iHHRyYXZlc3NlaXJvIHBpcmlxdWl0YSBzaW50cmGSAQtwYXN0cnlfc2hvcJoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQydGtRbUpFV25KWGJWcHNWMFZ3ZWxKRE1WUk9SemsyVkVZNVVsUlhZeEFC4AEA-gEECAAQOw!16s%2Fg%2F11bbs302tq?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 38.791539,
-    "lon": -9.391666
+  "proj_lock": {
+    "desktop": [
+      -0.16393321,
+      0.73563486,
+      1701049.2308
+    ],
+    "mobile": [
+      -0.16393321,
+      0.73565674,
+      2303145.046
+    ]
   }
 }

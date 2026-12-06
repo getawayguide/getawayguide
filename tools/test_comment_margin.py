@@ -20,6 +20,9 @@ card by the same distance; a scroll frame also re-found 80 anchors by selector (
       back at 1440 the inline layout returns
   M8  layout() costs under 8 ms median / 16 ms p90 per scroll frame with 60 threads
   M9  the avatar hook: window.avatarFor present -> a 28 px picture (no disc) before the author's name; absent -> the initial
+  M10 one key rule in every box, the same as the Queue tab's (2026-11-21): in a reply, a new comment and an edit, Enter
+      posts, Ctrl+Enter posts too, Shift+Enter is a new line that is kept; a held Enter posts once; the hint shows
+      while the box has the focus; the article's text never changes
 
     python tools/test_comment_margin.py          (the photo server on :5003, PHOTO_EDITOR_PORT=<test port>, or the stand-in)
 Screenshots: .tmp/previews/comment-margin-*.png
@@ -399,6 +402,70 @@ def t_M9(pg):
     print(f"      (assets/avatars/avatars.js {'is' if has_real else 'is not'} loaded in this build)")
 
 
+def t_M10(pg, posts):
+    """Kevin, 2026-11-15: "Make Enter vs Ctrl+Enter the same in every reply box"."""
+    th = lambda i: pg.evaluate("id => { const t = window.review.state.comments.threads.find(t => t.id === id); return t ? { n: (t.replies || []).length, last: ((t.replies || []).slice(-1)[0] || {}).text || null, text: t.text } : null; }", i)
+    saves = lambda: len([u for u in posts if "/comments" in u])
+    text0 = pg.evaluate("document.getElementById('editor').innerText")
+    pick = """() => { const c = [...document.querySelectorAll('#rv-canvas > .rv-card.rv-cm')].find(c => c.dataset.cm.startsWith('cm-') && c.querySelector('.reply textarea')
+        && getComputedStyle(c).display !== 'none' && (r => r.top > 40 && r.bottom < innerHeight - 10)(c.getBoundingClientRect())); return c ? c.dataset.cm : null; }"""
+    tid = pg.evaluate(pick)
+    if not tid:
+        return ok("M10 an open thread's card is on screen to reply in", False, "")
+    ta = f'#rv-canvas > .rv-card[data-cm="{tid}"] .reply textarea'
+    b0, s0 = th(tid), saves()
+    pg.click(ta)
+    hint = pg.evaluate("s => { const h = document.querySelector(s); return h && getComputedStyle(h).display !== 'none' ? h.textContent : null; }", f'#rv-canvas > .rv-card[data-cm="{tid}"] .kh')
+    pg.keyboard.type("first line"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("second line")
+    val = pg.input_value(ta)
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
+    a = th(tid)
+    ok("M10 a reply: the hint shows on focus; Shift+Enter is a new line; Enter posts it once with the break kept",
+       hint and "Enter posts" in hint and "Shift+Enter" in hint and val == "first line\nsecond line" and a["n"] == b0["n"] + 1 and a["last"] == "first line\nsecond line" and saves() > s0,
+       (hint, val, b0, a, saves() - s0))
+    tid = pg.evaluate(pick) or tid
+    ta = f'#rv-canvas > .rv-card[data-cm="{tid}"] .reply textarea'
+    b0 = th(tid); pg.click(ta); pg.keyboard.type("by ctrl"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(500)
+    a = th(tid)
+    ok("M10 Ctrl+Enter still posts a reply, once", a["n"] == b0["n"] + 1 and a["last"] == "by ctrl", (b0, a))
+    tid = pg.evaluate(pick) or tid
+    ta = f'#rv-canvas > .rv-card[data-cm="{tid}"] .reply textarea'
+    b0 = th(tid); pg.click(ta); pg.keyboard.type("held")
+    pg.keyboard.down("Enter"); pg.keyboard.down("Enter"); pg.keyboard.down("Enter"); pg.keyboard.up("Enter"); pg.wait_for_timeout(500)
+    a = th(tid)
+    ok("M10 a held-down Enter posts the reply once", a["n"] == b0["n"] + 1 and a["last"] == "held", (b0, a))
+    # a new comment on a selection
+    n0 = pg.evaluate("window.review.state.comments.threads.length")
+    sel = pg.evaluate("""() => { const w = document.createTreeWalker(document.getElementById('editor'), NodeFilter.SHOW_TEXT); let t = null, n;
+        while ((n = w.nextNode())) { const el = n.parentElement; if (n.length > 20 && el.closest('p') && !el.closest('mark, a, sup, ins, del') && (b => b.top > 80 && b.bottom < innerHeight - 40)(el.getBoundingClientRect())) { t = n; break; } }
+        if (!t) return null;
+        const r = document.createRange(); r.setStart(t, 2); r.setEnd(t, 14); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return r.toString(); }""")
+    ok("M10 a sentence on screen to comment on", bool(sel), sel)
+    pg.keyboard.press("Control+Alt+m"); pg.wait_for_timeout(500)
+    dta = "#rv-canvas .rv-card.draft textarea"
+    have = pg.locator(dta).count() == 1
+    dh = pg.evaluate("() => { const h = document.querySelector('#rv-canvas .rv-card.draft .kh'); return h && getComputedStyle(h).display !== 'none' ? h.textContent : null; }") if have else None
+    if have:
+        pg.focus(dta); pg.keyboard.type("draft one"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("draft two"); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
+    nt = pg.evaluate("window.review.state.comments.threads.slice(-1)[0]")
+    ok("M10 a new comment: Shift+Enter is a new line, Enter posts it (once) with the break kept, the hint shows",
+       have and dh and "Enter posts" in dh and pg.evaluate("window.review.state.comments.threads.length") == n0 + 1 and nt["text"] == "draft one\ndraft two"
+       and not pg.evaluate("window.review.state.draft"), (have, dh, n0, nt and nt.get("text")))
+    # edit in place: the new comment is his
+    if nt and nt.get("text") == "draft one\ndraft two":
+        pg.evaluate("id => { const c = document.querySelector(`#rv-canvas .rv-card[data-cm=\"${id}\"]`); c.querySelector('[data-a=\"edit\"]').click(); }", nt["id"])
+        pg.wait_for_timeout(300)
+        eta = f'#rv-canvas .rv-card[data-cm="{nt["id"]}"] textarea.edit'
+        if pg.locator(eta).count():
+            pg.focus(eta); pg.keyboard.press("Control+a"); pg.keyboard.type("edited"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("twice")
+            eh = pg.evaluate("s => { const h = document.querySelector(s); return h && getComputedStyle(h).display !== 'none' ? h.textContent : null; }", f'#rv-canvas .rv-card[data-cm="{nt["id"]}"] .kh')
+            pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
+        else:
+            eh = None
+        ok("M10 editing a comment: Shift+Enter is a new line, Enter saves it with the break kept", th(nt["id"])["text"] == "edited\ntwice" and eh and "Enter saves" in eh, (th(nt["id"]), eh))
+    ok("M10 none of these keys changed the article's text", pg.evaluate("document.getElementById('editor').innerText") == text0 and pg.evaluate("window.__writes") == 0, "")
+
+
 # ----------------------------------------------------------------------------- run
 def main():
     with sync_playwright() as p:
@@ -412,6 +479,10 @@ def main():
                 t(pg)
             except Exception as e:                       # noqa: BLE001
                 ok(t.__name__ + " ran", False, repr(e)[:400])
+        try:
+            t_M10(pg, posts)
+        except Exception as e:                           # noqa: BLE001
+            ok("t_M10 ran", False, repr(e)[:400])
         ok("M0 no script errors during the run", not errs, errs)
         ok("M0 nothing was written: no save, no file POST", pg.evaluate("window.__writes") == 0 and not [u for u in posts if "/api/import" in u or "/api/pipeline" in u or "/api/upload" in u], [u for u in posts][:5])
         ctx.close(); b.close()

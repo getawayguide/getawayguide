@@ -19,7 +19,7 @@
    card carries Word's Track Changes card: who, when, what was deleted or inserted, and a tick
    to accept or a cross to reject, either of which previews its result in the text while hovered.
    Comments follow Word's modern comments: select text, + Comment (Ctrl+Alt+M), draft, Post
-   (Ctrl+Enter), one draft at a time; the anchored text is highlighted; click either side to
+   (Enter or Ctrl+Enter; Shift+Enter is a new line), one draft at a time; the anchored text is highlighted; click either side to
    emphasise the other; reply, resolve (hidden from the margin, still in List), reopen, edit your
    own, delete. Comments are stored per article on the server, never in the article.
 
@@ -29,11 +29,15 @@
    the editor cannot do itself: the destination side of accepted moves, which live in other files. */
 (function () {
   'use strict';
-  const API = 'http://127.0.0.1:5003';
+  const API = window.__SUITE_API || 'http://127.0.0.1:5003';
   const AUTHOR = 'Kevin';
   const REVIEWER = 'Claude';
   const $ = id => document.getElementById(id);
   const ed = () => $('editor');
+  // an id inside a selector, escaped: a thread id with a quote or a bracket in it threw a selector error and the
+  // margin stopped drawing (Fable's stress test 2026-11-23, O10). CSS.escape leaves letters, digits, - and _ as they
+  // are, so every id that worked before makes the same selector.
+  const cssq = s => (window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s).replace(/["\\\]]/g, '\\$&');
   // The title and subtitle in the hero banner take comments too (2026-10-04). A thread anchored
   // there carries anchor.where = 'title' | 'lead'; its highlight lives in the banner, which is
   // never serialised into the page, so nothing of it can reach the saved article.
@@ -179,6 +183,18 @@
   // user gesture the File System Access API needs, so the Articles panel's own open can run from it.
   function openWaiting() { if (state.rel && window.__apOpen) window.__apOpen(state.rel); }
   function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+  // ONE key rule for every comment, reply and edit box, the same as the Queue tab's reply and note boxes (Kevin,
+  // 2026-11-15: "Make Enter vs Ctrl+Enter the same in every reply box"): Enter posts, Ctrl+Enter posts too, Shift+Enter
+  // is a new line, Ctrl+Shift+Enter is the draft's Send to Claude. A held-down Enter (auto-repeat) and an IME
+  // composition never post, so nothing goes twice. -> 'send' | 'claude' | 'hold' (swallowed) | null (the key goes through)
+  function enterAct(e) {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || e.altKey) return null;
+    if (e.shiftKey && !(e.ctrlKey || e.metaKey)) return null;                    // Shift+Enter: a new line
+    e.preventDefault(); e.stopPropagation();
+    if (e.repeat) return 'hold';
+    return e.shiftKey ? 'claude' : 'send';
+  }
+  const keyHint = verb => `<div class="kh">Enter ${verb} · Shift+Enter for a new line</div>`;
   function plain(h) { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent; }
   function dirty() { ed().dispatchEvent(new Event('input', { bubbles: true })); if (window.setDirty) try { window.setDirty(true); } catch (e) {} }
   const H = () => window.__History;
@@ -191,7 +207,7 @@
     // a half-written comment belongs to the article it was started on: carried over, it posted the old
     // article's anchor under the new one (QA 2026-10-08)
     if (state.draft) { try { unwrapMark(state.draft.id); } catch (e) {} state.draft = null; }
-    state.rel = rel; state.slug = null; state.changes = []; state.st = {}; state.last = {}; state.comments = { threads: [] }; state.hidden = []; state.active = null; state.lint = [];
+    state.rel = rel; state.slug = null; state.key = null; state.changes = []; state.st = {}; state.last = {}; state.comments = { threads: [] }; state.hidden = []; state.active = null; state.lint = [];
     // two opens in quick succession both marked every change, so the sentence read three times over
     const gen = state._bootGen = (state._bootGen || 0) + 1;
     let r;
@@ -423,7 +439,7 @@
            `<sup class="rl-n" data-id="${c.id}"${ce}>${n}</sup>`;
   }
   const byId = id => state.changes.find(c => c.id === id);
-  const inDom = id => !!ed().querySelector(`[data-id="${id}"]`);
+  const inDom = id => !!ed().querySelector(`[data-id="${cssq(id)}"]`);
   function unwrap(el) { const p = el.parentNode; while (el.firstChild) p.insertBefore(el.firstChild, el); p.removeChild(el); }
   function pending() { return state.changes.filter(c => state.st[c.id] === undefined && inDom(c.id)); }
 
@@ -439,7 +455,7 @@
   function decide(id, accept, silent) {
     const c = byId(id); if (!c) return;
 
-    const marks = [...ed().querySelectorAll(`[data-id="${id}"]`)];
+    const marks = [...ed().querySelectorAll(`[data-id="${cssq(id)}"]`)];
     if (!marks.length) {
       if (accept && !silent) { toast('This change is not in the open text, so there is nothing to apply. Reject it, or make the edit by hand.', 6000); return; }
       state.st[id] = accept; post(id, accept); if (!silent) renderAll(); return;
@@ -589,8 +605,11 @@
   function decideAll(accept) {
     const list = pending(); if (!list.length) return;
     if (!confirm(`${accept ? 'Accept' : 'Reject'} all ${list.length} remaining changes?`)) return;
-    if (H()) H().checkpoint();
-    list.forEach(c => decide(c.id, accept, true));
+    // one step: each decide() took its own checkpoint, so Ctrl+Z after Accept all brought back one change at a
+    // time (stress test 2026-11-15). The group records the article before and after the whole batch.
+    const all = () => { list.forEach(c => decide(c.id, accept, true)); };
+    if (H() && H().group) H().group(all); else { if (H()) H().checkpoint(); all(); }
+    if (H() && H().label) H().label(`${accept ? 'Accepted' : 'Rejected'} all ${list.length} changes`);
     renderAll(); toast(`${accept ? 'Accepted' : 'Rejected'} ${list.length} changes.`);
   }
   async function post(map, accept) {
@@ -631,15 +650,28 @@
   function jump(id, fromDoc) {
     state.active = id;
     ed().querySelectorAll('.rl-hit').forEach(x => x.classList.remove('rl-hit'));
-    const marks = [...ed().querySelectorAll(`[data-id="${id}"]`)];
+    const marks = [...ed().querySelectorAll(`[data-id="${cssq(id)}"]`)];
     marks.forEach(m => (m.closest('p,li,div.copy') || m).classList.add('rl-hit'));
     // scroll only when the change is out of view: centering it on every jump made the
     // article leap on each Accept, even when the next change was already on screen
     if (marks[0] && !fromDoc) reveal(marks[0]);
     renderAll();
-    const card = document.querySelector(`.rv-card[data-id="${id}"]`); if (card) card.scrollIntoView({ block: 'nearest' });
+    const card = document.querySelector(`.rv-card[data-id="${cssq(id)}"]`); if (card) card.scrollIntoView({ block: 'nearest' });
+  }
+  // a change's first mark can be hidden (its number, a cut shown as accepted in a preview, a mark inside a folded
+  // block): its rectangle is 0 x 0 at the window's corner, and the jump scrolled the article to the top instead of
+  // to the change (stress test 2026-11-15). The jump goes to the first mark of the change that can be seen, else
+  // to the nearest block around it that can.
+  function visibleAnchor(el) {
+    const seen = x => { const r = x.getBoundingClientRect(); return r.width > 0 || r.height > 0; };
+    if (!el || seen(el)) return el;
+    const key = el.dataset && el.dataset.id ? `[data-id="${cssq(el.dataset.id)}"]` : el.dataset && el.dataset.cm ? `[data-cm="${cssq(el.dataset.cm)}"]` : null;
+    if (key) { const m = [...ed().querySelectorAll(key)].find(seen); if (m) return m; }
+    for (let p = el.parentElement; p && p !== ed(); p = p.parentElement) if (seen(p)) return p;
+    return null;
   }
   function reveal(el) {                      // the smallest scroll that brings the change into view, with some context
+    el = visibleAnchor(el); if (!el) return;
     const sc = document.querySelector('.editor-scroll'); if (!sc) { el.scrollIntoView({ block: 'center' }); return; }
     const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect(), M = 120;
     if (r.top >= s.top + 24 && r.bottom <= s.bottom - 24) return;                 // already on screen: leave the page alone
@@ -654,7 +686,7 @@
     const order = pending(); if (!order.length) { state.active = null; renderAll(); return; }
     let next = null;
     if (from && from.isConnected) {
-      const placed = order.map(c => [c, ed().querySelector(`[data-id="${c.id}"]`)]).filter(x => x[1]);
+      const placed = order.map(c => [c, ed().querySelector(`[data-id="${cssq(c.id)}"]`)]).filter(x => x[1]);
       placed.sort((a, b) => (a[1].compareDocumentPosition(b[1]) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1);
       const below = placed.filter(x => from.compareDocumentPosition(x[1]) & Node.DOCUMENT_POSITION_FOLLOWING);
       // the next change down the page, or, after the last one, the nearest above it
@@ -717,7 +749,7 @@
     let changed = false;
     for (const t of state.comments.threads) {
       if (t.resolved || !t.anchor || t.anchor.where || isGeneral(t.anchor)) continue;
-      const marks = cmQA(`mark.cm[data-cm="${t.id}"]`); if (!marks.length) continue;
+      const marks = cmQA(`mark.cm[data-cm="${cssq(t.id)}"]`); if (!marks.length) continue;
       const first = marks[0].firstChild, last = marks[marks.length - 1].lastChild;
       if (!first || !last || !off.has(first) || !off.has(last)) continue;
       const i = off.get(first), e = off.get(last) + last.nodeValue.length;
@@ -819,12 +851,12 @@
     }
     return first;
   }
-  function unwrapMark(id) { cmQA(`mark.cm[data-cm="${id}"]`).forEach(unwrap); }
+  function unwrapMark(id) { cmQA(`mark.cm[data-cm="${cssq(id)}"]`).forEach(unwrap); }
   function postDraft(text, toClaude) {
     const d = state.draft; if (!d || !text.trim()) return;
     if (toClaude && isGeneral(d.anchor)) { toClaude = false; toast('A general comment is answered in the next round, not as a live edit.', 4500); }
     if (toClaude && d.anchor && d.anchor.where) { toClaude = false; toast('Title and subtitle: left as a comment (live edits work in the article text only).', 4500); }
-    const m = cmQ(`mark.cm[data-cm="${d.id}"]`); if (m) m.classList.remove('draft');
+    const m = cmQ(`mark.cm[data-cm="${cssq(d.id)}"]`); if (m) m.classList.remove('draft');
     const t = { id: d.id, author: AUTHOR, text: text.trim(), created: new Date().toISOString(), anchor: d.anchor, resolved: false, replies: [] };
     if (toClaude) { t.kind = 'task'; t.status = 'sent'; t.sentAt = new Date().toISOString(); stamp(t); }
     state.comments.threads.push(t);
@@ -837,7 +869,7 @@
   // highlight sits in (a whole list when it spans items), marks stripped. And the article is
   // saved first, so the answerer's copy of the rest of the page matches the screen too.
   function liveContext(id) {
-    const marks = [...cmQA(`mark.cm[data-cm="${id}"]`)];
+    const marks = [...cmQA(`mark.cm[data-cm="${cssq(id)}"]`)];
     if (!marks.length) return '';
     const blocks = [];
     for (const m of marks) {
@@ -980,8 +1012,13 @@
     // another tab, or one Claude's session added); the idle poll still skips
     if (!force && !state.comments.threads.some(t => isTask(t) && !t.resolved && !['applied', 'proposed', 'rejected', 'offered'].includes(t.status))) return;
     state._polling = true;
-    let r; try { r = await (await fetch(API + `/comments/${state.key}`, { cache: 'no-store' })).json(); } catch (e) { state._polling = false; return; }
+    // the article can change while the fetch is in flight: without this check every thread of the old
+    // article looked like "another tab's comment" and was saved into the new one (121 Meteora threads
+    // landed in greece__athens, 2026-11-30)
+    const key = state.key, gen = state._bootGen;
+    let r; try { r = await (await fetch(API + `/comments/${key}`, { cache: 'no-store' })).json(); } catch (e) { state._polling = false; return; }
     state._polling = false;
+    if (state.key !== key || state._bootGen !== gen) return;
     let touched = false;
     { const mine = state.comments.deleted || (state.comments.deleted = []), add = (r.deleted || []).filter(x => typeof x === 'string' && x.startsWith('shadow-consent') && !mine.includes(x));   // another tab's "I've reviewed" or Undo
       if (add.length) { mine.push(...add); touched = true; } }
@@ -1131,14 +1168,14 @@
     return true;
   }
   function useTaskEdit(t) {
-    const marks = [...cmQA(`mark.cm[data-cm="${t.id}"]`)];
+    const marks = [...cmQA(`mark.cm[data-cm="${cssq(t.id)}"]`)];
     // words inside a pending round change: Use put the whole answer into them and the sentence read twice
     // (QA 2026-10-08). That change is decided first.
     if (marks.some(m => m.closest('del.rl, ins.rl'))) { toast('Accept or reject the proposed change on these words first: Claude’s edit is on the same text.', 7000); return; }
     if (H()) H().checkpoint();
     // the edit's own passage first, when it is in the text exactly once; otherwise the commented words
     // (a stale answer: its passage moved on, the comment marks where it belongs)
-    const bare = (() => { const c = ed().cloneNode(true); c.querySelectorAll(`mark.cm[data-cm="${t.id}"]`).forEach(m => m.replaceWith(...m.childNodes)); return c.innerHTML.replace(/ class=""/g, ''); })();
+    const bare = (() => { const c = ed().cloneNode(true); c.querySelectorAll(`mark.cm[data-cm="${cssq(t.id)}"]`).forEach(m => m.replaceWith(...m.childNodes)); return c.innerHTML.replace(/ class=""/g, ''); })();
     const own = locate(bare, t.edit.find);
     if (own && soleSpot(bare, own)) {
       marks.forEach(unwrap); ed().normalize();
@@ -1217,7 +1254,7 @@
   function focusThread(id, fromDoc) {
     state.active = id; if (state.filter === 'changes') setFilter('all'); toggle(true);
     cmQA('mark.cm.cm-hit').forEach(x => x.classList.remove('cm-hit'));
-    const m = cmQ(`mark.cm[data-cm="${id}"]`); if (m) { m.classList.add('cm-hit'); if (!fromDoc) m.scrollIntoView({ block: 'center', behavior: 'auto' }); }
+    const m = cmQ(`mark.cm[data-cm="${cssq(id)}"]`); if (m) { m.classList.add('cm-hit'); if (!fromDoc) m.scrollIntoView({ block: 'center', behavior: 'auto' }); }
     else if (!fromDoc) { const t = thread(id), g = t && isGeneral(t.anchor) ? generalEl(t.anchor) : null; if (g) g.scrollIntoView({ block: 'start', behavior: 'auto' }); }
     renderAll();
   }
@@ -1280,12 +1317,12 @@
     // silence: the tick says which and leaves the comment open; a second tick closes it anyway (QA 2026-11-10 #8).
     if (on && !t.resolved && t.author !== 'Shadow reviewer') {
       const pending = namedChanges(t).filter(x => state.st[x] === undefined);
-      pending.filter(x => ed().querySelector(`[data-id="${x}"]`)).forEach(x => decide(x, true, true));
+      pending.filter(x => ed().querySelector(`[data-id="${cssq(x)}"]`)).forEach(x => decide(x, true, true));
       const stuck = pending.filter(x => state.st[x] !== true);
       state.tickWarned = state.tickWarned || new Set();
       if (stuck.length && !state.tickWarned.has(id)) {
         state.tickWarned.add(id);
-        const gone = stuck.filter(x => !ed().querySelector(`[data-id="${x}"]`)), unfit = stuck.filter(x => !gone.includes(x));
+        const gone = stuck.filter(x => !ed().querySelector(`[data-id="${cssq(x)}"]`)), unfit = stuck.filter(x => !gone.includes(x));
         toast([gone.length ? `${gone.join(', ')} ${gone.length === 1 ? 'is' : 'are'} not in the open text` : '',
                unfit.length ? `${unfit.join(', ')} no longer ${unfit.length === 1 ? 'fits its' : 'fit their'} passage (edited since)` : ''].filter(Boolean).join('; ')
               + `, so ${stuck.length === 1 ? 'it was' : 'they were'} not applied. The comment stays open: reject the change or make the edit by hand, or tick again to close it anyway.`, 9000);
@@ -1302,8 +1339,19 @@
     const D = window.__dictation;
     if (!D || !D.record) return toast('Dictation lives in the article editor: open an article first.');
     if (D.recording()) { D.record(); return; }
-    D.record(text => { const v = ta.value, sep = v && !/\s$/.test(v) ? ' ' : ''; ta.value = v + sep + text; ta.dispatchEvent(new Event('input')); ta.focus(); },
-             (st, txt) => { btn.dataset.state = st; btn.title = st === 'rec' ? 'Recording, click to stop (' + txt.replace('Stop ', '') + ')' : st === 'busy' ? 'Transcribing…' : 'Dictate (click again to stop)'; });
+    // the live preview (2026-11-30): the words so far in a gray line under the box (Whisper's in ink as its pieces come
+    // back); a line of its own, never in the textarea, so the draft and its autosave only ever get Whisper's text
+    const where = () => { const w = ta.closest('.reply') || ta, n = w.nextElementSibling; return n && n.classList.contains('kh') ? n : w; };   // after the key hint (its CSS is textarea+.kh)
+    const preview = (ok, gray) => {
+      let el = where().nextElementSibling; if (!(el && el.classList.contains('dict-pv'))) el = null;
+      if (ok === null || !ta.isConnected || !(ok || gray)) { if (el) { el.remove(); queueLayout(); } return; }
+      if (!el) { el = document.createElement('div'); el.className = 'dict-pv'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<span class="ok"></span><span class="gr"></span>'; where().after(el); }
+      el.firstChild.textContent = ok; el.lastChild.textContent = (ok && gray ? ' ' : '') + gray;
+      queueLayout();
+    };
+    D.record(text => { preview(null); const v = ta.value, sep = v && !/\s$/.test(v) ? ' ' : ''; ta.value = v + sep + text; ta.dispatchEvent(new Event('input')); ta.focus(); },
+             (st, txt) => { btn.dataset.state = st; btn.title = st === 'rec' ? 'Recording, click to stop (' + txt.replace('Stop ', '') + ')' : st === 'busy' ? 'Transcribing…' : 'Dictate (click again to stop)'; if (st === 'idle') preview(null); },
+             preview);
   }
   function reply(id, text) { const t = thread(id); if (!t || !text.trim()) return; stamp(t); t.replies.push({ id: 'r' + Date.now().toString(36), author: AUTHOR, text: text.trim(), created: new Date().toISOString() }); if (state.replyDrafts) delete state.replyDrafts[id]; saveComments(); renderAll(); }
   function editText(id, rid, text) { const t = thread(id); if (!t) return; stamp(t); if (rid) { const r = t.replies.find(x => x.id === rid); if (r && r.author === AUTHOR) { r.text = text.trim(); r.edited = new Date().toISOString(); } } else if (t.author === AUTHOR) { t.text = text.trim(); t.edited = new Date().toISOString(); } saveComments(); renderAll(); }
@@ -1311,12 +1359,12 @@
     if (!tx || tx.querySelector('textarea')) return;
     const ta = document.createElement('textarea'); ta.value = text; ta.className = 'edit';
     const act = document.createElement('div'); act.className = 'act';
-    act.innerHTML = '<button class="primary" data-a="save" title="Save (Ctrl+Enter)">Save</button><button data-a="cancel" title="Esc">Cancel</button>';
-    const old = tx.textContent; tx.textContent = ''; tx.appendChild(ta); tx.appendChild(act);
+    act.innerHTML = '<button class="primary" data-a="save" title="Save (Enter)">Save</button><button data-a="cancel" title="Esc">Cancel</button>';
+    const old = tx.textContent; tx.textContent = ''; tx.appendChild(ta); tx.insertAdjacentHTML('beforeend', keyHint('saves')); tx.appendChild(act);
     const done = () => { tx.textContent = old; queueLayout(); };
     act.querySelector('[data-a="save"]').onclick = e => { e.stopPropagation(); if (ta.value.trim()) save(ta.value); else done(); };
     act.querySelector('[data-a="cancel"]').onclick = e => { e.stopPropagation(); done(); };
-    ta.onkeydown = e => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); if (ta.value.trim()) save(ta.value); } if (e.key === 'Escape') done(); };
+    ta.onkeydown = e => { const k = enterAct(e); if (k === 'send' || k === 'claude') { if (ta.value.trim()) save(ta.value); } if (e.key === 'Escape') done(); };
     ta.oninput = () => queueLayout();
     ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); queueLayout();
   }
@@ -1343,10 +1391,10 @@
     const map = new Map(), taken = new Set();
     const open = on ? state.comments.threads.filter(t => !t.resolved) : [];
     if (!open.length) return { map, taken };
-    const spans = pending().map(c => ({ id: c.id, r: spanOf(`[data-id="${c.id}"]`) })).filter(x => x.r);
+    const spans = pending().map(c => ({ id: c.id, r: spanOf(`[data-id="${cssq(c.id)}"]`) })).filter(x => x.r);
     if (!spans.length) return { map, taken };
     for (const t of open) {
-      const tr = spanOf(`mark.cm[data-cm="${t.id}"]`);
+      const tr = spanOf(`mark.cm[data-cm="${cssq(t.id)}"]`);
       if (!tr) continue;
       const hit = spans.find(x => hits(x.r, tr));
       if (!hit) continue;
@@ -1367,13 +1415,13 @@
     // only merge when the margin is showing both; filtering to one or the other
     // is a request to see that one on its own
     const { map: paired, taken } = pairUp(showCh && showCm);
-    if (showCh) for (const c of pending()) out.push({ kind: 'change', id: c.id, c, threads: paired.get(c.id), el: ed().querySelector(`[data-id="${c.id}"]`) });
+    if (showCh) for (const c of pending()) out.push({ kind: 'change', id: c.id, c, threads: paired.get(c.id), el: ed().querySelector(`[data-id="${cssq(c.id)}"]`) });
     if (showCm) {
-      if (state.draft) out.push({ kind: 'draft', id: state.draft.id, el: isGeneral(state.draft.anchor) ? generalEl(state.draft.anchor) : cmQ(`mark.cm[data-cm="${state.draft.id}"]`) });
-      for (const t of state.comments.threads) if ((!t.resolved || (state.view === 'list' && state.showResolved)) && !taken.has(t.id)) out.push({ kind: 'comment', id: t.id, t, el: isGeneral(t.anchor) ? generalEl(t.anchor) : (cmQ(`mark.cm[data-cm="${t.id}"]`) || (t.resolved ? null : lostEl(t))) });
+      if (state.draft) out.push({ kind: 'draft', id: state.draft.id, el: isGeneral(state.draft.anchor) ? generalEl(state.draft.anchor) : cmQ(`mark.cm[data-cm="${cssq(state.draft.id)}"]`) });
+      for (const t of state.comments.threads) if ((!t.resolved || (state.view === 'list' && state.showResolved)) && !taken.has(t.id)) out.push({ kind: 'comment', id: t.id, t, el: isGeneral(t.anchor) ? generalEl(t.anchor) : (cmQ(`mark.cm[data-cm="${cssq(t.id)}"]`) || (t.resolved ? null : lostEl(t))) });
     }
     if (showCh && state.view === 'list') for (const id of state.hidden) if (state.st[id] === undefined) out.push({ kind: 'change', id, c: byId(id), dim: true, el: null });
-    if (state.filter !== 'changes') for (const f of state.lint) out.push({ kind: 'lint', id: f.id, f, el: f.anchor ? ed().querySelector(`mark.lint[data-lint="${f.id}"]`) : null });
+    if (state.filter !== 'changes') for (const f of state.lint) out.push({ kind: 'lint', id: f.id, f, el: f.anchor ? ed().querySelector(`mark.lint[data-lint="${cssq(f.id)}"]`) : null });
     out.sort((a, b) => { if (!a.el && !b.el) return 0; if (!a.el) return 1; if (!b.el) return -1;
       return (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1; });
     return out;
@@ -1404,7 +1452,7 @@
                            const s = getSelection(); s.removeAllRanges(); s.addRange(r); n.parentElement.scrollIntoView({ block: 'center' }); }
       else if (k === 'photo') ed().querySelector('.img-slot-empty').scrollIntoView({ block: 'center' });
       else if (k === 'maps') mapsPlaceholders()[0].scrollIntoView({ block: 'center' });
-      else if (k === 'wait') { const t = waiting[0]; const m = cmQ(`mark.cm[data-cm="${t.id}"]`); if (m) m.scrollIntoView({ block: 'center' }); }
+      else if (k === 'wait') { const t = waiting[0]; const m = cmQ(`mark.cm[data-cm="${cssq(t.id)}"]`); if (m) m.scrollIntoView({ block: 'center' }); }
     });
   }
   // "I've reviewed Shadow's comments" (Kevin, 2026-11-10: "add a way to confirm I reviewed all of the shadow comments as a
@@ -1621,12 +1669,12 @@
   }
   function previewDecision(id, accept) {       // while the tick or cross is hovered the text shows the outcome
     ed().querySelectorAll('.rl-pv-yes,.rl-pv-no').forEach(m => m.classList.remove('rl-pv-yes', 'rl-pv-no'));
-    if (id) ed().querySelectorAll(`[data-id="${id}"]`).forEach(m => m.classList.add(accept ? 'rl-pv-yes' : 'rl-pv-no'));
+    if (id) ed().querySelectorAll(`[data-id="${cssq(id)}"]`).forEach(m => m.classList.add(accept ? 'rl-pv-yes' : 'rl-pv-no'));
     // the preview reflows the text; the cards hold still so the pointer stays on the button
     state.previewing = !!id;
     if (id) drawLines(); else queueLayout();
   }
-  function hoverDoc(id, on) { ed().querySelectorAll(`[data-id="${id}"]`).forEach(m => m.classList.toggle('rl-hover', on)); }
+  function hoverDoc(id, on) { ed().querySelectorAll(`[data-id="${cssq(id)}"]`).forEach(m => m.classList.toggle('rl-hover', on)); }
   function card(t) {                           // a comment thread, Word's modern comment card
     const d = document.createElement('div');
     d.className = 'rv-card rv-cm' + (t.draft ? ' draft' : '') + (t.resolved ? ' resolved' : '') + (state.active === t.id ? ' active' : '') + (t.author && t.author !== AUTHOR ? ' other' : '');
@@ -1635,14 +1683,17 @@
     if (gen) d.dataset.gen = '1';
     const genLbl = !gen ? '' : `<div class="lbl gen">General comment · ${t.anchor.sectionText ? 'on <b>' + esc(t.anchor.sectionText) + '</b>' : 'the whole article'}</div>`;
     if (t.draft) {
-      d.innerHTML = `<div class="who">${avInit(AUTHOR, 'me')}<b>${esc(AUTHOR)}</b><span class="tm">draft</span></div>${genLbl}<textarea placeholder="Start the conversation (Ctrl+Enter to post)">${esc(t.text || '')}</textarea>
-        <div class="act"><button class="primary" data-a="post" title="Post (Ctrl+Enter)">Post</button><button data-a="send" class="send" title="Post it as an instruction for Claude: the edit lands in this text while you keep writing (Ctrl+Shift+Enter)">${CLAUDE_MARK} Send to Claude</button><button data-a="mic" class="mic" title="Dictate into this comment (click again to stop)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button><button data-a="cancel" title="Discard (Esc)">Cancel</button></div>`;
+      d.innerHTML = `<div class="who">${avInit(AUTHOR, 'me')}<b>${esc(AUTHOR)}</b><span class="tm">draft</span></div>${genLbl}<textarea placeholder="Start the conversation">${esc(t.text || '')}</textarea>${keyHint('posts')}
+        <div class="act"><button class="primary" data-a="post" title="Post (Enter)">Post</button><button data-a="send" class="send" title="Post it as an instruction for Claude: the edit lands in this text while you keep writing (Ctrl+Shift+Enter)">${CLAUDE_MARK} Send to Claude</button><button data-a="mic" class="mic" title="Dictate into this comment (click again to stop)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button><button data-a="cancel" title="Discard (Esc)">Cancel</button></div>`;
       applyAvatars(d);
       d.querySelector('[data-a="post"]').onclick = () => { const v = d.querySelector('textarea').value; if (!v.trim()) return toast('Write the comment first.'); postDraft(v); };
       d.querySelector('[data-a="send"]').onclick = () => postDraft(d.querySelector('textarea').value, true);
       d.querySelector('[data-a="mic"]').onclick = () => dictateInto(d.querySelector('textarea'), d.querySelector('[data-a="mic"]'));
+      // the box keeps its focus on mousedown: a blur hid the key hint under it, the button moved up before mouseup and the
+      // click was lost, so the mic needed a second click (found 2026-11-30)
+      d.querySelector('[data-a="mic"]').onmousedown = e => e.preventDefault();
       d.querySelector('[data-a="cancel"]').onclick = cancelDraft;
-      d.querySelector('textarea').onkeydown = e => { if (e.ctrlKey && e.key === 'Enter') postDraft(e.target.value, e.shiftKey); if (e.key === 'Escape') cancelDraft(); };
+      d.querySelector('textarea').onkeydown = e => { const k = enterAct(e); if (k === 'send' || k === 'claude') { if (e.target.value.trim()) postDraft(e.target.value, k === 'claude'); else toast('Write the comment first.'); } if (e.key === 'Escape') cancelDraft(); };
       // typed text lives in state too: a re-render (the task poll, a decision) rebuilds the card
       d.querySelector('textarea').oninput = e => { if (state.draft) state.draft.text = e.target.value; queueLayout(); };
       return d;
@@ -1666,7 +1717,7 @@
       ${genLbl}${t.unanchored && !state.awaitingFile ? '<div class="lbl"><em>anchored text no longer in the article</em></div>' : ''}${waitNote}
       <div class="tx">${esc(t.text)}</div>${replies}
       ${t.status === 'offered' && t.edit ? `<div class="alt"><button class="use" data-a="use" title="Put Claude's version in the text">Use</button><span>${esc(plain(t.edit.replace)).slice(0, 700)}</span></div>` : ''}
-      ${t.resolved ? '<div class="res">Resolved</div>' : `<div class="reply"><textarea placeholder="Reply (Ctrl+Enter)">${esc((state.replyDrafts || {})[t.id] || '')}</textarea><button data-a="mic" class="mic" title="Dictate the reply (click again to stop)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button><button data-a="reply" title="Post reply (Ctrl+Enter)">&#10148;</button></div>`}`;
+      ${t.resolved ? '<div class="res">Resolved</div>' : `<div class="reply"><textarea placeholder="Reply">${esc((state.replyDrafts || {})[t.id] || '')}</textarea><button data-a="mic" class="mic" title="Dictate the reply (click again to stop)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button><button data-a="reply" title="Post reply (Enter)">&#10148;</button></div>${keyHint('posts')}`}`;
     applyAvatars(d);
     d.onclick = e => { if (!e.target.closest('button,textarea,.dd') && !selecting()) focusThread(t.id, false); };
     d.querySelector('[data-a="more"]').onclick = e => { e.stopPropagation(); d.querySelector('.dd').classList.toggle('open'); };
@@ -1679,31 +1730,31 @@
     on('edit', () => editInPlace(d.querySelector(':scope > .tx'), t.text, nt => editText(t.id, null, nt)));
     d.querySelectorAll('[data-a="edit-r"]').forEach(b => b.onclick = e => { e.stopPropagation(); const rp = b.closest('.rp'); const r = t.replies.find(x => x.id === rp.dataset.rid); editInPlace(rp.querySelector('.tx'), r.text, nt => editText(t.id, r.id, nt)); });
     const ta = d.querySelector('.reply textarea');
-    if (ta) { on('reply', () => reply(t.id, ta.value)); { const mb = d.querySelector('.reply [data-a="mic"]'); if (mb) mb.onclick = () => dictateInto(ta, mb); } ta.onkeydown = e => { if (e.ctrlKey && e.key === 'Enter') reply(t.id, ta.value); }; ta.oninput = () => { (state.replyDrafts = state.replyDrafts || {})[t.id] = ta.value; queueLayout(); }; }
-    d.onmouseenter = () => { state.hover = t.id; const m = cmQ(`mark.cm[data-cm="${t.id}"]`); if (m) m.classList.add('cm-hover'); drawLines(); };
+    if (ta) { on('reply', () => reply(t.id, ta.value)); { const mb = d.querySelector('.reply [data-a="mic"]'); if (mb) { mb.onclick = () => dictateInto(ta, mb); mb.onmousedown = e => e.preventDefault(); } } ta.onkeydown = e => { const k = enterAct(e); if (k === 'send' || k === 'claude') reply(t.id, ta.value); }; ta.oninput = () => { (state.replyDrafts = state.replyDrafts || {})[t.id] = ta.value; queueLayout(); }; }
+    d.onmouseenter = () => { state.hover = t.id; const m = cmQ(`mark.cm[data-cm="${cssq(t.id)}"]`); if (m) m.classList.add('cm-hover'); drawLines(); };
     d.onmouseleave = () => { state.hover = null; cmQA('mark.cm.cm-hover').forEach(m => m.classList.remove('cm-hover')); drawLines(); };
     return d;
   }
   // ------------------------------------------------------------------ margin geometry
   const genOf = card => { if (!card.dataset.gen) return null; const t = thread(card.dataset.cm); return generalEl(t ? t.anchor : (state.draft && state.draft.anchor)); };
-  const anchorOf = card => card.dataset.gen ? genOf(card) : card.dataset.id ? ed().querySelector(`[data-id="${card.dataset.id}"]`)
-                         : card.dataset.cm ? (cmQ(`mark.cm[data-cm="${card.dataset.cm}"]`) || lostEl(thread(card.dataset.cm)))
-                         : card.dataset.lint ? ed().querySelector(`mark.lint[data-lint="${card.dataset.lint}"]`) : null;
+  const anchorOf = card => card.dataset.gen ? genOf(card) : card.dataset.id ? ed().querySelector(`[data-id="${cssq(card.dataset.id)}"]`)
+                         : card.dataset.cm ? (cmQ(`mark.cm[data-cm="${cssq(card.dataset.cm)}"]`) || lostEl(thread(card.dataset.cm)))
+                         : card.dataset.lint ? ed().querySelector(`mark.lint[data-lint="${cssq(card.dataset.lint)}"]`) : null;
   // Each card remembers the elements it sits beside, found once when the margin is built and again only if
   // one of them left the DOM (a re-marked thread). Finding 80 anchors by selector on a 200 KB page on every
   // scroll frame cost ~90 ms, so the margin ran at ~10 fps and the cards trailed the text (Kevin, 2026-11-07:
   // "comments get stuck when I scroll past the area they are meant to refer to").
   function anchorEls(card) {
     let els = card._anc;
-    if (els && els.length && els.every(e => e.isConnected) && !(card._ancLost && cmQ(`mark.cm[data-cm="${card.dataset.cm}"]`))) return els;
+    if (els && els.length && els.every(e => e.isConnected) && !(card._ancLost && cmQ(`mark.cm[data-cm="${cssq(card.dataset.cm)}"]`))) return els;
     card._ancLost = false;
     if (card.dataset.gen) { const g = genOf(card); els = g ? [g] : []; }
-    else if (card.dataset.id) els = [...ed().querySelectorAll(`[data-id="${card.dataset.id}"]`)];
+    else if (card.dataset.id) els = [...ed().querySelectorAll(`[data-id="${cssq(card.dataset.id)}"]`)];
     else if (card.dataset.cm) {
-      els = cmQA(`mark.cm[data-cm="${card.dataset.cm}"]`);
+      els = cmQA(`mark.cm[data-cm="${cssq(card.dataset.cm)}"]`);
       if (!els.length) { const t = thread(card.dataset.cm), l = t && !t.resolved && lostEl(t); els = l ? [l] : []; card._ancLost = !!l; }
     }
-    else if (card.dataset.lint) els = [...ed().querySelectorAll(`mark.lint[data-lint="${card.dataset.lint}"]`)];
+    else if (card.dataset.lint) els = [...ed().querySelectorAll(`mark.lint[data-lint="${cssq(card.dataset.lint)}"]`)];
     else els = [];
     card._anc = els;
     return els;
@@ -1736,7 +1787,10 @@
     }
     canvas.classList.remove('flow');
     const body = $('rv-body'); if (body.scrollTop) body.scrollTop = 0;
-    const bodyR = body.getBoundingClientRect(), top0 = bodyR.top, H = bodyR.height;
+    // the "N not found in the open text" footer covers the pane's last line: the cards are laid out in the space
+    // above it, or a draft pinned to the bottom had its Comment / Cancel buttons under the footer (2026-11-15)
+    const foot = canvas.querySelector(':scope > .rv-note');
+    const bodyR = body.getBoundingClientRect(), top0 = bodyR.top, H = bodyR.height - (foot ? foot.offsetHeight : 0);
     const scR = (document.querySelector('.editor-scroll') || ed()).getBoundingClientRect();
     // READ everything first, then WRITE: a display write followed by an offsetHeight read per card forced a
     // layout for each of the 80 cards on every frame.
@@ -1959,7 +2013,7 @@
     el.innerHTML = h;
   }
   function useRewrite(f, text) {
-    const marks = [...ed().querySelectorAll(`mark.lint[data-lint="${f.id}"]`)];
+    const marks = [...ed().querySelectorAll(`mark.lint[data-lint="${cssq(f.id)}"]`)];
     if (!marks.length) return;
     marks[0].textContent = text; marks.slice(1).forEach(m => { m.textContent = ''; });
     marks.forEach(unwrap);
@@ -1967,7 +2021,7 @@
     dirty(); if (H()) H().touch(); renderAll();
   }
   function lintFix(f) {
-    const marks = [...ed().querySelectorAll(`mark.lint[data-lint="${f.id}"]`)];
+    const marks = [...ed().querySelectorAll(`mark.lint[data-lint="${cssq(f.id)}"]`)];
     if (!marks.length || f.fix == null) return;
     marks[0].textContent = f.fix; marks.slice(1).forEach(m => { m.textContent = ''; });
     marks.forEach(unwrap);
@@ -1975,7 +2029,7 @@
     dirty(); if (H()) H().touch(); renderAll();
   }
   function lintDrop(f) {
-    ed().querySelectorAll(`mark.lint[data-lint="${f.id}"]`).forEach(unwrap);
+    ed().querySelectorAll(`mark.lint[data-lint="${cssq(f.id)}"]`).forEach(unwrap);
     state.lint = state.lint.filter(x => x.id !== f.id); renderAll();
   }
   function lintCard(f) {
@@ -1987,7 +2041,7 @@
         <div class="t"><del>${esc(f.anchor.quote)}</del></div>
         ${f.alternatives.map((t, i) => `<div class="alt"><button class="use" data-i="${i}" title="Put this one in the text">Use</button><span>${esc(t)}</span></div>`).join('')}
         <div class="m">${esc(f.message)}</div>`;
-      d.onclick = e => { if (!e.target.closest('button')) { state.active = f.id; const m = ed().querySelector(`mark.lint[data-lint="${f.id}"]`); if (m) reveal(m); renderAll(); } };
+      d.onclick = e => { if (!e.target.closest('button')) { state.active = f.id; const m = ed().querySelector(`mark.lint[data-lint="${cssq(f.id)}"]`); if (m) reveal(m); renderAll(); } };
       d.querySelectorAll('.use').forEach(b => { b.onclick = e => { e.stopPropagation(); useRewrite(f, f.alternatives[+b.dataset.i]); }; });
       d.querySelector('[data-a="drop"]').onclick = e => { e.stopPropagation(); lintDrop(f); };
       return d;
@@ -1996,10 +2050,10 @@
     d.innerHTML = `<div class="who"><span class="av lint">!</span><b>${esc(f.kind)}</b><span class="tm">${esc(f.severity || '')}</span>
         <span class="acts">${f.fix != null ? '<button class="yes" data-a="fix" title="Apply this fix">&#10003;</button>' : ''}<button class="no" data-a="drop" title="Dismiss">&#10005;</button></span></div>
       ${q}<div class="m">${esc(f.message)}</div>`;
-    d.onclick = e => { if (!e.target.closest('button')) { state.active = f.id; const m = ed().querySelector(`mark.lint[data-lint="${f.id}"]`); if (m) m.scrollIntoView({ block: 'center' }); renderAll(); } };
+    d.onclick = e => { if (!e.target.closest('button')) { state.active = f.id; const m = ed().querySelector(`mark.lint[data-lint="${cssq(f.id)}"]`); if (m) m.scrollIntoView({ block: 'center' }); renderAll(); } };
     const fx = d.querySelector('[data-a="fix"]'); if (fx) fx.onclick = e => { e.stopPropagation(); lintFix(f); };
     d.querySelector('[data-a="drop"]').onclick = e => { e.stopPropagation(); lintDrop(f); };
-    d.onmouseenter = () => { state.hover = f.id; ed().querySelectorAll(`mark.lint[data-lint="${f.id}"]`).forEach(m => m.classList.add('cm-hover')); drawLines(); };
+    d.onmouseenter = () => { state.hover = f.id; ed().querySelectorAll(`mark.lint[data-lint="${cssq(f.id)}"]`).forEach(m => m.classList.add('cm-hover')); drawLines(); };
     d.onmouseleave = () => { state.hover = null; ed().querySelectorAll('mark.lint.cm-hover').forEach(m => m.classList.remove('cm-hover')); drawLines(); };
     return d;
   }
@@ -2120,6 +2174,7 @@ body.review-open #review-pane{display:flex}
 /* cards: one shape for a change and a comment, Word's margin */
 .rv-card{border:1px solid #e3e2dc;border-radius:6px;padding:.5rem .6rem .55rem;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);font-size:.82rem}
 .rv-canvas .rv-card{position:absolute;left:.5rem;right:.6rem;transition:top .16s ease-out}
+.rv-canvas .rv-note{z-index:1}.rv-canvas .rv-card.draft,.rv-canvas .rv-card.active{z-index:2}
 .rv-canvas.scrolling .rv-card{transition:none}
 /* under 900px the margin is a sheet below the article and the cards flow as a list */
 .rv-canvas.flow{height:auto;padding:.5rem}.rv-canvas.flow .rv-card{position:static;left:auto;right:auto;margin:0 0 .45rem;transition:none}.rv-body:has(> .rv-canvas.flow){overflow:auto}
@@ -2163,9 +2218,13 @@ body.review-open #review-pane{display:flex}
 .rv-cm .rp .av{width:18px;height:18px;line-height:18px;font-size:.6rem}
 .rv-cm textarea.edit{margin-top:0;min-height:64px}
 .rv-cm textarea{width:100%;min-height:54px;font:13px/1.45 'Hanken Grotesk',sans-serif;padding:.4rem;border:1px solid #e0ded8;border-radius:3px;margin-top:.4rem;resize:vertical}
+/* the key hint shows only while its box has the focus, so a column of cards stays quiet (2026-11-21) */
+.rv-cm .kh{display:none;font:400 .68rem/1.3 'Hanken Grotesk',sans-serif;color:#6b7a70;margin-top:.2rem;letter-spacing:0;text-transform:none;white-space:normal}
+.rv-cm textarea:focus+.kh,.rv-cm .reply:focus-within+.kh{display:block}
 .rv-cm .reply{display:flex;gap:.3rem;align-items:flex-end;margin-top:.4rem}.rv-cm .reply textarea{min-height:32px;margin:0;flex:1}
 .rv-cm .reply button{padding:.4rem .5rem;font-size:.8rem;color:#2D6B50}
 .rv-cm .mic{padding:.3rem .45rem;color:#1C2821;display:inline-flex;align-items:center}.rv-cm .reply .mic{padding:.4rem .45rem}.rv-cm .mic svg{width:12px;height:12px}
+.rv-cm .dict-pv{font:400 .78rem/1.4 'Hanken Grotesk',sans-serif;color:#1C2821;margin:.3rem 0 .1rem;pointer-events:none;user-select:none}.rv-cm .dict-pv .gr{color:#9aa59f}
 .rv-cm .mic[data-state="rec"]{color:#C0533A;border-color:#C0533A;background:rgba(192,83,58,.08)}.rv-cm .mic[data-state="rec"] svg{animation:rv-pulse 1.1s ease-in-out infinite}.rv-cm .mic[data-state="busy"]{opacity:.7;cursor:progress}
 @keyframes rv-pulse{50%{opacity:.35}}
 .rv-cm .res{font:400 .74rem/1.2 'Hanken Grotesk',sans-serif;letter-spacing:0;text-transform:none;color:#2D6B50;margin-top:.45rem}

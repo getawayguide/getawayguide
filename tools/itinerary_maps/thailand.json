@@ -17,7 +17,7 @@
       "name": "Bangkok",
       "lat": 13.7563,
       "lon": 100.5018,
-      "days": "2–3 days",
+      "days": "3–4 days",
       "anchor": "start",
       "dx": 14,
       "dy": 4,
@@ -39,7 +39,7 @@
       "name": "Phuket",
       "lat": 7.8804,
       "lon": 98.3923,
-      "days": "3–4 days",
+      "days": "3 days",
       "anchor": "end",
       "dx": -14,
       "dy": 4,
@@ -78,9 +78,9 @@
       "name": "Ayutthaya"
     },
     {
-      "anchor": "start",
-      "dx": 8,
-      "dy": 4,
+      "anchor": "end",
+      "dx": -8,
+      "dy": -4,
       "lat": 19.3589,
       "lon": 98.439,
       "name": "Pai"
@@ -94,8 +94,8 @@
       "name": "Gulf islands"
     },
     {
-      "anchor": "start",
-      "dx": 8,
+      "anchor": "end",
+      "dx": -8,
       "dy": 4,
       "lat": 14.0226,
       "lon": 99.5324,
@@ -115,7 +115,7 @@
     {
       "a": 0,
       "b": 1,
-      "label": "Flight · 1.5 hr",
+      "label": "Flight · 1.25 hr",
       "dash": true
     },
     {
@@ -127,12 +127,16 @@
     {
       "a": 2,
       "b": 3,
-      "label": "Ferry · 2 hr"
+      "label": "Bus · 3–4 hr",
+      "chip_dx": -78,
+      "chip_dy": -68
     },
     {
       "a": 3,
       "b": 4,
-      "label": "Ferry · 1.5 hr"
+      "label": "Ferry · 1.5–2 hr",
+      "chip_dx": 85,
+      "chip_dy": 44
     }
   ]
 }

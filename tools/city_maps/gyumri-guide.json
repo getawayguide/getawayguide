@@ -15,8 +15,12 @@
   "district_labels": [
     {
       "text": "DOWNTOWN",
-      "lat": 40.78295,
-      "lon": 43.84235
+      "lat": 40.78298,
+      "lon": 43.84127,
+      "mobile": {
+        "lat": 40.78368,
+        "lon": 43.84565
+      }
     }
   ],
   "desktop": {

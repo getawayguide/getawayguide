@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,42 +27,48 @@
       "cat": "see",
       "match": "cathedral of saint try",
       "lat": 42.424163,
-      "lon": 18.771511
+      "lon": 18.771511,
+      "href": "https://www.google.com/maps/place/Cathedral+of+Saint+Tryphon/@42.4246641,18.7703964,18z/data=!4m6!3m5!1s0x134c3304a8d61eb3:0xff9d2d48f06af14a!8m2!3d42.4241629!4d18.7715112!16zL20vMGNxMmt4?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Kotor Food Market",
       "cat": "see",
       "match": "kotor food market",
       "lat": 42.424037,
-      "lon": 18.770359
+      "lon": 18.770359,
+      "href": "https://www.google.com/maps/place/Kotor+Food+Market/@42.4252896,18.7645652,16z/data=!4m10!1m2!2m1!1skotor+market!3m6!1s0x134c3304d4889e71:0x5a124120959ea46c!8m2!3d42.4240374!4d18.7703592!15sCgxrb3RvciBtYXJrZXRaDiIMa290b3IgbWFya2V0kgEOZmFybWVyc19tYXJrZXSaASRDaGREU1VoTk1HOW5TMFZKUTBGblNVUkdlSEUzUnpkblJSQULgAQD6AQQIPRBB!16s%2Fg%2F11nn203j_w?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Castle of San Giovanni",
       "cat": "see",
       "match": "castle of san giovanni",
-      "lat": 42.42688,
-      "lon": 18.77302
+      "lat": 42.4220958,
+      "lon": 18.7748472,
+      "href": "https://www.google.com/maps/place/San+Giovanni+%7C+Montenegro/@42.4221439,18.774835,17z/data=!3m1!4b1!4m6!3m5!1s0x134c331cf50c0c2b:0xb5d0c528bfb2180c!8m2!3d42.4221439!4d18.774835!16s%2Fg%2F11c1s3hj80?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Konoba Roma",
       "cat": "eat",
       "match": "konoba roma",
       "lat": 42.423779,
-      "lon": 18.771375
+      "lon": 18.771375,
+      "href": "https://www.google.com/maps/place/Konoba+Roma/@42.4241225,18.7710318,20z/data=!4m10!1m2!2m1!1sRestaurants!3m6!1s0x134c330350ce19c1:0xd6b72bcc7cf8718!8m2!3d42.4237788!4d18.7713747!15sCgtSZXN0YXVyYW50c1oNIgtyZXN0YXVyYW50c5IBCnJlc3RhdXJhbnSaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMnRTVTFOV2FHNVhTRUo1VWtac1dFNUlhR2xVTVdoRll6RmtTVlpzUlJBQuABAPoBBAgkEDA!16s%2Fg%2F11cn9s1cj_?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Cesare Old Town Restaurant",
       "cat": "eat",
       "match": "cesare old town restau",
       "lat": 42.424421,
-      "lon": 18.770444
+      "lon": 18.770444,
+      "href": "https://www.google.com/maps/place/Cesare+Old+Town+Restaurant/@42.424421,18.7678688,17z/data=!3m1!4b1!4m6!3m5!1s0x134c33049f6e7521:0xa369c48bc717ad60!8m2!3d42.424421!4d18.7704437!16s%2Fg%2F11dfgwv82q?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Old Town Hostel Kotor",
       "cat": "stay",
       "match": "old town hostel ko",
       "lat": 42.4233924,
-      "lon": 18.7716716
+      "lon": 18.7716716,
+      "href": "https://www.google.com/maps/place/Hostel+Old+Town+Kotor/@42.4233069,18.771718,17z/data=!4m9!3m8!1s0x134dd4938bffffff:0x457067b2093cc9e5!5m2!4m1!1i2!8m2!3d42.4233069!4d18.771718!16s%2Fg%2F11b6dp2n16?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
@@ -78,14 +84,33 @@
     },
     {
       "name": "Perast",
-      "time": "Half Day"
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Perast,+Montenegro/@42.485718,18.3611262,10z/data=!4m6!3m5!1s0x134c36999058117f:0x72ea5e23bcf8d5a9!8m2!3d42.4860253!4d18.698297!16zL20vMDV0X2x2?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "district_labels": [
     {
       "text": "OLD TOWN",
-      "lat": 42.4245,
-      "lon": 18.7705
+      "lat": 42.424803,
+      "lon": 18.770508,
+      "fixed": true,
+      "mobile": {
+        "lat": 42.424544,
+        "lon": 18.771487,
+        "fixed": true
+      }
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      0.32764373,
+      0.81914426,
+      3390609.233
+    ],
+    "mobile": [
+      0.32764373,
+      0.81914476,
+      5546019.2033
+    ]
+  }
 }

@@ -5,7 +5,7 @@
   "osm": ".tmp/lagos_osm.json",
   "article": "Drafts/Field Notes/portugal/field-notes.html",
   "embed": {
-    "pre": "ut a much quieter, more low-key option if the party scene isn't your thing</li>\n    </ul>\n",
+    "pre": "It was €42 ($48) a night, and they asked for the balance in cash</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"albufeira\""
   },
   "hint": [
@@ -17,72 +17,190 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "OLD TOWN",
+      "lat": 37.104089,
+      "lon": -8.676447,
+      "fixed": true,
+      "mobile": {
+        "lat": 37.099683,
+        "lon": -8.678009,
+        "fixed": true
+      }
+    }
+  ],
   "pois": [
     {
       "name": "Ponta da Piedade",
       "cat": "see",
       "match": "ponta da piedade",
-      "lat": 37.079195,
-      "lon": -8.667784
+      "lat": 37.079876,
+      "lon": -8.668591,
+      "href": "https://www.google.com/maps/place/Ponta+da+Piedade/@37.0798758,-8.6685911,17z/data=!3m1!4b1!4m6!3m5!1s0xd1b31e5b4814cfb:0x5c553fbaa9dfabd0!8m2!3d37.0798758!4d-8.6685911!16s%2Fg%2F187ccz_p?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Praia dos Estudantes",
       "cat": "see",
       "match": "praia dos estudantes",
-      "lat": 37.096494,
-      "lon": -8.667586
+      "lat": 37.096543,
+      "lon": -8.667634,
+      "href": "https://www.google.com/maps/place/Beach+Estudantes/@37.0965425,-8.667634,15z/data=!3m1!4b1!4m6!3m5!1s0xd1b31da6626e39d:0x840dddd405ddc23f!8m2!3d37.096543!4d-8.667634!16s%2Fg%2F11b6x9_pv0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.3,
+        1.1
+      ],
+      "shift_mobile": [
+        3.1,
+        2.5
+      ]
+    },
+    {
+      "name": "Calisthenics park",
+      "cat": "see",
+      "match": "calisthenics park",
+      "lat": 37.10229,
+      "lon": -8.682987,
+      "href": "https://www.google.com/maps/place/Callisthenics+Park/@37.1022902,-8.6829875,17z/data=!3m1!4b1!4m6!3m5!1s0xd1b312f257f7b33:0x3894d72469b04638!8m2!3d37.1022902!4d-8.6829875!16s%2Fg%2F11hk5rwv8x?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Arribalé",
       "cat": "eat",
       "match": "arribalé",
-      "lat": 37.102037,
-      "lon": -8.671922
+      "lat": 37.102112,
+      "lon": -8.671967,
+      "href": "https://www.google.com/maps/place/Arribale/@37.1021123,-8.671967,17z/data=!3m1!4b1!4m6!3m5!1s0xd1b31ce0e36635b:0x70ae7e078c4d8e37!8m2!3d37.1021123!4d-8.671967!16s%2Fg%2F11bytnf9mf?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        2.0,
+        -0.8
+      ]
     },
     {
       "name": "Travia",
       "cat": "eat",
       "match": "travia",
-      "lat": 37.10161,
-      "lon": -8.67332
+      "lat": 37.101622,
+      "lon": -8.673317,
+      "href": "https://www.google.com/maps/place/Travia+Wine+%26+Food/@37.1016224,-8.6733167,17z/data=!3m1!4b1!4m6!3m5!1s0xd1b314db5952afd:0xb41e912731425e5d!8m2!3d37.1016224!4d-8.6733167!16s%2Fg%2F11p17gm54d?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        2.2,
+        -7.4
+      ],
+      "shift_mobile": [
+        1.3,
+        -12.4
+      ]
     },
     {
       "name": "Mar",
       "cat": "eat",
       "match": "mar",
-      "lat": 37.096917,
-      "lon": -8.668299,
-      "href": "https://www.google.com/maps/place/Mar+Restaurant/@37.1005325,-8.670688,16z/data=!4m10!1m2!2m1!1sMar+bar+restaurant+Lagos!3m6!1s0xd1b31da87be54d5:0x25adccd6d259f3b0!8m2!3d37.0969424!4d-8.6682481!15sChhNYXIgYmFyIHJlc3RhdXJhbnQgTGFnb3NaGiIYbWFyIGJhciByZXN0YXVyYW50IGxhZ29zkgEKcmVzdGF1cmFudJoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQycEtUVTVHY0d4Vk0yUlNUVlp3TmxWWFJtWmpSMUpRVGpOa2FrOVZSUkFC4AEA-gEECA4QQw!16s%2Fg%2F11bwhb933d?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+      "lat": 37.096942,
+      "lon": -8.668248,
+      "href": "https://www.google.com/maps/place/Mar+Restaurant/@37.1005325,-8.670688,16z/data=!4m10!1m2!2m1!1sMar+bar+restaurant+Lagos!3m6!1s0xd1b31da87be54d5:0x25adccd6d259f3b0!8m2!3d37.0969424!4d-8.6682481!15sChhNYXIgYmFyIHJlc3RhdXJhbnQgTGFnb3NaGiIYbWFyIGJhciByZXN0YXVyYW50IGxhZ29zkgEKcmVzdGF1cmFudJoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQycEtUVTVHY0d4Vk0yUlNUVlp3TmxWWFJtWmpSMUpRVGpOa2FrOVZSUkFC4AEA-gEECA4QQw!16s%2Fg%2F11bwhb933d?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -1.9,
+        -1.5
+      ],
+      "shift_mobile": [
+        -4.4,
+        -3.6
+      ]
     },
     {
       "name": "Redeye Bar",
       "cat": "eat",
       "match": "redeye bar",
       "lat": 37.101323,
-      "lon": -8.673205
+      "lon": -8.673226,
+      "href": "https://www.google.com/maps/place/Redeye+Bar/@37.1013233,-8.6732259,17z/data=!3m1!4b1!4m6!3m5!1s0xd1b31ce679c6e77:0x5c69c45d6297cf34!8m2!3d37.1013233!4d-8.6732259!16s%2Fg%2F11c0xp3qvx?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -6.5,
+        7.9
+      ],
+      "shift_mobile": [
+        -12.0,
+        13.8
+      ]
+    },
+    {
+      "name": "Inside Out",
+      "cat": "eat",
+      "match": "inside out",
+      "lat": 37.100262,
+      "lon": -8.67276,
+      "href": "https://www.google.com/maps/place/InsideOut/@37.1002619,-8.6727596,17z/data=!3m1!4b1!4m6!3m5!1s0xd1b31ce7c84fc23:0x6e61098e289afcd5!8m2!3d37.1002619!4d-8.6727596!16s%2Fg%2F11by_x56d2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.0,
+        -1.2
+      ],
+      "shift_mobile": [
+        2.6,
+        -5.0
+      ]
     },
     {
       "name": "Rising Cock Hostel",
       "cat": "stay",
       "match": "rising cock hostel",
-      "lat": 37.098823,
-      "lon": -8.672548
+      "lat": 37.098831,
+      "lon": -8.67257,
+      "href": "https://www.google.com/maps/place/Rising+Cock+Party+Hostel/@37.098831,-8.67257,17z/data=!4m9!3m8!1s0xd1b31cfbf0c5ee7:0x5ce4abb19e1b7f52!5m2!4m1!1i2!8m2!3d37.098831!4d-8.67257!16s%2Fg%2F1tht2qhh?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.5,
+        1.3
+      ],
+      "shift_mobile": [
+        -1.7,
+        5.2
+      ]
     },
     {
       "name": "Sol A Sol",
       "cat": "stay",
       "match": "sol a sol",
-      "lat": 37.099736,
-      "lon": -8.672377
+      "lat": 37.099734,
+      "lon": -8.672311,
+      "href": "https://www.google.com/maps/place/Sol+a+Sol+Hostel/@37.0997343,-8.6723108,17z/data=!4m9!3m8!1s0xd1b31cfca620eb1:0xae04e95b8becaafb!5m2!4m1!1i2!8m2!3d37.0997343!4d-8.6723108!16s%2Fg%2F1th5kqsc?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        6.2,
+        5.5
+      ],
+      "shift_mobile": [
+        11.9,
+        9.8
+      ]
     }
   ],
   "sea_bg": true,
-  "center": {
-    "lat": 37.090616,
-    "lon": -8.670453
+  "day_trips": [
+    {
+      "name": "Benagil Cave kayak tour",
+      "time": "Half Day",
+      "match": "benagil cave kayak tour",
+      "href": "https://www.google.com/maps/place/Benagil+Cave/@37.087251,-8.4237597,17z/data=!3m1!4b1!4m6!3m5!1s0xd1ad69c7d48aefb:0x7596818ce920a376!8m2!3d37.087251!4d-8.4237597!16s%2Fg%2F11b6v5ml6v?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Seven Hanging Valleys Trail",
+      "time": "Half Day",
+      "match": "seven hanging valleys trail",
+      "href": "https://www.google.com/maps/place/7+Valleys+Hike/@37.0906071,-8.4142126,17z/data=!3m1!4b1!4m6!3m5!1s0xd1ad781dadd92e5:0xf91e3f6bb746dd2a!8m2!3d37.0906071!4d-8.4142126!16s%2Fg%2F11h7kd0g0h?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      -0.15141273,
+      0.6979951,
+      705776.5961
+    ],
+    "mobile": [
+      -0.15141273,
+      0.69806383,
+      913038.8132
+    ]
   }
 }

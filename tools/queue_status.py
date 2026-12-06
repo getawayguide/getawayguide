@@ -11,7 +11,10 @@ Everything here is read from files that already exist; nothing is invented:
   System status   watchdog   on = .tmp/watchdog_off absent. The toggle only creates/removes that flag (and, for off, the
                              stop file .tmp/sleep_watchdog.stop, which a running watchdog obeys within a minute and which a
                              new one deletes at start). It never starts a process and never sleeps the PC; with the flag
-                             gone, the next hourly check starts a watchdog (runbook steps 1a/2).
+                             gone, the next hourly check starts a watchdog (runbook steps 1a/2). Turning it back ON also
+                             removes a stop file nobody is going to read (2026-11-15: it sat there and the strip kept
+                             saying a stop was pending), but only when no watchdog process is running: one that is still
+                             there is on its way out because of that file, and deletes it itself as it exits.
                   screen     the AC/DC "turn off display after" of the active power plan, read with `powercfg /q`
                              (read-only; the watchdog itself sets 2 min while it runs, and restores his value on exit)
                   emails     on = .tmp/emails_off absent (runbook step 3b reads the flag). The toggle creates/removes it.
@@ -145,7 +148,10 @@ def pid_alive(pid):
 
 
 def running():
-    doc = qt.load_doc()
+    try:
+        doc = qt.load_doc()
+    except OSError:                                     # the md is being replaced right now: the strip shows nothing for a moment
+        doc = None
     out = []
     if doc is not None:
         parsed = qt.parse(doc)
@@ -195,8 +201,9 @@ def screen_off():
     return _cached("screen", 30, read)
 
 
-def watchdog_running():
-    """True/False from the process list (the same test as .tmp/wake_test/status.ps1), None when unknown"""
+def watchdog_running(fresh=False):
+    """True/False from the process list (the same test as .tmp/wake_test/status.ps1), None when unknown.
+    fresh: ask now instead of taking the answer of up to 20 s ago (the On switch decides on it)."""
     if not probing():
         return None
 
@@ -209,6 +216,11 @@ def watchdog_running():
             return int(m.group(0)) > 0 if m else None
         except Exception:
             return None
+    if fresh:
+        val = read()
+        with _cache_lock:
+            _cache["watchdog"] = (time.time(), val)
+        return val
     return _cached("watchdog", 20, read)
 
 
@@ -260,14 +272,35 @@ def set_flag(which, on):
     stamp = f"{datetime.now():%Y-%m-%d %H:%M}"
     if which == "watchdog":
         off = s / "watchdog_off"
+        stop = s / "sleep_watchdog.stop"
         if on:
-            if off.is_file():
+            was_off = off.is_file()
+            if was_off:
                 off.unlink()
-            _log_toggle("watchdog ON from the Queue tab (watchdog_off removed; the next hourly check starts one)")
+            left = ""
+            if stop.is_file():
+                # A stop file with no watchdog left to read it is stale: remove it, so the strip stops saying "stopping"
+                # and nothing is left lying for later. With a watchdog still running the file is its exit order: it is
+                # mid-shutdown (it obeys within a minute, puts the display timeout back and deletes the file itself), so
+                # the file stays. Unknown (the process list could not be read) counts as running. A test store has no
+                # process of its own.
+                run = watchdog_running(fresh=True) if probing() else False
+                if run is False:
+                    try:
+                        stop.unlink()
+                        left = "; stale sleep_watchdog.stop removed"
+                    except OSError:
+                        left = "; sleep_watchdog.stop could not be removed"
+                else:
+                    left = "; sleep_watchdog.stop left for the watchdog that is still shutting down"
+            if was_off or left:
+                _log_toggle(f"watchdog ON from the Queue tab (watchdog_off {'removed' if was_off else 'was not there'}{left}; the next hourly check starts one)")
         else:
+            was_on = not off.is_file()
             off.write_text(f"Kevin, {stamp}: turned the watchdog off from the Queue tab. Hourly ticks must not start one until he turns it back on.\n", encoding="utf-8")
-            (s / "sleep_watchdog.stop").write_text(f"stop requested from the Queue tab {stamp}\n", encoding="utf-8")
-            _log_toggle("watchdog OFF from the Queue tab (watchdog_off + sleep_watchdog.stop created)")
+            stop.write_text(f"stop requested from the Queue tab {stamp}\n", encoding="utf-8")
+            if was_on:                                  # a stale tab asking for what is already so is not logged twice
+                _log_toggle("watchdog OFF from the Queue tab (watchdog_off + sleep_watchdog.stop created)")
         with _cache_lock:
             _cache.pop("watchdog", None)
     elif which == "emails":
@@ -275,8 +308,8 @@ def set_flag(which, on):
         if on:
             if em.is_file():
                 em.unlink()
-            _log_toggle("emails ON from the Queue tab (emails_off removed)")
-        else:
+                _log_toggle("emails ON from the Queue tab (emails_off removed)")
+        elif not em.is_file():                          # already off (a second tab): the file and its date stay as they are
             em.write_text(f"Kevin, {stamp}: emails turned off from the Queue tab. Runbook step 3b sends nothing while this file exists.\n", encoding="utf-8")
             _log_toggle("emails OFF from the Queue tab (emails_off created)")
     else:
@@ -478,7 +511,12 @@ def api_status():
         body = body if isinstance(body, dict) else {}
         if not isinstance(body.get("on"), bool):
             return jsonify({"ok": False, "error": "say on: true or false"}), 400
-        err = set_flag(body.get("op"), body["on"])
+        if not isinstance(body.get("op"), str):
+            return jsonify({"ok": False, "error": 'say op: "watchdog" or "emails"'}), 400
+        try:
+            err = set_flag(body["op"], body["on"])
+        except OSError as e:
+            return jsonify({"ok": False, "error": f"the flag file could not be written: {e}"}), 423
         if err:
             return jsonify({"ok": False, "error": err}), 400
     return jsonify(payload())

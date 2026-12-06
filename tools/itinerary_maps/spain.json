@@ -39,7 +39,7 @@
       "name": "Seville",
       "lat": 37.3891,
       "lon": -5.9845,
-      "days": "1–2 days",
+      "days": "2 days",
       "anchor": "end",
       "dx": -14,
       "dy": 4,
@@ -50,7 +50,7 @@
       "name": "Ibiza",
       "lat": 38.9067,
       "lon": 1.4206,
-      "days": "3–4 days",
+      "days": "3 days",
       "anchor": "start",
       "dx": 14,
       "dy": 4,
@@ -96,7 +96,7 @@
     {
       "a": 0,
       "b": 1,
-      "label": "Train · 2.5 hr"
+      "label": "Train · 3 hr"
     },
     {
       "a": 1,
@@ -109,5 +109,6 @@
       "label": "Flight · 1 hr",
       "dash": true
     }
-  ]
+  ],
+  "min_lat": 34
 }

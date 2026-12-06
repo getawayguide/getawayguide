@@ -23,12 +23,26 @@ LEAD_IN_OPEN = re.compile(r"^\s*(?:<(?!b\b|strong\b)[^>]+>\s*)*<(b|strong)\b[^>]
 # make a clause. "I walked past the cathedral twice — it was closed" is narration, not a label.
 CLAUSE = re.compile(r"\b(is|are|was|were|has|have|will|can|you|we|it|they|i|my|me|our)\b", re.I)
 TAGS = re.compile(r"<[^>]+>")
+# A paragraph's label is marked up: bold (above) or a link that opens the paragraph and ends at the dash,
+# `<a href="...">Kantar Hostel</a> — where I stayed first.` (armenia/yerevan.html). Plain words before a dash in a
+# paragraph are a sentence, however short: "The Santa Ana Volcano — known locally as Ilamatepec — is..." and "Buy
+# your tickets well in advance — the most popular..." passed as labels (Fable's stress test 2026-11-23, O8).
+LINK_LEAD_IN = re.compile(r"^\s*(?:<(?!a\b)[^>]+>\s*)*<a\b[^>]*>(?:(?!</a>).)*</a>\s*(?:<[^>]+>\s*)*$", re.S)
+LINK_LEAD_IN_OPEN = re.compile(r"^\s*(?:<(?!a\b)[^>]+>\s*)*<a\b[^>]*>(?:(?!</a>).)*</a>", re.S)
+PARAGRAPH = re.compile(r"^\s*<p\b", re.I)
+# a dash inside a bold that opens the paragraph and is still open is the bold lead line itself: `<p><b>Breakfast, lunch
+# and dinner — Salvadorans love their pupusas! </b>You can...` (el-salvador/santa-ana.html)
+OPEN_BOLD = re.compile(r"^\s*(?:<(?!b\b|strong\b)[^>]+>\s*)*<(b|strong)\b[^>]*>(?:(?!</\1>).)*$", re.S)
 
 
-def em_dash_is_separator(html_before_dash):
+def em_dash_is_separator(html_before_dash, paragraph=None):
     """True when the em dash at the end of this run of HTML is the site's term separator
     rather than a dash in a sentence. `html_before_dash` is the markup from the start of the
-    enclosing <li>/<p> up to the dash."""
+    enclosing <li>/<p> up to the dash. `paragraph`: the block is a <p> (None: the markup says,
+    when it starts with the <p> tag). In a paragraph only a marked-up label separates (bold, or a
+    link opening the paragraph); in a bullet a short unbolded label still does."""
+    if paragraph is None:
+        paragraph = bool(PARAGRAPH.match(html_before_dash))
     if LEAD_IN.match(html_before_dash):
         return True
     # A bolded term followed by a short qualifier still opens a bullet: the distance, the
@@ -38,6 +52,16 @@ def em_dash_is_separator(html_before_dash):
         tail = TAGS.sub("", html_before_dash[m.end():]).strip()
         if len(tail.split()) <= 8 and not CLAUSE.search(tail):
             return True
+    if paragraph:
+        if LINK_LEAD_IN.match(html_before_dash) or OPEN_BOLD.match(html_before_dash):
+            return True
+        m = LINK_LEAD_IN_OPEN.match(html_before_dash)
+        if m:
+            tail = TAGS.sub("", html_before_dash[m.end():]).strip()
+            if len(tail.split()) <= 8 and not CLAUSE.search(tail):
+                return True
+        # the dash opens the paragraph: nothing of a sentence before it
+        return not re.sub(r"^\W+", "", TAGS.sub("", html_before_dash).strip())
     head = max(html_before_dash.rfind(". "), 0)
     pre = re.sub(r"^\W+", "", TAGS.sub("", html_before_dash[head:]).strip())
     if not pre:
@@ -69,6 +93,8 @@ def is_proper_name(text, start, end):
     word = text[start:end]
     if not word[:1].isupper():
         return False
-    prev = re.search(r"([A-Za-z’'\-]+)[\s ]+$", text[max(0, start - 60):start])
-    nxt = re.match(r"[\s ]+([A-Za-z’'\-]+)", text[end:end + 60])
+    # [^\W\d_] = any Unicode letter: "Waitematā Harbour" (NZ, 2026-11-15), Malmö, Ölüdeniz are names too;
+    # the old [A-Za-z] class stopped at the "ā" and left Harbour unprotected.
+    prev = re.search(r"((?:[^\W\d_]|[’'\-])+)[\s ]+$", text[max(0, start - 60):start])
+    nxt = re.match(r"[\s ]+((?:[^\W\d_]|[’'\-])+)", text[end:end + 60])
     return bool((prev and prev.group(1)[:1].isupper()) or (nxt and nxt.group(1)[:1].isupper()))

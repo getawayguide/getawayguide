@@ -20,7 +20,7 @@
       "name": "Nice",
       "lat": 43.7102,
       "lon": 7.262,
-      "days": "2–3 days",
+      "days": "3–4 days",
       "anchor": "start",
       "dx": 14,
       "dy": 4,
@@ -32,24 +32,35 @@
       "lat": 49.4432,
       "lon": 1.0993,
       "days": "1 day",
-      "anchor": "end",
-      "dx": -14,
-      "dy": 4,
+      "anchor": "start",
+      "dx": 14,
+      "dy": -26,
       "href": "#rouen"
     },
     {
       "n": 3,
+      "name": "Rennes",
+      "lat": 48.1173,
+      "lon": -1.6778,
+      "days": "1 day",
+      "anchor": "end",
+      "dx": -14,
+      "dy": 14,
+      "href": "#rennes"
+    },
+    {
+      "n": 4,
       "name": "Mont Saint-Michel",
       "lat": 48.6361,
       "lon": -1.5115,
       "days": "day trip",
       "anchor": "end",
       "dx": -14,
-      "dy": 4,
+      "dy": -6,
       "href": "#mont-saint-michel"
     },
     {
-      "n": 4,
+      "n": 5,
       "name": "Paris",
       "lat": 48.8566,
       "lon": 2.3522,
@@ -62,8 +73,8 @@
   ],
   "dots": [
     {
-      "anchor": "start",
-      "dx": 8,
+      "anchor": "end",
+      "dx": -8,
       "dy": 4,
       "lat": 44.0145,
       "lon": 6.2116,
@@ -94,9 +105,9 @@
       "name": "Chamonix"
     },
     {
-      "anchor": "start",
-      "dx": 8,
-      "dy": 4,
+      "anchor": "end",
+      "dx": -8,
+      "dy": -4,
       "lat": 49.3399,
       "lon": -0.5986,
       "name": "D-Day Beaches"
@@ -113,12 +124,16 @@
     {
       "a": 1,
       "b": 2,
-      "label": "Drive · 2.5 hr"
+      "label": "Bus · 4 hr"
     },
     {
       "a": 2,
-      "b": 3,
-      "label": "Train · 3.5 hr"
+      "b": 3
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "label": "Train · 1.5 hr"
     }
   ]
 }

@@ -5,7 +5,7 @@
   "osm": ".tmp/paris_osm.json",
   "article": "Drafts/Field Notes/france/field-notes.html",
   "embed": {
-    "pre": " everything else. Paris is expensive, so book early and expect small rooms</li>\n    </ul>\n",
+    "pre": "g else. Paris is expensive, so book early and expect small rooms</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"other\""
   },
   "hint": [
@@ -17,35 +17,117 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "MARAIS",
+      "lat": 48.859,
+      "lon": 2.36,
+      "mobile": {
+        "lat": 48.859001,
+        "lon": 2.359093,
+        "fixed": true
+      }
+    },
+    {
+      "text": "LATIN QUARTER",
+      "lat": 48.849,
+      "lon": 2.345,
+      "mobile": {
+        "lat": 48.847167,
+        "lon": 2.341919,
+        "fixed": true
+      }
+    }
+  ],
   "pois": [
+    {
+      "name": "Seine River Cruise",
+      "cat": "see",
+      "match": "seine river cruise",
+      "lat": 48.858751,
+      "lon": 2.291891,
+      "href": "https://www.google.com/maps/place/Vedettes+de+Paris/@48.8474739,2.3181062,13z/data=!4m10!1m2!2m1!1sSeine+River+Cruise+Paris!3m6!1s0x47e66fe267cf67df:0x9ede99e3252af489!8m2!3d48.8587514!4d2.2918914!15sChhTZWluZSBSaXZlciBDcnVpc2UgUGFyaXNaGiIYc2VpbmUgcml2ZXIgY3J1aXNlIHBhcmlzkgEQYm9hdF90b3VyX2FnZW5jeZoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQydGFXVmRFVW01aVNGcDNUbTF3Y0U5SFNrUmxhM1JhWlc1b1QySkhZeEFC4AEA-gEFCOwBEEU!16s%2Fg%2F12q4vy3zx?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -2.5,
+        -0.6
+      ]
+    },
     {
       "name": "Eiffel Tower",
       "cat": "see",
       "match": "eiffel tower",
-      "lat": 48.85826,
-      "lon": 2.294501
+      "lat": 48.85837,
+      "lon": 2.294481,
+      "href": "https://www.google.com/maps/place/Eiffel+Tower/@48.8583701,2.2944813,17z/data=!3m1!4b1!4m6!3m5!1s0x47e66e2964e34e2d:0x8ddca9ee380ef7e0!8m2!3d48.8583701!4d2.2944813!16zL20vMDJqODE?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        3.6,
+        0.8
+      ]
+    },
+    {
+      "name": "Trocadéro",
+      "cat": "see",
+      "match": "trocadéro",
+      "lat": 48.862798,
+      "lon": 2.287604,
+      "href": "https://www.google.com/maps/place/Pl.+du+Trocad%C3%A9ro+et+du+11+Novembre,+Paris,+France/@48.8627982,2.2876042,17z/data=!3m1!4b1!4m6!3m5!1s0x47e66ffb666721a5:0x8dbf34b77b272395!8m2!3d48.8627982!4d2.2876042!16s%2Fm%2F0w4q_r1?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "The Louvre",
       "cat": "see",
       "match": "the louvre",
-      "lat": 48.861727,
-      "lon": 2.332909
+      "lat": 48.860611,
+      "lon": 2.337644,
+      "href": "https://www.google.com/maps/place/Louvre+Museum/@48.8606111,2.337644,17z/data=!3m1!4b1!4m6!3m5!1s0x47e671d877937b0f:0xb975fcfa192f84d4!8m2!3d48.8606111!4d2.337644!16zL20vMDRnZHI?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Notre-Dame",
       "cat": "see",
       "match": "notre-dame",
-      "lat": 48.852937,
-      "lon": 2.35005
+      "lat": 48.852968,
+      "lon": 2.349902,
+      "href": "https://www.google.com/maps/place/Notre-Dame+Cathedral+of+Paris/@48.8529682,2.3499021,17z/data=!3m1!4b1!4m6!3m5!1s0x47e671e19ff53a01:0x36401da7abfa068d!8m2!3d48.8529682!4d2.3499021!16zL20vMGd0eGg?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Sainte-Chapelle",
+      "cat": "see",
+      "match": "sainte-chapelle",
+      "lat": 48.855375,
+      "lon": 2.344961,
+      "href": "https://www.google.com/maps/place/Sainte-Chapelle/@48.855375,2.3449609,17z/data=!3m1!4b1!4m6!3m5!1s0x47e66e1fd8767d47:0x33f441f9dc242768!8m2!3d48.855375!4d2.3449609!16zL20vMGp2ZzU?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Le Bon Marché",
+      "cat": "see",
+      "match": "le bon marché",
+      "lat": 48.851204,
+      "lon": 2.324485,
+      "href": "https://www.google.com/maps/place/Le+Bon+March%C3%A9/@48.851204,2.324485,17z/data=!3m1!4b1!4m6!3m5!1s0x47e671d39ebb8601:0xd99b7bf65c716272!8m2!3d48.851204!4d2.324485!16zL20vMDc0anls?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "St Christopher's Inn Gare du Nord",
+      "cat": "stay",
+      "match": "st christopher's inn gare du nord",
+      "lat": 48.879252,
+      "lon": 2.357995,
+      "href": "https://www.google.com/maps/place/St+Christopher's+Paris+-+Gare+du+Nord/@48.8792517,2.3579951,17z/data=!4m9!3m8!1s0x47e66e727092c78b:0xe3e194aebc4d3970!5m2!4m1!1i2!8m2!3d48.8792517!4d2.3579951!16s%2Fg%2F12qg393xj?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 48.857332,
-    "lon": 2.322275
+  "roads": "major",
+  "proj_lock": {
+    "desktop": [
+      0.04080724,
+      0.98026083,
+      324479.006
+    ],
+    "mobile": [
+      0.0405405,
+      0.98028553,
+      353619.687
+    ]
   }
 }

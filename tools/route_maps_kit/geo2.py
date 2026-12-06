@@ -1,7 +1,7 @@
 """Variant of .tmp/skopje_r9/geo_layers.py: unsimplified NE 10m rings clipped to a box, so shared borders are one line.
 usage: geo2.py <prefix> W S E N MAIN=GRC route=ALB,MKD neighbors=BGR,TUR keep=0.00005"""
 import json, os, sys
-ROOT = r"C:\Users\kevin\Projects\Travel Blog"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the repo (tools/route_maps_kit/ -> ..)
 sys.path.insert(0, os.path.join(ROOT, "tools")); sys.path.insert(0, os.path.join(ROOT, ".tmp", "skopje_r9"))
 import itinerary_map as im, country_outline as co
 prefix = sys.argv[1]; W, S, E, N = map(float, sys.argv[2:6])

@@ -2,16 +2,21 @@
 width, and report broken images, sideways scroll and script errors. Pages come from the photo
 server's /site/ route, so drafts render with their real relative paths.
 
-    python tools/prelaunch_render.py "Drafts/.Full Articles/armenia/gyumri.html" [...]
+    python tools/prelaunch_render.py [--site http://127.0.0.1:5003/site/] "Drafts/Upcoming/armenia/gyumri.html" [...]
+
+--site is the server the pages are loaded from: the Launch tab passes its own address, so a server on another port
+renders its own tree, not :5003's (stress test 2026-11-15). Without it: $PRELAUNCH_SITE, then $PHOTO_EDITOR_PORT, then :5003.
+A page the server does not answer with 200 for is reported as "Did not load" (a 404 page used to measure as clean).
 
 Prints one JSON line: {rel: {width: {"broken": [...], "overflow": px, "wide": "...", "errors": [...]}}}"""
 import json
+import os
 import sys
 from urllib.parse import quote
 
 from playwright.async_api import async_playwright
 
-SITE = "http://127.0.0.1:5003/site/"
+SITE = os.environ.get("PRELAUNCH_SITE") or "http://127.0.0.1:%s/site/" % (os.environ.get("PHOTO_EDITOR_PORT") or "5003")
 # at the screen densities people read on; 1440 at 1x is an external monitor, where Kevin saw Armenia's
 # photos go soft (2026-09-30) and the 2x/3x passes saw nothing
 WIDTHS = [(393, 852, 3), (820, 1180, 2), (1440, 900, 2), (1440, 900, 1)]
@@ -62,8 +67,9 @@ PROBE = """async () => {
 PARALLEL = 3          # pages at once: about 3x faster, and light enough for the photo server beside the editor
 
 
-def main(rels):
+def main(rels, site=None):
     import asyncio
+    site = (site or SITE).rstrip("/") + "/"
     out, done = {}, [0]
 
     async def one(b, sem, rel):
@@ -74,7 +80,12 @@ def main(rels):
                 errs = []
                 pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
                 try:
-                    await pg.goto(SITE + quote(rel), wait_until="load", timeout=60000)
+                    resp = await pg.goto(site + quote(rel), wait_until="load", timeout=60000)
+                    status = resp.status if resp is not None else 0
+                    if status != 200:
+                        # the server's 404 page loads "clean": no broken image, no overflow, no error. It is not the
+                        # article, so it is not a pass (stress test 2026-11-15)
+                        raise RuntimeError("the server answered %s for this page, not 200" % (status or "nothing"))
                     await pg.wait_for_timeout(800)
                     r = await pg.evaluate(PROBE)
                     r["errors"] = errs
@@ -99,4 +110,9 @@ def main(rels):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    argv, site = sys.argv[1:], None
+    if "--site" in argv:
+        i = argv.index("--site")
+        site = argv[i + 1] if i + 1 < len(argv) else None
+        argv = argv[:i] + argv[i + 2:]
+    main(argv, site)

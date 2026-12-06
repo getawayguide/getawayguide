@@ -15,25 +15,44 @@
   "district_labels": [
     {
       "text": "DOWNTOWN",
-      "lat": 6.2515,
-      "lon": -75.5685
+      "lat": 6.262083,
+      "lon": -75.568427,
+      "fixed": true,
+      "mobile": {
+        "lat": 6.261754,
+        "lon": -75.569111,
+        "fixed": true
+      }
     },
     {
       "text": "EL POBLADO",
-      "lat": 6.2085,
-      "lon": -75.568
+      "lat": 6.226077,
+      "lon": -75.568132,
+      "fixed": true,
+      "mobile": {
+        "lat": 6.200332,
+        "lon": -75.57724,
+        "fixed": true
+      }
     },
     {
       "text": "COMUNA 13",
-      "lat": 6.248,
-      "lon": -75.622
+      "lat": 6.242177,
+      "lon": -75.622021,
+      "fixed": true,
+      "mobile": {
+        "lat": 6.243077,
+        "lon": -75.612831,
+        "fixed": true
+      }
     }
   ],
   "day_trips": [
     {
       "name": "Guatapé & Piedra del Peñol",
       "time": "Full Day",
-      "match": "guatapé"
+      "match": "guatapé",
+      "href": "https://www.google.com/maps/place/Guatap%C3%A9,+Antioquia,+Colombia/@6.2311481,-75.1632966,16z/data=!3m1!4b1!4m6!3m5!1s0x8e441d2972edf1bb:0xc8e9c49c096f7adc!8m2!3d6.2337643!4d-75.1592213!16zL20vMDdodnhq?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "desktop": {
@@ -41,7 +60,7 @@
   },
   "mobile": {
     "pad": 1.15,
-    "init_w": 0.85,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -51,124 +70,249 @@
       "lat": 6.247937,
       "lon": -75.622028,
       "cat": "see",
-      "match": "comuna 13"
+      "match": "comuna 13",
+      "href": "https://www.google.com/maps/place/Comuna+13,+Calle+34CC,+La+Independencia,+Medellin,+Antioquia,+Colombia/@6.2443677,-75.6637865,12z/data=!4m5!3m4!1s0x8e442a2a8cf1ed09:0x529c6b7fcf103a42!8m2!3d6.2479373!4d-75.6220278?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        2.5,
+        3.8
+      ],
+      "shift_mobile": [
+        4.0,
+        6.0
+      ]
     },
     {
       "name": "Inflexión Memorial Park",
       "lat": 6.191336,
       "lon": -75.577637,
       "cat": "see",
-      "match": "inflexión memorial park"
+      "match": "inflexión memorial park",
+      "href": "https://www.google.com/maps/place/Inflexi%C3%B3n+Memorial+Park/@6.191341,-75.580217,16z/data=!3m1!4b1!4m6!3m5!1s0x8e4683f3458839c3:0x263a9462e44d3206!8m2!3d6.1913357!4d-75.5776367!16s%2Fg%2F11fqvchyv4?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "the viewpoint from the top of the hill",
       "lat": 6.248623,
       "lon": -75.622491,
       "cat": "see",
-      "match": "the viewpoint from the t"
+      "match": "the viewpoint from the t",
+      "href": "https://www.google.com/maps/place/Communa+13+look+out/@6.2479426,-75.6246081,17z/data=!4m6!3m5!1s0x8e442b3ff93de35b:0x4a19e08ab15ca5e!8m2!3d6.2486227!4d-75.6224907!16s%2Fg%2F11s8vb65yk?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -3.6,
+        -5.4
+      ],
+      "shift_mobile": [
+        -5.7,
+        -8.5
+      ]
     },
     {
       "name": "Plaza Botero",
       "lat": 6.252118,
       "lon": -75.568614,
       "cat": "see",
-      "match": "plaza botero"
+      "match": "plaza botero",
+      "href": "https://www.google.com/maps/place/Plaza+Botero+-+Medell%C3%ADn,+Antioquia/@6.2555897,-75.5805774,15z/data=!4m10!1m2!2m1!1sPlaza+Botero+Medellin!3m6!1s0x8e4428fecb4dff77:0x2e5a7e51ab929892!8m2!3d6.2521184!4d-75.5686141!15sChVQbGF6YSBCb3Rlcm8gTWVkZWxsaW5aFyIVcGxhemEgYm90ZXJvIG1lZGVsbGlukgESdG91cmlzdF9hdHRyYWN0aW9u4AEA!16s%2Fm%2F0y50t_1?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        4.9,
+        0.1
+      ],
+      "shift_mobile": [
+        7.8,
+        0.6
+      ]
     },
     {
       "name": "Museo de Antioquia",
       "lat": 6.252408,
       "lon": -75.569145,
       "cat": "see",
-      "match": "museo de antioquia"
+      "match": "museo de antioquia",
+      "href": "https://www.google.com/maps/place/Museum+of+Antioquia/@6.2523594,-75.5688837,17z/data=!3m1!4b1!4m6!3m5!1s0x8e4428feb81e9f5d:0x213a72a1fad66b8b!8m2!3d6.2523594!4d-75.5688837!16s%2Fm%2F03hn23k?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -6.8,
+        -1.6
+      ],
+      "shift_mobile": [
+        -10.8,
+        -2.8
+      ]
     },
     {
       "name": "Casa de la Memoria",
       "lat": 6.24592,
       "lon": -75.556556,
       "cat": "see",
-      "match": "casa de la memoria"
+      "match": "casa de la memoria",
+      "href": "https://www.google.com/maps/place/Memory+House+Museum/@6.2459273,-75.5566562,17z/data=!3m1!4b1!4m6!3m5!1s0x8e442858bf2ab6b9:0xb5ad51d32782ddb4!8m2!3d6.2459273!4d-75.5566562!16s%2Fg%2F11c5wx0t33?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "San Antonio Plaza",
       "lat": 6.245607,
       "lon": -75.568179,
       "cat": "see",
-      "match": "san antonio plaza"
+      "match": "san antonio plaza",
+      "href": "https://www.google.com/maps/place/San+Antonio+Park/@4.846868,-76.0548209,8z/data=!4m10!1m2!2m1!1sPlazoleta+San+Antonio+Medellin!3m6!1s0x8e44285682622b25:0x549026acddaebe34!8m2!3d6.245725!4d-75.5681414!15sCh5QbGF6b2xldGEgU2FuIEFudG9uaW8gTWVkZWxsaW5aICIecGxhem9sZXRhIHNhbiBhbnRvbmlvIG1lZGVsbGlukgEFcGxhemGaASNDaFpEU1VoTk1HOW5TMFZKUTBGblNVTmxObVpVVUdGUkVBReABAPoBBAgAED4!16s%2Fg%2F121rjknb?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.2,
+        1.4
+      ],
+      "shift_mobile": [
+        -0.3,
+        2.0
+      ]
     },
     {
       "name": "Atanasio Girardot Stadium",
       "lat": 6.256767,
       "lon": -75.590173,
       "cat": "see",
-      "match": "atanasio girardot stadiu"
+      "match": "atanasio girardot stadiu",
+      "href": "https://www.google.com/maps/place/Atanasio+Girardot+Stadium/@6.2567723,-75.5927532,17z/data=!3m1!4b1!4m6!3m5!1s0x8e44290e4f870f69:0xf57f97b59ef52c39!8m2!3d6.256767!4d-75.5901729!16zL20vMDhxcTh3?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Jardín Botánico",
       "lat": 6.270548,
       "lon": -75.563529,
       "cat": "see",
-      "match": "jardín botánico"
+      "match": "jardín botánico",
+      "href": "https://www.google.com/maps/place/Jard%C3%ADn+Bot%C3%A1nico+de+Medell%C3%ADn/@6.2693605,-75.5648496,17z/data=!3m1!4b1!4m6!3m5!1s0x8e4428e80e411f91:0x142ab912fdb68353!8m2!3d6.2693605!4d-75.5648496!16s%2Fm%2F0w7ppn7?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mirador de Las Palmas",
       "lat": 6.195636,
       "lon": -75.547527,
       "cat": "see",
-      "match": "mirador de las palmas"
+      "match": "mirador de las palmas",
+      "href": "https://www.google.com/maps/place/Mirador+Las+Palmas/@6.1927243,-75.5474532,17z/data=!4m10!1m2!2m1!1sMirador+Las+Palmas+Medellin!3m6!1s0x8e44290e048d6ff5:0xe3ea6065d071a1df!8m2!3d6.1956364!4d-75.5475273!15sChtNaXJhZG9yIExhcyBQYWxtYXMgTWVkZWxsaW6SARJ0b3VyaXN0X2F0dHJhY3Rpb27gAQA!16s%2Fg%2F11s4rz5ths?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Ajiacos y Mondongos",
       "lat": 6.20882,
       "lon": -75.570707,
       "cat": "eat",
-      "match": "ajiacos y mondongos"
+      "match": "ajiacos y mondongos",
+      "href": "https://www.google.com/maps/place/Ajiacos+y+Mondongos/@6.2056809,-75.5785051,13z/data=!4m10!1m2!2m1!1sAjiacos+y+Mondongos+Medellin!3m6!1s0x8e44282a5c9fb8c7:0x5a967500700fd6cc!8m2!3d6.2088198!4d-75.5707067!15sChxBamlhY29zIHkgTW9uZG9uZ29zIE1lZGVsbGluWh4iHGFqaWFjb3MgeSBtb25kb25nb3MgbWVkZWxsaW6SAQpyZXN0YXVyYW50mgEjQ2haRFNVaE5NRzluUzBWSlEwRm5TVU5uZUVsWWRVRjNFQUXgAQD6AQQIPxBI!16s%2Fg%2F11dxh7s45k?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.5,
+        0.4
+      ],
+      "shift_mobile": [
+        2.4,
+        0.4
+      ]
     },
     {
       "name": "Alambique",
       "lat": 6.210867,
       "lon": -75.570926,
       "cat": "eat",
-      "match": "alambique"
+      "match": "alambique",
+      "href": "https://www.google.com/maps/place/Alambique/@6.21083,-75.5708336,17z/data=!3m1!4b1!4m6!3m5!1s0x8e44282bd472c605:0x809158f3af3c4193!8m2!3d6.21083!4d-75.5708336!16s%2Fg%2F11bxgbm841?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        3.0,
+        -6.3
+      ],
+      "shift_mobile": [
+        4.8,
+        -10.2
+      ]
     },
     {
       "name": "Las Monas Restaurante",
       "lat": 6.215155,
       "lon": -75.572688,
       "cat": "eat",
-      "match": "las monas restaurante"
+      "match": "las monas restaurante",
+      "href": "https://www.google.com/maps/place/Las+Monas+Restaurante/@6.21478,-75.5733314,19z/data=!4m9!1m2!2m1!1sRestaurants!3m5!1s0x8e442921e688c42f:0x83dde3df1eb3413f!8m2!3d6.215155!4d-75.572688!16s%2Fg%2F11h0bwkbcf?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        3.4,
+        -4.4
+      ],
+      "shift_mobile": [
+        5.5,
+        -6.7
+      ]
     },
     {
       "name": "Cafe 11:11 El Despertar",
       "lat": 6.213472,
       "lon": -75.572947,
       "cat": "eat",
-      "match": "cafe 11:11 el despertar"
+      "match": "cafe 11:11 el despertar",
+      "href": "https://www.google.com/maps/place/Cafe+11:11+El+Despertar/@6.2132898,-75.5784103,15z/data=!4m6!3m5!1s0x8e46830c84a3607b:0xff07d60a33b7069!8m2!3d6.2134718!4d-75.5729469!16s%2Fg%2F11h7qm_qcr?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -9.5,
+        -10.7
+      ],
+      "shift_mobile": [
+        -15.1,
+        -17.0
+      ]
     },
     {
       "name": "Parque Lleras",
       "lat": 6.2088,
       "lon": -75.568,
       "cat": "eat",
-      "match": "parque lleras"
+      "match": "parque lleras",
+      "href": "https://www.google.com/maps/place/Parque+Lleras,+El+Poblado,+Medell%C3%ADn,+El+Poblado,+Medell%C3%ADn,+Antioquia,+Colombia/@6.2089814,-75.5679567,17z/data=!3m1!4b1!4m6!3m5!1s0x8e4428298f067e45:0x5c67623566bd7fa6!8m2!3d6.2089814!4d-75.5679567!16s%2Fg%2F11byl53b0y?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        6.1,
+        -0.1
+      ],
+      "shift_mobile": [
+        9.5,
+        0.0
+      ]
     },
     {
       "name": "Los Patios Hostel",
       "lat": 6.2130693,
       "lon": -75.5729341,
       "cat": "stay",
-      "match": "los patios"
+      "match": "los patios",
+      "href": "https://www.google.com/maps/place/Los+Patios+Suite+Hostel/@6.2133132,-75.5730951,17z/data=!4m10!1m2!2m1!1sLos+Patios+Hostel+Medell%C3%ADn!3m6!1s0x8e4429eff80aba31:0xe9e0ad90e93f3afc!8m2!3d6.213557!4d-75.573256!15sChtMb3MgUGF0aW9zIEhvc3RlbCBNZWRlbGzDrW6SAQx5b3V0aF9ob3N0ZWzgAQA!16s%2Fg%2F11rn8blwfg?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -3.4,
+        8.9
+      ],
+      "shift_mobile": [
+        -5.2,
+        14.3
+      ]
     },
     {
       "name": "Masaya Medellín",
       "lat": 6.2093655,
       "lon": -75.5720921,
       "cat": "stay",
-      "match": "masaya"
+      "match": "masaya",
+      "href": "https://www.google.com/maps/place/Masaya+Medellin/@6.2093655,-75.5720921,17z/data=!4m9!3m8!1s0x8e44299113eb7143:0xc91cb84b283d125d!5m2!4m1!1i2!8m2!3d6.2093655!4d-75.5720921!16s%2Fg%2F11k24n7k7h?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -3.3,
+        19.5
+      ],
+      "shift_mobile": [
+        -5.2,
+        30.9
+      ]
     }
   ],
   "center": {
     "lat": 6.2372,
     "lon": -75.5805
   },
-  "roads": "major"
+  "roads": "major",
+  "proj_lock": {
+    "desktop": [
+      -1.31912858,
+      0.10907534,
+      194569.4841
+    ],
+    "mobile": [
+      -1.31920727,
+      0.1090303,
+      317141.5327
+    ]
+  }
 }

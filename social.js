@@ -36,10 +36,24 @@
             views: [['layout', 'Layout'], ['slides', 'Slides'], ['stories', 'Stories'], ['pins', 'Pins']], maker: ['layout'], home: 'layout' }
   };
   const typeOf = t => TYPES[t] ? t : 'personal';
+  // LOOK (Kevin, 2026-11-13: "a few different layouts to choose from, and a color scheme you can switch"; "Not sure I like
+  // the current green ... maybe a darker shade that i use on the bars"). The default color is the suite's own bar color
+  // (#1C2821, the dark band every tab's header sits on); the old green stays one click away. The layout changes the
+  // Shortlist view (in the maker's iframe, told over postMessage) and the Post view (here). Both per browser.
+  //   [id, name, accent, soft background, hover, selected tab]
+  const SCHEMES = [['bar', 'Dark', '#1C2821', '#E9ECEA', '#34463B', '#EDEFED'], ['green', 'Green', '#2D6B50', '#E8F1EC', '#24573F', '#EEF3EF'],
+                   ['blue', 'Blue', '#2B5D8A', '#E6EEF6', '#224B70', '#EDF2F8'], ['clay', 'Clay', '#9A4A2F', '#F6E9E3', '#7D3B25', '#F8EFEB']];
+  const LAYOUTS = [['standard', 'Standard', 'Shortlist: five to a row. Post: the Instagram preview beside the email and the files'],
+                   ['compact', 'Compact', 'Shortlist: ten to a row, a whole Final row on one line. Post: a smaller preview and small thumbnails'],
+                   ['large', 'Large', 'Shortlist: three to a row, big photos. Post: a big preview, the email and the files under it'],
+                   ['list', 'List', 'Shortlist: one photo a row, its note beside it. Post: the files as a numbered list']];
+  const schemeOf = id => SCHEMES.find(x => x[0] === id) || SCHEMES[0];
+  const layoutOf = id => (LAYOUTS.find(x => x[0] === id) || LAYOUTS[0])[0];
   const S = { root: null, state: 'loading', error: '', countries: [], slug: store.get('country', ''), type: typeOf(store.get('type', 'personal')),
               views: { personal: store.get('view:personal', 'all'), blog: store.get('view:blog', 'layout') }, article: { personal: '', blog: '' },
               renders: null, rendersFor: null, job: null, light: null, loadedAt: 0, busy: false, pg: null, pgFor: null, synced: false,
-              post: null, postFor: null, ig: { i: 0, more: false, grid: store.get('iggrid', '') === '1' } };
+              post: null, postFor: null, ig: { i: 0, more: false, grid: store.get('iggrid', '') === '1' },
+              look: { scheme: schemeOf(store.get('scheme', 'bar'))[0], layout: layoutOf(store.get('layout', 'standard')), open: false } };
   if (S.views.personal === 'shortlist') S.views.personal = 'final';           // the old Shortlist view (2026-11-11)
   for (const t of Object.keys(TYPES)) if (!TYPES[t].views.some(v => v[0] === S.views[t])) S.views[t] = TYPES[t].home;
   // the feed ratios Instagram takes: Meta's publishing docs allow 4:5 to 1.91:1, and since May 2025 the app takes 3:4 too
@@ -50,7 +64,8 @@
   const css = document.createElement('style');
   css.textContent = `
   #app-social{--so-bg:#F7F7F3;--so-card:#fff;--so-ink:#1C2821;--so-mute:#6b7670;--so-faint:#98a29c;--so-line:#E7E6DF;--so-soft:#FBFBF8;
-    --so-green:#2D6B50;--so-green-bg:#E8F1EC;--so-amber:#9A6F12;--so-amber-bg:#F7EFD9;--so-red:#B0442F;--so-red-bg:#F8E7E2;
+    --so-green:var(--so-acc,#1C2821);--so-green-bg:var(--so-acc-bg,#E9ECEA);   /* the chosen color scheme (LOOK); "green" is its old name */
+   --so-amber:#9A6F12;--so-amber-bg:#F7EFD9;--so-red:#B0442F;--so-red-bg:#F8E7E2;
     position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:56px 1fr;grid-template-columns:minmax(0,1fr);background:var(--so-bg);
     font-family:'Hanken Grotesk',sans-serif;color:var(--so-ink);font-size:13px;line-height:1.45}
   #app-social[hidden]{display:none!important}
@@ -78,7 +93,7 @@
   .so-btn{font:600 .62rem/1 'Hanken Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:999px;padding:.62rem 1rem;border:1px solid var(--so-line);
     background:var(--so-card);color:var(--so-ink);white-space:nowrap;min-height:34px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;box-sizing:border-box}
   .so-btn:hover{border-color:var(--so-green);color:var(--so-green)} .so-btn:focus-visible{outline:2px solid var(--so-green);outline-offset:2px}
-  .so-btn.primary{background:var(--so-green);border-color:var(--so-green);color:#fff} .so-btn.primary:hover{background:#24573F;color:#fff}
+  .so-btn.primary{background:var(--so-green);border-color:var(--so-green);color:#fff} .so-btn.primary:hover{background:var(--so-acc-hover,#34463B);color:#fff}
   .so-btn[disabled]{opacity:.55;cursor:default;pointer-events:none} .so-btn.sm{padding:.45rem .7rem;font-size:.56rem;min-height:28px}
   .so-btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .so-ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--so-line);background:var(--so-card);color:var(--so-mute);cursor:pointer;display:grid;place-items:center;padding:0;text-decoration:none;box-sizing:border-box}
@@ -96,7 +111,7 @@
   .so-tabs{display:flex;align-items:center;gap:2px;margin:16px 0 0;padding:6px 8px 0;background:#fff;border:1px solid var(--so-line);border-bottom:0;border-radius:12px 12px 0 0;flex-wrap:wrap}
   .so-tab{display:inline-flex;align-items:center;gap:6px;flex:none;font:500 12.5px/1 'Hanken Grotesk',sans-serif;color:#4f5c54;cursor:pointer;background:none;border:0;border-bottom:2px solid transparent;
     border-radius:8px 8px 0 0;padding:9px 12px 10px;white-space:nowrap;transition:background .15s,color .15s}
-  .so-tab:hover{background:#F4F6F4;color:var(--so-ink)} .so-tab.on{background:#EEF3EF;color:var(--so-green);border-bottom-color:var(--so-green)}
+  .so-tab:hover{background:#F4F6F4;color:var(--so-ink)} .so-tab.on{background:var(--so-acc-tab,#EDEFED);color:var(--so-green);border-bottom-color:var(--so-green)}
   .so-tab:focus-visible{outline:2px solid var(--so-green);outline-offset:-2px}
   .so-tab .n{font:600 9.5px/1 'Hanken Grotesk',sans-serif;border-radius:999px;padding:2px 5px;background:#EFEFE9;color:var(--so-mute);font-variant-numeric:tabular-nums}
   .so-tab.on .n{background:var(--so-green-bg);color:var(--so-green)} .so-tab .n.full{background:var(--so-green-bg);color:var(--so-green)}
@@ -162,17 +177,20 @@
   #so-lib select{height:30px;padding:0 26px 0 9px;border:1px solid rgba(28,40,33,.16);border-radius:6px;background:#fff;color:#1C2821;font:400 12.5px/1 'Hanken Grotesk',sans-serif;max-width:min(320px,60vw)}
   #so-lib .chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#4f5c54;cursor:pointer}
   #so-lib .sp{flex:1}
-  #so-lib .grid{overflow:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-content:start}
+  /* grid-auto-rows:max-content: the grid is also the scroller, so with a big album (575 photos in Greece 2.0) the rows had
+     negative free space and the square tiles (overflow hidden = no automatic minimum) collapsed to nothing, every photo
+     on top of the others (Kevin, 2026-11-13: "photos added from the library land on top of each other") */
+  #so-lib .grid{overflow:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max-content;gap:8px;align-content:start;min-height:0}
   #so-lib .t{position:relative;border:0;padding:0;border-radius:8px;overflow:hidden;background:#EFEFE9;aspect-ratio:1/1;cursor:pointer;outline:2px solid transparent;outline-offset:-2px}
   #so-lib .t img{width:100%;height:100%;object-fit:cover;display:block}
-  #so-lib .t.on{outline-color:#2D6B50;box-shadow:0 0 0 3px #E8F1EC}
-  #so-lib .t.on::after{content:'';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#2D6B50 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat}
+  #so-lib .t.on{outline-color:var(--so-acc,#1C2821);box-shadow:0 0 0 3px var(--so-acc-bg,#E9ECEA)}
+  #so-lib .t.on::after{content:'';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--so-acc,#1C2821) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat}
   #so-lib .t.in{opacity:.35;cursor:default}
   #so-lib .t.pk::before{content:'';position:absolute;left:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#E0A93B;box-shadow:0 0 0 2px #fff}
   #so-lib .ft{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid #E7E6DF}
   #so-lib .msg{color:#6b7670;font-size:12.5px;padding:30px 0;grid-column:1/-1;text-align:center}
   #so-lib .btn{font:600 .62rem/1 'Hanken Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:999px;padding:.62rem 1rem;border:1px solid #E7E6DF;background:#fff;color:#1C2821;min-height:34px}
-  #so-lib .btn.primary{background:#2D6B50;border-color:#2D6B50;color:#fff} #so-lib .btn[disabled]{opacity:.55;cursor:default}
+  #so-lib .btn.primary{background:var(--so-acc,#1C2821);border-color:var(--so-acc,#1C2821);color:#fff} #so-lib .btn[disabled]{opacity:.55;cursor:default}
   @media (max-width:700px){#so-lib{padding:0}#so-lib .box{border-radius:0;height:100%}#so-lib .grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px}}
   /* the Post view (Kevin, 2026-11-11: "can the post tab show how it would look on IG?"): the Instagram preview on the
      left, the email card and the rendered files on the right. Inside the phone card Instagram's own type and colors. */
@@ -227,10 +245,46 @@
   .so-mail-st{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--so-mute)}
   .so-mail-st.run::before{content:'';width:10px;height:10px;border-radius:50%;border:2px solid var(--so-line);border-top-color:var(--so-green);animation:so-spin .8s linear infinite;flex:none}
   .so-mail-st.ok{color:var(--so-green);font-weight:600} .so-mail-st.bad{color:var(--so-red)}
-  @media (max-width:900px){.so-post{grid-template-columns:minmax(0,1fr);gap:24px}}
+  /* the Look menu (layout + color), where the claude.ai link used to be */
+  .so-lookw{position:relative;align-self:center}
+  .so-look{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1px solid var(--so-line);border-radius:12px;
+    box-shadow:0 14px 40px rgba(28,40,33,.16);padding:14px 14px 12px}
+  .so-look[hidden]{display:none}
+  .so-look-h{font:600 10.5px/1 'Hanken Grotesk',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--so-faint);margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+  .so-look-h span{letter-spacing:0;text-transform:none;font-weight:400}
+  .so-look-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
+  .so-look-l button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 4px 8px;border:1px solid var(--so-line);border-radius:10px;background:#fff;cursor:pointer;color:#4f5c54;font:500 12px/1 'Hanken Grotesk',sans-serif}
+  .so-look-l button svg{width:44px;height:30px;display:block}
+  .so-look-l button svg rect{fill:#DADBD4}
+  .so-look-l button:hover{border-color:var(--so-green);color:var(--so-ink)}
+  .so-look-l button.on{border-color:var(--so-green);box-shadow:0 0 0 1px var(--so-green) inset;color:var(--so-green);font-weight:600;background:var(--so-green-bg)}
+  .so-look-l button.on svg rect{fill:var(--so-green);opacity:.6}
+  .so-look-tip{font-size:11.5px;color:var(--so-mute);margin:0 0 12px;line-height:1.4;min-height:2.8em}
+  .so-look-c{display:flex;gap:6px;flex-wrap:wrap}
+  .so-look-c button{display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border:1px solid var(--so-line);border-radius:999px;background:#fff;cursor:pointer;font:500 12px/1 'Hanken Grotesk',sans-serif;color:#4f5c54}
+  .so-look-c button i{width:16px;height:16px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .so-look-c button:hover{border-color:var(--so-ink);color:var(--so-ink)} .so-look-c button.on{border-color:var(--so-ink);color:var(--so-ink);font-weight:600;box-shadow:0 0 0 1px var(--so-ink) inset}
+  .so-look-l button:focus-visible,.so-look-c button:focus-visible{outline:2px solid var(--so-green);outline-offset:2px}
+  /* Post layouts (the Shortlist's are in the maker page: html.embed[data-layout]) */
+  [data-so-layout="compact"] .so-post{grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px}
+  [data-so-layout="compact"] .so-ig-phone,[data-so-layout="compact"] .so-ig-head,[data-so-layout="compact"] .so-ig-note{max-width:320px}
+  [data-so-layout="compact"] .so-grid.f{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  [data-so-layout="large"] .so-post{grid-template-columns:minmax(0,1fr);justify-items:center;gap:28px}
+  [data-so-layout="large"] .so-post-ig{width:min(540px,100%)}
+  [data-so-layout="large"] .so-ig-phone,[data-so-layout="large"] .so-ig-head,[data-so-layout="large"] .so-ig-note{max-width:540px}
+  [data-so-layout="large"] .so-post-side{width:100%;max-width:960px}
+  [data-so-layout="large"] .so-grid.f{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .so-flist{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;max-width:720px}
+  .so-frow{display:grid;grid-template-columns:28px 56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 12px 6px 6px;border:1px solid var(--so-line);border-radius:10px;background:#fff;cursor:zoom-in;text-align:left;font:inherit;color:var(--so-ink);width:100%;box-sizing:border-box}
+  .so-frow:hover{border-color:var(--so-green)} .so-frow:focus-visible{outline:2px solid var(--so-green);outline-offset:2px}
+  .so-frow .k{font:600 12px/1 'Hanken Grotesk',sans-serif;color:var(--so-mute);text-align:center;font-variant-numeric:tabular-nums}
+  .so-frow img{width:56px;aspect-ratio:var(--so-ar,4/5);object-fit:cover;border-radius:6px;display:block;background:#EFEFE9}
+  .so-frow .nm{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .so-frow .open{font-size:10px;color:var(--so-faint);letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  @media (max-width:900px){.so-post,[data-so-layout] .so-post{grid-template-columns:minmax(0,1fr);gap:24px}}
   @media (max-width:700px){.so-wrap{padding:12px 12px 0}.so-country{font-size:1.5rem}.so-meta{display:none}.so-top{gap:10px 12px}.so-seg{order:5;width:100%;justify-content:stretch}.so-seg button{flex:1;text-align:center}
     .so-seg.sm{order:0;width:auto}.so-seg.sm button{flex:none;padding:6px 8px}
-    .so-btn.art span,.so-tabs .acts .so-btn span{display:none}.so-btn.art{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}.so-tabs .acts{margin-left:0;width:100%;justify-content:flex-start}.so-body{margin-bottom:12px}
+    .so-btn.look span,.so-tabs .acts .so-btn span{display:none}.so-btn.look{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}.so-lookw{position:static}.so-top{position:relative}.so-look{right:0;left:0;width:auto;top:100%}.so-tabs .acts{margin-left:0;width:100%;justify-content:flex-start}.so-body{margin-bottom:12px}
     .so-grid{grid-template-columns:repeat(2,1fr)}.so-grid.pins{grid-template-columns:repeat(2,1fr)}.so-strip .so-thumb{width:140px}#so-light .stage{padding:0 40px 8px}
     #so-light .nav{width:34px;height:60px}#so-light .nav.l{left:3px}#so-light .nav.r{right:3px}}
   `;
@@ -243,8 +297,39 @@
     down: '<svg viewBox="0 0 24 24"><path d="M12 3v13M6 10l6 6 6-6M4 21h16"/></svg>', refresh: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-    mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>'
+    mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+    look: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>'
   };
+  // the layouts' little pictures (44 x 30)
+  const LAYOUT_ICON = {
+    standard: [0, 9, 18, 27, 36].map(x => `<rect x="${x}" y="2" width="7.5" height="10" rx="1.2"/><rect x="${x}" y="16" width="7.5" height="10" rx="1.2"/>`).join(''),
+    compact: Array.from({ length: 10 }, (_, i) => `<rect x="${(i * 4.45).toFixed(2)}" y="4" width="3.6" height="5" rx=".6"/><rect x="${(i * 4.45).toFixed(2)}" y="12" width="3.6" height="5" rx=".6"/><rect x="${(i * 4.45).toFixed(2)}" y="20" width="3.6" height="5" rx=".6"/>`).join(''),
+    large: [0, 15.5, 31].map(x => `<rect x="${x}" y="1" width="13" height="17" rx="1.6"/><rect x="${x}" y="21" width="13" height="8" rx="1.6"/>`).join(''),
+    list: [1, 11, 21].map(y => `<rect x="0" y="${y}" width="7" height="8" rx="1"/><rect x="10" y="${y + 2}" width="34" height="4" rx="1"/>`).join('')
+  };
+  // the chosen look on the page: the colors as variables on <html> (the picker and the lightbox hang off <body>, outside
+  // #app-social), the layout as an attribute on the tab's root, and both to the maker page in its iframe (sync / 'look')
+  function applyLook() {
+    const sc = schemeOf(S.look.scheme), d = document.documentElement.style;
+    d.setProperty('--so-acc', sc[2]); d.setProperty('--so-acc-bg', sc[3]); d.setProperty('--so-acc-hover', sc[4]); d.setProperty('--so-acc-tab', sc[5]);
+    const r = root(); if (r) r.setAttribute('data-so-layout', S.look.layout);
+  }
+  const lookMsg = () => { const sc = schemeOf(S.look.scheme); return { layout: S.look.layout, scheme: sc[0], accent: sc[2], soft: sc[3], hover: sc[4] }; };
+  function setLook(k, v) {
+    if (k === 'scheme') S.look.scheme = schemeOf(v)[0]; else S.look.layout = layoutOf(v);
+    store.set(k, S.look[k]); applyLook(); send({ cmd: 'look', look: lookMsg() }); render();
+  }
+  function lookMenu() {
+    const L = S.look, cur = LAYOUTS.find(x => x[0] === L.layout);
+    return `<div class="so-lookw"><button type="button" class="so-btn look" data-act="look" aria-expanded="${L.open}" aria-haspopup="dialog" title="Layout and color">${I.look}<span>Layout</span></button>
+      <div class="so-look" role="dialog" aria-label="Layout and color" ${L.open ? '' : 'hidden'}>
+        <div class="so-look-h">Layout <span>Shortlist and Post</span></div>
+        <div class="so-look-l" role="group" aria-label="Layout">${LAYOUTS.map(([id, nm, tip]) => `<button type="button" class="${L.layout === id ? 'on' : ''}" data-act="layout" data-layout="${id}" aria-pressed="${L.layout === id}" title="${esc(tip)}"><svg viewBox="0 0 44 30" aria-hidden="true">${LAYOUT_ICON[id]}</svg>${nm}</button>`).join('')}</div>
+        <p class="so-look-tip">${esc(cur ? cur[2] : '')}.</p>
+        <div class="so-look-h">Color</div>
+        <div class="so-look-c" role="group" aria-label="Color">${SCHEMES.map(([id, nm, a]) => `<button type="button" class="${L.scheme === id ? 'on' : ''}" data-act="scheme" data-scheme="${id}" aria-pressed="${L.scheme === id}" title="${id === 'bar' ? 'The dark of the editor\'s top bar' : esc(nm)}"><i style="background:${a}"></i>${nm}</button>`).join('')}</div>
+      </div></div>`;
+  }
   // Instagram's own glyphs for the preview (outline, 24 px)
   const IG = {
     heart: '<svg viewBox="0 0 24 24"><path d="M16.8 3.9c-2 0-3.6 1.1-4.8 2.8-1.2-1.7-2.8-2.8-4.8-2.8C4.3 3.9 2 6.3 2 9.3c0 5.4 7.6 10.3 10 11.7 2.4-1.4 10-6.3 10-11.7 0-3-2.3-5.4-5.2-5.4z"/></svg>',
@@ -357,7 +442,7 @@
   // what the tab wants the page to show: its mode (the output type), the view (Personal post only) and the article filter
   function sync() {
     const f = frameEl(); if (!f || !f.contentWindow) return;
-    const msg = { so: 1, mode: TYPES[S.type].mode, article: S.article[S.type] || '' };
+    const msg = { so: 1, mode: TYPES[S.type].mode, article: S.article[S.type] || '', look: lookMsg() };
     if (S.type === 'personal' && isMaker()) msg.view = view();
     try { f.contentWindow.postMessage(msg, '*'); } catch (e) {}
   }
@@ -456,7 +541,10 @@
         ${S.readonly ? `<div class="so-ro" role="note">${esc(S.readonly)}</div>` : ''}
         <div class="so-seg" role="group" aria-label="Output type">${Object.keys(TYPES).map(t => `<button type="button" class="${S.type === t ? 'on' : ''}" data-act="type" data-type="${t}" aria-pressed="${S.type === t}" title="${esc(TYPES[t].hint)}">${TYPES[t].label}</button>`).join('')}</div>
         <span class="so-spacer"></span>
-        ${c.artifact ? `<a class="so-btn art" href="${esc(c.artifact)}" target="_blank" rel="noopener" title="The claude.ai artifact for ${esc(c.country)} (its own store)">${I.ext}<span>claude.ai</span></a>` : ''}`;
+        ${lookMenu()}`;
+    applyLook();
+    // (Kevin, 2026-11-13: "remove the claude.ai link": the external link to the country's claude.ai artifact is gone; the
+    // artifacts themselves are untouched, and an ArtifactData export still imports with POST /api/social/<slug>/import)
     // (Kevin, 2026-11-11: "remove these buttons": open-in-a-window, import and reload are gone from the top. The maker
     // still opens alone at /social/<slug>/page, an ArtifactData export still imports with POST /api/social/<slug>/import
     // (Claude's job), and the tab reloads its list by itself when it is shown after 30 s.)
@@ -493,7 +581,10 @@
     const P = S.postFor === c.slug ? S.post : null;
     let side = `<div class="so-group" title="1080 px wide · also in Pictures\\IG\\${esc(c.slug)}">The post <span class="n">${rd.free.length}</span></div>`;
     const ar = P && !P.missing ? ((P.slides[0] && P.slides[0].aspect) || P.aspect) : S.pg && S.pgFor === c.slug && S.pg.aspect ? S.pg.aspect : '4:5';
-    side += rd.free.length ? thumbs(rd.free, 'f', (f, i) => i + 1).replace('<div class="so-grid f', `<div style="--so-ar:${arCss(ar)}" class="so-grid f`) + capBox((rd.free_caption || '').trim() + (rd.free_notes ? '\n\n' + rd.free_notes.trim() : ''), 'so-cap-f')
+    const files = S.look.layout === 'list'
+      ? `<div class="so-flist" style="--so-ar:${arCss(ar)}">${rd.free.map((f, i) => `<button type="button" class="so-frow" data-act="light" data-set="f" data-i="${i}" title="${esc(f.name)}"><span class="k">${String(i + 1).padStart(2, '0')}</span><img src="${esc(API + f.url)}?t=${Math.round(f.mtime)}" alt="${esc(f.name)}" loading="lazy"><span class="nm">${esc(f.name)}</span><span class="open">View</span></button>`).join('')}</div>`
+      : thumbs(rd.free, 'f', (f, i) => i + 1).replace('<div class="so-grid f', `<div style="--so-ar:${arCss(ar)}" class="so-grid f`);
+    side += rd.free.length ? files + capBox((rd.free_caption || '').trim() + (rd.free_notes ? '\n\n' + rd.free_notes.trim() : ''), 'so-cap-f')
       : '<div class="so-empty">No render yet. Fill the Final row in Shortlist, then press Render.</div>';
     const ig = !P ? '<div class="so-empty">Loading the preview…</div>'
       : P.missing ? '<div class="so-empty">The photo server needs a restart for the Instagram preview: re-click the Editor Suite shortcut.</div>' : igBlock(c, P);
@@ -706,13 +797,24 @@
       });
       v.addEventListener('change', e => { if (e.target.matches('select')) libAlbum(e.target.value); else if (e.target.matches('input[type=checkbox]')) { LIB.picks = e.target.checked; libGrid(); } });
       document.addEventListener('keydown', e => { if (!v.hidden && e.key === 'Escape') { e.preventDefault(); closeLib(); } });
+      // Tab stays inside the open picker (it walked out into the page behind it; stress test 2026-11-15)
+      document.addEventListener('keydown', e => {
+        if (v.hidden || e.key !== 'Tab') return;
+        const f = [...v.querySelectorAll('select, input, button')].filter(x => !x.disabled && x.offsetParent !== null);
+        if (!f.length) { e.preventDefault(); return; }
+        const a = document.activeElement, first = f[0], last = f[f.length - 1];
+        if (!v.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+        else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+      }, true);
     }
     return v;
   }
   async function openLib() {
-    const v = libEl(); v.hidden = false; LIB.sel = new Set();
+    const v = libEl(); LIB.back = document.activeElement; v.hidden = false; LIB.sel = new Set();
     v.innerHTML = `<div class="box"><div class="hd"><h2>Add photos</h2><select aria-label="Album"></select><label class="chk"><input type="checkbox" ${LIB.picks ? 'checked' : ''}> Blog picks only</label><span class="sp"></span><button class="btn" data-l="close">Close</button></div>
       <div class="grid"><div class="msg">Loading the albums…</div></div><div class="ft"><span class="cnt"></span><span class="sp"></span><button class="btn primary" data-l="add" disabled>Add</button></div></div>`;
+    { const s0 = v.querySelector('select'); if (s0) s0.focus(); }          // the focus starts inside the dialog
     try { if (!LIB.albums) { const j = await api('/api/albums'); LIB.albums = (j.albums || []).map(a => a.name).filter(Boolean); } }
     catch (e) { const g = $('#so-lib .grid'); if (g) g.innerHTML = `<div class="msg">The photo library is not answering (${esc(e.message)}).</div>`; return; }
     const c = cur(), want = store.get('lib:' + S.slug, ''), first = c ? c.country.toLowerCase().split(/[\s+]+/)[0] : '';
@@ -748,11 +850,17 @@
     try {
       const j = await api('/api/social/' + encodeURIComponent(S.slug) + '/add', { album: LIB.album, names: [...LIB.sel] });
       toast(j.added.length + ' photo' + (j.added.length === 1 ? '' : 's') + ' added' + (j.skipped.length ? ', ' + j.skipped.length + ' skipped' : '') + '.');
-      LIB.busy = false; closeLib(); send({ cmd: 'poll' }); load(true);
+      LIB.busy = false; closeLib(); send({ cmd: 'poll' });
+      if (j.added.length) { if (S.article.personal) { S.article.personal = ''; sync(); } send({ cmd: 'reveal', ids: j.added }); }   // shown, whatever the filter was
+      load(true);
     } catch (e) { toast(e.status === 0 ? 'The photo server is not answering.' : e.message, true); }
     finally { LIB.busy = false; libFoot(); }
   }
-  function closeLib() { const v = $('#so-lib'); if (v) { v.hidden = true; v.innerHTML = ''; } }
+  function closeLib() {
+    const v = $('#so-lib'); if (v) { v.hidden = true; v.innerHTML = ''; }
+    const b = LIB.back; LIB.back = null;                                     // back to the button that opened it
+    if (b && b.isConnected && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  }
 
   // ------------------------------------------------------------------ events
   function setView(id) { S.views[S.type] = id; store.set('view:' + S.type, id); render(); if (isMaker()) sync(); else { loadRenders(); if (id === 'renders') loadPost(); } }
@@ -761,6 +869,9 @@
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act;
     if (act === 'reload') { e.preventDefault(); load(); return; }
+    if (act === 'look') { S.look.open = !S.look.open; render(); const b = r.querySelector(S.look.open ? '.so-look-l button.on' : '.so-btn.look'); if (b) b.focus(); return; }
+    if (act === 'layout') { setLook('layout', el.dataset.layout); const b = r.querySelector(`.so-look-l button[data-layout="${S.look.layout}"]`); if (b) b.focus(); return; }
+    if (act === 'scheme') { setLook('scheme', el.dataset.scheme); const b = r.querySelector(`.so-look-c button[data-scheme="${S.look.scheme}"]`); if (b) b.focus(); return; }
     if (act === 'type') { const t = typeOf(el.dataset.type); if (t === S.type) return; S.type = t; store.set('type', t); S.job = null; render(); if (isMaker()) sync(); else { loadRenders(); if (t === 'personal' && view() === 'renders') loadPost(); } return; }
     if (act === 'view') { setView(el.dataset.view); return; }
     if (act === 'render') { startRender(el.dataset.kind); return; }
@@ -792,6 +903,11 @@
     r.addEventListener('click', onClick); r.addEventListener('change', onChange);
     r.addEventListener('pointerdown', igDown); r.addEventListener('pointermove', igMove);
     r.addEventListener('pointerup', igUp); r.addEventListener('pointercancel', igUp);
+    const closeLook = () => { if (S.look.open) { S.look.open = false; render(); } };
+    document.addEventListener('pointerdown', e => { if (S.look.open && !(e.target.closest && e.target.closest('.so-lookw'))) closeLook(); }, true);
+    document.addEventListener('keydown', e => { if (S.look.open && e.key === 'Escape') { e.preventDefault(); closeLook(); const b = root() && root().querySelector('.so-btn.look'); if (b) b.focus(); } });
+    window.addEventListener('blur', () => setTimeout(() => { if (document.activeElement === frameEl()) closeLook(); }, 0));
+    applyLook();
     r.addEventListener('keydown', e => { if (!e.target.matches || !e.target.matches('.so-ig-media')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); igGo(S.ig.i - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); igGo(S.ig.i + 1); } });
     load();

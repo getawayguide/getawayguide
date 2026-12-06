@@ -1,6 +1,6 @@
 {
   "slug": "siargao-routes",
-  "page": "Drafts/Full Articles/philippines/siargao.html",
+  "page": "Drafts/Upcoming/philippines/siargao.html",
   "outline_file": "tools/itinerary_maps/geo/siargao-routes-main.json",
   "smooth": false,
   "pin_scale": 1.15,
@@ -17,6 +17,14 @@
     127.5,
     15.2
   ],
+  "airport": {
+    "name": "Clark",
+    "lat": 15.1976,
+    "lon": 120.5572,
+    "anchor": "end",
+    "dx": -10,
+    "dy": 4
+  },
   "stops": [
     {
       "n": 0,
@@ -34,9 +42,9 @@
       "name": "Manila",
       "lat": 14.5904,
       "lon": 120.9804,
-      "anchor": "start",
-      "dx": 12,
-      "dy": -12,
+      "anchor": "end",
+      "dx": -12,
+      "dy": 8,
       "href": "manila.html",
       "no_number": true
     },
@@ -55,7 +63,14 @@
   "legs": [
     {
       "a": 1,
+      "b": "air",
+      "label": "",
+      "color": "#2D6B50"
+    },
+    {
+      "a": "air",
       "b": 0,
+      "bow": 0.16,
       "label": "",
       "color": "#7C9488",
       "dash": true
@@ -76,6 +91,10 @@
         "label": "Flight",
         "color": "#7C9488",
         "dash": true
+      },
+      {
+        "label": "Airport shuttle",
+        "color": "#2D6B50"
       }
     ]
   },
@@ -99,7 +118,7 @@
     },
     {
       "name": "Sulu Sea",
-      "lat": 9.35,
+      "lat": 9.8,
       "lon": 121.25,
       "size": 10
     }
@@ -107,10 +126,15 @@
   "mobile": {
     "country_width": 352,
     "crop_pad": 8,
+    "legs": {
+      "1": {
+        "bow": 0.22
+      }
+    },
     "water_labels": [
       {
         "name": "Philippine Sea",
-        "lat": 12.8,
+        "lat": 13.5,
         "lon": 126.0,
         "size": 9
       }

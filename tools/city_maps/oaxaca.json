@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,49 +27,72 @@
       "cat": "see",
       "match": "templo de santo doming",
       "lat": 17.065794,
-      "lon": -96.72324
+      "lon": -96.72324,
+      "shift": [
+        1.2,
+        -5.5
+      ],
+      "shift_mobile": [
+        2.0,
+        -9.6
+      ],
+      "href": "https://www.google.com/maps/place/Templo+de+Santo+Domingo+de+Guzm%C3%A1n/@17.064039,-96.726834,16.88z/data=!4m15!1m8!3m7!1s0x85c0d84f3a0e5c51:0x44c60c433dd90bc9!2sOaxaca,+Mexico!3b1!8m2!3d17.0542297!4d-96.7132304!16zL20vMDE0bTFt!3m5!1s0x86ce844bd6a2df83:0x1aede71d26266078!8m2!3d17.0657941!4d-96.7232395!16zL20vMDM4Y2dy?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Museum of Cultures of Oaxaca",
       "cat": "see",
       "match": "museum of cultures of ",
       "lat": 17.06552,
-      "lon": -96.7233
+      "lon": -96.7233,
+      "shift": [
+        -1.6,
+        7.9
+      ],
+      "shift_mobile": [
+        -2.9,
+        13.7
+      ],
+      "href": "https://www.google.com/maps/place/Museum+of+Cultures+of+Oaxaca,+Santo+Domingo/@17.0661807,-96.723086,17z/data=!3m1!4b1!4m6!3m5!1s0x85c7224ec7ba0447:0xe9d3bacda9641a28!8m2!3d17.0661807!4d-96.723086!16s%2Fg%2F1tfx56lz?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mercado 20 de Noviembre",
       "cat": "eat",
       "match": "mercado 20 de noviembr",
       "lat": 17.058033,
-      "lon": -96.727085
+      "lon": -96.727085,
+      "href": "https://www.google.com/maps/place/Mercado+20+de+Noviembre/@17.0585917,-96.7275898,17z/data=!4m10!1m2!2m1!1sMercado+20+de+Noviembre+Oaxaca!3m6!1s0x85c7224022ee0c31:0x1d059e688a2bcd76!8m2!3d17.0580327!4d-96.7270852!15sCh5NZXJjYWRvIDIwIGRlIE5vdmllbWJyZSBPYXhhY2FaICIebWVyY2FkbyAyMCBkZSBub3ZpZW1icmUgb2F4YWNhkgERZnJlc2hfZm9vZF9tYXJrZXTgAQA!16s%2Fg%2F1tdmvz32?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "La Popular",
       "cat": "eat",
       "match": "la popular",
       "lat": 17.066817,
-      "lon": -96.724816
+      "lon": -96.724816,
+      "href": "https://www.google.com/maps/place/La+Popular/@17.0668659,-96.7248086,17z/data=!4m15!1m8!3m7!1s0x85c7187d793ab219:0xbec62ae73fc32413!2sMonte+Alb%C3%A1n,+Oaxaca,+Mexico!3b1!8m2!3d17.0438035!4d-96.7681104!16s%2Fg%2F1tgz0y0r!3m5!1s0x85c723f926097501:0x289f540d4d64c58e!8m2!3d17.0668173!4d-96.7248156!16s%2Fg%2F11ryhhd62v?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Roy's Tacos",
       "cat": "eat",
       "match": "roy's tacos",
       "lat": 17.06394,
-      "lon": -96.720081
+      "lon": -96.720081,
+      "href": "https://www.google.com/maps/place/Tacos+Roy/@17.0621673,-96.7235331,17z/data=!4m10!1m2!2m1!1sRoy+Tacos+Oaxaca!3m6!1s0x85c722102f6faa33:0x8139078b40430d31!8m2!3d17.0639395!4d-96.7200811!15sChBSb3kgVGFjb3MgT2F4YWNhWhIiEHJveSB0YWNvcyBvYXhhY2GSAQ90YWNvX3Jlc3RhdXJhbnTgAQA!16s%2Fg%2F1tf368pk?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Nono Cafe",
       "cat": "eat",
       "match": "nono cafe",
       "lat": 17.06693,
-      "lon": -96.725537
+      "lon": -96.725537,
+      "href": "https://www.google.com/maps/place/nono+cafe/@17.0669298,-96.7303008,17z/data=!4m10!1m2!2m1!1scoffee!3m6!1s0x85c723f0f79e7097:0xb5e2d53a330c7862!8m2!3d17.0669298!4d-96.7255372!15sCgZjb2ZmZWVaCCIGY29mZmVlkgEEY2FmZZoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQycG5kMWxzVWpWTk1ERlhZMnM1YVdKcVpGaFVNM0JGVjFkck5XUXlZeEFC4AEA-gEECAAQMg!16s%2Fg%2F11rzdggh15?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Casa Angel Hostel",
       "cat": "stay",
       "match": "casa angel hostel",
       "lat": 17.067762,
-      "lon": -96.72628
+      "lon": -96.72628,
+      "href": "https://www.google.com/maps/place/Casa+Angel+Hostel,/@17.0677619,-96.7262798,17z/data=!4m9!3m8!1s0x85c7223dc3daff35:0x179bdfb6b6b17bbe!5m2!4m1!1i2!8m2!3d17.0677619!4d-96.7262798!16s%2Fg%2F1tf_1dnc?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
@@ -79,21 +102,23 @@
   "day_trips": [
     {
       "name": "Food Tour",
-      "time": "Half Day"
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Oaxaca+Street+Food+Tour/@27.396109,-109.5462374,5z/data=!4m10!1m2!2m1!1sFood+Tour+Oaxaca!3m6!1s0x85c72331cb5d4a8f:0xba45034fbe388b30!8m2!3d17.0690654!4d-96.723462!15sChBGb29kIFRvdXIgT2F4YWNhWhIiEGZvb2QgdG91ciBvYXhhY2GSAQ10b3VyX29wZXJhdG9ymgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5TVVJPZFhKdExUVm5SUkFC4AEA-gEFCIIBEEM!16s%2Fg%2F11kbt08jv3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Hierve el Agua",
       "time": "Full Day",
-      "href": "https://www.google.com/maps/search/?api=1&query=Hierve+el+Agua+Oaxaca"
+      "href": "https://www.google.com/maps/place/Hierve+el+Agua/@16.8656531,-96.2760065,17z/data=!3m1!4b1!4m6!3m5!1s0x85c0c8fe944491e3:0x2d9ba5e9d5bb8efd!8m2!3d16.8656531!4d-96.2760065!16s%2Fm%2F02pkffr?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mezcal Distillery Tour",
-      "time": "Half Day"
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Mezcal+Tour+Oaxaca/@17.0625309,-96.7106202,17z/data=!3m1!4b1!4m6!3m5!1s0x85c7231defe2bcff:0xa2909b18af9aa499!8m2!3d17.0625309!4d-96.7106202!16s%2Fg%2F11lg2sg5wy?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Monte Albán",
       "time": "Half Day",
-      "href": "https://www.google.com/maps/search/?api=1&query=Monte+Alban+ruins+Oaxaca"
+      "href": "https://www.google.com/maps/place/Zona+Arqueol%C3%B3gica+de+Monte+Alb%C3%A1n/@17.0465927,-96.7658844,17z/data=!3m1!4b1!4m6!3m5!1s0x85c71889bd8cefc9:0xa7ae066e8fd0d2ca!8m2!3d17.0465927!4d-96.7658844!16s%2Fg%2F1z264p6x9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "district_labels": [
@@ -103,5 +128,17 @@
       "lon": -96.724
     }
   ],
-  "roads": "major"
+  "roads": "major",
+  "proj_lock": {
+    "desktop": [
+      -1.68814499,
+      0.30231176,
+      1827179.0753
+    ],
+    "mobile": [
+      -1.68814499,
+      0.30233628,
+      2520943.8715
+    ]
+  }
 }

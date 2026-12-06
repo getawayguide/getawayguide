@@ -2,7 +2,7 @@
 via points is affine-invariant, so it is computed straight in lon/lat) against the full NE 10m rings.
 usage: sealegs.py <config.json> [ISO,ISO]"""
 import json, sys, os
-ROOT = r"C:\Users\kevin\Projects\Travel Blog"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the repo (tools/route_maps_kit/ -> ..)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import itinerary_map as im, country_outline as co
 cfg = json.load(open(os.path.join(ROOT, sys.argv[1]), encoding="utf-8"))

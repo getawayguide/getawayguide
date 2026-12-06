@@ -19,7 +19,7 @@
   "mobile": {
     "pad": 1.15,
     "init_w": 0.85,
-    "init_x": 0.5,
+    "init_x": 0.875,
     "init_y": 0.5
   },
   "pois": [

@@ -16,7 +16,7 @@
       "name": "Fez",
       "lat": 34.0181,
       "lon": -5.0078,
-      "days": "2 days",
+      "days": "3 nights",
       "anchor": "start",
       "dx": 14,
       "dy": 4,
@@ -38,7 +38,7 @@
       "name": "Sahara (Merzouga)",
       "lat": 31.0994,
       "lon": -4.0122,
-      "days": "2–3 days",
+      "days": "2 nights",
       "anchor": "start",
       "dx": 14,
       "dy": 4,
@@ -49,34 +49,34 @@
       "name": "Marrakesh",
       "lat": 31.6295,
       "lon": -7.9811,
-      "days": "2–3 days",
+      "days": "3 nights",
       "anchor": "end",
       "dx": -14,
-      "dy": 4,
+      "dy": -12,
       "href": "#marrakesh"
     }
   ],
   "dots": [
     {
-      "anchor": "start",
-      "dx": 8,
-      "dy": 4,
+      "anchor": "end",
+      "dx": -8,
+      "dy": 14,
       "lat": 31.5085,
       "lon": -9.7595,
       "name": "Essaouira"
     },
     {
-      "anchor": "start",
-      "dx": 8,
+      "anchor": "end",
+      "dx": -8,
       "dy": 4,
       "lat": 33.5731,
       "lon": -7.5898,
       "name": "Casablanca"
     },
     {
-      "anchor": "start",
-      "dx": 8,
-      "dy": 4,
+      "anchor": "end",
+      "dx": -8,
+      "dy": 14,
       "lat": 31.1358,
       "lon": -7.9191,
       "name": "High Atlas"
@@ -92,10 +92,10 @@
     {
       "anchor": "start",
       "dx": 8,
-      "dy": 4,
-      "lat": 31.522,
-      "lon": -5.5274,
-      "name": "Dades and Todra Gorges"
+      "dy": 16,
+      "lat": 31.047043,
+      "lon": -7.1318996,
+      "name": "Aït Benhaddou"
     }
   ],
   "airport": null,
@@ -103,17 +103,20 @@
     {
       "a": 0,
       "b": 1,
-      "label": "Bus · 4 hr"
+      "label": "Car · 3.5 hr",
+      "chip_side": -1,
+      "chip_off": 34
     },
     {
-      "a": 1,
+      "a": 0,
       "b": 2,
-      "label": "Drive · 8 hr"
+      "label": "Car · 7–9 hr"
     },
     {
-      "a": 2,
+      "a": 0,
       "b": 3,
-      "label": "Drive · 9 hr"
+      "label": "Flight · 1 hr",
+      "dash": true
     }
   ]
 }

@@ -603,6 +603,14 @@ def main():
                        else "WARN: updated_line.py failed - run it manually")
         _updated_line("before affiliate links")
 
+        # The email sign-up's empty slot after the footnote, and signup.js before </body> (tools/newsletter_signup.py,
+        # 2026-11-21). Nothing shows until Kevin pastes his Kit form's URL into signup.js, so this is safe at every launch.
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "newsletter_signup.py"), "--root", ROOT, "--apply"],
+                           cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        lines = (r.stdout or "").strip().splitlines()
+        log.append(("email sign-up slots: %s" % (lines[-1] if lines else "-")) if r.returncode == 0
+                   else "WARN: newsletter_signup.py failed - run it manually")
+
         # Affiliate links (roadmap R2, 2026-11-07): OFF until Kevin puts his program IDs in .env AND sets
         # AFFILIATE_LINKS=on there. On, it cleans the new page's booking links, tags them, adds
         # rel="sponsored" and the one disclosure line. Off, it only reports, so a launch never writes it.

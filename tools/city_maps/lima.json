@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,56 +27,88 @@
       "cat": "see",
       "match": "walk along malecón de ",
       "lat": -12.124523,
-      "lon": -77.038382
+      "lon": -77.038382,
+      "href": "https://www.google.com/maps/place/Malec%C3%B3n+de+Miraflores/@-12.1245174,-77.0409574,17z/data=!3m1!4b1!4m6!3m5!1s0x9105c81ff9027725:0xad58177174520230!8m2!3d-12.1245227!4d-77.0383825!16s%2Fg%2F11fy1310p8?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Barranco Neighborhood",
       "cat": "see",
       "match": "barranco neighborhood",
       "lat": -12.141151,
-      "lon": -77.022119
+      "lon": -77.022119,
+      "href": "https://www.google.com/maps/place/Barranco,+Peru/@-12.1438795,-77.0259269,16z/data=!4m6!3m5!1s0x9105b7e419464ab1:0xb5be6f6138a6919!8m2!3d-12.1411508!4d-77.0221186!16zL20vMDVmbXcx?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Bridge of Sighs",
       "cat": "see",
       "match": "bridge of sighs",
       "lat": -12.14918,
-      "lon": -77.0226
+      "lon": -77.0226,
+      "shift": [
+        0.7,
+        -9.7
+      ],
+      "shift_mobile": [
+        1.4,
+        -15.3
+      ],
+      "href": "https://www.google.com/maps/place/Bridge+of+Sighs/@-12.1479491,-77.0250257,16z/data=!4m6!3m5!1s0x9105b7ed834fd9f9:0xb90fc20e31cc0a04!8m2!3d-12.1491798!4d-77.0226004!16s%2Fg%2F11vh4rdqs?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Barranco Municipal Park",
       "cat": "see",
       "match": "barranco municipal par",
       "lat": -12.149527,
-      "lon": -77.021187
+      "lon": -77.021187,
+      "shift": [
+        1.1,
+        1.4
+      ],
+      "shift_mobile": [
+        1.7,
+        1.9
+      ],
+      "href": "https://www.google.com/maps/place/Barranco+Municipal+Park/@-12.1479491,-77.0250257,16z/data=!4m6!3m5!1s0x9105b7f287b5a311:0x278d95c8c8965a9!8m2!3d-12.1495269!4d-77.0211875!16s%2Fg%2F1hhvn5fvl?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Bajada de Baños",
       "cat": "see",
       "match": "bajada de baños",
       "lat": -12.149297,
-      "lon": -77.02265
+      "lon": -77.02265,
+      "shift": [
+        -2.1,
+        12.5
+      ],
+      "shift_mobile": [
+        -3.7,
+        19.9
+      ],
+      "href": "https://www.google.com/maps/place/Bajada+de+Ba%C3%B1os,+Barranco+15063,+Peru/@-12.1479491,-77.0250257,16z/data=!4m6!3m5!1s0x9105b7ed9fb2ab25:0x5743ab4d9c90d47f!8m2!3d-12.1492966!4d-77.0226501!16s%2Fg%2F12hw9z08l?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Huaca Pucllana",
       "cat": "see",
       "match": "huaca pucllana",
       "lat": -12.111208,
-      "lon": -77.033608
+      "lon": -77.033608,
+      "href": "https://www.google.com/maps/place/Pucllana+Site+Museum/@-12.111203,-77.0361824,17z/data=!3m1!4b1!4m6!3m5!1s0x9105c83e28585565:0x4ad752e285ae0442!8m2!3d-12.1112083!4d-77.0336075!16s%2Fm%2F06_wdkn?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Popular de aquí y de allá",
       "cat": "eat",
       "match": "popular de aquí y de a",
       "lat": -12.131997,
-      "lon": -77.030555
+      "lon": -77.030555,
+      "href": "https://www.google.com/maps/place/Popular+de+aqu%C3%AD+y+de+all%C3%A1/@-12.1319918,-77.0331302,17z/data=!3m1!4b1!4m6!3m5!1s0x9105b7e04b53bf05:0xfd66d6b42a36090d!8m2!3d-12.1319971!4d-77.0305553!16s%2Fg%2F11by_zbl85?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Rainbow Hostel",
       "cat": "stay",
       "match": "rainbow hostel",
       "lat": -12.1294154,
-      "lon": -77.0325818
+      "lon": -77.0325818,
+      "href": "https://www.google.com/maps/place/Rainbow+Hostel/@-12.1294237,-77.0326715,17z/data=!4m9!3m8!1s0x9105c9c479ba68d1:0x4f9618c05dc2c63d!5m2!4m1!1i2!8m2!3d-12.1294237!4d-77.0326715!16s%2Fg%2F11sx2cx33g?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
@@ -92,8 +124,26 @@
     },
     {
       "text": "BARRANCO",
-      "lat": -12.1475,
-      "lon": -77.022
+      "lat": -12.144007,
+      "lon": -77.020494,
+      "fixed": true,
+      "mobile": {
+        "lat": -12.144171,
+        "lon": -77.020787,
+        "fixed": true
+      }
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      -1.34438684,
+      -0.21339417,
+      445785.9151
+    ],
+    "mobile": [
+      -1.34442336,
+      -0.21317504,
+      738703.6869
+    ]
+  }
 }

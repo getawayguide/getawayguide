@@ -36,6 +36,8 @@ BASE = [
     ("travellers", "travelers"), ("cancelled", "canceled"), ("cancelling", "canceling"),
     ("labelled", "labeled"), ("marvellous", "marvelous"), ("jewellery", "jewelry"),
     ("modelled", "modeled"), ("fuelled", "fueled"), ("signalled", "signaled"),
+    ("worshipper", "worshiper"), ("worshippers", "worshipers"), ("worshipped", "worshiped"),
+    ("worshipping", "worshiping"),
     ("defence", "defense"), ("offence", "offense"), ("licence", "license"),
     ("grey", "gray"), ("aluminium", "aluminum"), ("programme", "program"),
     ("storey", "story"), ("storeys", "stories"), ("kerb", "curb"), ("tyre", "tire"),
@@ -56,7 +58,11 @@ for stem in ISE:
                          ("isation", "ization"), ("isations", "izations"), ("iser", "izer")]:
         BASE.append((stem + suf_b, stem + suf_a))
 
-KEEP = ["Viaduct Harbour", "Lady Janes Ice Cream Parlour", "Lady Jane's Ice Cream Parlour"]
+KEEP = ["Viaduct Harbour", "Lady Janes Ice Cream Parlour", "Lady Jane's Ice Cream Parlour",
+        # proper names the capitalized-neighbor rule misses because a lowercase word sits next to them (2026-11-21)
+        "Works of Defence",   # UNESCO "Venetian Works of Defence" (Kotor)
+        "the Endeavour",      # Captain Cook's ship (Cairns, Cape Tribulation)
+        "HMS Endeavour", "Endeavour River"]
 
 # The -our family in ONE pass, with whatever suffix it is wearing. The list above grew
 # harbours, centres, theatres, metres, litres, storeys and specialities one at a time, each

@@ -111,8 +111,14 @@ ps.KEEPER_STATE.unlink(missing_ok=True)
 ps.KEEP_GRACE, ps.KEEP_HUNG = 0, 3
 real_http = ps.http_answers
 try:
-    ps.keep(every=0.4, rounds=5)                  # ~2 s: listening, not answering, under KEEP_HUNG
+    # 2026-11-23 (test health): this phase ran with KEEP_HUNG = 3 and counted on 5 rounds taking ~2 s. A round also probes the
+    # other server over HTTP, and under load (or a slow loopback) the 5 rounds took over 3 s, so the "busy" server was
+    # already past KEEP_HUNG and was stopped: a timing flake, not the keeper. Here KEEP_HUNG is far out of reach; the
+    # phases after it, which must get past it, use 3 s again.
+    ps.KEEP_HUNG = 120
+    ps.keep(every=0.4, rounds=5)                  # listening, not answering, well under KEEP_HUNG
     ok("a busy server that still listens gets no second copy", calls["start"] == 0 and not calls["kill"], calls)
+    ps.KEEP_HUNG = 3
     ps.keep(every=0.5, rounds=12)                 # past KEEP_HUNG, the fake server answering: stopped, started fresh
     ok("after KEEP_HUNG alone without an answer it is stopped and started fresh", calls["kill"] and calls["start"] >= 1, calls)
 

@@ -5,103 +5,151 @@
   "osm": ".tmp/kyoto_osm.json",
   "article": "Drafts/Field Notes/japan/field-notes.html",
   "embed": {
-    "pre": "old-away smart bed you control from a bedside remote, and a free beer hour</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"nara\""
+    "pre": "<!-- city map: kyoto -->\n",
+    "post": "<!-- /city map: kyoto -->"
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.15
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.32,
+    "init_w": 1.0,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "GION",
+      "lat": 35.001,
+      "lon": 135.7745,
+      "fixed": true,
+      "mobile": {
+        "lat": 35.00071,
+        "lon": 135.77256
+      }
+    },
+    {
+      "text": "DOWNTOWN",
+      "lat": 35.01497,
+      "lon": 135.75401,
+      "fixed": true,
+      "mobile": {
+        "lat": 35.01585,
+        "lon": 135.74891
+      }
+    },
+    {
+      "text": "ARASHIYAMA",
+      "lat": 35.027,
+      "lon": 135.679,
+      "fixed": true
+    }
+  ],
   "pois": [
     {
       "name": "Fushimi Inari Shrine",
       "cat": "see",
-      "match": "fushimi inari shrine",
-      "lat": 34.967255,
-      "lon": 135.773773
+      "lat": 34.9676945,
+      "lon": 135.7791876,
+      "href": "https://www.google.com/maps/place/Fushimi+Inari+Taisha/@34.9676945,135.7791876,17z/data=!3m1!4b1!4m6!3m5!1s0x60010f153d2e6d21:0x7b1aca1c753ae2e9!8m2!3d34.9676945!4d135.7791876!16zL20vMDVsZHJt?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Kiyomizu-dera",
       "cat": "see",
-      "match": "kiyomizu-dera",
-      "lat": 34.994303,
-      "lon": 135.784439
-    },
-    {
-      "name": "Gion",
-      "cat": "see",
-      "match": "gion",
-      "lat": 35.00469,
-      "lon": 135.778403
+      "lat": 34.9946662,
+      "lon": 135.784661,
+      "href": "https://www.google.com/maps/place/Kiyomizu-dera/@34.9946662,135.784661,17z/data=!3m1!4b1!4m6!3m5!1s0x600108d385dcfb07:0x62af658650c434ba!8m2!3d34.9946662!4d135.784661!16zL20vMDJ5bjNn?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Arashiyama Bamboo Grove",
       "cat": "see",
-      "match": "arashiyama bamboo grov",
-      "lat": 35.016742,
-      "lon": 135.671148
+      "lat": 35.0168187,
+      "lon": 135.6713013,
+      "href": "https://www.google.com/maps/place/Arashiyama+Bamboo+Forest/@35.0168187,135.6713013,17z/data=!3m1!4b1!4m6!3m5!1s0x6001abebbf5c8bad:0xfb9ffc7bbdd67cdd!8m2!3d35.0168187!4d135.6713013!16s%2Fg%2F11bx1hnfm7?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Iwatayama Monkey Park",
       "cat": "see",
-      "match": "iwatayama monkey park",
-      "lat": 35.009086,
-      "lon": 135.674967
+      "lat": 35.011395,
+      "lon": 135.6766245,
+      "href": "https://www.google.com/maps/place/Arashiyama+Monkey+Park+Iwatayama/@35.011395,135.6766245,17z/data=!3m1!4b1!4m6!3m5!1s0x600100ab6efb49bd:0x1b3493b0430734b2!8m2!3d35.011395!4d135.6766245!16zL20vMDlyMTBq?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Kinkaku-ji",
+      "name": "Heian Jingu",
       "cat": "see",
-      "match": "kinkaku-ji",
-      "lat": 35.039529,
-      "lon": 135.729537
+      "lat": 35.0159823,
+      "lon": 135.7824263,
+      "href": "https://www.google.com/maps/place/Heian-jing%C5%AB+Shrine/@35.0159823,135.7824263,17z/data=!3m1!4b1!4m6!3m5!1s0x600108e5187cc88d:0x75bed992d897454f!8m2!3d35.0159823!4d135.7824263!16zL20vMDJ5NGti?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Nishiki Market",
       "cat": "see",
-      "match": "nishiki market",
-      "lat": 35.005024,
-      "lon": 135.76557
+      "lat": 35.0050258,
+      "lon": 135.764723,
+      "href": "https://www.google.com/maps/place/Nishiki+Market/@35.0050258,135.764723,17z/data=!3m1!4b1!4m6!3m5!1s0x6001089ccd8ccb4f:0xb69ea31001ec6c9c!8m2!3d35.0050258!4d135.764723!16s%2Fm%2F03d6_6p?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Kinkaku-ji",
+      "cat": "see",
+      "lat": 35.03937,
+      "lon": 135.7292431,
+      "href": "https://www.google.com/maps/place/Kinkaku-ji/@35.03937,135.7292431,17z/data=!3m1!4b1!4m6!3m5!1s0x6001a820c0eb46bd:0xee4272b1c22645f!8m2!3d35.03937!4d135.7292431!16zL20vMDFrbjR3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Nanzen-ji",
       "cat": "see",
-      "match": "nanzen-ji",
-      "lat": 35.011525,
-      "lon": 135.792721
+      "lat": 35.0114138,
+      "lon": 135.7944841,
+      "href": "https://www.google.com/maps/place/Nanzen-ji/@35.0114138,135.7944841,17z/data=!3m1!4b1!4m6!3m5!1s0x600109217397fbfd:0x38b339a4c7e7004d!8m2!3d35.0114138!4d135.7944841!16zL20vMDM4c2h6?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Sagano Romantic Train",
-      "cat": "see",
-      "match": "sagano romantic train",
-      "lat": 35.018549,
-      "lon": 135.680754
+      "name": "Spice Citrus Cafe",
+      "cat": "eat",
+      "lat": 35.0080373,
+      "lon": 135.7696226,
+      "href": "https://www.google.com/maps/place/SPICE+LOUNGE/@35.0043634,135.7683257,16z/data=!4m10!1m2!2m1!1sSpice+Citrus+Cafe+Kyoto!3m6!1s0x60010900528b1cf7:0x8573636bdd8e77b4!8m2!3d35.0080373!4d135.7696226!15sChdTcGljZSBDaXRydXMgQ2FmZSBLeW90b1oZIhdzcGljZSBjaXRydXMgY2FmZSBreW90b5IBEWluZGlhbl9yZXN0YXVyYW50mgEjQ2haRFNVaE5NRzluUzBWSlZ6ZHhkbTFyYVU5SFJscEJFQUXgAQD6AQQIYRA8!16s%2Fg%2F11w9r62bx2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        3,
+        -13
+      ],
+      "shift_mobile": [
+        5,
+        -22
+      ]
     },
     {
       "name": "Pontocho",
       "cat": "eat",
-      "match": "pontocho",
-      "lat": 35.004246,
-      "lon": 135.771213
+      "lat": 35.0064277,
+      "lon": 135.7712162,
+      "href": "https://www.google.com/maps/place/Pontocho+Park/@35.0060377,135.771071,17z/data=!4m10!1m2!2m1!1sPontocho+Kyoto!3m6!1s0x600108eb2db70209:0x1061b5eff19324dc!8m2!3d35.0064277!4d135.7712162!15sCg5Qb250b2NobyBLeW90b1oQIg5wb250b2NobyBreW90b5IBBHBhcmuaASRDaGREU1VoTk1HOW5TMFZKUTBGblNVTlNlR1o1ZVRWM1JSQULgAQD6AQUIiwIQSQ!16s%2Fg%2F11cmrtj057?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        13,
+        3
+      ],
+      "shift_mobile": [
+        22,
+        5
+      ]
     },
     {
       "name": "Millennials Kyoto",
       "cat": "stay",
-      "match": "millennials kyoto",
-      "lat": 35.007469,
-      "lon": 135.768912
+      "lat": 35.0074741,
+      "lon": 135.7688357,
+      "href": "https://www.google.com/maps/place/The+Millennials+Kyoto/@35.0074741,135.7688357,17z/data=!3m1!4b1!4m9!3m8!1s0x60010894841ad809:0xbd0d166ab5519bc7!5m2!4m1!1i2!8m2!3d35.0074741!4d135.7688357!16s%2Fg%2F11g8cxkcy6?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -6,
+        8
+      ],
+      "shift_mobile": [
+        -10,
+        13
+      ]
     }
-  ],
-  "center": {
-    "lat": 35.003392,
-    "lon": 135.731934
-  }
+  ]
 }

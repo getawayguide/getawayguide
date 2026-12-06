@@ -5,7 +5,7 @@
   "osm": ".tmp/leon_osm.json",
   "article": "Drafts/Upcoming/nicaragua/field-notes.html",
   "embed": {
-    "pre": "r Cerro Negro volcano boarding, so staying at one of them is the easy move</li>\n    </ul>\n",
+    "pre": "my first day and found out it's hard to sleep at a party hostel at 8pm</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"granada\""
   },
   "hint": [
@@ -13,42 +13,77 @@
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 2.2
+    "pad": 1.5
   },
   "mobile": {
-    "pad": 2.2,
-    "init_w": 0.95,
+    "pad": 1.4,
+    "init_w": 0.9,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "CENTRO",
+      "lat": 12.4337,
+      "lon": -86.8784
+    }
+  ],
   "pois": [
+    {
+      "name": "León Cathedral",
+      "cat": "see",
+      "match": "león cathedral",
+      "lat": 12.4349922,
+      "lon": -86.8781115,
+      "href": "https://www.google.com/maps/place/Cathedral-Basilica+of+the+Assumption+of+the+Blessed+Virgin+Mary/@12.4349922,-86.8781115,17z/data=!3m1!4b1!4m6!3m5!1s0x8f711f93cf2679c1:0xdb026d6a3483342a!8m2!3d12.4349922!4d-86.8781115!16s%2Fm%2F0gxzk6f?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
     {
       "name": "Museo de la Revolución",
       "cat": "see",
       "match": "museo de la revolución",
-      "lat": 12.434695,
-      "lon": -86.87956
+      "lat": 12.4345453,
+      "lon": -86.8794091,
+      "href": "https://www.google.com/maps/place/Museo+de+la+Revoluci%C3%B3n/@12.4345453,-86.8794091,17z/data=!3m1!4b1!4m6!3m5!1s0x8f711f93ac77df37:0xe912574bf6daa456!8m2!3d12.4345453!4d-86.8794091!16s%2Fg%2F11c5bcyt19?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Iglesia El Calvario",
       "cat": "see",
       "match": "iglesia el calvario",
       "lat": 12.4356699,
-      "lon": -86.8738479
+      "lon": -86.8738479,
+      "href": "https://www.google.com/maps/place/Calvary+Church+-+Sweet+Name+of+Jesus/@12.4356699,-86.8738479,17z/data=!3m1!4b1!4m6!3m5!1s0x8f711f90e9bbf551:0x445e7508063b0ca6!8m2!3d12.4356699!4d-86.8738479!16s%2Fg%2F1tfj46tr?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Restaurante El Sesteo",
       "cat": "eat",
       "match": "restaurante el sesteo",
-      "lat": 12.435349,
-      "lon": -86.878697
+      "lat": 12.4354261,
+      "lon": -86.8787094,
+      "href": "https://www.google.com/maps/place/Restaurante+El+Sesteo/@12.4354261,-86.8787094,17z/data=!3m1!4b1!4m6!3m5!1s0x8f711f93b9bf5527:0x3b74e964ef9b480a!8m2!3d12.4354261!4d-86.8787094!16s%2Fg%2F1td6t8z8?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bar El Mirador - Terraza",
+      "cat": "eat",
+      "match": "bar el mirador - terraza",
+      "lat": 12.435922,
+      "lon": -86.8791834,
+      "href": "https://www.google.com/maps/place/Bar+El+Mirador+-+Terraza/@12.435922,-86.8791834,17z/data=!3m1!4b1!4m6!3m5!1s0x8f711f93a2a4faf9:0xcc97323f280427b!8m2!3d12.435922!4d-86.8791834!16s%2Fg%2F1hdzcmhx4"
+    },
+    {
+      "name": "Bigfoot Hostel",
+      "cat": "stay",
+      "match": "bigfoot hostel",
+      "lat": 12.4368418,
+      "lon": -86.8760037,
+      "href": "https://www.google.com/maps/place/Bigfoot+Hostel+%26+Volcano+Boarding/@12.4368418,-86.8760037,17z/data=!4m9!3m8!1s0x8f711f9135f4c829:0x6fdb4e06eed4ec8e!5m2!4m1!1i2!8m2!3d12.4368418!4d-86.8760037!16s%2Fg%2F11r9mq1vs?hl=en&entry=ttu"
     }
   ],
   "day_trips": [
     {
       "name": "Cerro Negro",
       "match": "cerro negro",
-      "time": "Half Day"
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Cerro+Negro/@12.5077776,-86.7022222,15z/data=!3m1!4b1!4m6!3m5!1s0x8f71172a910fb813:0xdf7b6a6ec825a478!8m2!3d12.5077778!4d-86.7022222!16zL20vMDRiOHdj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ]
 }

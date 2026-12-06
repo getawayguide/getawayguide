@@ -11,18 +11,30 @@
   "district_labels": [
     {
       "text": "VANALINN",
-      "lat": 59.4365,
-      "lon": 24.7465
+      "lat": 59.43616,
+      "lon": 24.7474,
+      "mobile": {
+        "lat": 59.43357,
+        "lon": 24.74821
+      }
     },
     {
       "text": "TOOMPEA",
-      "lat": 59.4352,
-      "lon": 24.7378
+      "lat": 59.43459,
+      "lon": 24.73717,
+      "mobile": {
+        "lat": 59.43424,
+        "lon": 24.73436
+      }
     },
     {
       "text": "TELLISKIVI",
-      "lat": 59.4416,
-      "lon": 24.7288
+      "lat": 59.44095,
+      "lon": 24.72879,
+      "mobile": {
+        "lat": 59.4418,
+        "lon": 24.73709
+      }
     }
   ],
   "center": {
@@ -39,7 +51,7 @@
   "mobile": {
     "pad": 1.16,
     "init_w": 0.8,
-    "init_x": 0.45,
+    "init_x": 0.25,
     "init_y": 0.5
   },
   "pois": [

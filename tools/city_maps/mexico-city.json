@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,98 +27,132 @@
       "cat": "see",
       "match": "zócalo",
       "lat": 19.433401,
-      "lon": -99.133253
+      "lon": -99.133253,
+      "href": "https://www.google.com/maps/place/Z%C3%B3calo/@19.4340289,-99.1350581,17z/data=!4m10!1m2!2m1!1sZocalo+Mexico+City!3m6!1s0x85d1ff005eff5141:0xc6e3f4e818208bcf!8m2!3d19.4334005!4d-99.1332533!15sChJab2NhbG8gTWV4aWNvIENpdHlaFCISem9jYWxvIG1leGljbyBjaXR5kgESdG91cmlzdF9hdHRyYWN0aW9umgFEQ2k5RFFVbFJRVU52WkVOb2RIbGpSamx2VDJwQ2FVMUhWVFJXZW1SRlVsZDNNVTFyVGs1T2JYaDJXSHBCTWsxSFl4QULgAQD6AQQIIhBD!16s%2Fg%2F11wqx0r3bb?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Roma Norte",
       "cat": "see",
       "match": "roma norte",
       "lat": 19.419526,
-      "lon": -99.162549
+      "lon": -99.162549,
+      "shift_mobile": [
+        -1.7,
+        -3.4
+      ],
+      "href": "https://www.google.com/maps/place/Roma+Nte.,+06700+Mexico+City,+CDMX,+Mexico/@19.4181729,-99.1755226,15z/data=!3m1!4b1!4m6!3m5!1s0x85d1ff39f2a2e4cd:0x2d9a33e867c32532!8m2!3d19.4195256!4d-99.162549!16s%2Fg%2F12hncjcx3?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "La Condesa",
       "cat": "see",
       "match": "la condesa",
       "lat": 19.41498,
-      "lon": -99.177446
+      "lon": -99.177446,
+      "href": "https://www.google.com/maps/place/La+Condesa,+06140+Mexico+City,+CDMX,+Mexico/@19.4181729,-99.1755226,15z/data=!4m6!3m5!1s0x85d1ff4489e635e3:0xed1c076e8bc9b8e7!8m2!3d19.4149803!4d-99.1774462!16zL20vMDdial8z?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Polanco",
       "cat": "see",
       "match": "polanco",
       "lat": 19.43402,
-      "lon": -99.195601
+      "lon": -99.195601,
+      "href": "https://www.google.com/maps/place/Polanco,+Polanco+I+Secc,+Mexico+City,+CDMX,+Mexico/@19.4153208,-99.1812447,16z/data=!4m6!3m5!1s0x85d202036d4843f9:0xe4d37732c0d3a976!8m2!3d19.4340199!4d-99.1956012!16s%2Fm%2F03c6k5_?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Bosque de Chapultepec",
       "cat": "see",
       "match": "bosque de chapultepec",
       "lat": 19.4218,
-      "lon": -99.188193
+      "lon": -99.188193,
+      "href": "https://www.google.com/maps/place/Bosque+de+Chapultepec/@19.4194815,-99.1894558,17z/data=!3m1!4b1!4m6!3m5!1s0x85d1ff574549573f:0x42e2e5c1a219c3af!8m2!3d19.4194815!4d-99.1894558!16zL20vMDFiaHZz?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Chapultepec Castle",
       "cat": "see",
       "match": "chapultepec castle",
       "lat": 19.420463,
-      "lon": -99.182087
+      "lon": -99.182087,
+      "href": "https://www.google.com/maps/place/Chapultepec+Castle/@19.4204397,-99.181935,17z/data=!3m1!4b1!4m6!3m5!1s0x85d1fecd47ed8f23:0xa6e0008524818b32!8m2!3d19.4204397!4d-99.181935!16zL20vMDd2MGxm?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Palacio de Bellas Artes",
       "cat": "see",
       "match": "palacio de bellas arte",
       "lat": 19.435501,
-      "lon": -99.141259
+      "lon": -99.141259,
+      "href": "https://www.google.com/maps/place/Palacio+de+Bellas+Artes/@19.4352,-99.1412,17z/data=!3m1!4b1!4m6!3m5!1s0x85d1f92b75aa014d:0x17d810d20da6e8cf!8m2!3d19.4352!4d-99.1412!16zL20vMDJtdnJt?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Lucha Libre",
       "cat": "see",
       "match": "lucha libre",
       "lat": 19.425887,
-      "lon": -99.151719
+      "lon": -99.151719,
+      "href": "https://www.google.com/maps/place/Arena+M%C3%A9xico/@19.4247054,-99.1516884,17z/data=!3m1!4b1!4m6!3m5!1s0x85d1ff2eda7fadc5:0x260244a3f52ede81!8m2!3d19.4247054!4d-99.1516884!16s%2Fm%2F0274hrx?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mercado de la Merced",
       "cat": "see",
       "match": "mercado de la merced",
       "lat": 19.42535,
-      "lon": -99.12459
+      "lon": -99.12459,
+      "href": "https://www.google.com/maps/place/La+Merced+Market/@19.4261124,-99.1251527,17z/data=!3m1!4b1!4m6!3m5!1s0x85d1fff98febc66f:0x9de0eecf8ffba33f!8m2!3d19.4261124!4d-99.1251527!16s%2Fg%2F11qlc0lszw?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Taquería Orinoco",
       "cat": "eat",
       "match": "taquería orinoco",
       "lat": 19.418174,
-      "lon": -99.159169
+      "lon": -99.159169,
+      "shift_mobile": [
+        0.4,
+        0.6
+      ],
+      "href": "https://www.google.com/maps/place/Taquer%C3%ADa+Orinoco/@19.418174,-99.1591691,17z/data=!3m1!4b1!4m6!3m5!1s0x85d1ff39ac485d43:0xb6e59ed30ce65ec7!8m2!3d19.418174!4d-99.1591691!16s%2Fg%2F11f157gvn9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Tacos Tlaquepaque",
       "cat": "eat",
       "match": "tacos tlaquepaque",
       "lat": 19.434312,
-      "lon": -99.137786
+      "lon": -99.137786,
+      "href": "https://www.google.com/maps/place/Tacos+Tlaquepaque/@19.4335617,-99.1388,18z/data=!4m10!1m2!2m1!1sTacos+Tlaquepaque+Centro+Mexico+City!3m6!1s0x85d1f944f79e85c7:0x10be17712d2d1167!8m2!3d19.4343123!4d-99.1377856!15sCiRUYWNvcyBUbGFxdWVwYXF1ZSBDZW50cm8gTWV4aWNvIENpdHlaJiIkdGFjb3MgdGxhcXVlcGFxdWUgY2VudHJvIG1leGljbyBjaXR5kgEPdGFjb19yZXN0YXVyYW50mgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5TVU5FTVhFdGJtaG5SUkFC4AEA-gEECHgQQg!16s%2Fg%2F11g_qjnmp2?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Máximo",
       "cat": "eat",
       "match": "máximo",
       "lat": 19.415212,
-      "lon": -99.162006
+      "lon": -99.162006,
+      "shift": [
+        0.1,
+        0.7
+      ],
+      "shift_mobile": [
+        0.5,
+        6.2
+      ],
+      "href": "https://www.google.com/maps/place/M%C3%A1ximo/@19.4189482,-99.1580841,17z/data=!3m1!4b1!4m6!3m5!1s0x85d1ff3be3010d77:0x61a7328c1d52cc2b!8m2!3d19.4189482!4d-99.1580841!16s%2Fg%2F11b69rbklj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Bar Las Brujas",
       "cat": "eat",
       "match": "bar las brujas",
       "lat": 19.421183,
-      "lon": -99.159773
+      "lon": -99.159773,
+      "shift_mobile": [
+        1.5,
+        -2.1
+      ],
+      "href": "https://www.google.com/maps/place/Bar+Las+Brujas/@19.4207209,-99.1664103,16z/data=!4m10!1m2!2m1!1sLas+Brujas+Roma+Norte+Mexico+City!3m6!1s0x85d1ff3088a6d1dd:0xe648e5cb6cb691ee!8m2!3d19.4211829!4d-99.1597732!15sCiFMYXMgQnJ1amFzIFJvbWEgTm9ydGUgTWV4aWNvIENpdHlaIyIhbGFzIGJydWphcyByb21hIG5vcnRlIG1leGljbyBjaXR5kgEMY29ja3RhaWxfYmFy4AEA!16s%2Fg%2F11j8vvq321?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Wanderlust District",
       "cat": "stay",
       "match": "wanderlust",
       "lat": 19.4255096,
-      "lon": -99.1561846
+      "lon": -99.1561846,
+      "href": "https://www.google.com/maps/place/Wanderlust+District+Hostel/@19.4255096,-99.1561846,17z/data=!4m9!3m8!1s0x85d1ffe891b5dc7b:0xded2ec95e389cd77!5m2!4m1!1i2!8m2!3d19.4255096!4d-99.1561846!16s%2Fg%2F11fnh5dv5q?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
@@ -129,13 +163,37 @@
   "district_labels": [
     {
       "text": "CENTRO",
-      "lat": 19.4345,
-      "lon": -99.133
+      "lat": 19.430678,
+      "lon": -99.133705,
+      "fixed": true,
+      "mobile": {
+        "lat": 19.43026,
+        "lon": -99.138193,
+        "fixed": true
+      }
     },
     {
       "text": "ROMA · CONDESA",
-      "lat": 19.416,
-      "lon": -99.164
+      "lat": 19.412281,
+      "lon": -99.164072,
+      "fixed": true,
+      "mobile": {
+        "lat": 19.410683,
+        "lon": -99.170229,
+        "fixed": true
+      }
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      -1.73042366,
+      0.34572137,
+      284898.3162
+    ],
+    "mobile": [
+      -1.73067015,
+      0.34578119,
+      350532.2188
+    ]
+  }
 }

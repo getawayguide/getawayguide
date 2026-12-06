@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,63 +27,128 @@
       "cat": "see",
       "match": "la punta zicatela (the",
       "lat": 15.8358,
-      "lon": -97.0468
+      "lon": -97.0468,
+      "href": "https://www.google.com/maps/place/La+Punta+Zicatela/@15.8354955,-97.0503681,16z/data=!4m15!1m8!3m7!1s0x85b8f7e977d3b93f:0x9184e1896f93a0a4!2sPuerto+Escondido,+Oaxaca,+Mexico!3b1!8m2!3d15.8675981!4d-97.0799292!16zL20vMDNtOHdj!3m5!1s0x85b8f93bff691fad:0xe8d6044837cd93b7!8m2!3d15.8340103!4d-97.0454379!16s%2Fg%2F11h70rrvnc?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -5.0,
+        1.9
+      ],
+      "shift_mobile": [
+        -12.0,
+        2.4
+      ]
     },
     {
       "name": "Baby Sea Turtle Release",
       "cat": "see",
       "match": "baby sea turtle releas",
       "lat": 15.865653,
-      "lon": -97.091278
+      "lon": -97.091278,
+      "href": "https://www.google.com/maps/place/Baby+Turtle+Release+Centre/@15.8656527,-97.0938527,17z/data=!3m1!4b1!4m6!3m5!1s0x85b8f79899633b45:0xe0b9d80259cda90!8m2!3d15.8656527!4d-97.0912778!16s%2Fg%2F11ghtpjzr4?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Malagua Café",
       "cat": "eat",
       "match": "malagua café",
       "lat": 15.835393,
-      "lon": -97.044597
+      "lon": -97.044597,
+      "href": "https://www.google.com/maps/place/Malagua+caf%C3%A9+-+Brunch,+coffee+bar+%26+bakery/@15.8339152,-97.0469943,17z/data=!4m6!3m5!1s0x85b8f9019f296dad:0x3c516124c206cc6e!8m2!3d15.8353926!4d-97.0445975!16s%2Fg%2F11rf7y0bfg?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.4,
+        -0.5
+      ],
+      "shift_mobile": [
+        8.7,
+        -1.5
+      ]
     },
     {
       "name": "Xcaanda",
       "cat": "eat",
       "match": "xcaanda",
       "lat": 15.854,
-      "lon": -97.0568
+      "lon": -97.0568,
+      "href": "https://www.google.com/maps/place/Xcaanda/@15.8518809,-97.0574455,16z/data=!3m1!5s0x85b8f82992fa52fd:0x3bfdb673cdc57233!4m9!1m2!2m1!1spuerto+escondido+cactus!3m5!1s0x85b8f9d141434325:0x1115ac4486172c33!8m2!3d15.8535184!4d-97.0560943!16s%2Fg%2F11h8fzcd4g?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Fish Shack",
       "cat": "eat",
       "match": "fish shack",
       "lat": 15.8354,
-      "lon": -97.0462
+      "lon": -97.0462,
+      "href": "https://www.google.com/maps/place/Fish+Shack+La+Punta/@15.8355714,-97.0424542,17z/data=!3m1!4b1!4m6!3m5!1s0x85b8f9a7b3df91b5:0x6d588453bd760f0c!8m2!3d15.8355714!4d-97.0424542!16s%2Fg%2F11n07zr87k?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        2.7,
+        4.8
+      ],
+      "shift_mobile": [
+        3.0,
+        12.6
+      ]
     },
     {
       "name": "Ola Taquería",
       "cat": "eat",
       "match": "ola taquería",
       "lat": 15.836,
-      "lon": -97.0464
+      "lon": -97.0464,
+      "href": "https://www.google.com/maps/place/La+Ola+Taquer%C3%ADa/@15.8331521,-97.0451342,17z/data=!3m1!4b1!4m6!3m5!1s0x85b8f9488377b4f3:0x172edb90843bb1a2!8m2!3d15.8331521!4d-97.0451342!16s%2Fg%2F11s9wtph_0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        3.3,
+        -3.3
+      ],
+      "shift_mobile": [
+        4.9,
+        -4.0
+      ]
     },
     {
       "name": "Viajero Puerto Escondido",
       "cat": "stay",
       "match": "viajero puerto esc",
       "lat": 15.8366,
-      "lon": -97.0472
+      "lon": -97.0472,
+      "href": "https://www.google.com/maps/place/Viajero+Puerto+Escondido+Hostel/@15.8369284,-97.0422851,17z/data=!4m9!3m8!1s0x85b8f9c9237be513:0xaa32258a5d9ab1bc!5m2!4m1!1i2!8m2!3d15.8369284!4d-97.0422851!16s%2Fg%2F11v_2j28tm?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -1.5,
+        -4.3
+      ],
+      "shift_mobile": [
+        -5.1,
+        -11.9
+      ]
     },
     {
       "name": "Cactus",
       "cat": "eat",
       "match": "cactus",
       "lat": 15.849421,
-      "lon": -97.053849
+      "lon": -97.053849,
+      "href": "https://www.google.com/maps/place/Cactus+Restaurant+%26+Bar/@15.8518809,-97.0574455,16z/data=!4m10!1m2!2m1!1spuerto+escondido+cactus!3m6!1s0x85b8f9078a9921bb:0x3ecf65a993e8d991!8m2!3d15.8494209!4d-97.053849!15sChdwdWVydG8gZXNjb25kaWRvIGNhY3R1c1oZIhdwdWVydG8gZXNjb25kaWRvIGNhY3R1c5IBEHBpenphX3Jlc3RhdXJhbnSaASRDaGREU1VoTk1HOW5TMFZKUTBGblNVTkNPV05oYm1kM1JSQULgAQD6AQUIpwEQLQ!16s%2Fg%2F11gsbflm8g?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.8,
+        2.1
+      ],
+      "shift_mobile": [
+        -2.1,
+        5.2
+      ]
     },
     {
       "name": "Mar y Wana",
       "cat": "eat",
       "match": "mar y wana",
       "lat": 15.850233,
-      "lon": -97.053512
+      "lon": -97.053512,
+      "href": "https://www.google.com/maps/place/Mar+%26+Wana/@15.850233,-97.0535125,17z/data=!3m1!4b1!4m6!3m5!1s0x85b8f9f9042236f1:0xc64887d624511bea!8m2!3d15.850233!4d-97.0535125!16s%2Fg%2F11glycztks?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.2,
+        -3.0
+      ],
+      "shift_mobile": [
+        3.0,
+        -7.5
+      ]
     }
   ],
   "sea_bg": true,
@@ -95,13 +160,37 @@
   "district_labels": [
     {
       "text": "ZICATELA",
-      "lat": 15.8495,
-      "lon": -97.0595
+      "lat": 15.847682,
+      "lon": -97.050088,
+      "fixed": true,
+      "mobile": {
+        "lat": 15.859057,
+        "lon": -97.051927,
+        "fixed": true
+      }
     },
     {
       "text": "LA PUNTA",
-      "lat": 15.8345,
-      "lon": -97.046
+      "lat": 15.839007,
+      "lon": -97.040211,
+      "fixed": true,
+      "mobile": {
+        "lat": 15.844793,
+        "lon": -97.045158,
+        "fixed": true
+      }
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      -1.694119,
+      0.28031929,
+      533704.2996
+    ],
+    "mobile": [
+      -1.69415511,
+      0.28028011,
+      533228.581
+    ]
+  }
 }

@@ -5,61 +5,145 @@
   "osm": ".tmp/chiang-mai_osm.json",
   "article": "Drafts/Field Notes/thailand/field-notes.html",
   "embed": {
-    "pre": "o it's an easy, cheap place to slow down for a few days between activities</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"phuket\""
+    "pre": "<!-- city map: chiang-mai -->\n",
+    "post": "<!-- /city map: chiang-mai -->"
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.25
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.3,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "OLD CITY",
+      "lat": 18.7835,
+      "lon": 98.989
+    },
+    {
+      "text": "NIMMAN",
+      "lat": 18.7985,
+      "lon": 98.968,
+      "mobile": {
+        "lat": 18.802,
+        "lon": 98.969
+      }
+    }
+  ],
   "pois": [
     {
       "name": "Wat Phra Singh",
       "cat": "see",
-      "match": "wat phra singh",
-      "lat": 18.788207,
-      "lon": 98.981377
+      "lat": 18.7885265,
+      "lon": 98.9819946,
+      "href": "https://www.google.com/maps/place/Wat+Phra+Singh+Woramahawihan/@18.7885802,98.9814171,18z/data=!3m1!4b1!4m6!3m5!1s0x30da3a9b6e4a246f:0x9656d9e717cd54e9!8m2!3d18.7885265!4d98.9819946!16s%2Fm%2F076w26w?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Wat Chedi Luang",
+      "cat": "see",
+      "lat": 18.7869693,
+      "lon": 98.9865804,
+      "href": "https://www.google.com/maps/place/Wat+Chedi+Luang/@18.7869693,98.9865804,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3a9933111415:0x5cf7709a044ba8ba!8m2!3d18.7869693!4d98.9865804!16zL20vMDNyd2Zn?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Women's Correctional Institution Massage Center",
+      "cat": "see",
+      "lat": 18.790462,
+      "lon": 98.985867,
+      "href": "https://www.google.com/maps/place/Chiang+Mai+Women+Correctional+Institution+Vocational+Training+Center/@18.790462,98.985867,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3a9985185b33:0x84cdd2f78e2f9439!8m2!3d18.790462!4d98.985867!16s%2Fg%2F1pzpr62h6?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        0.8,
+        -3.0
+      ]
     },
     {
       "name": "Night Bazaar",
       "cat": "see",
-      "match": "night bazaar",
-      "lat": 18.786704,
-      "lon": 99.000749
+      "lat": 18.7852244,
+      "lon": 99.0002986,
+      "href": "https://www.google.com/maps/place/Night+Bazaar+Chiang+Mai/@18.7857215,98.9943918,16z/data=!4m10!1m2!2m1!1sChiang+Mai+Night+Bazaar!3m6!1s0x30da3aa60ca74a5b:0xb2ef5007f26b01d!8m2!3d18.7852244!4d99.0002986!15sChdDaGlhbmcgTWFpIE5pZ2h0IEJhemFhcloZIhdjaGlhbmcgbWFpIG5pZ2h0IGJhemFhcpIBDG5pZ2h0X21hcmtldJoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQyeFdkMDVVYURWU1NGSnpUV3BXV1UxclpGaFBWRkpIWWpOa1JWTlhZeEFC4AEA-gEECCMQPw!16s%2Fm%2F05c54fn?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Sunday Walking Street",
+      "cat": "see",
+      "lat": 18.7883329,
+      "lon": 98.9852929,
+      "href": "https://www.google.com/maps/place/Chiang+Mai+Walking+Street/@18.7846139,98.9891271,17z/data=!4m10!1m2!2m1!1sChiang+Mai+Sunday+Walking+Street!3m6!1s0x30da3bd028910f73:0xb1af87fd7b9ea016!8m2!3d18.7883329!4d98.9852929!15sCiBDaGlhbmcgTWFpIFN1bmRheSBXYWxraW5nIFN0cmVldFoiIiBjaGlhbmcgbWFpIHN1bmRheSB3YWxraW5nIHN0cmVldJIBEnRvdXJpc3RfYXR0cmFjdGlvbpoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQyeEpNbU5IZEZkT00yeE1VbXc1YzFadE1UWlZTRmt5Vm10U1FtSkhZeEFC4AEA-gEECDcQRg!16s%2Fg%2F11h2nlj6mr?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -1.3,
+        4.2
+      ]
+    },
+    {
+      "name": "Kanjana",
+      "cat": "eat",
+      "lat": 18.7888288,
+      "lon": 98.9909041,
+      "href": "https://www.google.com/maps/place/Kanjana/@18.7888288,98.9909041,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3aa27722e593:0x935e4d0ef792bf44!8m2!3d18.7888288!4d98.9909041!16s%2Fg%2F11b6q5ywvg?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Zoe in Yellow",
       "cat": "eat",
-      "match": "zoe in yellow",
-      "lat": 18.790864,
-      "lon": 98.990599
+      "lat": 18.7908903,
+      "lon": 98.9904873,
+      "href": "https://www.google.com/maps/place/Zoe+in+Yellow/@18.7908903,98.9904873,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3a987446bbc5:0x9e3fb1d9821ccd95!8m2!3d18.7908903!4d98.9904873!16s%2Fg%2F1tg58jv0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Spicy",
+      "cat": "eat",
+      "lat": 18.7919308,
+      "lon": 98.9937801,
+      "href": "https://www.google.com/maps/place/The+Spicy/@18.7919308,98.9937801,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3aa32ee9aefb:0xec395f9991d1846b!8m2!3d18.7919308!4d98.9937801!16s%2Fg%2F1hm4n572z?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Warm Up Cafe",
+      "cat": "eat",
+      "lat": 18.7952494,
+      "lon": 98.9655087,
+      "href": "https://www.google.com/maps/place/Warm+Up+Cafe/@18.7952494,98.9655087,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3a6322df5c31:0x26a23634701f816!8m2!3d18.7952494!4d98.9655087!16s%2Fg%2F11r8byvr1?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Hug Hostel",
       "cat": "stay",
-      "match": "hug hostel",
       "lat": 18.795169,
-      "lon": 98.985858
+      "lon": 98.985858,
+      "href": "https://www.google.com/maps/search/?api=1&query=Hug+Hostel+Chiang+Mai"
     }
   ],
-  "center": {
-    "lat": 18.790937,
-    "lon": 98.991063
-  },
   "day_trips": [
     {
       "name": "Doi Suthep",
-      "match": "doi suthep",
-      "time": "Half Day"
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Wat+Phra+That+Doi+Suthep/@18.8049889,98.9216337,17z/data=!3m1!4b1!4m6!3m5!1s0x30da39b5dff1ddb5:0x9d864c5caec57e21!8m2!3d18.8049889!4d98.9216337!16zL20vMGNmd3M2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Wat Pha Lat",
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Wat+Pha+Lad/@18.7993968,98.9341468,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3a1a20f4a0eb:0x5def9b5b34bb6888!8m2!3d18.7993968!4d98.9341468!16s%2Fg%2F1td8p45q?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Into the Wild Elephant Camp",
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Into+the+Wild+Elephant+Camp/@18.7973008,98.9864393,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3a90dc1a3d49:0x6a9d61755cb50a2c!8m2!3d18.7973008!4d98.9864393!16s%2Fg%2F11dxkd6_yy?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bua Thong Sticky Waterfalls",
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Buatong+Waterfall-Chet+Si+Fountain+National+Park/@19.0694446,99.079073,17z/data=!3m1!4b1!4m6!3m5!1s0x30da1be7f33a53bb:0x4c0e02726fe57473!8m2!3d19.0694446!4d99.079073!16s%2Fg%2F11c37zq6yg?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
-  ]
+  ],
+  "proj_lock": {
+    "mobile": [
+      1.72757757,
+      0.33402207,
+      715484.7639
+    ]
+  }
 }

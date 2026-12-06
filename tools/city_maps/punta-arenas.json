@@ -16,20 +16,28 @@
   "district_labels": [
     {
       "text": "DOWNTOWN",
-      "lat": -53.162,
-      "lon": -70.906
+      "lat": -53.160602,
+      "lon": -70.906892,
+      "fixed": true,
+      "mobile": {
+        "lat": -53.162426,
+        "lon": -70.905288,
+        "fixed": true
+      }
     }
   ],
   "day_trips": [
     {
       "name": "Pingüino Rey Park",
       "time": "Full Day",
-      "match": "pingüino"
+      "match": "pingüino",
+      "href": "https://www.google.com/maps/place/Parque+Ping%C3%BCino+Rey/@-53.4607189,-69.3067507,17z/data=!3m1!4b1!4m6!3m5!1s0xbdb3473dca73b7cb:0x188fffb7aee04524!8m2!3d-53.4607189!4d-69.3067507!16s%2Fg%2F11cmdgscpr?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Porvenir",
       "time": "Full Day",
-      "match": "porvenir"
+      "match": "porvenir",
+      "href": "https://www.google.com/maps/place/Porvenir,+Magallanes+and+Chilean+Antarctica,+Chile/@-53.296488,-70.3724154,14z/data=!3m1!4b1!4m6!3m5!1s0xbdb33e0e0da32b0f:0xae8d5ce927fa0e58!8m2!3d-53.2951513!4d-70.369722!16zL20vMDRnc3Ix?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "desktop": {
@@ -37,7 +45,7 @@
   },
   "mobile": {
     "pad": 1.15,
-    "init_w": 0.85,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -47,53 +55,72 @@
       "lat": -53.162692,
       "lon": -70.907964,
       "cat": "see",
-      "match": "plaza de armas"
+      "match": "plaza de armas",
+      "href": "https://www.google.com/maps/place/Plaza+Armas+Punta+Arenas/@-53.1622247,-70.9261832,14z/data=!4m6!3m5!1s0xbdb2637a4d9deeb3:0x528e57967a44fa7d!8m2!3d-53.1626919!4d-70.9079641!16s%2Fg%2F11b7hjfy1c?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "The Esplanade",
       "lat": -53.164581,
       "lon": -70.900528,
       "cat": "see",
-      "match": "the esplanade"
+      "match": "the esplanade",
+      "href": "https://www.google.com/maps/place/Costanera/@-53.1622247,-70.9261832,14z/data=!4m6!3m5!1s0xbdb2637802de9c07:0x64662696b645cae9!8m2!3d-53.1645806!4d-70.9005277!16s%2Fg%2F11clg9_3y8?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Punta Arenas Cemetery",
       "lat": -53.152999,
       "lon": -70.897648,
       "cat": "see",
-      "match": "punta arenas cemetery"
+      "match": "punta arenas cemetery",
+      "href": "https://www.google.com/maps/place/Cemetery+of+Punta+Arenas/@-53.1524381,-70.8981219,17z/data=!3m1!4b1!4m6!3m5!1s0xbdb2647f658bda63:0xa0759fe2c7ba87dc!8m2!3d-53.1524381!4d-70.8981219!16s%2Fm%2F0ds3tck?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Museo Regional de Magallanes",
       "lat": -53.162078,
       "lon": -70.906186,
       "cat": "see",
-      "match": "museo regional de magall"
+      "match": "museo regional de magall",
+      "href": "https://www.google.com/maps/place/Museo+Regional+de+Magallanes/@-53.1640332,-70.9177764,15z/data=!4m6!3m5!1s0xbdb2637bc6eb6fb9:0x4556f7ebbb4bb7a9!8m2!3d-53.1620782!4d-70.9061858!16s%2Fg%2F121p62ts?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Museo Maggiorino Borgatello",
       "lat": -53.15556,
       "lon": -70.901941,
       "cat": "see",
-      "match": "museo maggiorino borgate"
+      "match": "museo maggiorino borgate",
+      "href": "https://www.google.com/maps/place/Museo+Maggiorino+Borgatello/@-53.1640332,-70.9280761,14z/data=!4m6!3m5!1s0xbdb2637f8cdd82e3:0x1dc1a7becba18640!8m2!3d-53.1555596!4d-70.9019407!16s%2Fg%2F1tpn3tqb?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Restaurant Estilo Magallánico",
       "lat": -53.163314,
       "lon": -70.903653,
       "cat": "eat",
-      "match": "restaurant estilo magall"
+      "match": "restaurant estilo magall",
+      "href": "https://www.google.com/maps/place/Restaurant+Estilo+Magall%C3%A1nico/@-53.1633111,-70.9062336,16z/data=!3m1!4b1!4m6!3m5!1s0xbdb2637991b283c9:0x1eb186a37e43399b!8m2!3d-53.1633143!4d-70.9036533!16s%2Fg%2F11cn076fqp?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Hostal Chiloé",
       "lat": -53.1638055,
       "lon": -70.9121093,
       "cat": "stay",
-      "match": "hostal chilo"
+      "match": "hostal chilo",
+      "href": "https://www.google.com/maps/place/Hostal+Chiloe+Punta+Arenas/@-53.1638055,-70.9121093,17z/data=!4m9!3m8!1s0xbdb2637b2821361d:0xa507d998b5df7b80!5m2!4m1!1i2!8m2!3d-53.1638055!4d-70.9121093!16s%2Fg%2F11d_bh6wnp?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
     "lat": -53.1575,
     "lon": -70.9015
+  },
+  "proj_lock": {
+    "desktop": [
+      -1.23746462,
+      -1.0994095,
+      786289.1248
+    ],
+    "mobile": [
+      -1.23752359,
+      -1.09943576,
+      1818303.5154
+    ]
   }
 }

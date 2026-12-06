@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -26,36 +26,41 @@
       "name": "Mount Eden",
       "cat": "see",
       "match": "mount eden",
-      "lat": -36.881647,
-      "lon": 174.761999
+      "lat": -36.8780727,
+      "lon": 174.7644566,
+      "href": "https://www.google.com/maps/place/Mount+Eden,+Auckland,+New+Zealand/@-36.8837945,174.75287,14z/data=!3m1!4b1!4m6!3m5!1s0x6d0d463612a11ff1:0x500ef6143a2e6e0!8m2!3d-36.8871341!4d174.7474285!16zL20vMDQwOGtn?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Ponsonby",
       "cat": "see",
       "match": "ponsonby",
       "lat": -36.850192,
-      "lon": 174.742149
+      "lon": 174.742149,
+      "href": "https://www.google.com/maps/place/Ponsonby,+Auckland,+New+Zealand/@-36.8507615,174.7391604,16z/data=!3m1!4b1!4m6!3m5!1s0x6d0d479b1af2a6dd:0x500ef6143a2f910!8m2!3d-36.8484732!4d174.7438305!16zL20vMDRoeDBi?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Remedy Coffee",
       "cat": "eat",
       "match": "remedy coffee",
       "lat": -36.850627,
-      "lon": 174.764253
+      "lon": 174.764253,
+      "href": "https://www.google.com/maps/place/Remedy+Coffee/@-36.8506588,174.7643445,17z/data=!3m1!4b1!4m6!3m5!1s0x6d0d47e5386f7d69:0xeb37a0ab08ec6dc3!8m2!3d-36.8506588!4d174.7643445!16s%2Fg%2F11xlqzywp?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mexican Cafe",
       "cat": "eat",
       "match": "mexican cafe",
       "lat": -36.848245,
-      "lon": 174.763059
+      "lon": 174.763059,
+      "href": "https://www.google.com/maps/place/Mexican+Cafe/@-36.8482284,174.7630462,17z/data=!3m1!4b1!4m6!3m5!1s0x6d0d47fa9fb13c3d:0x7ff02f891ded3bf3!8m2!3d-36.8482284!4d174.7630462!16s%2Fg%2F1tfjwggf?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Grand Millennium Auckland",
       "cat": "stay",
       "match": "grand millennium auckl",
       "lat": -36.852951,
-      "lon": 174.760775
+      "lon": 174.760775,
+      "href": "https://www.google.com/maps/place/Grand+Millennium+Auckland/@-36.8528273,174.7606587,17z/data=!4m9!3m8!1s0x6d0d47ef05c4a219:0xf3075f8e8699848e!5m2!4m1!1i2!8m2!3d-36.8528273!4d174.7606587!16s%2Fg%2F1tf9nfm9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
@@ -67,7 +72,20 @@
     {
       "name": "Waiheke Island",
       "match": "waiheke island",
-      "time": "Half Day"
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Waiheke+Island/@-36.793177,175.0922381,12z/data=!3m1!4b1!4m6!3m5!1s0x6d72c882cf34cebd:0xcb6ce79667d0cc2c!8m2!3d-36.8000487!4d175.1009721!16zL20vMDJzYjNm?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      3.05002051,
+      -0.69297995,
+      535864.4539
+    ],
+    "mobile": [
+      3.05002051,
+      -0.69291592,
+      742178.6753
+    ]
+  }
 }

@@ -5,7 +5,7 @@
   "osm": ".tmp/nice_osm.json",
   "article": "Drafts/Field Notes/france/field-notes.html",
   "embed": {
-    "pre": "t, and much cheaper than staying in the glossy towns like Monaco or Cannes</li>\n    </ul>\n",
+    "pre": "h cheaper than staying in the glossy towns like Monaco or Cannes</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"rouen\""
   },
   "hint": [
@@ -17,76 +17,187 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "VIEUX-NICE",
+      "lat": 43.699252,
+      "lon": 7.277202,
+      "fixed": true,
+      "mobile": {
+        "lat": 43.699613,
+        "lon": 7.277603,
+        "fixed": true
+      }
+    },
+    {
+      "text": "DOWNTOWN",
+      "lat": 43.701,
+      "lon": 7.2665
+    }
+  ],
   "pois": [
     {
       "name": "Promenade des Anglais",
       "cat": "see",
       "match": "promenade des anglais",
-      "lat": 43.685989,
-      "lon": 7.237476
+      "lat": 43.69495,
+      "lon": 7.2615,
+      "href": "https://www.google.com/maps/place/Prom.+des+Anglais,+Nice,+France/@43.6949772,7.2678307,17z/data=!3m1!4b1!4m6!3m5!1s0x12cdd059cc1c5ad1:0xca7e75a94dd67eef!8m2!3d43.6949772!4d7.2678307!16zL20vMGM4dGx3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Colline du Château",
       "cat": "see",
       "match": "colline du château",
-      "lat": 43.696342,
-      "lon": 7.280617
+      "lat": 43.695935,
+      "lon": 7.27966,
+      "href": "https://www.google.com/maps/place/Colline+du+Ch%C3%A2teau/@43.6953171,7.2797791,17z/data=!4m10!1m2!2m1!1sColline+du+Chateau+Castle+Hill+Nice!3m6!1s0x12cdd0010552baf3:0xafa55439b0a50bee!8m2!3d43.6959352!4d7.2796601!15sCiNDb2xsaW5lIGR1IENoYXRlYXUgQ2FzdGxlIEhpbGwgTmljZSIDoAEBWiUiI2NvbGxpbmUgZHUgY2hhdGVhdSBjYXN0bGUgaGlsbCBuaWNlkgEEcGFya5oBI0NoWkRTVWhOTUc5blMwVkpRMEZuU1VSb2RUUlROMFJSRUFF4AEA-gEECAAQRA!16s%2Fg%2F122jqvn4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Vieux-Nice",
+      "name": "Cathédrale Sainte-Réparate",
       "cat": "see",
-      "match": "vieux-nice",
-      "lat": 43.696529,
-      "lon": 7.275138
+      "match": "cathédrale sainte-réparate",
+      "lat": 43.697164,
+      "lon": 7.276027,
+      "href": "https://www.google.com/maps/place/Cath%C3%A9drale+Sainte-R%C3%A9parate+de+Nice/@43.697164,7.2760274,17z/data=!3m1!4b1!4m6!3m5!1s0x12cddabcb1937547:0x3a589fb4fa95cdd1!8m2!3d43.697164!4d7.2760274!16zL20vMGdzdGxx?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Èze",
+      "name": "Cours Saleya",
       "cat": "see",
-      "match": "èze",
-      "lat": 43.728892,
-      "lon": 7.36207
+      "match": "cours saleya",
+      "lat": 43.695586,
+      "lon": 7.274994,
+      "href": "https://www.google.com/maps/place/March%C3%A9+Aux+Fleurs+-+Cours+Saleya+-+Nice/@43.6955865,7.274994,17z/data=!3m1!4b1!4m6!3m5!1s0x12cddb055c4fe4bd:0x1138a84037403971!8m2!3d43.6955865!4d7.274994!16s%2Fg%2F11gyyv8_x6?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Villefranche-sur-Mer",
+      "name": "Place Masséna",
       "cat": "see",
-      "match": "villefranche-sur-mer",
-      "lat": 43.704232,
-      "lon": 7.309969
+      "match": "place masséna",
+      "lat": 43.697205,
+      "lon": 7.270596,
+      "href": "https://www.google.com/maps/place/Pl.+Massena,+Nice,+France/@43.697205,7.2705956,17z/data=!3m1!4b1!4m6!3m5!1s0x12cddaa161703019:0x4069c261780c67c!8m2!3d43.697205!4d7.2705956!16s%2Fg%2F1tf91x9p?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Statue of Liberty replica",
+      "cat": "see",
+      "match": "statue of liberty replica",
+      "lat": 43.695048,
+      "lon": 7.272505,
+      "href": "https://www.google.com/maps/place/Replica+of+the+Statue+of+Liberty/@43.6950475,7.272505,17z/data=!3m1!4b1!4m6!3m5!1s0x12cddaa2444dbdf1:0xf2b379c01d275c35!8m2!3d43.6950475!4d7.272505!16s%2Fg%2F11bwkhlt5h?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Basilique Notre-Dame",
+      "cat": "see",
+      "match": "basilique notre-dame de nice",
+      "lat": 43.703272,
+      "lon": 7.265733,
+      "href": "https://www.google.com/maps/place/Basilique+Notre-Dame+de+l%E2%80%99Assomption/@43.7032725,7.2657327,17z/data=!3m1!4b1!4m6!3m5!1s0x12cdd008004670c5:0x5b9020fa60508ca2!8m2!3d43.7032725!4d7.2657327!16s%2Fm%2F0cc5vgs?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.3,
+        1.8
+      ],
+      "shift_mobile": [
+        3.0,
+        4.3
+      ]
     },
     {
       "name": "Lou Pilha Leva",
       "cat": "eat",
       "match": "lou pilha leva",
-      "lat": 43.698115,
-      "lon": 7.276718
+      "lat": 43.698099,
+      "lon": 7.276747,
+      "href": "https://www.google.com/maps/place/Lou+Pilha+Leva/@43.6980992,7.2767474,17z/data=!3m1!4b1!4m6!3m5!1s0x12cddabb57a45be9:0x9ac404ce33165081!8m2!3d43.6980992!4d7.2767474!16s%2Fg%2F1v273vzw?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Maison Kayser",
+      "cat": "eat",
+      "match": "maison kayser",
+      "lat": 43.696399,
+      "lon": 7.273092,
+      "href": "https://www.google.com/maps/place/Boulangerie+Maison+Kayser+-+Vieux+Nice/@43.6831338,7.2379199,13z/data=!4m10!1m2!2m1!1sMaison+Kayser+Nice!3m6!1s0x12cddb354343b58f:0xd74ca54746f32229!8m2!3d43.6963994!4d7.2730917!15sChJNYWlzb24gS2F5c2VyIE5pY2UiA4gBAVoUIhJtYWlzb24ga2F5c2VyIG5pY2WSAQZiYWtlcnngAQA!16s%2Fg%2F11q29s6ygg?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Le Tian",
+      "cat": "eat",
+      "match": "le tian",
+      "lat": 43.703502,
+      "lon": 7.265509,
+      "href": "https://www.google.com/maps/place/Le+Tian+Restaurant/@43.7035022,7.2655094,17z/data=!3m1!4b1!4m6!3m5!1s0x12cddb816981e6ed:0x767f6ff38896229!8m2!3d43.7035022!4d7.2655094!16s%2Fg%2F11gl15snnr?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -1.9,
+        -2.6
+      ],
+      "shift_mobile": [
+        -4.4,
+        -6.2
+      ]
+    },
+    {
+      "name": "Bella Ciela",
+      "cat": "eat",
+      "match": "bella ciela",
+      "lat": 43.703702,
+      "lon": 7.266638,
+      "href": "https://www.google.com/maps/place/Bella+Ciela+Nice+Bar+%26+Rooftop/@43.088187,-57.5635263,3z/data=!4m10!1m2!2m1!1sCiel+rooftop+bar+Nice!3m6!1s0x12cddaa87334c421:0xddeb076ccf021838!8m2!3d43.7037017!4d7.2666381!15sChVDaWVsIHJvb2Z0b3AgYmFyIE5pY2VaFyIVY2llbCByb29mdG9wIGJhciBuaWNlkgEDYmFymgFEQ2k5RFFVbFJRVU52WkVOb2RIbGpSamx2VDJ0Wk5HVldPSGROYWtaVFpXMWtUbGx0Y0hOaGVrWnVUVmhPVW1Sc1JSQULgAQD6AQQIABA8!16s%2Fg%2F11gd20pjvy?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Wayne's Bar",
       "cat": "eat",
       "match": "wayne's bar",
-      "lat": 43.696757,
-      "lon": 7.274607
+      "lat": 43.696766,
+      "lon": 7.274611,
+      "href": "https://www.google.com/maps/place/Wayne's+Bar/@43.696766,7.274611,17z/data=!3m1!4b1!4m6!3m5!1s0x12cddaa3157bb011:0x237a0ebdf6c09793!8m2!3d43.696766!4d7.274611!16s%2Fg%2F1trs_2zh?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Antares Hostel",
+      "cat": "stay",
+      "match": "antares hostel",
+      "lat": 43.704968,
+      "lon": 7.264142,
+      "href": "https://www.google.com/maps/place/H%C3%B4tel+Antares+Nice/@43.7049685,7.2641423,17z/data=!4m9!3m8!1s0x12cdd00796dd5d29:0xcefa9d2a5038ff0b!5m2!4m1!1i2!8m2!3d43.7049685!4d7.2641423!16s%2Fg%2F1vj19yq5?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
-  "center": {
-    "lat": 43.715553,
-    "lon": 7.302258
-  },
   "day_trips": [
+    {
+      "name": "Villefranche-sur-Mer",
+      "time": "Half Day",
+      "match": "villefranche-sur-mer",
+      "href": "https://www.google.com/maps/place/06230+Villefranche-sur-Mer,+France/@43.7080988,7.3243481,14z/data=!3m1!4b1!4m6!3m5!1s0x12cddb29b0e34e13:0x148664aeebc728f4!8m2!3d43.703976!4d7.311109!16zL20vMDRiNF9i?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Èze",
+      "time": "Half Day",
+      "match": "èze",
+      "href": "https://www.google.com/maps/place/06360+%C3%88ze,+France/@43.7298988,7.3565587,14z/data=!3m1!4b1!4m6!3m5!1s0x12cdc36149af4541:0x40819a5fd979c40!8m2!3d43.7278189!4d7.361792!16zL20vMDkybXl0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
     {
       "name": "Monaco",
       "time": "Half Day",
-      "match": "monaco"
+      "match": "monaco",
+      "href": "https://www.google.com/maps/place/Monaco/@43.7378514,7.4258524,14z/data=!3m1!4b1!4m6!3m5!1s0x12cdc26f7b3f8531:0x74f7784c3ac49cfc!8m2!3d43.7384176!4d7.4246158!16zL20vMDR3NTg?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Menton",
+      "time": "Half Day",
       "match": "menton",
-      "time": "Half Day"
+      "href": "https://www.google.com/maps/place/06500+Menton,+France/@43.7960296,7.4994295,13z/data=!3m1!4b1!4m6!3m5!1s0x12cdebbec4ca024f:0x40819a5fd979ac0!8m2!3d43.774481!4d7.49754!16zL20vMDI3Zmd3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      0.12696674,
+      0.8496498,
+      1238865.4011
+    ],
+    "mobile": [
+      0.12689556,
+      0.84965604,
+      1370685.2086
+    ]
+  }
 }

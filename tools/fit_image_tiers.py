@@ -186,7 +186,11 @@ def run(rels, dry=False, only=(), force=False):
             with Image.open(orig) as im:
                 ow, oh = ImageOps.exif_transpose(im).size
             ar = ow / oh
-            nd = max(d["w"], d["h"] * ar)                # cover: drawn at the wider of the two
+            # cover: drawn at the wider of the two. NOT the cell width: a 3:4 photo in a 283 x 425 pair cell is
+            # drawn 318.7 px wide and cropped, so its 592 px file is 1.86x (the peak), though 2.09x the cell.
+            # Re-tested 2026-11-21 (.tmp/pairs2): cutting pairs at 1.85x the CELL (536 px) was softer on all 16
+            # pilot photos (-2 to -5% detail at 1x), as on 2026-11-08. Do not "fix" this to the cell width.
+            nd = max(d["w"], d["h"] * ar)
             nm = max(m["w"], m["h"] * ar) if m and m["shown"] else nd * 393 / 1440
             k = str(web_base)
             if only and not any(o.replace("\\", "/").lower() in k.replace("\\", "/").lower() for o in only):

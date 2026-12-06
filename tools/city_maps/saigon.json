@@ -5,7 +5,7 @@
   "osm": ".tmp/saigon_osm.json",
   "article": "Drafts/Field Notes/vietnam/field-notes.html",
   "embed": {
-    "pre": "or a few blocks away for a quieter night's sleep with the same easy access</li>\n    </ul>\n",
+    "pre": " a quieter night's sleep with the same easy access to the sights</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"mui-ne\""
   },
   "hint": [
@@ -17,70 +17,141 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "BEN THANH",
+      "lat": 10.7705,
+      "lon": 106.6985,
+      "mobile": {
+        "lat": 10.77096,
+        "lon": 106.698491,
+        "fixed": true
+      }
+    },
+    {
+      "text": "BINH THANH",
+      "lat": 10.803,
+      "lon": 106.713,
+      "mobile": {
+        "lat": 10.803028,
+        "lon": 106.712992,
+        "fixed": true
+      }
+    }
+  ],
   "pois": [
     {
       "name": "War Remnants Museum",
       "cat": "see",
       "match": "war remnants museum",
-      "lat": 10.779365,
-      "lon": 106.692281
+      "lat": 10.779511,
+      "lon": 106.692092,
+      "href": "https://www.google.com/maps/place/War+Remnants+Museum/@10.7795106,106.6920916,17z/data=!3m1!4b1!4m6!3m5!1s0x31752f30a23708cf:0x7cd94adf2b1474aa!8m2!3d10.7795106!4d106.6920916!16s%2Fm%2F02pt71k?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Independence Palace",
       "cat": "see",
       "match": "independence palace",
-      "lat": 10.777035,
-      "lon": 106.695488
+      "lat": 10.776994,
+      "lon": 106.695302,
+      "href": "https://www.google.com/maps/place/Independence+Palace/@10.7769942,106.6953021,17z/data=!3m1!4b1!4m6!3m5!1s0x31752f385570472f:0x1787491df0ed8d6a!8m2!3d10.7769942!4d106.6953021!16zL20vMDk4NHg5?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Book Street",
+      "cat": "see",
+      "match": "nguyen van binh book street",
+      "lat": 10.780963,
+      "lon": 106.700073,
+      "href": "https://www.google.com/maps/place/Saigon+Book+Street/@10.7807291,106.6998629,17z/data=!4m10!1m2!2m1!1sBook+Street+Ho+Chi+Minh+City!3m6!1s0x31752f37d72fc64b:0xfc9031b5e3958d50!8m2!3d10.780963!4d106.7000734!15sChxCb29rIFN0cmVldCBIbyBDaGkgTWluaCBDaXR5Wh4iHGJvb2sgc3RyZWV0IGhvIGNoaSBtaW5oIGNpdHmSARJ0b3VyaXN0X2F0dHJhY3Rpb27gAQA!16s%2Fg%2F11bxlpfshc?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        1.8,
+        -2.1
+      ]
+    },
+    {
+      "name": "Notre-Dame Cathedral",
+      "cat": "see",
+      "match": "notre-dame cathedral",
+      "lat": 10.779785,
+      "lon": 106.699019,
+      "href": "https://www.google.com/maps/place/Notre+Dame+Cathedral+of+Saigon/@10.7797855,106.6990189,17z/data=!3m1!4b1!4m6!3m5!1s0x31752f37e6d82451:0xe84f59936ced5b45!8m2!3d10.7797855!4d106.6990189!16s%2Fm%2F027b16m?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -2.6,
+        3.0
+      ]
     },
     {
       "name": "Ben Thanh Market",
       "cat": "see",
       "match": "ben thanh market",
-      "lat": 10.77253,
-      "lon": 106.698037
+      "lat": 10.772517,
+      "lon": 106.698021,
+      "href": "https://www.google.com/maps/place/Ben+Thanh+Market/@10.7725168,106.6980208,17z/data=!3m1!4b1!4m6!3m5!1s0x31752f3f3129e64d:0x8d6b2d79522c7f30!8m2!3d10.7725168!4d106.6980208!16s%2Fm%2F02q30t6?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Bui Vien Walking Street",
       "cat": "see",
-      "match": "bui vien walking stree",
-      "lat": 10.767646,
-      "lon": 106.693912
+      "match": "bui vien walking street",
+      "lat": 10.767351,
+      "lon": 106.693884,
+      "href": "https://www.google.com/maps/place/Bui+Vien+Walking+Street/@10.767351,106.6938836,17z/data=!3m1!4b1!4m6!3m5!1s0x31752f1605cbdc09:0xf1c00d273532c3a6!8m2!3d10.767351!4d106.6938836!16s%2Fg%2F11fz_hbt2k?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Landmark 81",
+      "cat": "see",
+      "match": "landmark 81",
+      "lat": 10.795115,
+      "lon": 106.7221,
+      "href": "https://www.google.com/maps/place/Landmark+81/@10.7951153,106.7221002,17z/data=!3m1!4b1!4m6!3m5!1s0x317527c2f8f30911:0x36ac5073f8c91acd!8m2!3d10.7951153!4d106.7221002!16s%2Fm%2F012hcpml?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Le Van Tam Park",
+      "cat": "see",
+      "match": "le van tam park",
+      "lat": 10.788161,
+      "lon": 106.693773,
+      "href": "https://www.google.com/maps/place/Le+Van+Tam+Park/@10.7881609,106.693773,17z/data=!3m1!4b1!4m6!3m5!1s0x31752fcad86be0c1:0x6a64d9be45c56f61!8m2!3d10.7881609!4d106.693773!16s%2Fg%2F122ybg70?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Pho Quyen",
       "cat": "eat",
       "match": "pho quyen",
-      "lat": 10.763226,
-      "lon": 106.677715
+      "lat": 10.766207,
+      "lon": 106.691689,
+      "href": "https://www.google.com/maps/place/Ph%E1%BB%9F+Quy%E1%BB%81n/@10.7662072,106.6916886,17z/data=!3m1!4b1!4m6!3m5!1s0x31752f0067bafce3:0x60e6b318d80995b6!8m2!3d10.7662072!4d106.6916886!16s%2Fg%2F11md8z0z6l?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Highlands Coffee",
+      "name": "Cho Oc Hai Nam",
       "cat": "eat",
-      "match": "highlands coffee",
-      "lat": 10.788133,
-      "lon": 106.69966
+      "match": "cho oc hai nam",
+      "lat": 10.791683,
+      "lon": 106.697428,
+      "href": "https://www.google.com/maps/place/Cho+Oc+Hai+Nam+seafood+restaurant/@10.7916834,106.6974278,17z/data=!3m1!4b1!4m6!3m5!1s0x3175290b8eb2d5ed:0x7d1b20b76c869f4d!8m2!3d10.7916834!4d106.6974278!16s%2Fg%2F11g10ktnqf?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 10.775679,
-    "lon": 106.688688
-  },
+  "roads": "major",
   "day_trips": [
     {
       "name": "Cu Chi Tunnels",
+      "time": "Half Day",
       "match": "cu chi tunnels",
-      "time": "Half Day"
+      "href": "https://www.google.com/maps/place/Cu+Chi+Tunnel/@11.1427197,106.4603095,16z/data=!3m1!4b1!4m6!3m5!1s0x310b32c0ee427529:0x98ada0b5e37b142f!8m2!3d11.141591!4d106.4615963!16zL20vMDJ6NWY3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "district_labels": [
-    {
-      "text": "BUI VIEN",
-      "lat": 10.766833,
-      "lon": 106.692668
-    }
-  ]
+  "proj_lock": {
+    "desktop": [
+      1.86248875,
+      0.18929476,
+      655456.4557
+    ],
+    "mobile": [
+      1.86238664,
+      0.18942901,
+      770491.3921
+    ]
+  }
 }

@@ -5,7 +5,7 @@
   "osm": ".tmp/albufeira_osm.json",
   "article": "Drafts/Field Notes/portugal/field-notes.html",
   "embed": {
-    "pre": "p terrace to pregame on, right next to the old town and close to the beach</li>\n    </ul>\n",
+    "pre": " and newer, and the resort hotels spread far out along the coast</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"faro\""
   },
   "hint": [
@@ -17,50 +17,159 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "OLD TOWN",
+      "lat": 37.086834,
+      "lon": -8.242802,
+      "fixed": true,
+      "mobile": {
+        "lat": 37.09767,
+        "lon": -8.262288,
+        "fixed": true
+      }
+    },
+    {
+      "text": "THE STRIP",
+      "lat": 37.096,
+      "lon": -8.2335,
+      "mobile": {
+        "lat": 37.09614,
+        "lon": -8.230208,
+        "fixed": true
+      },
+      "fixed": true
+    }
+  ],
   "pois": [
     {
       "name": "Albufeira Marina",
       "cat": "see",
       "match": "albufeira marina",
-      "lat": 37.085501,
-      "lon": -8.265985
+      "lat": 37.085357,
+      "lon": -8.266643,
+      "href": "https://www.google.com/maps/place/Marina+de+Albufeira/@37.0859753,-8.2681646,18z/data=!4m10!1m2!2m1!1sAlbufeira+Marina!3m6!1s0xd1acdd2f74bcec9:0x27b496da2407c908!8m2!3d37.0853566!4d-8.2666433!15sChBBbGJ1ZmVpcmEgTWFyaW5hWhIiEGFsYnVmZWlyYSBtYXJpbmGSAQZtYXJpbmHgAQA!16s%2Fg%2F1td9xd5q?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Praia dos Aveiros",
       "cat": "see",
       "match": "praia dos aveiros",
-      "lat": 37.083424,
-      "lon": -8.231454
+      "lat": 37.083563,
+      "lon": -8.231267,
+      "href": "https://www.google.com/maps/place/Praia+dos+Aveiros/@37.0835626,-8.2312665,15z/data=!3m1!4b1!4m6!3m5!1s0xd1acc0e334ce8c9:0xfacd3e33e4de606d!8m2!3d37.0835632!4d-8.2312665!16s%2Fm%2F0134d53y?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Sunrise lookout point",
+      "cat": "see",
+      "match": "lookout point",
+      "lat": 37.084998,
+      "lon": -8.255601,
+      "href": "https://www.google.com/maps/place/Observation+deck+Albufeira/@37.0849977,-8.255601,17z/data=!3m1!4b1!4m6!3m5!1s0xd1acd1c3d58f42b:0xff23508cc95c881f!8m2!3d37.0849977!4d-8.255601!16s%2Fg%2F11r_v5ygcy?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -3.5,
+        0.9
+      ]
     },
     {
       "name": "Restaurante Evaristo",
       "cat": "eat",
       "match": "restaurante evaristo",
-      "lat": 37.074143,
-      "lon": -8.302387
+      "lat": 37.074225,
+      "lon": -8.30295,
+      "href": "https://www.google.com/maps/place/Praia+do+Evaristo/@37.0756731,-8.3003855,15z/data=!4m10!1m2!2m1!1sRestaurante+Evaristo+Albufeira!3m6!1s0xd1acdf38ea05d15:0xc4905667e5285e91!8m2!3d37.0742251!4d-8.3029501!15sCh5SZXN0YXVyYW50ZSBFdmFyaXN0byBBbGJ1ZmVpcmFaICIecmVzdGF1cmFudGUgZXZhcmlzdG8gYWxidWZlaXJhkgEFYmVhY2jgAQA!16s%2Fm%2F0nb1xt0?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Avenida Sá Carneiro",
+      "name": "O Catraio",
       "cat": "eat",
-      "match": "avenida sá carneiro",
-      "lat": 37.091736,
-      "lon": -8.227747
+      "match": "o catraio",
+      "lat": 37.088647,
+      "lon": -8.253844,
+      "href": "https://www.google.com/maps/place/O+Catraio/@37.0886471,-8.2538442,17z/data=!3m1!4b1!4m6!3m5!1s0xd1acc258b4b0c3d:0xc6ae80724854ee0e!8m2!3d37.0886471!4d-8.2538442!16s%2Fg%2F11b73l5ynn?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -1.4,
+        -5.8
+      ],
+      "shift_mobile": [
+        -6.1,
+        -7.8
+      ]
+    },
+    {
+      "name": "Pastelaria Barhon",
+      "cat": "eat",
+      "match": "pastelaria barhon",
+      "lat": 37.087167,
+      "lon": -8.253855,
+      "href": "https://www.google.com/maps/place/Pastelaria+Barhon/@37.0871667,-8.2538552,17z/data=!3m1!4b1!4m6!3m5!1s0xd1acc257f1ffc35:0xbfb4ac947955dba4!8m2!3d37.0871667!4d-8.2538552!16s%2Fg%2F11f3r1xzxm?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.3,
+        7.4
+      ],
+      "shift_mobile": [
+        8.1,
+        11.1
+      ]
+    },
+    {
+      "name": "Albufeira 66",
+      "cat": "eat",
+      "match": "albufeira 66",
+      "lat": 37.08948,
+      "lon": -8.227205,
+      "href": "https://www.google.com/maps/place/Albufeira+66/@37.0894801,-8.227205,17z/data=!3m1!4b1!4m6!3m5!1s0xd1acc042c92a6df:0x87905022298e937d!8m2!3d37.0894801!4d-8.227205!16s%2Fg%2F11c5b0z1ly?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Dominos Bar",
+      "cat": "eat",
+      "match": "dominos bar",
+      "lat": 37.088614,
+      "lon": -8.251902,
+      "href": "https://www.google.com/maps/place/Dominos+Bar/@37.088614,-8.251902,17z/data=!3m1!4b1!4m6!3m5!1s0xd1acc25b656afbd:0x1c87c9d406870eb5!8m2!3d37.088614!4d-8.251902!16s%2Fg%2F1tczx6c4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.2,
+        0.6
+      ],
+      "shift_mobile": [
+        4.4,
+        0.6
+      ]
+    },
+    {
+      "name": "Sun Lovers Hostel",
+      "cat": "stay",
+      "match": "sun lovers hostel",
+      "lat": 37.090639,
+      "lon": -8.249734,
+      "href": "https://www.google.com/maps/place/Sun+Lovers+Hostel/@37.0906388,-8.249734,17z/data=!4m9!3m8!1s0xd1acd052bb94ac5:0xf8355a037c229cc6!5m2!4m1!1i2!8m2!3d37.0906388!4d-8.249734!16s%2Fg%2F11t2tx4n_4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        2.4,
+        -4.5
+      ]
     }
   ],
   "sea_bg": true,
-  "center": {
-    "lat": 37.082939,
-    "lon": -8.265067
-  },
   "day_trips": [
     {
       "name": "Benagil Cave",
+      "time": "Half Day",
       "match": "benagil cave",
-      "time": "Half Day"
+      "href": "https://www.google.com/maps/place/Benagil+Cave/@37.087251,-8.4237597,17z/data=!3m1!4b1!4m6!3m5!1s0xd1ad69c7d48aefb:0x7596818ce920a376!8m2!3d37.087251!4d-8.4237597!16s%2Fg%2F11b6v5ml6v?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      -0.14396705,
+      0.69782431,
+      320335.9303
+    ],
+    "mobile": [
+      -0.14425282,
+      0.69785301,
+      328624.2444
+    ]
+  }
 }

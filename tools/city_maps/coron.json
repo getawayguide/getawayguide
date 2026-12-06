@@ -17,8 +17,8 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
-    "init_x": 0.5,
+    "init_w": 0.8,
+    "init_x": 0.075,
     "init_y": 0.5
   },
   "pois": [
@@ -27,77 +27,112 @@
       "cat": "see",
       "match": "mount tapyas viewpoint",
       "lat": 12.004982,
-      "lon": 120.203667
+      "lon": 120.203667,
+      "href": "https://www.google.com/maps/place/Mount+Tapyas/@12.0014414,120.1870988,14.95z/data=!4m14!1m7!3m6!1s0x33ba1d293ebe4d3f:0x677428e60d7db319!2sIsland+Boy+Grill!8m2!3d11.9961365!4d120.2025699!16s%2Fg%2F11vf8p7byp!3m5!1s0x33ba1e7e232fccfd:0xcd040063dc6bdb5f!8m2!3d12.004982!4d120.2036668!16s%2Fg%2F11b6gdwj9l?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Skeleton Wreck",
       "cat": "see",
       "match": "skeleton wreck",
       "lat": 11.941233,
-      "lon": 120.191758
+      "lon": 120.191758,
+      "href": "https://www.google.com/maps/place/Skeleton+Point/@11.9614126,120.1181193,12z/data=!4m10!1m2!2m1!1sSkeleton+Wreck!3m6!1s0x33ba1d001201c781:0xa2050db91786639e!8m2!3d11.9412329!4d120.1917584!15sCg5Ta2VsZXRvbiBXcmVja1oQIg5za2VsZXRvbiB3cmVja5IBEnRvdXJpc3RfYXR0cmFjdGlvbpoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQycENSMDB6UlRWU2VsWXdWVzVvWVZReFVuZE5hMUphVWxkb1dVNVZSUkFC4AEA-gEECAAQOA!16s%2Fg%2F11vppw6_1s?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Coral Garden (Las Isla De Coral)",
       "cat": "see",
       "match": "coral garden (las isla",
       "lat": 11.953753,
-      "lon": 120.193154
+      "lon": 120.193154,
+      "href": "https://www.google.com/maps/place/Smith+Coral+Garden/@11.9614252,120.1819899,14.14z/data=!4m10!1m2!2m1!1sCoral+Garden+(Las+Isla+De+Coral)+coron!3m6!1s0x33ba1d1a913eac57:0x444d2d06e2ecf556!8m2!3d11.9537528!4d120.1931538!15sCiZDb3JhbCBHYXJkZW4gKExhcyBJc2xhIERlIENvcmFsKSBjb3JvblomIiRjb3JhbCBnYXJkZW4gbGFzIGlzbGEgZGUgY29yYWwgY29yb26SAQZnYXJkZW6aASNDaFpEU1VoTk1HOW5TMFZKUTBGblNVUmZOemw1ZFVWUkVBReABAPoBBAgAEEA!16s%2Fg%2F11c54hcj06?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "CYC Beach",
       "cat": "see",
       "match": "cyc beach",
       "lat": 11.963711,
-      "lon": 120.180653
+      "lon": 120.180653,
+      "href": "https://www.google.com/maps/place/CYC+Beach/@11.9542011,120.2197067,16z/data=!4m6!3m5!1s0x33ba1d75228a7209:0xc32cc6578d8ebe34!8m2!3d11.9637109!4d120.1806533!16s%2Fg%2F11c5gc3qpp?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Twin Lagoon",
       "cat": "see",
       "match": "twin lagoon",
       "lat": 11.947603,
-      "lon": 120.20968
+      "lon": 120.20968,
+      "href": "https://www.google.com/maps/place/Twin+Lagoon/@11.9603322,120.1815333,13.18z/data=!4m6!3m5!1s0x33ba1d0cd171fadb:0x5d982357f5ef1b21!8m2!3d11.9476028!4d120.2096798!16s%2Fg%2F11sgcr70rg?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Kayangan",
       "cat": "see",
       "match": "kayangan",
       "lat": 11.953413,
-      "lon": 120.223505
+      "lon": 120.223505,
+      "href": "https://www.google.com/maps/place/Kayangan+Lake/@11.9542011,120.2197067,16z/data=!4m10!1m2!2m1!1sLake+Kayangan!3m6!1s0x33ba1cf30a2f9543:0x11a507bdcd7187ee!8m2!3d11.9534132!4d120.2235047!15sCg1MYWtlIEtheWFuZ2FuWg8iDWxha2Uga2F5YW5nYW6SAQRsYWtl4AEA!16s%2Fg%2F124t01xth?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Barracuda Lake",
       "cat": "see",
       "match": "barracuda lake",
       "lat": 11.95505,
-      "lon": 120.216697
+      "lon": 120.216697,
+      "href": "https://www.google.com/maps/place/Barracuda+Lake/@11.9603322,120.1815333,13.18z/data=!4m6!3m5!1s0x33ba1cf072263e0f:0x8b6d8e63f8314a74!8m2!3d11.9550501!4d120.216697!16s%2Fg%2F1232kj92w?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Island Brasserie Restaurant",
       "cat": "eat",
       "match": "island brasserie resta",
       "lat": 11.999679,
-      "lon": 120.209279
+      "lon": 120.209279,
+      "href": "https://www.google.com/maps/place/Island+Brasserie/@11.9996792,120.2066985,17z/data=!3m1!4b1!4m9!3m8!1s0x33ba1d80a77bdf1d:0xf2964106dd4b07f9!5m2!4m1!1i2!8m2!3d11.9996792!4d120.2092788!16s%2Fg%2F11h1rrnm5w?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Umamikusina",
       "cat": "eat",
       "match": "umamikusina",
       "lat": 11.999174,
-      "lon": 120.20359
+      "lon": 120.20359,
+      "shift": [
+        4.7,
+        -4.8
+      ],
+      "shift_mobile": [
+        7.9,
+        -5.2
+      ],
+      "href": "https://www.google.com/maps/place/UMAMIKUSINA+RESTAURANT/@11.9991741,120.2010093,17z/data=!3m1!4b1!4m6!3m5!1s0x33ba1dd4979ac795:0x7a61cd05e75d161f!8m2!3d11.9991741!4d120.2035896!16s%2Fg%2F11cmmq_n87?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Island Boy Grill",
       "cat": "eat",
       "match": "island boy grill",
       "lat": 11.996137,
-      "lon": 120.20257
+      "lon": 120.20257,
+      "shift": [
+        0.2,
+        1.9
+      ],
+      "shift_mobile": [
+        0.6,
+        2.8
+      ],
+      "href": "https://www.google.com/maps/place/Island+Boy+Grill/@11.9961365,120.1999896,17z/data=!3m1!4b1!4m6!3m5!1s0x33ba1d293ebe4d3f:0x677428e60d7db319!8m2!3d11.9961365!4d120.2025699!16s%2Fg%2F11vf8p7byp?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "MyGuide Traveller Hostel",
       "cat": "stay",
       "match": "myguide traveller ",
       "lat": 11.998866,
-      "lon": 120.2034601
+      "lon": 120.2034601,
+      "shift": [
+        -6.9,
+        4.1
+      ],
+      "shift_mobile": [
+        -12.1,
+        3.5
+      ],
+      "href": "https://www.google.com/maps/place/MyGuide+Travellers+Inn/@11.9988904,120.2034988,17z/data=!4m9!3m8!1s0x33b9f59d1f08aaaf:0x98a26e2159c10191!5m2!4m1!1i2!8m2!3d11.9988904!4d120.2034988!16s%2Fg%2F11tx6fgrb4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
@@ -108,8 +143,25 @@
   "district_labels": [
     {
       "text": "MAIN TOWN",
-      "lat": 12.0053,
-      "lon": 120.2042
+      "lat": 12.005329,
+      "lon": 120.213912,
+      "fixed": true,
+      "mobile": {
+        "lat": 12.01169,
+        "lon": 120.20393
+      }
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      2.09794289,
+      0.21050443,
+      328525.341
+    ],
+    "mobile": [
+      2.0978103,
+      0.21059135,
+      457923.6516
+    ]
+  }
 }

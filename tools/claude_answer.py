@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import redline  # noqa: E402
 import paths    # noqa: E402  the memory folder is named after the repo path, so it differs per machine
+import xplat    # noqa: E402
 
 # his voice and review notes: the memory folder, or in a Claude cloud session the drafts repo's copy (Drafts/_state/claude)
 GUIDE = paths.memory_file("user_writing_style.md")
@@ -86,6 +87,8 @@ def cli_path():
     """the Claude Code CLI the VS Code extension bundles, newest version; or one on PATH"""
     import glob, shutil
     hits = sorted(glob.glob(str(Path.home() / ".vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude.exe")))
+    if not hits and not xplat.IS_WIN:         # macOS/Linux: the same extension ships a binary without .exe
+        hits = sorted(glob.glob(str(Path.home() / ".vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude")))
     if hits:
         return hits[-1]
     return shutil.which("claude") or ""
@@ -254,6 +257,20 @@ def ask_claude(key, tid):
     req = ROOT / ".tmp" / ("claude_task_%s.json" % tid)
     req.write_text(json.dumps({"model": (env_key("ANSWER_MODEL") or "claude-sonnet-5"), "max_tokens": 4000,
                                "messages": [{"role": "user", "content": prompt}]}), encoding="utf-8")
+    if not xplat.IS_WIN:
+        # macOS/Linux: Python's own TLS works there, so no PowerShell (the XPS keeps the PowerShell path below)
+        try:
+            st, raw = xplat.http_request("https://api.anthropic.com/v1/messages", method="POST", timeout=120,
+                                         headers={"x-api-key": api, "anthropic-version": "2023-06-01",
+                                                  "content-type": "application/json"},
+                                         body=req.read_bytes())
+            res = json.loads(raw.decode("utf-8", "replace")) if raw else {}
+            if st != 200:
+                raise RuntimeError("HTTP %s %s" % (st, ((res.get("error") or {}).get("message") or "")[:150]))
+            text = (res.get("content") or [{}])[0].get("text", "")
+        except Exception as e:
+            return write_answer(key, tid, "I couldn't reach Claude: " + str(e)[-200:], status="failed")
+        return finish(key, tid, t, html, text.strip())
     # Python's TLS is broken on this box; PowerShell's is not (see the memory note)
     ps = ("$b = Get-Content -Raw -Encoding UTF8 '%s'; "
           "$r = Invoke-RestMethod -Uri 'https://api.anthropic.com/v1/messages' -Method Post -TimeoutSec 120 "

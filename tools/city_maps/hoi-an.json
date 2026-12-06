@@ -5,8 +5,8 @@
   "osm": ".tmp/hoi-an_osm.json",
   "article": "Drafts/Field Notes/vietnam/field-notes.html",
   "embed": {
-    "pre": "he riverside guesthouses just outside the old town core are the sweet spot</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"da-nang\""
+    "pre": "re the sweet spot, and the ones toward An Bang Beach are quieter</li>\n    </ul>\n",
+    "post": "  </div>\n  <div class=\"fn-section\" id=\"saigon\""
   },
   "hint": [
     "Touch to explore",
@@ -17,29 +17,72 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [],
   "pois": [
     {
-      "name": "Hoi An Ancient Town",
+      "name": "Ancient Town",
       "cat": "see",
       "match": "hoi an ancient town",
-      "lat": 15.877951,
-      "lon": 108.32399
+      "lat": 15.878381,
+      "lon": 108.332421,
+      "href": "https://www.google.com/maps/place/Ph%E1%BB%91+C%E1%BB%95+H%E1%BB%99i+An/@15.7376927,108.3938452,11z/data=!4m10!1m2!2m1!1sHoi+An+Ancient+Town!3m6!1s0x31420f0062ae7c13:0xdea0701c8330039c!8m2!3d15.8783812!4d108.3324215!15sChNIb2kgQW4gQW5jaWVudCBUb3duWhUiE2hvaSBhbiBhbmNpZW50IHRvd26SARNoaXN0b3JpY2FsX2xhbmRtYXJrmgFEQ2k5RFFVbFJRVU52WkVOb2RIbGpSamx2VDJ4Vk0xUXljREZqYTNkMFlVZE9UVk5YWkVWUFJFNTNWRmRHZDJJeFJSQULgAQD6AQQIahBG!16s%2Fg%2F11m_62jvyq?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Japanese Covered Bridge",
+      "cat": "see",
+      "match": "japanese covered bridge",
+      "lat": 15.877087,
+      "lon": 108.32607,
+      "href": "https://www.google.com/maps/place/Japanese+Bridge/@15.8767953,108.3245871,18z/data=!4m10!1m2!2m1!1sJapanese+Covered+Bridge+Hoi+An!3m6!1s0x31420e7c2d02ec59:0x765864d6697d4846!8m2!3d15.8770873!4d108.3260704!15sCh5KYXBhbmVzZSBDb3ZlcmVkIEJyaWRnZSBIb2kgQW5aICIeamFwYW5lc2UgY292ZXJlZCBicmlkZ2UgaG9pIGFukgETaGlzdG9yaWNhbF9sYW5kbWFya5oBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQycFdhMDlXWkZOWGJsSldaRE5vU1U1dE9UVmhSRTVKWld0T1JFMVhZeEFC4AEA-gEECAAQQw!16s%2Fg%2F122xw9sk?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.1,
+        -2.3
+      ],
+      "shift_mobile": [
+        -0.2,
+        -3.2
+      ]
     },
     {
       "name": "An Bang Beach",
       "cat": "see",
       "match": "an bang beach",
-      "lat": 15.91172,
-      "lon": 108.341166
+      "lat": 15.913607,
+      "lon": 108.340649,
+      "href": "https://www.google.com/maps/place/An+Bang+Beach/@15.9136072,108.3406489,17z/data=!3m1!4b1!4m6!3m5!1s0x31420df96d5396ab:0xed0d9e973a32b1ef!8m2!3d15.9136072!4d108.3406489!16s%2Fg%2F1pp2vlmtm?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Hoi An Central Market",
+      "cat": "eat",
+      "match": "hoi an central market",
+      "lat": 15.875027,
+      "lon": 108.326172,
+      "href": "https://www.google.com/maps/place/Central+Market+H%E1%BB%99i+An/@15.8755805,108.3283731,18z/data=!4m10!1m2!2m1!1sHoi+An+Central+Market!3m6!1s0x31420f942332efd7:0x7e5423189b8401a7!8m2!3d15.875027!4d108.326172!15sChVIb2kgQW4gQ2VudHJhbCBNYXJrZXRaFyIVaG9pIGFuIGNlbnRyYWwgbWFya2V0kgEOc291dmVuaXJfc3RvcmWaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMnQ0UldGWFJsZGthMDAwVGtVNWJrOUVWa2xQUjNnMFVqSXhkbFpGUlJBQuABAPoBBAgAECQ!16s%2Fg%2F11yqnpbqq6?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        0.2,
+        3.3
+      ],
+      "shift_mobile": [
+        0.2,
+        4.6
+      ]
     }
   ],
   "sea_bg": true,
-  "center": {
-    "lat": 15.894835,
-    "lon": 108.332578
+  "proj_lock": {
+    "desktop": [
+      1.89077381,
+      0.28105816,
+      494243.8899
+    ],
+    "mobile": [
+      1.89077381,
+      0.28106107,
+      826939.0429
+    ]
   }
 }

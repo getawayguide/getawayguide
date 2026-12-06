@@ -37,9 +37,11 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-META = Path.home() / "Backup" / "_meta"
 sys.path.insert(0, str(ROOT / "tools"))
 import build_id            # noqa: E402  (the code fingerprint each server reports at /api/build)
+import paths               # noqa: E402  ~/Backup/_meta unless BLOG_META_DIR says otherwise
+import xplat               # noqa: E402  the Windows flags below are Windows-only; macOS/Linux get their equivalents
+META = paths.META
 
 # The helpers run as python.exe with an INVISIBLE console (CREATE_NO_WINDOW), not as pythonw.
 # pythonw has no console at all, and Windows then gives every console program it starts (git,
@@ -64,6 +66,10 @@ if sys.platform == "win32" and Path(sys.executable).name.lower() == "pythonw.exe
 
 DETACHED = 0x08000000 | 0x00000200          # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP (was DETACHED_PROCESS:
                                             # no console at all, which is what made the windows appear)
+# What the launch sites pass: exactly the flags above on Windows; on macOS/Linux, where a non-zero creationflags
+# raises, nothing for a console child and a new session for a detached helper (tools/xplat.py).
+_NOWIN = xplat.nowin()                      # {"creationflags": CREATE_NO_WINDOW} on Windows
+_DETACH = xplat.detached()                  # {"creationflags": DETACHED} on Windows
 
 SERVICES = {
     # FIRST, so `stop` takes the keeper down before the servers it would otherwise bring back.
@@ -85,7 +91,7 @@ def _ps(script, timeout=20):
     """Run a PowerShell one-liner windowless and return its stdout."""
     r = subprocess.run(["powershell", "-NoProfile", "-Command", script],
                        capture_output=True, text=True, timeout=timeout,
-                       creationflags=CREATE_NO_WINDOW)
+                       **_NOWIN)
     return r.stdout
 
 
@@ -117,12 +123,16 @@ def http_answers(port, timeout=5.0):
 def port_pids(port):
     """PIDs listening on a local port. netstat, not Get-NetTCPConnection: on this box that took 9 s
     warm and often hit the 20 s timeout, which made `stop` raise halfway through (QA 2026-10-08)."""
-    try:
-        out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True,
-                             timeout=15, creationflags=CREATE_NO_WINDOW).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return []
-    pids = set()
+    if not xplat.IS_WIN:                        # macOS/Linux: lsof (or ss)
+        pids = set(xplat.listening_pids(port))
+        out = ""
+    else:
+        try:
+            out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True,
+                                 timeout=15, **_NOWIN).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            return []
+        pids = set()
     for line in out.splitlines():
         f = line.split()
         if len(f) >= 5 and f[0] == "TCP" and f[3] == "LISTENING" and f[1].rsplit(":", 1)[-1] == str(port):
@@ -155,7 +165,7 @@ def start(name):
     out = open(META / f"{s['log']}.log", "ab")
     err = open(META / f"{s['log']}.err", "ab")
     p = subprocess.Popen([PYW] + s["args"], cwd=str(ROOT), stdout=out, stderr=err,
-                         stdin=subprocess.DEVNULL, creationflags=DETACHED, close_fds=True)
+                         stdin=subprocess.DEVNULL, close_fds=True, **_DETACH)
     _known_pids[s["port"]] = p.pid
     return True
 
@@ -747,7 +757,7 @@ CHROME = next((p for p in (
     Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Google/Chrome/Application/chrome.exe",
     Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Google/Chrome/Application/chrome.exe",
     Path(os.environ.get("LOCALAPPDATA", "")) / "Google/Chrome/Application/chrome.exe",
-) if p.is_file()), None)
+) if p.is_file()), None) if xplat.IS_WIN else xplat.find_chrome()   # macOS: /Applications/Google Chrome.app
 
 # The editor keeps opening from file:// (not the :5003 copy): its settings and
 # presets live in that origin's localStorage, and Kevin has always used it
@@ -762,10 +772,15 @@ def open_editor():
     """Open the editor as a normal Chrome tab (Kevin keeps research tabs
     alongside it, so a separate app window got in the way). Falls back to
     the default browser without Chrome."""
-    if CHROME:
-        subprocess.Popen([str(CHROME), EDITOR_URL], creationflags=DETACHED, close_fds=True)
-    else:
+    if CHROME and xplat.IS_MAC:
+        # the .app, so a running Chrome takes the tab instead of a second instance starting
+        subprocess.Popen(["open", "-a", str(CHROME.parents[2]), EDITOR_URL], close_fds=True)
+    elif CHROME:
+        subprocess.Popen([str(CHROME), EDITOR_URL], close_fds=True, **_DETACH)
+    elif xplat.IS_WIN:
         os.startfile(str(ROOT / "editor.html"))
+    else:
+        xplat.open_url(EDITOR_URL)
 
 
 def autofix_preview(log=print):
@@ -807,7 +822,7 @@ def autofix_preview(log=print):
 def _autofix_preview(log):
     try:
         r = subprocess.run([PYW, str(ROOT / "tools" / "autofix.py"), "--dry-run"],
-                           cwd=str(ROOT), capture_output=True, timeout=240, creationflags=CREATE_NO_WINDOW)
+                           cwd=str(ROOT), capture_output=True, timeout=240, **_NOWIN)
         out = (r.stdout or b"").decode("utf-8", "replace")
         # Each fixer prints its own tally, and a tally of zero is not work. Counting the
         # CLASSES it ran and calling that "would tidy 4 things" was the first version, which
@@ -844,7 +859,7 @@ def _autofix_preview(log):
         # a command that is about to refuse. Say what has to happen first instead.
         dirty = subprocess.run(["git", "diff", "--name-only", "HEAD"], cwd=str(ROOT),
                                capture_output=True, text=True, timeout=60,
-                               creationflags=CREATE_NO_WINDOW).stdout.splitlines()
+                               **_NOWIN).stdout.splitlines()
         if dirty:
             log("   to apply, commit or stash these first: " + ", ".join(dirty[:3])
                 + (" +%d more" % (len(dirty) - 3) if len(dirty) > 3 else ""))
@@ -874,14 +889,17 @@ def refresh_link_scan(log=print):
         lock = META / "linkscan.pid"
         try:
             pid = int(lock.read_text().strip())
-            if _ps(f"(Get-Process -Id {pid} -ErrorAction SilentlyContinue).Id").strip() == str(pid):
+            if xplat.IS_WIN:
+                if _ps(f"(Get-Process -Id {pid} -ErrorAction SilentlyContinue).Id").strip() == str(pid):
+                    return
+            elif _alive(pid):
                 return
         except (OSError, ValueError):
             pass
         out = open(META / "linkscan.log", "ab")
         p = subprocess.Popen([PYW, "-u", "tools/fix_links.py", "--scan"], cwd=str(ROOT),
                              stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                             creationflags=DETACHED, close_fds=True)
+                             close_fds=True, **_DETACH)
         lock.write_text(str(p.pid))
     except Exception as e:                          # never block the launch on this
         log(f"link scan not started: {e}")
@@ -903,7 +921,7 @@ def start_all(open_editor_window=True, log=print):
         try:
             r = subprocess.run([PYW, str(ROOT / "tools" / "stamp_assets.py")],
                                cwd=str(ROOT), capture_output=True, text=True, timeout=30,
-                               creationflags=CREATE_NO_WINDOW)
+                               **_NOWIN)
             for line in r.stdout.splitlines():
                 if "->" in line or "restamped" in line:
                     log(line.strip())
@@ -940,7 +958,7 @@ def main(argv):
             if port_open(5003):
                 break
             time.sleep(0.25)
-        os.startfile("http://127.0.0.1:5003/site/index.html")
+        xplat.open_url("http://127.0.0.1:5003/site/index.html")      # os.startfile on Windows
     elif cmd == "keep":
         if not keep():
             print("A keeper is already running.")

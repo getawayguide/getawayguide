@@ -16,10 +16,10 @@
     "pad": 1.25
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
-    "init_x": 0.5,
-    "init_y": 0.5
+    "pad": 2.1,
+    "init_w": 0.825,
+    "init_x": 0.45,
+    "init_y": 0.0
   },
   "pois": [
     {
@@ -83,12 +83,20 @@
     {
       "text": "OLD DELHI",
       "lat": 28.65,
-      "lon": 77.234
+      "lon": 77.234,
+      "mobile": {
+        "lat": 28.64581,
+        "lon": 77.24391
+      }
     },
     {
       "text": "CONNAUGHT PLACE",
       "lat": 28.633,
-      "lon": 77.219
+      "lon": 77.219,
+      "mobile": {
+        "lat": 28.62939,
+        "lon": 77.21914
+      }
     }
   ]
 }

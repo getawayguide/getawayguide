@@ -17,10 +17,10 @@
     "pad": 1.3
   },
   "mobile": {
-    "pad": 1.15,
-    "init_w": 0.85,
-    "init_x": 0.5,
-    "init_y": 0.5
+    "pad": 1.8,
+    "init_w": 0.575,
+    "init_x": 0.275,
+    "init_y": 0.0
   },
   "pois": [
     {
@@ -75,13 +75,12 @@
   "district_labels": [
     {
       "text": "SURFERS PARADISE",
-      "lat": -27.99118,
-      "lon": 153.393562,
+      "lat": -28.00968,
+      "lon": 153.39044,
       "fixed": true,
       "mobile": {
-        "lat": -28.003,
-        "lon": 153.415,
-        "fixed": false
+        "lat": -28.01207,
+        "lon": 153.41325
       }
     },
     {

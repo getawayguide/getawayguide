@@ -72,6 +72,10 @@ def main():
             ok = rel in used
             if not ok and not rel.startswith("images/web/"):
                 ok = stem in used_stems or ("images/web/" + stem[len("images/"):]) in used_web_stems
+            # city-map base rasters (<slug>.png / <slug>-mobile.png) are read by slug, not by any page:
+            # map_editor.has_base() needs both, and a deleted ohrid-guide-mobile.png broke it (2026-11-13)
+            if not ok and rel.startswith("images/web/city-maps/"):
+                ok = True
             if not ok and any(("images/" + s + "/") in rel or ("images/web/" + s + "/") in rel for s in skip):
                 ok = True
             if ok:

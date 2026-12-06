@@ -88,8 +88,29 @@ def env_key(required=True):
 
 def ps_request(method, url, body=None, timeout=120):
     """One HTTPS request through PowerShell; returns (status, text). The key travels in a header, never in argv.
-    A request that outlives `timeout` (plus PowerShell's start-up) comes back as status -1."""
+    A request that outlives `timeout` (plus PowerShell's start-up) comes back as status -1.
+    macOS/Linux have working TLS in Python and no Windows PowerShell: the same request goes out through urllib."""
     key = env_key()
+    if sys.platform != "win32":
+        import socket
+        import urllib.error
+        import urllib.request
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        hdrs = {"x-goog-api-key": key}
+        if data is not None:
+            hdrs["Content-Type"] = "application/json; charset=utf-8"
+        rq = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+        try:
+            with urllib.request.urlopen(rq, timeout=timeout) as r:
+                return 200, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            return e.code, (e.read() or b"").decode("utf-8", "replace")
+        except (socket.timeout, TimeoutError):
+            return -1, '{"error": {"message": "no answer within %d s"}}' % timeout
+        except urllib.error.URLError as e:
+            if isinstance(getattr(e, "reason", None), (socket.timeout, TimeoutError)):
+                return -1, '{"error": {"message": "no answer within %d s"}}' % timeout
+            return -1, '{"error": {"message": %s}}' % json.dumps(str(e.reason)[:200])
     with tempfile.TemporaryDirectory() as td:
         bodyf = Path(td) / "body.json"
         outf = Path(td) / "out.json"

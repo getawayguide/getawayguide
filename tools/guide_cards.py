@@ -94,10 +94,14 @@ def cut(src, out_stem, ratio, widths, yfocus, dry):
 
 
 def rel(p, page_dir):
-    return os.path.relpath(p, page_dir).replace(os.sep, "/")
+    # a space in a folder name ("Lake Atitlan") splits a srcset URL, so encode it (Guatemala cards, 2026-11-13)
+    return os.path.relpath(p, page_dir).replace(os.sep, "/").replace(" ", "%20")
 
 
-def card_html(guide, title, city, d_stem, m_stem, page_dir, indent):
+def card_html(guide, title, city, d_stem, m_stem, page_dir, indent, alt=None):
+    """`alt`: the rebuilt card's previous alt text (escaped as it sat in the page), kept so a description written
+    for the photo survives a rerun; a new card falls back to the city name (alt-text audit, 2026-11-21)"""
+    alt = alt if alt is not None else html.escape(city)
     d = lambda i, e: rel(f"{d_stem}-{i}x.{e}", page_dir)
     m = lambda i, e: rel(f"{m_stem}-{i}x.{e}", page_dir)
     ds = lambda e: ", ".join(f"{d(i, e)} {w}w" for i, w in enumerate(DESK, 1))
@@ -108,7 +112,7 @@ def card_html(guide, title, city, d_stem, m_stem, page_dir, indent):
         f'<source type="image/webp" media="(min-width:769px)" srcset="{ds("webp")}" sizes="{DESK_W}px">'
         f'<source media="(min-width:769px)" srcset="{ds("jpg")}" sizes="{DESK_W}px">'
         f'<source type="image/webp" srcset="{ms("webp")}" sizes="calc(100vw - 40px)">'
-        f'<img src="{m(2, "jpg")}" srcset="{ms("jpg")}" sizes="calc(100vw - 40px)" alt="{html.escape(city)}" loading="lazy" width="{MOB[1]}" height="{round(MOB[1] * 9 / 16)}">'
+        f'<img src="{m(2, "jpg")}" srcset="{ms("jpg")}" sizes="calc(100vw - 40px)" alt="{alt}" loading="lazy" width="{MOB[1]}" height="{round(MOB[1] * 9 / 16)}">'
         f'</picture>'
         f'<span class="t"><span class="k"><span class="dot"></span>In-depth guide</span>'
         f'<span class="h">{html.escape(title)}</span>'
@@ -180,6 +184,12 @@ def process(page, dry):
     # country page cards are not in the form country_cards reads). So a hand-placed card is kept as it is, and no
     # second card is added for its guide (2026-11-01, Armenia + El Salvador field notes launch).
     hand = {m.group(1) for m in CARD_RE.finditer(s) if "guide-card-" not in m.group(0)}
+    # a rebuilt card keeps the alt text its photo was given (the default is the bare city name)
+    old_alt = {}
+    for m in CARD_RE.finditer(s):
+        a = re.search(r'<img\b[^>]*\salt="([^"]*)"', m.group(0))
+        if a and a.group(1).strip():
+            old_alt[m.group(1)] = a.group(1)
     s = CARD_RE.sub(lambda m: m.group(0) if m.group(1) in hand else "", s)   # our own cards are rebuilt from scratch
     report = []
     live = guide_files(folder)
@@ -211,7 +221,7 @@ def process(page, dry):
         cut(src, f"{stem}-mob", 16 / 9, MOB, yf, dry)
         hd_line = s[s.rfind("\n", 0, m.start() + hd.start()) + 1:]
         indent = re.match(r"[ \t]*", hd_line).group(0) or "    "      # the heading row's own indent
-        block = card_html(guide, title, city, stem, f"{stem}-mob", folder, indent)
+        block = card_html(guide, title, city, stem, f"{stem}-mob", folder, indent, old_alt.get(guide))
         at = m.start() + hd.end()
         s = s[:at] + block.replace("\n", nl) + s[at:]
         report.append((m.group(1), guide, "card: " + title))

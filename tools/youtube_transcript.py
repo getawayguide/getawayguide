@@ -159,6 +159,8 @@ def get(url, data=None, headers=None, timeout=30):
         # just doubles the wait.
         if not isinstance(getattr(e, "reason", None), ssl.SSLError):
             raise
+        if sys.platform != "win32":      # the PowerShell fallback is the XPS's; elsewhere a TLS failure is real
+            raise
         raw = ps_fetch(url, method="POST" if body is not None else "GET",
                        headers=hdrs, body=body, timeout=timeout)
     if raw[:2] == b"\x1f\x8b":

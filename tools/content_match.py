@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backup_lib as pb         # noqa: E402  (BACKUP, manifests, unique_name, stem_key)
+import video_store as vs        # noqa: E402  (videos moved to the backup drive, tools/move_videos.py)
 import photo_editor as pe       # noqa: E402  (also registers the HEIF opener)
 from PIL import Image, ImageOps  # noqa: E402
 
@@ -268,6 +269,15 @@ def match_videos(name, cache, apply):
     if not vpath.exists():
         return 0
     vman = json.loads(vpath.read_text(encoding="utf-8"))
+    # a video moved to the backup drive is not missing: with the drive out it would be "re-found" from the
+    # library, so stop instead (2026-11-30)
+    if vs.moved_record(dest) and not vs.drive_online(fresh=True):
+        print("  videos skipped: " + vs.offline_message(name))
+        return 0
+
+    def vfile(f):
+        return vs.resolve(dest, f"videos/{f}") if f else None
+
     man = pb.load_manifest(dest / "_manifest.json")
     lo, hi = trip_window(dest, list(man["files"]))
     lib_videos = [(p, dur, t) for p, dur, t in pb.library_videos()
@@ -288,10 +298,10 @@ def match_videos(name, cache, apply):
         rescued copy, else the shared folder if the album still exists."""
         ents = by_stem[stem]
         f = vman[ents[0]].get("file")
-        if f and not vman[ents[0]].get("full") and len(file_stems[f]) == 1 and (vdir / f).exists():
-            return vdir / f
+        if f and not vman[ents[0]].get("full") and len(file_stems[f]) == 1 and vfile(f):
+            return vfile(f)
         for e in ents:
-            for c in (dest / "_rescue" / "videos" / e,
+            for c in (vs.resolve(dest, f"_rescue/videos/{e}") or dest / "_rescue" / "videos" / e,
                       *[r / e for r in pb.SHARED.glob(pb.canonical(name) + "*") if r.is_dir()]):
                 if c.exists():
                     return c
@@ -303,10 +313,10 @@ def match_videos(name, cache, apply):
     for f, stems in file_stems.items():
         if len(stems) < 2:
             continue
-        if not (vdir / f).exists():
+        if not vfile(f):
             targets += list(stems)
             continue
-        have = video_sig(vdir / f)
+        have = video_sig(vfile(f))
         scored = []
         for s in stems:
             c = album_copy(s)

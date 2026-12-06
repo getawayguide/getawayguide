@@ -24,6 +24,16 @@
   const API = window.QUEUE_API || 'http://127.0.0.1:5003';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // ONE key rule for every reply and note box (Kevin, 2026-11-15: "Make Enter vs Ctrl+Enter the same in every reply
+  // box"; the Push reply's rule won): Enter sends, Ctrl+Enter sends too, Shift+Enter is a new line. A held-down Enter
+  // (auto-repeat) and an IME composition never send, so nothing goes twice. The margin comments (review.js) have the
+  // same rule. -> 'send' | 'hold' (swallowed) | null (the key goes through)
+  function enterAct(e) {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || e.altKey || e.shiftKey) return null;
+    e.preventDefault(); e.stopPropagation();
+    return e.repeat ? 'hold' : 'send';
+  }
+  const keyHint = verb => `<div class="qt-khint">Enter ${verb} · Shift+Enter for a new line</div>`;
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const today = () => ymd(new Date());
@@ -32,11 +42,21 @@
     get(k, dflt) { try { const v = localStorage.getItem('qt:' + k); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
     set(k, v) { try { localStorage.setItem('qt:' + k, JSON.stringify(v)); } catch (e) {} }
   };
+  // a stored list that is not a list of names any more (an old build, a hand edit: {"a":1}) reads as empty; `new Set` of it
+  // threw and the tab never drew (stress test 2026-11-15)
+  const stored = k => { const v = store.get(k, []); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; };
   const Q = { root: null, queue: null, todo: null, open: {}, xo: new Set(), editing: null, addDetails: false, state: 'loading', error: '',
               loadedAt: 0, busy: false, drag: null, viewer: null, retry: null,
-              catOpen: new Set(store.get('cats:open', [])), catHidden: new Set(store.get('cats:hidden', [])), doneOpen: {},
-              cgOpen: new Set(store.get('cg:open', [])),      // "rounds/greece": the country groups he has open
-              dev: store.get('viewer:dev', 'desktop') };
+              drafts: {},                                   // what he has typed and not sent yet, by input id: kept across every redraw
+              replyEdit: new Set(),                         // to-dos whose saved reply is open for editing (nothing is written until Send)
+              sending: new Set(),                           // replies on their way: a second Enter or Send meanwhile sends nothing
+              noteSent: {},                                 // id -> the viewer note being written, so blur + Enter + Close write it once
+              tchain: Promise.resolve(), qchain: Promise.resolve(), qn: 0, qepoch: 0,   // writes go one at a time, in click order
+              tbase: null, tpend: [], tinflight: false,     // My to-do moves shown before the server confirms them (todoOp)
+              catOpen: new Set(stored('cats:open')), catHidden: new Set(stored('cats:hidden')), doneOpen: {},
+              cgOpen: new Set(stored('cg:open')),           // "rounds/greece": the country groups he has open
+              partShut: new Set(stored('cgsec:shut')),      // "rounds/back": the Upcoming / Backlog parts he folded away (Kevin, 2026-11-13)
+              dev: store.get('viewer:dev', 'desktop') === 'phone' ? 'phone' : 'desktop' };
 
   // ------------------------------------------------------------------ look (the Launch tab's language, one type scale)
   const css = document.createElement('style');
@@ -108,7 +128,7 @@
   .qt-d ul{margin:0;padding-left:1.1rem} .qt-d li{margin:.2rem 0}
   .qt-d .meta{font-size:12px;color:var(--qt-faint);margin-top:6px}
   .qt-acts{display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:flex-end;opacity:0;transition:opacity .12s}
-  .qt-row:hover .qt-acts,.qt-row:focus-within .qt-acts,.qt-cath:hover .qt-acts,.qt-cath:focus-within .qt-acts,.qt-acts.show{opacity:1}
+  .qt-row:hover .qt-acts,.qt-row:focus-within .qt-acts,.qt-cath:hover .qt-acts,.qt-cath:focus-within .qt-acts,.qt-cgh:hover .qt-acts,.qt-cgh:focus-within .qt-acts,.qt-acts.show{opacity:1}
   @media (hover:none){.qt-acts{opacity:1}}
   .qt-ib{width:28px;height:28px;border-radius:6px;border:1px solid transparent;background:none;color:var(--qt-faint);cursor:pointer;display:grid;place-items:center;padding:0;font-size:12px;line-height:1}
   .qt-ib:hover{color:var(--qt-ink);background:#F3F3EE;border-color:var(--qt-line)} .qt-ib[disabled]{opacity:.3;cursor:default}
@@ -125,8 +145,8 @@
   .qt-b:first-child{border-top:0}
   .qt-b .qt-acts{opacity:1}
   .qt-add{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--qt-line);background:var(--qt-soft);flex-wrap:wrap;align-items:center}
-  .qt-add input[type=text],.qt-add input[type=date],.qt-add textarea,.qt-add select,.qt-edit input,.qt-reply textarea{font:400 13px/1.3 'Hanken Grotesk',sans-serif;color:var(--qt-ink);border:1px solid rgba(28,40,33,.14);border-radius:6px;padding:7px 9px;background:#fff;min-height:32px;box-sizing:border-box}
-  .qt-add input:focus,.qt-add textarea:focus,.qt-add select:focus,.qt-edit input:focus,.qt-reply textarea:focus{outline:2px solid rgba(45,107,80,.35);outline-offset:0;border-color:var(--qt-green)}
+  .qt-add input[type=text],.qt-add input[type=date],.qt-add textarea,.qt-add select,.qt-edit input,.qt-edit textarea,.qt-edit select,.qt-reply textarea{font:400 13px/1.3 'Hanken Grotesk',sans-serif;color:var(--qt-ink);border:1px solid rgba(28,40,33,.14);border-radius:6px;padding:7px 9px;background:#fff;min-height:32px;box-sizing:border-box}
+  .qt-add input:focus,.qt-add textarea:focus,.qt-add select:focus,.qt-edit input:focus,.qt-edit textarea:focus,.qt-edit select:focus,.qt-reply textarea:focus{outline:2px solid rgba(45,107,80,.35);outline-offset:0;border-color:var(--qt-green)}
   .qt-add .grow{flex:1 1 120px;min-width:0}
   .qt-add textarea{width:100%;min-height:56px;resize:vertical}
   .qt-add .full{flex:1 1 100%}
@@ -180,22 +200,36 @@
   .qt-chip.view{color:#fff;background:var(--qt-ink)} .qt-chip.view:hover{background:#2D6B50}
   .qt-chip.due.over{color:var(--qt-red);background:var(--qt-red-bg)} .qt-chip.due.today{color:var(--qt-amber);background:var(--qt-amber-bg)}
   .qt-chip.plain{cursor:default} .qt-chip.st{color:var(--qt-amber);background:var(--qt-amber-bg);cursor:default} .qt-chip.doneon{cursor:default;color:var(--qt-green);background:var(--qt-green-bg)}
-  .qt-note{font-size:13px;color:var(--qt-ink);border-left:2px solid var(--qt-line);padding:2px 8px;margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
+  .qt-note{font-size:13px;color:var(--qt-ink);border-left:2px solid var(--qt-line);padding:2px 8px;margin-top:5px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
   .qt-note.clamp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .qt-note b{font-weight:600;color:var(--qt-mute);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-right:5px}
   .qt-stsel{font:600 10px/1 'Hanken Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--qt-line);border-radius:999px;padding:.35rem 1.3rem .35rem .6rem;background:#fff;color:var(--qt-mute);cursor:pointer;appearance:none;-webkit-appearance:none;min-height:26px;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236b7670' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
   .qt-stsel.needs-changes{color:var(--qt-amber);border-color:#EBDDB4;background-color:var(--qt-amber-bg)} .qt-stsel.done{color:var(--qt-green);background-color:var(--qt-green-bg);border-color:transparent}
   .qt-stsel.new{color:var(--qt-green);border-color:rgba(45,107,80,.3)}
-  .qt-cgsec{font:600 10.5px/1 'Hanken Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--qt-faint);padding:12px 12px 6px;display:flex;gap:6px;align-items:center}
+  .qt-cgsec{font:600 10.5px/1 'Hanken Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--qt-faint);padding:6px 12px 2px 8px;display:flex;gap:6px;align-items:center}
   .qt-cgsec .n{font-weight:500;letter-spacing:0}
+  .qt-cgsecb{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:6px 6px 4px 4px;margin:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;min-height:28px;border-radius:6px}
+  .qt-cgsecb:hover{color:var(--qt-mute)} .qt-cgsecb:focus-visible{outline:2px solid var(--qt-green);outline-offset:1px}
+  .qt-cgsecb .chev{width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s;flex:none;margin:0 2px 2px 0}
+  .qt-cgsec.shut .qt-cgsecb .chev{transform:rotate(-45deg);margin:0 2px 0 0}
+  .qt-cgsec.shut+.qt-cgs{display:none}
+  .qt-cgsec.shut{border-bottom:1px solid var(--qt-line);padding-bottom:4px}
+  .qt-cgshut{font-weight:400;letter-spacing:0;text-transform:none;color:var(--qt-faint)}
   .qt-cgempty{font-weight:400;letter-spacing:0;text-transform:none;margin-left:6px;color:var(--qt-faint);opacity:.8}
   .qt-cgsec.drop-before,.qt-cgsec.drop-after{box-shadow:inset 0 -2px 0 var(--qt-green)}
   .qt-reply{display:flex;gap:6px;margin-top:6px;align-items:flex-start;flex-wrap:wrap}
-  .qt-reply textarea{flex:1 1 200px;min-height:34px;resize:vertical;padding:7px 9px}
+  .qt-reply textarea{flex:1 1 200px;min-height:34px;resize:vertical;padding:7px 9px;field-sizing:content;max-height:9em}   /* grows with Shift+Enter lines */
+  /* the key hint under a reply or note box: shown while the box has the focus, so a long list stays quiet (2026-11-21) */
+  .qt-khint{display:none;flex:1 1 100%;font-size:11.5px;line-height:1.3;color:var(--qt-faint);margin-top:-2px}
+  textarea:focus~.qt-khint{display:block}
+  .qv-foot .qt-khint{color:rgba(255,255,255,.55);margin-top:-6px}
+  /* a note box is one line until Shift+Enter makes it more */
+  .qt-edit textarea.n,.pp-noteform textarea,.qv-foot textarea{field-sizing:content;max-height:9em;overflow:auto;resize:none}
   .qt-edit{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .qt-edit input{padding:7px 9px;min-height:32px}
-  .qt-edit .t{flex:1 1 100%} .qt-edit .l{flex:1 1 150px;min-width:0} .qt-edit input[type=date]{width:132px} .qt-edit .n{flex:1 1 100%;font:inherit;background:#fff;color:var(--qt-ink);border-radius:6px;padding:7px 9px}
+  .qt-edit select{flex:0 1 150px;min-width:0;padding:7px 9px;min-height:32px}
+  .qt-edit .t{flex:1 1 100%} .qt-edit .l{flex:1 1 150px;min-width:0} .qt-edit input[type=date]{width:132px} .qt-edit .n{flex:1 1 100%;font:inherit;background:#fff;color:var(--qt-ink);border-radius:6px;padding:7px 9px;min-height:32px}
   .qt-empty{padding:16px 14px;color:var(--qt-faint);font-size:13px}
   .qt-msg{padding:60px 20px;text-align:center;color:var(--qt-mute);font-size:.9rem;line-height:1.6;max-width:560px;margin:0 auto}
   .qt-msg b{color:var(--qt-ink)} .qt-msg code{font:.78rem/1.5 ui-monospace,Menlo,Consolas,monospace;background:#EFEFE9;border-radius:4px;padding:.1rem .35rem}
@@ -233,13 +267,18 @@
   .qv-foot .sum{flex:1 1 320px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.78);min-width:0}
   .qv-foot .qt-stsel{background-color:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.3)}
   .qv-foot .qt-stsel.done{background-color:#2D6B50;border-color:transparent} .qv-foot .qt-stsel.needs-changes{background-color:#9A6F12;color:#fff;border-color:transparent}
-  .qv-foot input{font:400 13px/1.3 'Hanken Grotesk',sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:7px 10px;flex:1 1 200px;min-width:0;min-height:34px;box-sizing:border-box}
-  .qv-foot input::placeholder{color:rgba(255,255,255,.45)}
+  .qv-foot input,.qv-foot textarea{font:400 13px/1.3 'Hanken Grotesk',sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:7px 10px;flex:1 1 200px;min-width:0;min-height:34px;box-sizing:border-box}
+  .qv-foot input::placeholder,.qv-foot textarea::placeholder{color:rgba(255,255,255,.45)}
   .qv-foot .qt-btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)} .qv-foot .qt-btn:hover{border-color:#6EC99A;color:#6EC99A}
   @media (max-width:700px){.qt-wrap{padding:14px 16px 40px}.qt-top h1{font-size:1.5rem}.qt-item{grid-template-columns:18px 24px minmax(0,1fr);padding-right:8px}
     .qt-item .qt-acts{grid-column:2 / 4;justify-content:flex-start}.qt-todo{grid-template-columns:18px 18px minmax(0,1fr)}.qt-todo .qt-acts{grid-column:2 / 4;justify-content:flex-start}
     .qt-b{grid-template-columns:1fr}.qt-add input[type=date]{width:auto;flex:1 1 40%}.qt-add .lnk{flex:1 1 40%}.qt-add select{flex:1 1 100%}.qt-due a{grid-template-columns:1fr;gap:2px}.qt-due .c{white-space:normal}
-    .qv-stage{padding:0 8px} .qv-nav.l,.qv-nav.r{display:none} .qv-bar .pos{order:3} .qv-foot .sum{flex-basis:100%}}
+    .qv-stage{padding:0 8px} .qv-nav.l,.qv-nav.r{display:none} .qv-bar .pos{order:3} .qv-foot .sum{flex-basis:100%}
+    /* phone: nothing he taps is under 24 px (stress test 2026-11-15: the checkbox was 16, the grip 18, the chips 22) */
+    .qt-item{grid-template-columns:24px 24px minmax(0,1fr)} .qt-todo{grid-template-columns:24px 24px minmax(0,1fr)}
+    .qt-cath,.qt-cgh{grid-template-columns:24px minmax(0,1fr) auto}
+    .qt-grip{width:24px;height:24px;margin-top:0} .qt-todo input[type=checkbox]{width:24px;height:24px;margin:0}
+    .qt-chip{min-height:24px} .qt-more{min-height:24px}}
   /* the Push package (2026-11-10): its own section above the two columns, in the same language: one strip that folds,
      the calls as cards with their options as buttons, the changes by section on hairline rows, before/after shots */
   .pp{margin:0 0 26px}
@@ -322,8 +361,8 @@
   .pp-tg.ok.on{background:var(--qt-green-bg);border-color:transparent;color:var(--qt-green)}
   .pp-tg.hold.on{background:var(--qt-amber-bg);border-color:transparent;color:var(--qt-amber)}
   .pp-noteform{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:flex-start}
-  .pp-noteform input{flex:1 1 220px;min-width:0;font:400 13px/1.3 'Hanken Grotesk',sans-serif;color:var(--qt-ink);border:1px solid rgba(28,40,33,.14);border-radius:6px;padding:7px 9px;background:#fff;min-height:32px;box-sizing:border-box}
-  .pp-noteform input:focus{outline:2px solid rgba(45,107,80,.35);outline-offset:0;border-color:var(--qt-green)}
+  .pp-noteform input,.pp-noteform textarea{flex:1 1 220px;min-width:0;font:400 13px/1.3 'Hanken Grotesk',sans-serif;color:var(--qt-ink);border:1px solid rgba(28,40,33,.14);border-radius:6px;padding:7px 9px;background:#fff;min-height:32px;box-sizing:border-box}
+  .pp-noteform input:focus,.pp-noteform textarea:focus{outline:2px solid rgba(45,107,80,.35);outline-offset:0;border-color:var(--qt-green)}
   .pp-sum{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 14px;padding:9px 12px;border-top:1px solid var(--qt-line);font-size:13px;line-height:1.45;align-items:baseline}
   .pp-sum:first-child{border-top:0} .pp-sum .g{font-weight:600} .pp-sum .f{color:var(--qt-mute);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
   .pp-check{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;padding:9px 12px;border-top:1px solid var(--qt-line);font-size:13px;line-height:1.5;align-items:baseline}
@@ -349,6 +388,7 @@
   .pp-steps{margin:0;padding:10px 14px 12px 2.1rem;font-size:13px;line-height:1.5} .pp-steps li{margin:.3rem 0} .pp-steps li::marker{font-weight:600;color:var(--qt-green)}
   .pp-small{font-size:12px;color:var(--qt-faint);margin:12px 2px 0;line-height:1.5}
   .pp-msg{font-size:13px;color:var(--qt-mute)}
+  .pp-err{color:var(--qt-red);flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
   @media (max-width:1100px){.pp-call{grid-template-columns:minmax(0,1fr)}.pp-call .pp-shots{padding-left:34px}}
   @media (max-width:900px){.pp-chg{grid-template-columns:minmax(0,1fr)}}
   @media (max-width:700px){.pp-how{margin-left:0;flex-basis:100%;padding:0 0 4px 8px}.pp-call{padding:12px 12px 14px 10px}.pp-cbody,.pp-call .pp-shots{padding-left:0}
@@ -387,7 +427,7 @@
   .qs-part:hover{border-color:var(--qt-green);color:var(--qt-green)} .qs-part:focus-visible,.qs-job:focus-visible,.qs-tg:focus-visible{outline:2px solid var(--qt-green);outline-offset:2px}
   .qs-part.zero{background:transparent;color:var(--qt-faint);cursor:default} .qs-part.zero:hover{border-color:var(--qt-line);color:var(--qt-faint)}
   .qs-part[aria-expanded="true"]{background:var(--qt-green-bg);border-color:transparent;color:var(--qt-green)}
-  .qs-wlist{margin-top:10px;border-top:1px solid var(--qt-line)}
+  .qs-wlist{margin-top:10px;border-top:1px solid var(--qt-line);max-height:min(336px,52vh);overflow-y:auto;overscroll-behavior:contain}
   .qs-wlist a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--qt-line);color:var(--qt-ink);text-decoration:none;font-size:13px}
   .qs-wlist a:hover{color:var(--qt-green)} .qs-wlist a span:last-child{font-size:12px;color:var(--qt-mute);white-space:nowrap}
   .qs-jobs{margin-top:6px}
@@ -484,7 +524,7 @@
       const [q, t] = await Promise.all([api('/api/queue'), api('/api/todo'), st]);
       // Nov 11: the status read can hold this load up to 2.5 s; a status pick made meanwhile was being overwritten by the
       // list read before it (test_queue_rounds_by_country U9)
-      if ((Q.wseq || 0) === seq0) { Q.queue = q; Q.todo = t; }
+      if ((Q.wseq || 0) === seq0) { Q.queue = q; setConfirmed(t); }        // moves still on their way stay laid over it
       Q.state = 'ok'; Q.error = ''; Q.loadedAt = Date.now();
     } catch (e) {
       if (e.status === 404) Q.state = 'old';
@@ -495,37 +535,166 @@
   }
   // Claude edits the md as it works: a write with the version this page read is refused if the file moved on,
   // and the answer carries the fresh list, so the page shows that and says so.
-  async function queueOp(body) {
-    if (Q.busy || !Q.queue) return false;
-    Q.busy = true; render();
-    try {
-      Q.queue = await api('/api/queue', Object.assign({ version: Q.queue.version }, body));
-      Q.wseq = (Q.wseq || 0) + 1;
-      return true;
-    } catch (e) {
-      if (e.status === 409 && e.body) { Q.queue = Object.assign({}, e.body, { ok: true }); toast(e.body.error || 'The queue changed underneath; reloaded.', true); }
-      else if (e.status === 404) Q.state = 'old';
-      else toast(e.status === 0 ? 'The photo server is not answering.' : e.message, true);
-      if (e.status === 0) setTimeout(() => load(true), 800);   // the write may have landed with its answer lost: show what is saved
-      return false;
-    } finally { Q.busy = false; render(); }
+  // Writes run one at a time, in click order (2026-11-15; a click during another write used to be dropped: four quick
+  // Move-downs moved one place). An item's id is its position in the version the page read, so an op that waits its turn
+  // is built when the turn comes: `body` may be a function, and qRef/qNow find the same line again by its text. A refusal
+  // (409) is still a refusal: nothing is retried, and the clicks queued behind it are dropped with it.
+  const qRef = id => { const it = ((Q.queue && Q.queue.queue) || []).find(x => x.id === id); return { ver: Q.queue.version, id, text: it ? it.text : null }; };
+  const qNow = ref => { if (Q.queue.version === ref.ver) return ref.id; const hits = (Q.queue.queue || []).filter(x => x.text === ref.text); return hits.length === 1 ? hits[0].id : null; };
+  const gRef = g => ({ ver: Q.queue.version, id: g, name: qGroupName(g) });
+  const gNow = ref => { if (Q.queue.version === ref.ver) return ref.id; const hits = qGroups().filter(x => x.name === ref.name); return hits.length === 1 ? hits[0].id : null; };
+  function queueOp(body) {
+    if (!Q.queue) return Promise.resolve(false);
+    const epoch = Q.qepoch;
+    Q.qn++; Q.busy = true;
+    const run = async () => {
+      if (epoch !== Q.qepoch || !Q.queue) return false;      // a write before this one was refused: his later clicks were made on a list that is gone
+      let b;
+      try { b = typeof body === 'function' ? body() : body; } catch (e) { b = null; }
+      if (b === 'gone') { toast('The queue changed underneath; try that again.', true); return false; }
+      if (!b) return false;
+      try {
+        Q.queue = await api('/api/queue', Object.assign({ version: Q.queue.version }, b));
+        Q.wseq = (Q.wseq || 0) + 1;
+        return true;
+      } catch (e) {
+        if (e.status === 409 && e.body) { Q.qepoch++; Q.queue = Object.assign({}, e.body, { ok: true }); toast(e.body.error || 'The queue changed underneath; reloaded.', true); }
+        else if (e.status === 404) Q.state = 'old';
+        else toast(e.status === 0 ? 'The photo server is not answering.' : e.message, true);
+        if (e.status === 0) { Q.qepoch++; setTimeout(() => load(true), 800); }   // the write may have landed with its answer lost: show what is saved
+        return false;
+      }
+    };
+    const p = Q.qchain.then(run, run);
+    Q.qchain = p.then(() => {}, () => {}).then(() => { if (!--Q.qn) Q.busy = false; render(); });
+    return p.catch(() => false);
   }
-  async function todoOp(body, retry) {
-    if (!Q.todo) return false;
-    try {
-      Q.todo = await api('/api/todo', Object.assign({ version: Q.todo.version }, body));
-      Q.wseq = (Q.wseq || 0) + 1;
-      badge(); return true;
-    } catch (e) {
-      if (e.status === 409 && e.body && !retry) { Q.todo = Object.assign({}, e.body, { ok: true }); return todoOp(body, true); }   // another tab wrote first: redo on its list
-      if (e.status === 409 && e.body) { Q.todo = Object.assign({}, e.body, { ok: true }); toast('The to-do list changed in another tab; reloaded.', true); }
-      else if (e.status === 404) Q.state = 'old';
-      else toast(e.status === 0 ? 'The photo server is not answering.' : e.message, true);
-      // a dropped answer (this box's loopback drops one now and then) can hide a write the server DID make: read the list
-      // again shortly, so the page shows what's really saved (Nov 11, test_queue_rounds_by_country U9)
-      if (e.status === 0) setTimeout(() => load(true), 800);
-      badge(); render(); return false;
+  // My to-do: the same, one write at a time (2026-11-15: three quick clicks on a checkbox raced each other, the page ended
+  // unlike the file, and six quick Move-downs moved one place). Another tab writing first is not a refusal here: the op is
+  // done again on that tab's list, and an op given as a function is built again from it (a reorder computed on the old
+  // list named the wrong ids: "the order must list every item of the category exactly once").
+  //
+  // Fast writes (Fable's stress test 2026-11-23, O9 / idea 9; Kevin, 2026-11-30). The store is ~560 items, and every write
+  // used to answer with all of it (~480 KB, 120-420 ms on this machine), so a move sat still until that arrived. Now:
+  //  - a write asks for `delta`: the answer is the new version plus only the items that changed (and the order when it
+  //    moved), laid over the list it was written on (mergeDelta). The version check is what makes that exact: the server
+  //    writes only on the version this page holds. The whole list is read on the quiet refresh and after any failure.
+  //  - a move (todoOp with {show: true}) is on the page at once. Q.tbase is the list as the server last confirmed it and
+  //    Q.tpend the moves clicked and not confirmed yet; the page shows tbase with them laid over it, each built again on
+  //    the list the ones before it leave (layPending). A move's write is still built when its turn comes, on the confirmed
+  //    list, so it is the same write as before; refused or lost, it leaves tpend and the page goes back to what is saved.
+  function mergeDelta(base, j) {
+    if (!j || !j.delta) return j;                             // the whole list (an older server): as it is
+    if (!base || !Array.isArray(base.items) || j.base !== base.version) return null;
+    const by = new Map(base.items.map(x => [x.id, x]));
+    (j.removed || []).forEach(id => by.delete(id));
+    (j.changed || []).forEach(it => by.set(it.id, it));
+    const list = Array.isArray(j.order) ? j.order.map(id => by.get(id)) : base.items.filter(x => by.has(x.id)).map(x => by.get(x.id));
+    if (list.length !== by.size || list.some(x => !x)) return null;   // it does not add up: read the whole list instead
+    const out = {};
+    for (const k of Object.keys(j)) if (!/^(delta|base|changed|removed|order)$/.test(k)) out[k] = j[k];
+    out.items = list;
+    return out;
+  }
+  const confirmedTodo = () => Q.tpend.length ? Q.tbase : Q.todo;
+  function setConfirmed(t) { if (Q.tpend.length) { Q.tbase = t; layPending(); } else { Q.tbase = null; Q.todo = t; } }
+  function layPending() {
+    let t = Q.tbase;
+    for (const p of Q.tpend) {
+      Q.todo = t; let b = null;                               // the builders read the list through items(), i.e. Q.todo
+      try { b = p.build(); } catch (e) { b = null; }
+      const n = b && localApply(t, b); if (n) t = n;
     }
+    Q.todo = t;
+  }
+  function dropPending(pend) { const i = pend ? Q.tpend.indexOf(pend) : -1; if (i < 0) return; Q.tpend.splice(i, 1); if (Q.tpend.length) layPending(); else { Q.todo = Q.tbase; Q.tbase = null; } }
+  // what the server will do with a move, done on a copy of the list (the new list, or null when it would refuse it)
+  function localApply(t, b) {
+    if (!t || !b || !Array.isArray(t.items)) return null;
+    if (b.op === 'reorder' && b.cat && Array.isArray(b.order)) {
+      const mine = new Set(t.items.filter(x => x.cat === b.cat).map(x => x.id));
+      if (b.order.length !== mine.size || new Set(b.order).size !== mine.size || !b.order.every(id => mine.has(id))) return null;
+      const by = new Map(t.items.map(x => [x.id, x])); let k = 0;
+      return Object.assign({}, t, { items: t.items.map(x => x.cat === b.cat ? by.get(b.order[k++]) : x) });
+    }
+    if (b.op === 'reorder_cats' && Array.isArray(b.order) && Array.isArray(t.categories)) {
+      const by = new Map(t.categories.map(c => [c.id, c]));
+      if (b.order.length !== by.size || new Set(b.order).size !== by.size || !b.order.every(id => by.has(id))) return null;
+      return Object.assign({}, t, { categories: b.order.map(id => by.get(id)) });
+    }
+    if (b.op === 'set_upcoming' && typeof b.key === 'string') {
+      const up = new Set(t.upcoming || []); if (b.upcoming) up.add(b.key); else up.delete(b.key);
+      return Object.assign({}, t, { upcoming: [...up].sort() });
+    }
+    return null;
+  }
+  function todoOp(body, opts) {
+    const build = typeof body === 'function' ? body : () => body;
+    let pend = null;
+    if (opts && opts.show && Q.todo) {                        // a move: on the page now, written when its turn comes
+      if (!Q.tpend.length) Q.tbase = Q.todo;
+      pend = { build };
+      Q.tpend.push(pend);
+      layPending(); badge(); render();
+    }
+    const run = async () => {
+      for (let attempt = 0; ; attempt++) {
+        const conf = confirmedTodo();
+        if (!conf) { dropPending(pend); return false; }
+        let b;
+        const shown = Q.todo; Q.todo = conf;                  // built on the list as the server has it, not as the page shows it
+        try { b = build(); } catch (e) { b = null; } finally { Q.todo = shown; }
+        if (!b) { dropPending(pend); return false; }          // nothing left to do (the row is gone, or already where he wants it)
+        try {
+          Q.tinflight = true;
+          let j;
+          try { j = await api('/api/todo', Object.assign({ version: conf.version }, b, { delta: true })); } finally { Q.tinflight = false; }
+          let t = mergeDelta(conf, j);
+          if (!t) t = await api('/api/todo');                 // an answer that does not fit the list held: read it whole
+          Q.wseq = (Q.wseq || 0) + 1;
+          if (pend) { const i = Q.tpend.indexOf(pend); if (i >= 0) Q.tpend.splice(i, 1); }
+          setConfirmed(t);
+          if (j.hint) toast(j.hint, true);
+          badge(); return true;
+        } catch (e) {
+          if (e.status === 409 && e.body) {
+            setConfirmed(Object.assign({}, e.body, { ok: true }));
+            if (attempt < 2) continue;                        // another tab wrote first: redo on its list
+            toast('The to-do list changed in another tab; reloaded.', true);
+          }
+          else if (e.status === 404) Q.state = 'old';
+          else toast(e.status === 0 ? 'The photo server is not answering.' : e.message, true);
+          dropPending(pend);                                  // refused or lost: the row goes back to what is saved
+          // a dropped answer (this box's loopback drops one now and then) can hide a write the server DID make: read the list
+          // again shortly, so the page shows what's really saved (Nov 11, test_queue_rounds_by_country U9)
+          if (e.status === 0) setTimeout(() => load(true), 800);
+          badge(); render(); return false;
+        }
+      }
+    };
+    const p = Q.tchain.then(run, run);
+    Q.tchain = p.then(() => {}, () => {});
+    return p.catch(() => false);
+  }
+  // ---- what he has typed and not sent (2026-11-15). Every redraw rebuilds the tab's HTML, and that used to empty every
+  // box: the minute refresh, opening a category, a status change on another row. Now each input with one of these ids
+  // keeps its text in Q.drafts until its own Send/Add/Save succeeds (or he cancels), and render() puts it back.
+  const DRAFT_ID = /^qt-(ta|qa|te|rp)-/;                    // add a to-do, add for Claude, the edit form, a reply
+  function onInput(e) { const t = e.target; if (t && t.id && DRAFT_ID.test(t.id)) Q.drafts[t.id] = t.value; }
+  function dropDrafts() { const pf = [...arguments]; for (const k of Object.keys(Q.drafts)) if (pf.some(x => k.startsWith(x))) delete Q.drafts[k]; }
+  function putDrafts(r) {
+    for (const k of Object.keys(Q.drafts)) {
+      const el = document.getElementById(k); if (!el || !r.contains(el)) continue;
+      if (el.value !== Q.drafts[k]) el.value = Q.drafts[k];
+      if (el.type === 'date') el.classList.toggle('has', !!el.value);
+    }
+  }
+  const unsent = () => Object.keys(Q.drafts).some(k => !/^qt-(ta-cat|qa-group|te-cat)$/.test(k) && String(Q.drafts[k] || '').trim())
+    || Object.keys(P.drafts).some(k => String(P.drafts[k] || '').trim());   // (called from the minute tick only, long after P exists)
+  function typing() {                                       // he is in a box, or something typed is waiting
+    const f = document.activeElement, r = root();
+    if (f && r && r.contains(f) && f.matches('input:not([type=checkbox]), textarea, select')) return true;
+    return unsent();
   }
 
   // ------------------------------------------------------------------ bits
@@ -598,7 +767,12 @@
   const root = () => Q.root || $('#queue-root');
   function render() {
     const r = root(); if (!r) return;
-    const focus = document.activeElement, fid = focus && r.contains(focus) ? focus.id : null, fsel = focus && fid && 'selectionStart' in focus ? [focus.selectionStart, focus.selectionEnd] : null;
+    // not while a drag is on (2026-11-30): a redraw replaces the rows the drag holds, and its drop then did nothing. Moves show
+    // at once now, so he can start the next drag while the last move's answer is still on its way; that answer's redraw waits
+    // for the drop (endDrag draws). A drag older than 20 s (a lost pointerup) no longer holds the page.
+    if (Q.drag && Date.now() - (Q.drag.t || 0) < 20000) { Q.drawLater = true; return; }
+    Q.drawLater = false;
+    const fk = focusKey(r);
     if (Q.state === 'loading' && !Q.queue) { r.innerHTML = '<div class="qt-msg">Loading…</div>'; return; }
     if (Q.state === 'old') {
       r.innerHTML = `<div class="qt-msg"><b>The photo server needs a restart</b> for this tab: <code>/api/queue</code> is not there yet.<br>
@@ -625,7 +799,7 @@
         <div><span class="qt-eyebrow">Editor suite</span><h1>Queue</h1></div>
         <span class="qt-spacer"></span>
         <span class="qt-when" data-when>${Q.state === 'down' ? 'Server not answering · last read' : 'Read ' + when()}</span>
-        <button class="qt-btn" data-act="reload" ${Q.busy ? 'disabled' : ''}>Reload</button>
+        <button class="qt-btn" data-act="reload">Reload</button>
       </div>
       ${renderStatus()}
       <div id="qt-push-slot"></div>
@@ -652,8 +826,36 @@
         </section>
       </div></div>`;
     mountPush(r);                                          // the Push package's own element, kept across renders (typing, images)
-    if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { if (fsel && fsel[0] != null) el.setSelectionRange(fsel[0], fsel[1]); } catch (e) {} } }
+    putDrafts(r);                                          // what he typed and has not sent goes back into its box
+    focusBack(r, fk);
     renderViewer();
+  }
+  // where the focus was, so a redraw gives it back: a box by its id (with the caret), a button by what it does and the row,
+  // country or category it belongs to (the arrows, the status menu, a checkbox: keyboard use survives every write)
+  function focusKey(r) {
+    const f = document.activeElement; if (!f || !r.contains(f) || f === document.body) return null;
+    let sel = null; try { if ('selectionStart' in f && f.selectionStart != null) sel = [f.selectionStart, f.selectionEnd]; } catch (e) {}
+    if (f.id) return { id: f.id, sel };
+    const d = f.dataset || {}, act = d.act || (f.matches('.qt-stsel') ? 'todo-status' : ''); if (!act) return null;
+    if (P.el && P.el.contains(f)) return { push: true, act, pid: d.id, opt: d.opt };
+    const row = f.closest('.qt-todo'), cg = f.closest('.qt-cg'), cat = f.closest('.qt-cat'), sec = f.closest('.qt-cgsec');
+    if (f.closest('.qt-item')) return null;                 // a queue row's id is its position: after a move it names another row
+    return { act, dir: d.dir, row: row ? row.dataset.id : null, cg: !row && cg ? cg.dataset.cg : null, cat: cat ? cat.dataset.cat : null, part: sec ? sec.dataset.part : null };
+  }
+  function focusBack(r, k) {
+    if (!k) return;
+    let el = null;
+    const q = v => CSS.escape(String(v));
+    if (k.id) el = document.getElementById(k.id);
+    else if (k.push) el = P.el && P.el.querySelector(`[data-act="${q(k.act)}"]${k.pid ? `[data-id="${q(k.pid)}"]` : ''}${k.opt ? `[data-opt="${q(k.opt)}"]` : ''}`);
+    else {
+      const tail = `[data-act="${q(k.act)}"]${k.dir ? `[data-dir="${q(k.dir)}"]` : ''}`;
+      const scope = k.row ? `.qt-todo[data-id="${q(k.row)}"] ` : (k.cat ? `.qt-cat[data-cat="${q(k.cat)}"] ` : '') + (k.cg ? `.qt-cg[data-cg="${q(k.cg)}"] > .qt-cgh ` : k.part ? `.qt-cgsec[data-part="${q(k.part)}"] ` : k.cat ? '> .qt-cath ' : '');
+      try { el = r.querySelector(scope + tail); } catch (e) { el = null; }
+    }
+    if (!el || el.disabled || !r.contains(el)) return;
+    el.focus({ preventScroll: true });
+    try { if (k.sel && k.sel[0] != null) el.setSelectionRange(k.sel[0], k.sel[1]); } catch (e) {}
   }
   // the lines above the first numbered item (a setup checklist): its open ticks as a group, its done ticks in the Done fold
   function renderPre(q, done) {
@@ -692,19 +894,21 @@
           <div class="meta">${[it.num != null ? '#' + it.num : '', it.group != null ? esc(qGroupName(it.group)) : '', it.added_by ? 'added by Kevin ' + esc(it.added_by) : ''].filter(Boolean).join(' · ')}</div></div>` : ''}
       </div>
       <div class="qt-acts">
-        ${isDone ? '' : `<button class="qt-ib qt-hold" data-act="hold" data-hold="${it.state === 'hold' ? 0 : 1}" ${Q.busy ? 'disabled' : ''} title="${it.state === 'hold' ? 'Resume: Claude may start it again' : 'Hold: Claude skips it until you resume it'}" aria-label="${it.state === 'hold' ? 'Resume' : 'Hold'}">${it.state === 'hold' ? I.play : I.pause}</button>
-        <button class="qt-ib" data-act="move" data-dir="-1" title="Move up" aria-label="Move up" ${i === 0 || Q.busy ? 'disabled' : ''}>${I.up}</button>
-        <button class="qt-ib" data-act="move" data-dir="1" title="Move down" aria-label="Move down" ${i === n - 1 || Q.busy ? 'disabled' : ''}>${I.down}</button>`}
+        ${isDone ? '' : `${it.mark === '~' || it.mark === '>'
+          ? `<button class="qt-ib qt-hold" data-act="hold" disabled title="Running: Claude is on it now. Hold is for items that have not started." aria-label="Hold (not while it is running)">${I.pause}</button>`
+          : `<button class="qt-ib qt-hold" data-act="hold" data-hold="${it.state === 'hold' ? 0 : 1}" title="${it.state === 'hold' ? 'Resume: Claude may start it again' : 'Hold: Claude skips it until you resume it'}" aria-label="${it.state === 'hold' ? 'Resume' : 'Hold'}">${it.state === 'hold' ? I.play : I.pause}</button>`}
+        <button class="qt-ib" data-act="move" data-dir="-1" title="Move up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${I.up}</button>
+        <button class="qt-ib" data-act="move" data-dir="1" title="Move down" aria-label="Move down" ${i === n - 1 ? 'disabled' : ''}>${I.down}</button>`}
       </div></div>`;
   }
   function renderQueueAdd() {
     const gs = qGroups().filter(g => g.open > 0);           // a new item goes after the open items of the group picked here (the first by default)
     const sel = gs.length > 1 ? `<select id="qt-qa-group" aria-label="Group" title="Which group it joins">${gs.map(g => `<option value="${g.id}" ${g.id === Q.addGroup ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>` : '';
     return `<form class="qt-add" data-form="queue-add" autocomplete="off">
-      <input type="text" id="qt-qa-title" class="grow" placeholder="Add for Claude…" maxlength="300" required ${Q.busy ? 'disabled' : ''} title="Goes after the open items of its group">
+      <input type="text" id="qt-qa-title" class="grow" placeholder="Add for Claude…" maxlength="300" required title="Goes after the open items of its group">
       ${sel}
       ${Q.addDetails ? '' : '<button type="button" class="qt-more" data-act="qa-details" title="Add sub-bullets">Details</button>'}
-      <button type="submit" class="qt-btn primary" ${Q.busy ? 'disabled' : ''}>Add</button>
+      <button type="submit" class="qt-btn primary" ${Q.adding ? 'disabled' : ''}>Add</button>
       ${Q.addDetails ? '<textarea id="qt-qa-details" class="full" placeholder="One detail per line"></textarea>' : ''}
     </form>`;
   }
@@ -759,7 +963,10 @@
     // both parts always show, so a country can be dragged into an empty one (Kevin, 2026-11-11: "let me drag between
     // upcoming and backlog"); "Other" stays in Backlog
     const parts = [['up', 'Upcoming', groups.filter(g => up.has(g.key))], ['back', 'Backlog', groups.filter(g => !up.has(g.key))]];
-    return parts.map(([part, label, gs]) => `<div class="qt-cgsec" data-part="${part}">${label} <span class="n">${gs.length}</span>${gs.length ? '' : '<span class="qt-cgempty">drag a country here</span>'}</div>${renderCgs(cat, gs, part)}`).join('');
+    // each part folds away on its own (Kevin, 2026-11-13: "fold away Upcoming and Backlog"; per browser). A folded part keeps
+    // its rows in the DOM (hidden), so a reorder in the other part still sees every country, and its heading still takes a drop
+    return parts.map(([part, label, gs]) => { const shut = Q.partShut.has(cat.id + '/' + part), nItems = gs.reduce((a, g) => a + g.items.length, 0);
+      return `<div class="qt-cgsec ${shut ? 'shut' : ''}" data-part="${part}"><button type="button" class="qt-cgsecb" data-act="cgsec-toggle" aria-expanded="${!shut}" title="${shut ? 'Show' : 'Fold away'} ${label}"><span class="chev"></span>${label} <span class="n">${gs.length}</span></button>${gs.length ? (shut ? `<span class="qt-cgshut">${nItems} item${nItems === 1 ? '' : 's'} folded away</span>` : '') : '<span class="qt-cgempty">drag a country here</span>'}</div>${renderCgs(cat, gs, part)}`; }).join('');
   }
   function renderCgs(cat, groups, part) {
     return `<div class="qt-cgs" data-list="cgroups" data-cat="${esc(cat.id)}" data-part="${part || ''}">${groups.map((g, i) => {
@@ -771,7 +978,12 @@
           <span class="qt-grip" title="Drag to reorder the countries" aria-label="Drag to reorder the countries">${GRIP}</span>
           <button type="button" class="qt-cgb" data-act="cg-toggle" aria-expanded="${on}"><span class="chev"></span>${flag}<span class="nm">${esc(g.name)}</span>
             <span class="cnt"><span class="n" title="open">${g.items.length}</span>${nNew ? `<span class="n new" title="new">${nNew} new</span>` : ''}${nNeeds ? `<span class="n needs" title="needs changes">${nNeeds}</span>` : ''}</span></button>
-          <span class="qt-acts"></span>
+          <span class="qt-acts">${g.key === '_other' ? '' : (() => {
+            // the keyboard way to move a country: inside its part, and past the part's edge into the other one (Upcoming <-> Backlog)
+            const toUp = part === 'back' && i === 0, toBack = part === 'up' && i === groups.length - 1, end = part === 'back' && (i === groups.length - 1 || groups[i + 1].key === '_other');
+            const upT = toUp ? 'Move ' + g.name + ' to Upcoming' : 'Move ' + g.name + ' up', dnT = toBack ? 'Move ' + g.name + ' to Backlog' : 'Move ' + g.name + ' down';
+            return `<button class="qt-ib" data-act="cg-move" data-dir="-1" title="${esc(upT)}" aria-label="${esc(upT)}" ${part === 'up' && i === 0 ? 'disabled' : ''}>${I.up}</button>
+            <button class="qt-ib" data-act="cg-move" data-dir="1" title="${esc(dnT)}" aria-label="${esc(dnT)}" ${end ? 'disabled' : ''}>${I.down}</button>`; })()}</span>
         </header>
         ${on ? `<div data-list="todo" data-cat="${esc(cat.id)}" data-cg="${esc(g.key)}">${g.items.map((it, k) => renderTodo(it, k, g.items.length, false, true)).join('')}</div>` : ''}
       </section>`;
@@ -793,8 +1005,9 @@
           <input type="text" class="t" id="qt-te-text" value="${esc(it.title)}" maxlength="500" required aria-label="Title">
           <input type="date" id="qt-te-due" value="${esc(it.due || '')}" aria-label="Due date" title="Due">
           <input type="text" class="l" id="qt-te-link" value="${esc(L.url || L.editor || '')}" placeholder="Link" maxlength="500" aria-label="Link">
-          <input type="text" class="n" id="qt-te-note" value="${esc(it.note || '')}" placeholder="Note" maxlength="2000" aria-label="Note">
-          <button type="submit" class="qt-btn sm primary">Save</button><button type="button" class="qt-btn sm" data-act="todo-cancel">Cancel</button>
+          <select id="qt-te-cat" aria-label="Category" title="Move it to another category">${cats().map(c => `<option value="${esc(c.id)}" ${c.id === it.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+          <textarea class="n" id="qt-te-note" rows="1" placeholder="Note" maxlength="2000" aria-label="Note">${esc(it.note || '')}</textarea>
+          <button type="submit" class="qt-btn sm primary">Save</button><button type="button" class="qt-btn sm" data-act="todo-cancel">Cancel</button>${keyHint('saves')}
         </form><div class="qt-acts"></div></div>`;
     }
     const shots = it.shots && (it.shots.desktop || it.shots.phone), x = Q.xo.has(it.id);
@@ -808,9 +1021,12 @@
     // every item takes a reply, not only questions (Kevin, 2026-11-11: "I should be able to respond to all of My to-dos on
     // the queue page"); a question's answer closes it, a reply on anything else leaves it open for Claude to act on
     const q = it.kind === 'question';
-    const reply = it.reply
+    // "edit" opens the saved reply in the box and writes nothing: the reply on disk stays until he presses Send
+    // (2026-11-15: edit used to erase it at once, and a redraw then lost the text too)
+    const editingReply = Q.replyEdit.has(it.id) && !isDone;
+    const reply = it.reply && !editingReply
       ? `<div class="qt-note"><b>${q ? 'Answer' : 'Reply'}</b>${esc(it.reply)} ${isDone ? '' : '<button class="qt-more" data-act="reply-edit" style="padding:0 4px">edit</button>'}</div>`
-      : isDone ? '' : `<form class="qt-reply" data-form="todo-reply"><textarea id="qt-rp-${esc(it.id)}" placeholder="${q ? 'Answer' : 'Reply'} for Claude…" maxlength="2000" rows="1" aria-label="${q ? 'Answer' : 'Reply'} for Claude"></textarea><button type="submit" class="qt-btn sm primary">Send</button></form>`;
+      : isDone ? '' : `<form class="qt-reply" data-form="todo-reply"><textarea id="qt-rp-${esc(it.id)}" placeholder="${q ? 'Answer' : 'Reply'} for Claude…" maxlength="2000" rows="1" aria-label="${q ? 'Answer' : 'Reply'} for Claude">${esc(editingReply && Q.drafts['qt-rp-' + it.id] == null ? it.reply || '' : '')}</textarea><button type="submit" class="qt-btn sm primary">Send</button>${editingReply ? '<button type="button" class="qt-btn sm" data-act="reply-cancel">Cancel</button>' : ''}${keyHint('sends')}</form>`;
     return `<div class="qt-row qt-todo st-${esc(it.status)} ${it.status === 'done' ? 'done' : ''}" data-id="${esc(it.id)}" data-idx="${i}">
       ${isDone ? '<span></span>' : `<span class="qt-grip" title="Drag to reorder" aria-label="Drag to reorder">${GRIP}</span>`}
       <input type="checkbox" ${it.status === 'done' ? 'checked' : ''} data-act="todo-toggle" aria-label="Done" title="${it.status === 'done' ? 'Reopen' : 'Done'}">
@@ -836,6 +1052,8 @@
       document.body.appendChild(v);
       v.addEventListener('click', onViewerClick); v.addEventListener('change', onViewerChange);
       document.addEventListener('keydown', e => { if (Q.viewer) onViewerKey(e); });   // Esc and the arrows work wherever focus sits
+      // a modal dialog keeps the focus: anything that takes it while the viewer is open hands it back (stress test 2026-11-15)
+      document.addEventListener('focusin', e => { if (Q.viewer && !v.hidden && e.target && e.target.nodeType === 1 && !v.contains(e.target)) { const x = v.querySelector('.qv-x'); if (x) x.focus(); } });
       v.addEventListener('pointerdown', swipeStart); v.addEventListener('pointerup', swipeEnd); v.addEventListener('pointercancel', () => { Q.swipe = null; });
     }
     return v;
@@ -845,11 +1063,52 @@
     const pool = me && !isOpen(me) ? doneTodos(items()) : items().filter(x => x.cat === catId && isOpen(x));   // the Done section walks the done ones
     const list = pool.filter(x => x.shots && (x.shots.desktop || x.shots.phone)).map(x => x.id);
     const i = Math.max(0, list.indexOf(id));
-    Q.viewer = { ids: list.length ? list : [id], i, cat: catId };
-    renderViewer(); seenNow();
-    setTimeout(() => { const x = $('#qt-viewer .qv-x'); if (x) x.focus(); }, 0);
+    Q.viewer = { ids: list.length ? list : [id], i, cat: catId, from: { todo: id } };
+    renderViewer();
+    const x = $('#qt-viewer .qv-x'); if (x) x.focus();      // at once, before the seen-write's redraw (which keeps it)
+    seenNow();
   }
-  function closeViewer() { Q.viewer = null; renderViewer(); render(); }
+  // the note box saves when it is left; Escape and Close take the viewer away without that ever happening, so they save it
+  function saveViewerNote() {
+    const v = $('#qt-viewer'), n = v && Q.viewer ? v.querySelector('#qv-note, #qv-pnote') : null; if (!n) return;
+    if (n.id === 'qv-pnote') { if (Q.viewer.push) pushNoteFrom(Q.viewer.ids[Q.viewer.i], n.value); return; }
+    const it = viewerItem(), val = n.value.trim();
+    if (it) viewerNoteSave(it, val, true);
+  }
+  // blur, Enter and Close can all reach here for one note before the first write is back: it is written once
+  function viewerNoteSave(it, val, redraw) {
+    if ((it.note || '') === val || Q.noteSent[it.id] === val) return;
+    Q.noteSent[it.id] = val;
+    todoOp({ op: 'update', id: it.id, note: val }).then(() => { delete Q.noteSent[it.id]; if (redraw) render(); });
+  }
+  function closeViewer() {
+    saveViewerNote();
+    const from = Q.viewer && Q.viewer.from;
+    Q.viewer = null; renderViewer(); render();
+    let back = null;                                         // the focus goes back to what opened it
+    try {
+      if (from && from.todo) back = root().querySelector(`.qt-todo[data-id="${CSS.escape(from.todo)}"] [data-act="view"]`) || root().querySelector(`.qt-todo[data-id="${CSS.escape(from.todo)}"] input[type=checkbox]`);
+      else if (from && from.push && P.el) back = P.el.querySelector(`[data-act="pp-view"][data-id="${CSS.escape(from.push)}"]`);
+    } catch (e) {}
+    if (back) back.focus({ preventScroll: true });
+  }
+  // redraw the viewer without dropping the focus (the seen-write's redraw used to take it off Close and out of the dialog)
+  // or a note he is in the middle of typing
+  function viewerKeep(v, itemId, fn) {
+    const f = document.activeElement, inside = f && v.contains(f), d = inside ? f.dataset || {} : {};
+    let sel = null; try { if (inside && 'selectionStart' in f && f.selectionStart != null) sel = [f.selectionStart, f.selectionEnd]; } catch (e) {}
+    const k = inside ? { id: f.id, act: d.act, dev: d.dev, opt: d.opt, pid: d.id, sel, val: f.id === 'qv-note' || f.id === 'qv-pnote' ? f.value : null, item: v.dataset.item, stsel: f.matches('.qt-stsel') } : null;
+    fn(); v.dataset.item = itemId;
+    if (!k) return;
+    const q = x => CSS.escape(String(x));
+    let el = k.id ? v.querySelector('#' + q(k.id)) : k.stsel ? v.querySelector('.qt-stsel') : null;
+    if (!el && k.act) el = v.querySelector(`[data-act="${q(k.act)}"]${k.dev ? `[data-dev="${q(k.dev)}"]` : ''}${k.opt ? `[data-opt="${q(k.opt)}"]` : ''}`);
+    if (!el || el.disabled) el = v.querySelector('.qv-x');
+    if (!el) return;
+    if (k.val != null && el.id === k.id && k.item === itemId) el.value = k.val;
+    el.focus();
+    try { if (k.sel && el.id === k.id) el.setSelectionRange(k.sel[0], k.sel[1]); } catch (e) {}
+  }
   function seenNow() {
     if (Q.viewer && Q.viewer.push) { pushSeen(Q.viewer.ids[Q.viewer.i]); return; }
     const it = viewerItem(); if (it && it.status === 'new') todoOp({ op: 'update', id: it.id, status: 'seen' }).then(() => renderViewer());
@@ -864,7 +1123,7 @@
     const dev = Q.dev, src = it.shots && it.shots[dev] ? siteUrl(it.shots[dev]) : null, other = dev === 'desktop' ? 'phone' : 'desktop';
     const L = it.links || {};
     v.hidden = false; document.body.style.overflow = 'hidden';
-    v.innerHTML = `<div class="qv-bar">
+    viewerKeep(v, 't:' + it.id, () => { v.innerHTML = `<div class="qv-bar">
         <button class="qv-x" data-act="close" title="Close (Esc)" aria-label="Close">${I.x}</button>
         <span class="ttl" title="${esc(it.title)}">${esc(it.title)}</span>
         <span class="pos">${Q.viewer.i + 1} / ${Q.viewer.ids.length} · ${esc(catName(it.cat))}</span>
@@ -878,9 +1137,9 @@
       <div class="qv-foot">
         <span class="sum">${md(it.summary || '')}${it.round && it.round.applied ? ' <span style="opacity:.7">· round applied</span>' : it.round && it.round.changes != null && !it.round.gone ? ` <span style="opacity:.7">· ${esc(it.round.changes)} changes</span>` : ''}</span>
         ${stSel(it, 'data-id="' + esc(it.id) + '"')}
-        <input type="text" id="qv-note" value="${esc(it.note || '')}" placeholder="Note for Claude" title="Saved when you leave the box" maxlength="2000" aria-label="Note">
+        <textarea id="qv-note" rows="1" placeholder="Note for Claude" title="Saved when you leave the box or press Enter" maxlength="2000" aria-label="Note">${esc(it.note || '')}</textarea>${keyHint('saves')}
         ${L.editor ? `<a class="qt-btn" href="${esc(siteUrl(L.editor))}" data-act="open-rel" data-rel="${esc(L.editor)}">Open in editor</a>` : ''}
-      </div>`;
+      </div>`; });
   }
   function onViewerClick(e) {
     const el = e.target.closest('[data-act]'); if (!el) return;
@@ -898,9 +1157,21 @@
   }
   function onViewerKey(e) {
     if (e.key === 'Escape') { e.preventDefault(); closeViewer(); }
+    else if (e.key === 'Tab') {                              // aria-modal: Tab goes round inside the viewer, never to the page under it
+      const v = viewerEl(), fs = [...v.querySelectorAll('button, a[href], input, select, textarea')].filter(x => !x.disabled && x.getClientRects().length);
+      if (!fs.length) { e.preventDefault(); return; }
+      const a = document.activeElement, first = fs[0], last = fs[fs.length - 1];
+      if (!v.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    }
+    else if (e.key === 'Enter' && (e.target.id === 'qv-note' || e.target.id === 'qv-pnote')) {   // Enter saves (the box saves when left), Shift+Enter is a new line
+      if (enterAct(e) !== 'send') return;
+      const note = e.target.id === 'qv-note'; e.target.blur();
+      if (note) { const x = $('#qt-viewer .qv-x'); if (x) x.focus(); }
+    }
     else if (e.key === 'ArrowLeft' && !e.target.matches('input,textarea')) step(-1);
     else if (e.key === 'ArrowRight' && !e.target.matches('input,textarea')) step(1);
-    else if (e.key === 'Enter' && e.target.id === 'qv-pnote') { e.preventDefault(); e.target.blur(); }
     else if ((e.key === 'd' || e.key === 'p') && !e.target.matches('input,textarea')) { Q.dev = e.key === 'd' ? 'desktop' : 'phone'; store.set('viewer:dev', Q.dev); renderViewer(); }
   }
   function swipeStart(e) { if (!e.target.closest('.qv-stage') || e.target.closest('button')) return; Q.swipe = { x: e.clientX, y: e.clientY, t: Date.now() }; }
@@ -911,7 +1182,7 @@
   }
   document.addEventListener('focusout', e => {      // the viewer's note saves itself when the box is left
     if (e.target && e.target.id === 'qv-pnote' && Q.viewer && Q.viewer.push) { pushNoteFrom(Q.viewer.ids[Q.viewer.i], e.target.value); return; }
-    if (e.target && e.target.id === 'qv-note' && Q.viewer && !Q.viewer.push) { const it = viewerItem(); if (it && (it.note || '') !== e.target.value.trim()) todoOp({ op: 'update', id: it.id, note: e.target.value.trim() }); }
+    if (e.target && e.target.id === 'qv-note' && Q.viewer && !Q.viewer.push) { const it = viewerItem(); if (it) viewerNoteSave(it, e.target.value.trim(), false); }
   });
   function openRel(rel) {
     if (window.__queueOpenRel) return window.__queueOpenRel(rel);
@@ -932,31 +1203,64 @@
                    : (same ? { op: 'move', id: me.id, after: t.id } : { op: 'move', id: me.id, before: t.id });
   }
   function moveIn(arr, from, to) { const a = arr.slice(); const [x] = a.splice(from, 1); a.splice(to, 0, x); return a; }
-  const catIds = (cat, onlyOpen) => items().filter(x => x.cat === cat && (!onlyOpen || isOpen(x))).map(x => x.id);
-  function catReorder(cat, openOrder) { return todoOp({ op: 'reorder', cat, order: openOrder.concat(items().filter(x => x.cat === cat && !isOpen(x)).map(x => x.id)) }).then(() => render()); }
   function place(arr, from, to, after) { if (after) to++; if (from < to) to--; return from === to ? null : moveIn(arr, from, to); }
-  // a grouped category's open order is what the tab shows: country by country, his order inside each; a move inside one
-  // country changes only that country's run, and dragging a country row moves its whole run
-  const rowsOf = el => [...el.querySelectorAll('.qt-todo')].filter(r => !r.closest('.qt-fold')).map(r => r.dataset.id);
-  const shownOpen = catEl => isGrouped(catEl.dataset.cat) ? groupsOf(items().filter(x => x.cat === catEl.dataset.cat && isOpen(x))).flatMap(g => g.items.map(x => x.id)) : catIds(catEl.dataset.cat, true);
-  function reorderList(listEl, newSub) {          // listEl: a [data-list="todo"] (a category's, or one country's inside it)
-    const catEl = listEl.closest('.qt-cat'), cat = catEl.dataset.cat, set = new Set(newSub); let k = 0;
-    return catReorder(cat, shownOpen(catEl).map(id => set.has(id) ? newSub[k++] : id));
+  // My to-do's moves. Each is built from the list as it is when its turn comes (todoOp takes a function), never from the
+  // page: a move queued behind another, or done again after another tab wrote, must see the fresh order.
+  // A grouped category's open order is what the tab shows: country by country, his order inside each; a move inside one
+  // country changes only that country's run, and moving a country row moves its whole run.
+  const openOf = cat => items().filter(x => x.cat === cat && isOpen(x));
+  const doneIds = cat => items().filter(x => x.cat === cat && !isOpen(x)).map(x => x.id);
+  const flatOpen = cat => isGrouped(cat) ? groupsOf(openOf(cat)).flatMap(g => g.items.map(x => x.id)) : openOf(cat).map(x => x.id);
+  const subOf = it => openOf(it.cat).filter(x => !isGrouped(it.cat) || gkey(x) === gkey(it)).map(x => x.id);     // the list his row sits in
+  const upSet = () => new Set((Q.todo && Q.todo.upcoming) || []);
+  const groupKeys = cat => { const gs = groupsOf(openOf(cat)), up = upSet(); return gs.filter(g => up.has(g.key)).concat(gs.filter(g => !up.has(g.key))).map(g => g.key); };   // as drawn: Upcoming, then Backlog
+  function moveTodo(id, how) {                   // how: {dir: -1|1}, or {target: id, after: bool} from a drag
+    return todoOp(() => {
+      const it = items().find(x => x.id === id); if (!it || !isOpen(it)) return null;
+      const sub = subOf(it), i = sub.indexOf(id); let n;
+      if (how.dir) { const j = i + how.dir; if (j < 0 || j >= sub.length) return null; n = moveIn(sub, i, j); }
+      else { const t = sub.indexOf(how.target); if (t < 0) return null; n = place(sub, i, t, how.after); if (!n) return null; }
+      const set = new Set(n); let k = 0;
+      return { op: 'reorder', cat: it.cat, order: flatOpen(it.cat).map(x => set.has(x) ? n[k++] : x).concat(doneIds(it.cat)) };
+    }, { show: true }).then(() => render());
   }
-  function reorderGroups(catEl, keyOrder) {
-    const gs = groupsOf(items().filter(x => x.cat === catEl.dataset.cat && isOpen(x))), by = new Map(gs.map(g => [g.key, g]));
-    return catReorder(catEl.dataset.cat, keyOrder.flatMap(k => (by.get(k) ? by.get(k).items.map(x => x.id) : [])));
+  function moveGroup(cat, key, how) {            // a country row: {dir} inside its part (Upcoming / Backlog), or {target: key, after}
+    return todoOp(() => {
+      const ks = groupKeys(cat), i = ks.indexOf(key); if (i < 0 || key === '_other') return null; let n;
+      if (how.dir) { const j = i + how.dir; if (j < 0 || j >= ks.length || ks[j] === '_other' || partOf(ks[j]) !== partOf(key)) return null; n = moveIn(ks, i, j); }
+      else { const t = ks.indexOf(how.target); if (t < 0) return null; n = place(ks, i, t, how.after); if (!n) return null; }
+      const by = new Map(groupsOf(openOf(cat)).map(g => [g.key, g]));
+      return { op: 'reorder', cat, order: n.flatMap(k => by.get(k).items.map(x => x.id)).concat(doneIds(cat)) };
+    }, { show: true }).then(() => render());
+  }
+  function moveCat(id, how) {                    // hidden categories keep their places; the visible ones take the new order
+    return todoOp(() => {
+      const vis = visibleCats().map(c => c.id), i = vis.indexOf(id); if (i < 0) return null; let n;
+      if (how.dir) { const j = i + how.dir; if (j < 0 || j >= vis.length) return null; n = moveIn(vis, i, j); }
+      else { const t = vis.indexOf(how.target); if (t < 0) return null; n = place(vis, i, t, how.after); if (!n) return null; }
+      const set = new Set(n); let k = 0;
+      return { op: 'reorder_cats', order: cats().map(c => c.id).map(x => set.has(x) ? n[k++] : x) };
+    }, { show: true }).then(() => render());
   }
   function setCgOpen(id, on) { if (on) Q.cgOpen.add(id); else Q.cgOpen.delete(id); store.set('cg:open', [...Q.cgOpen]); }
-  function catsReorder(visOrder) {               // hidden categories keep their places; the visible ones take the new order
-    const all = cats().map(c => c.id); const vis = new Set(visOrder); let k = 0;
-    return todoOp({ op: 'reorder_cats', order: all.map(id => vis.has(id) ? visOrder[k++] : id) }).then(() => render());
-  }
+  function setPartShut(id, shut) { if (shut) Q.partShut.add(id); else Q.partShut.delete(id); store.set('cgsec:shut', [...Q.partShut]); }
+  const partOf = key => new Set((Q.todo && Q.todo.upcoming) || []).has(key) ? 'up' : 'back';
   function setCatOpen(id, on) { if (on) Q.catOpen.add(id); else Q.catOpen.delete(id); store.set('cats:open', [...Q.catOpen]); }
   async function addTodoFrom(text, extra) {
     const ok = await todoOp(Object.assign({ op: 'add', text, cat: 'mine' }, extra || {}));
     if (ok) { toast('Added.'); setCatOpen('mine', true); render(); }
     return ok;
+  }
+  // a new to-do must be in sight right after Add: its category opens, and in Review its country row and its part
+  // (Upcoming / Backlog) too, which stayed shut and hid it (stress test 2026-11-15)
+  function reveal(it) {
+    if (!it) return;
+    setCatOpen(it.cat, true);
+    if (Q.catHidden.has(it.cat)) { Q.catHidden.delete(it.cat); store.set('cats:hidden', [...Q.catHidden]); }
+    if (isGrouped(it.cat)) { setCgOpen(cgId(it.cat, gkey(it)), true); setPartShut(it.cat + '/' + partOf(gkey(it)), false); }
+    render();
+    const row = root().querySelector(`.qt-todo[data-id="${CSS.escape(it.id)}"]`);
+    if (row) { row.scrollIntoView({ block: 'nearest' }); row.style.outline = '2px solid #2D6B50'; row.style.outlineOffset = '-2px'; setTimeout(() => { row.style.outline = ''; row.style.outlineOffset = ''; }, 1600); }
   }
   function onClick(e) {
     const r = root(); if (!r || !r.contains(e.target)) return;
@@ -969,24 +1273,52 @@
     if (act === 'pre-toggle') { const k = 'pre:' + el.dataset.k; Q.open[k] = !Q.open[k]; render(); return; }
     if (act === 'xo') { const id = el.closest('.qt-todo').dataset.id; if (Q.xo.has(id)) Q.xo.delete(id); else Q.xo.add(id); render(); return; }
     if (act === 'qa-details') { Q.addDetails = true; render(); setTimeout(() => { const d = $('#qt-qa-details'); if (d) d.focus(); }, 0); return; }
-    if (act === 'hold') { const id = +el.closest('.qt-item').dataset.id; queueOp({ op: 'hold', id, hold: el.dataset.hold === '1' }).then(ok => { if (ok) toast(el.dataset.hold === '1' ? 'On hold.' : 'Resumed.'); }); return; }
-    if (act === 'move') { const op = arrowMove(+el.closest('.qt-item').dataset.idx, +el.dataset.dir); if (op) queueOp(op); return; }
+    if (act === 'hold') { const ref = qRef(+el.closest('.qt-item').dataset.id), hold = el.dataset.hold === '1';
+      queueOp(() => { const id = qNow(ref); return id == null ? 'gone' : { op: 'hold', id, hold }; }).then(ok => { if (ok) toast(hold ? 'On hold.' : 'Resumed.'); }); return; }
+    if (act === 'move') { const ref = qRef(+el.closest('.qt-item').dataset.id), dir = +el.dataset.dir;
+      queueOp(() => { const id = qNow(ref); if (id == null) return 'gone'; return arrowMove(working().findIndex(x => x.id === id), dir); }); return; }
     if (act === 'to-todo') { const sec = (Q.queue.sections || []).find(s => s.name === el.dataset.sec); const it = sec && sec.items[+el.dataset.i]; if (it) addTodoFrom(it.text.replace(/\*\*/g, '').slice(0, 500)); return; }
     // the inbox
     if (act === 'cat-filter') { const id = el.dataset.cat; if (Q.catHidden.has(id)) Q.catHidden.delete(id); else Q.catHidden.add(id); store.set('cats:hidden', [...Q.catHidden]); badge(); render(); return; }
     if (act === 'cat-filter-all') { Q.catHidden.clear(); store.set('cats:hidden', []); badge(); render(); return; }
     if (act === 'cat-toggle') { const id = el.closest('.qt-cat').dataset.cat; setCatOpen(id, !Q.catOpen.has(id)); render(); return; }
+    if (act === 'cgsec-toggle') { const cat = el.closest('.qt-cat').dataset.cat, part = el.closest('.qt-cgsec').dataset.part, id = cat + '/' + part; setPartShut(id, !Q.partShut.has(id)); render();
+      const nb = r.querySelector(`.qt-cat[data-cat="${CSS.escape(cat)}"] .qt-cgsec[data-part="${part}"] .qt-cgsecb`); if (nb) nb.focus({ preventScroll: true }); return; }   // keys keep working after the redraw
     if (act === 'cg-toggle') { const id = cgId(el.closest('.qt-cat').dataset.cat, el.closest('.qt-cg').dataset.cg); setCgOpen(id, !Q.cgOpen.has(id)); render(); return; }
-    if (act === 'cat-move') { const vis = visibleCats().map(c => c.id), i = +el.closest('.qt-cat').dataset.idx, j = i + (+el.dataset.dir); if (j < 0 || j >= vis.length) return; catsReorder(moveIn(vis, i, j)); return; }
-    if (act === 'jump') { e.preventDefault(); setCatOpen(el.dataset.cat, true); const ji = items().find(x => x.id === el.dataset.id); if (ji && isGrouped(ji.cat)) setCgOpen(cgId(ji.cat, gkey(ji)), true); render(); const row = r.querySelector(`.qt-todo[data-id="${el.dataset.id}"]`); if (row) { row.scrollIntoView({ block: 'center' }); row.style.outline = '2px solid #2D6B50'; setTimeout(() => { row.style.outline = ''; }, 1600); } return; }
+    if (act === 'cat-move') { moveCat(el.closest('.qt-cat').dataset.cat, { dir: +el.dataset.dir }); return; }
+    if (act === 'cg-move') {
+      const cat = el.closest('.qt-cat').dataset.cat, key = el.closest('.qt-cg').dataset.cg, dir = +el.dataset.dir;
+      const ks = groupKeys(cat), j = ks.indexOf(key) + dir, part = partOf(key);
+      const cross = dir > 0 ? part === 'up' && (j >= ks.length || partOf(ks[j]) !== 'up') : part === 'back' && (j < 0 || partOf(ks[j]) !== 'back');
+      if (!cross) { moveGroup(cat, key, { dir }); return; }
+      // past the edge of its part: it changes part (what a drag onto the other heading does) and lands at the near end of it
+      todoOp({ op: 'set_upcoming', key, upcoming: dir < 0 }, { show: true }).then(ok => {
+        if (!ok) return;
+        toast((dir < 0 ? 'Moved to Upcoming' : 'Moved to Backlog') + ' (the draft folder stays where it is).');
+        setPartShut(cat + '/' + (dir < 0 ? 'up' : 'back'), false);
+        const rest = groupKeys(cat).filter(k => k !== key), tgt = dir > 0 ? rest.find(k => partOf(k) === 'back') : rest.slice().reverse().find(k => partOf(k) === 'up');
+        if (tgt) moveGroup(cat, key, { target: tgt, after: dir < 0 }); else render();
+      });
+      return;
+    }
+    if (act === 'jump') { e.preventDefault(); setCatOpen(el.dataset.cat, true); const ji = items().find(x => x.id === el.dataset.id); if (ji && isGrouped(ji.cat)) { setCgOpen(cgId(ji.cat, gkey(ji)), true); setPartShut(ji.cat + '/' + partOf(gkey(ji)), false); } render(); const row = r.querySelector(`.qt-todo[data-id="${el.dataset.id}"]`); if (row) { row.scrollIntoView({ block: 'center' }); row.style.outline = '2px solid #2D6B50'; setTimeout(() => { row.style.outline = ''; }, 1600); } return; }
     if (act === 'view') { const row = el.closest('.qt-todo'), it = items().find(x => x.id === row.dataset.id); openViewer(row.dataset.id, it ? it.cat : (row.closest('[data-cat]') || {}).dataset.cat); return; }
-    if (act === 'todo-toggle') { const id = el.closest('.qt-todo').dataset.id; todoOp({ op: 'toggle', id, done: el.checked }).then(() => render()); return; }
-    if (act === 'todo-edit') { Q.editing = el.closest('.qt-todo').dataset.id; render(); setTimeout(() => { const t = $('#qt-te-text'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 0); return; }
-    if (act === 'todo-cancel') { Q.editing = null; render(); return; }
-    if (act === 'reply-edit') { const id = el.closest('.qt-todo').dataset.id, it = items().find(x => x.id === id) || {};
-      todoOp({ op: 'update', id, reply: '', status: it.kind === 'question' || it.status === 'new' ? 'seen' : it.status }).then(() => render()); return; }
+    if (act === 'todo-toggle') {
+      // A ticked row leaves for Done at once, so the second click of a double click landed on the row that moved up into
+      // its place and ticked that one too (or un-ticked the first, when the server was slower). Clicks on a checkbox
+      // within 0.4 s of the last one that counted are the same press: they do nothing.
+      const id = el.closest('.qt-todo').dataset.id, now = Date.now();
+      if (Q.tickAt && now - Q.tickAt < 400) { el.checked = !el.checked; return; }
+      Q.tickAt = now;
+      todoOp({ op: 'toggle', id, done: el.checked }).then(() => render()); return; }
+    if (act === 'todo-edit') { dropDrafts('qt-te-'); Q.editing = el.closest('.qt-todo').dataset.id; render(); setTimeout(() => { const t = $('#qt-te-text'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 0); return; }
+    if (act === 'todo-cancel') { Q.editing = null; dropDrafts('qt-te-'); render(); return; }
+    if (act === 'reply-edit') { const id = el.closest('.qt-todo').dataset.id, it = items().find(x => x.id === id); if (!it) return;
+      Q.replyEdit.add(id); if (Q.drafts['qt-rp-' + id] == null) Q.drafts['qt-rp-' + id] = it.reply || '';      // the saved reply, in the box; nothing is written
+      render(); setTimeout(() => { const t = document.getElementById('qt-rp-' + id); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (err) {} } }, 0); return; }
+    if (act === 'reply-cancel') { const id = el.closest('.qt-todo').dataset.id; Q.replyEdit.delete(id); dropDrafts('qt-rp-' + id); render(); return; }
     if (act === 'todo-delete') { const row = el.closest('.qt-todo'), id = row.dataset.id, it = items().find(x => x.id === id); if (!it) return; if (!confirm('Delete “' + it.title.slice(0, 80) + '”?')) return; todoOp({ op: 'delete', id }).then(() => render()); return; }
-    if (act === 'todo-move') { const row = el.closest('.qt-todo'), id = row.dataset.id, list = row.closest('[data-list="todo"]'); const sub = rowsOf(list), i = sub.indexOf(id), j = i + (+el.dataset.dir); if (i < 0 || j < 0 || j >= sub.length) return; reorderList(list, moveIn(sub, i, j)); return; }
+    if (act === 'todo-move') { moveTodo(el.closest('.qt-todo').dataset.id, { dir: +el.dataset.dir }); return; }
     if (act === 'todo-clear-done') { e.preventDefault(); const cat = el.dataset.cat, cg = el.dataset.cg, its = items().filter(x => !isOpen(x) && (!cat || x.cat === cat) && (!cg || gkey(x) === cg) && !Q.catHidden.has(x.cat)), ids = its.map(x => x.id);
       if (!ids.length || !confirm('Delete the ' + ids.length + ' done item' + (ids.length === 1 ? '' : 's') + '?')) return;
       todoOp({ op: 'batch', ops: ids.map(id => ({ op: 'delete', id })) }).then(() => render()); return; }
@@ -1004,35 +1336,56 @@
     const f = e.target.closest('form[data-form]'); if (!f) return;
     e.preventDefault();
     if (f.dataset.form === 'queue-add') {
-      const title = $('#qt-qa-title').value.trim(); if (!title) return;
+      const title = $('#qt-qa-title').value.trim(); if (!title || Q.adding) return;
       const details = $('#qt-qa-details') ? $('#qt-qa-details').value : '';
-      const gsel = $('#qt-qa-group'), group = gsel ? +gsel.value : null;
+      const gsel = $('#qt-qa-group'), group = gsel ? +gsel.value : null, gref = group != null ? gRef(group) : null;
       if (gsel) Q.addGroup = group;
-      const ok = await queueOp(Object.assign({ op: 'add', title, details }, group != null ? { group } : {}));
-      if (ok) { Q.addDetails = false; toast(group != null ? 'Added to “' + qGroupName(group) + '”.' : 'Added.'); render(); setTimeout(() => { const t = $('#qt-qa-title'); if (t) t.focus(); }, 0); }
+      Q.adding = true;
+      const ok = await queueOp(() => { const g = gref ? gNow(gref) : null; return gref && g == null ? 'gone' : Object.assign({ op: 'add', title, details }, g != null ? { group: g } : {}); });
+      Q.adding = false;
+      // the typed title and details stay in their boxes until the write is in: a refusal loses nothing
+      if (ok) { Q.addDetails = false; dropDrafts('qt-qa-title', 'qt-qa-details'); toast(gref ? 'Added to “' + gref.name + '”.' : 'Added.'); render(); setTimeout(() => { const t = $('#qt-qa-title'); if (t) t.focus(); }, 0); }
+      else render();
     } else if (f.dataset.form === 'todo-add') {
       const title = $('#qt-ta-text').value.trim(); if (!title) return;
       const cat = $('#qt-ta-cat').value, due = $('#qt-ta-due').value || null, link = $('#qt-ta-link').value.trim() || null;
-      if (await todoOp({ op: 'add', title, cat, due, links: link ? (/^https?:/.test(link) ? { url: link } : { editor: link }) : {} })) { setCatOpen(cat, true); render(); setTimeout(() => { const t = $('#qt-ta-text'); if (t) t.focus(); }, 0); }
+      const had = new Set(items().map(x => x.id));
+      if (await todoOp({ op: 'add', title, cat, due, links: link ? (/^https?:/.test(link) ? { url: link } : { editor: link }) : {} })) {
+        dropDrafts('qt-ta-');
+        const made = items().find(x => !had.has(x.id) && x.title === title) || items().find(x => !had.has(x.id));
+        if (made) reveal(made); else { setCatOpen(cat, true); render(); }
+        setTimeout(() => { const t = $('#qt-ta-text'); if (t) t.focus({ preventScroll: true }); }, 0);
+      }
     } else if (f.dataset.form === 'todo-edit') {
-      const id = f.closest('.qt-todo').dataset.id, it = items().find(x => x.id === id);
+      const id = f.closest('.qt-todo').dataset.id, it = items().find(x => x.id === id); if (!it) return;
       const title = $('#qt-te-text').value.trim(); if (!title) return;
       const link = $('#qt-te-link').value.trim(); const links = Object.assign({}, it.links || {}); delete links.url; delete links.editor;
       if (link) links[/^https?:/.test(link) ? 'url' : 'editor'] = link;
-      const ok = await todoOp({ op: 'update', id, title, due: $('#qt-te-due').value || '', links, note: $('#qt-te-note').value.trim() });
-      if (ok) { Q.editing = null; render(); }
+      const csel = $('#qt-te-cat'), cat = csel && csel.value && csel.value !== it.cat ? csel.value : null;
+      const ok = await todoOp(Object.assign({ op: 'update', id, title, due: $('#qt-te-due').value || '', links, note: $('#qt-te-note').value.trim() }, cat ? { cat } : {}));
+      if (ok) { Q.editing = null; dropDrafts('qt-te-'); if (cat) { toast('Moved to ' + catName(cat) + '.'); reveal(items().find(x => x.id === id)); } else render(); }
     } else if (f.dataset.form === 'todo-reply') {
-      const id = f.closest('.qt-todo').dataset.id, ta = f.querySelector('textarea'); const reply = ta.value.trim(); if (!reply) return;
+      const id = f.closest('.qt-todo').dataset.id, ta = f.querySelector('textarea'); const reply = ta.value.trim(), editing = Q.replyEdit.has(id);
       const it = items().find(x => x.id === id) || {}, q = it.kind === 'question';
-      const st = q ? 'done' : (it.status === 'new' ? 'seen' : it.status);
-      if (await todoOp({ op: 'update', id, reply, status: st })) { toast(q ? 'Answer saved.' : 'Reply saved: Claude picks it up.'); render(); }
+      if (!reply && !editing) return;
+      if (editing && reply === (it.reply || '')) { Q.replyEdit.delete(id); dropDrafts('qt-rp-' + id); render(); return; }   // nothing changed
+      const st = q ? (reply ? 'done' : 'seen') : (it.status === 'new' ? 'seen' : it.status);
+      if (Q.sending.has(id)) return;                        // Enter, then Send (or Enter again) before the write is back
+      Q.sending.add(id); let sent;
+      // the text stays in the box (Q.drafts) until the write is in: a failed send loses nothing
+      try { sent = await todoOp({ op: 'update', id, reply, status: st }); } finally { Q.sending.delete(id); }
+      if (sent) { Q.replyEdit.delete(id); dropDrafts('qt-rp-' + id); toast(!reply ? 'Reply cleared.' : q ? 'Answer saved.' : 'Reply saved: Claude picks it up.'); render(); }
     }
   }
   function onKey(e) {
     const r = root(); if (!r || !r.contains(e.target)) return;
-    if (e.key === 'Escape' && Q.editing) { Q.editing = null; render(); return; }
+    if (e.key === 'Escape' && Q.editing) { Q.editing = null; dropDrafts('qt-te-'); render(); return; }
+    if (e.key === 'Escape' && e.target.matches('.qt-reply textarea')) { const row = e.target.closest('.qt-todo'), id = row && row.dataset.id; if (id && Q.replyEdit.has(id)) { Q.replyEdit.delete(id); dropDrafts('qt-rp-' + id); render(); return; } }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.qt-trow[role=button]')) { e.preventDefault(); e.target.click(); }
-    if (e.target.matches('#qt-qa-details, .qt-reply textarea') && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.target.form.requestSubmit(); }
+    // the details box of "Add for Claude" is a list, one detail per line: Enter is a new line there and Ctrl+Enter adds
+    if (e.target.matches('#qt-qa-details') && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!e.repeat) e.target.form.requestSubmit(); }
+    // a reply and the edit form's note: the one rule (enterAct)
+    if (e.target.matches('.qt-todo .qt-reply textarea, #qt-te-note') && enterAct(e) === 'send') e.target.form.requestSubmit();
   }
   function onToggleFold(e) {
     const d = e.target; if (!d.matches || !d.matches('details[data-fold]')) return;
@@ -1050,7 +1403,7 @@
     const kind = list.dataset.list, row = grip.closest(ROW[kind]); if (!row) return;
     if (kind === 'cats' && grip.closest('[data-list="todo"]')) return;           // a to-do's grip inside an open category
     if (kind === 'cgroups' && grip.closest('[data-list="todo"]')) return;        // a to-do's grip inside an open country
-    Q.drag = { kind, list, row, cat: list.dataset.cat, x: e.clientX, y: e.clientY, live: false, id: e.pointerId };
+    Q.drag = { kind, list, row, cat: list.dataset.cat, x: e.clientX, y: e.clientY, live: false, id: e.pointerId, t: Date.now() };
     try { grip.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   }
@@ -1067,28 +1420,36 @@
     row.classList.add(d.after ? 'drop-after' : 'drop-before');
     const sc = root(); if (sc) { const b = sc.getBoundingClientRect(); if (e.clientY < b.top + 40) sc.scrollTop -= 12; else if (e.clientY > b.bottom - 40) sc.scrollTop += 12; }
   }
-  function onPointerUp(e) {
-    const d = Q.drag; if (!d || e.pointerId !== d.id) return;
+  function endDrag() {
+    const d = Q.drag; if (!d) return null;
     Q.drag = null; clearDrop(); d.row.classList.remove('dragging'); document.body.classList.remove('qt-dragging');
-    if (!d.live || !d.over) return;
+    if (Q.drawLater) setTimeout(() => { if (Q.drawLater && !Q.drag) render(); }, 0);   // a redraw held back during the drag
+    return d;
+  }
+  // Escape lets go of a drag without moving anything (it used to keep dragging, and the release then moved the row)
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && Q.drag) { const live = Q.drag.live; endDrag(); if (live) { e.preventDefault(); e.stopPropagation(); } } }, true);
+  function onPointerUp(e) {
+    if (!Q.drag || e.pointerId !== Q.drag.id) return;
+    const d = endDrag();
+    if (e.type === 'pointercancel' || !d.live || !d.over) return;
     if (d.kind === 'queue') {
-      const id = +d.row.dataset.id, over = d.over;
+      const id = +d.row.dataset.id, over = d.over, me = qRef(id);
+      const mv = (how) => queueOp(() => { const a = qNow(me); if (a == null) return 'gone'; const b = how(); return b === 'gone' || !b ? b : Object.assign({ op: 'move', id: a }, b); });
       if (over.classList.contains('qt-qgh')) {       // a group heading: its lower half = the top of that group, its upper half = the end of the group above
         const prev = over.previousElementSibling;
-        if (!d.after && prev && prev.classList.contains('qt-item')) { if (+prev.dataset.id !== id) queueOp({ op: 'move', id, after: +prev.dataset.id }); }
-        else queueOp({ op: 'move', id, group: +over.dataset.group, position: 'top' });
-      } else if (+over.dataset.id !== id) queueOp(Object.assign({ op: 'move', id }, d.after ? { after: +over.dataset.id } : { before: +over.dataset.id }));
+        if (!d.after && prev && prev.classList.contains('qt-item')) { if (+prev.dataset.id !== id) { const t = qRef(+prev.dataset.id); mv(() => { const x = qNow(t); return x == null ? 'gone' : { after: x }; }); } }
+        else { const g = gRef(+over.dataset.group); mv(() => { const x = gNow(g); return x == null ? 'gone' : { group: x, position: 'top' }; }); }
+      } else if (+over.dataset.id !== id) { const t = qRef(+over.dataset.id), after = d.after; mv(() => { const x = qNow(t); return x == null ? 'gone' : after ? { after: x } : { before: x }; }); }
     }
-    else if (d.kind === 'cats') { const vis = visibleCats().map(c => c.id); const n = place(vis, vis.indexOf(d.row.dataset.cat), vis.indexOf(d.over.dataset.cat), d.after); if (n) catsReorder(n); }
+    else if (d.kind === 'cats') moveCat(d.row.dataset.cat, { target: d.over.dataset.cat, after: d.after });
     else if (d.kind === 'cgroups') {
-      const catEl = d.list.closest('.qt-cat'), key = d.row.dataset.cg;
-      const to = d.over.classList.contains('qt-cgsec') ? d.over.dataset.part : (d.over.closest('[data-part]') || {}).dataset.part, from = d.list.dataset.part;
-      const reorder = () => { if (d.over.classList.contains('qt-cgsec')) return render();
-        const ks = [...catEl.querySelectorAll('.qt-cg')].map(g => g.dataset.cg); const n = place(ks, ks.indexOf(key), ks.indexOf(d.over.dataset.cg), d.after); if (n) return reorderGroups(catEl, n); render(); };
-      if (to && from && to !== from) todoOp({ op: 'set_upcoming', key, upcoming: to === 'up' }).then(ok => { if (ok) { toast((to === 'up' ? 'Moved to Upcoming' : 'Moved to Backlog') + ' (the draft folder stays where it is).'); reorder(); } });
+      const cat = d.list.closest('.qt-cat').dataset.cat, key = d.row.dataset.cg, onHead = d.over.classList.contains('qt-cgsec');
+      const to = onHead ? d.over.dataset.part : (d.over.closest('[data-part]') || {}).dataset.part, from = d.list.dataset.part;
+      const reorder = () => onHead ? render() : moveGroup(cat, key, { target: d.over.dataset.cg, after: d.after });
+      if (to && from && to !== from) todoOp({ op: 'set_upcoming', key, upcoming: to === 'up' }, { show: true }).then(ok => { if (ok) { toast((to === 'up' ? 'Moved to Upcoming' : 'Moved to Backlog') + ' (the draft folder stays where it is).'); reorder(); } });
       else reorder();
     }
-    else { const sub = rowsOf(d.list); const n = place(sub, sub.indexOf(d.row.dataset.id), sub.indexOf(d.over.dataset.id), d.after); if (n) reorderList(d.list, n); }
+    else moveTodo(d.row.dataset.id, { target: d.over.dataset.id, after: d.after });
   }
   function clearDrop() { document.querySelectorAll('.drop-before,.drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after')); }
 
@@ -1099,8 +1460,8 @@
   // sets and the revision it saw of each; the server refuses a field another tab wrote since (409, nothing written) and sends
   // the newest, so a stale tab never wipes an answer. Its element lives across the tab's re-renders (typing, loaded images).
   const P = { data: null, ver: null, answers: {}, rev: 0, state: 'idle', error: '', el: null, ops: {}, own: new Set(), chain: Promise.resolve(),
-              open: store.get('push:open', true), secOpen: new Set(store.get('push:secs', [])), dev: store.get('push:dev', null) || (window.innerWidth >= 900 ? 'desktop' : 'phone'),   // unpicked: what fits the screen
-              drafts: {}, noteOpen: new Set(), replyEdit: new Set(),
+              open: store.get('push:open', true), secOpen: new Set(stored('push:secs')), dev: store.get('push:dev', null) || (window.innerWidth >= 900 ? 'desktop' : 'phone'),   // unpicked: what fits the screen
+              drafts: {}, noteOpen: new Set(), replyEdit: new Set(), sending: new Set(),
               status: {}, checks: null, ready: null, settledOpen: new Set(), stOpen: store.get('push:settled', false), poll: null };
   // Nov 11 (Kevin: "The changes should address themselves as I work through ... create a 'addressed' section"): the server
   // says what state each item is in (open: needs him; working: he answered, Claude is carrying it out; settled: done, or
@@ -1144,12 +1505,19 @@
       else { P.data = j.package || null; P.ver = j.package_version || null; P.answers = j.answers || {}; P.rev = j.rev || 0; P.state = 'ok';
         P.status = j.status || {}; P.checks = j.checks || null; P.ready = j.ready || null; }
       if (P.checks && P.checks.running && !P.poll) P.poll = setTimeout(() => { P.poll = null; loadPush(); }, 5000);   // checks running: follow them
+      P.fails = 0; P.error = '';
       if (pushKey() !== P.drawn) renderPush();            // a quiet refresh that found nothing new leaves his typing alone
     } catch (e) {
-      P.state = e.status === 404 ? 'old' : e.status === 0 ? 'down' : 'error'; P.error = e.message;
-      if (P.state === 'old' || !P.data) renderPush();
-      // a dropped request (this box's loopback drops one now and then) must not hide the section until the next minute's refresh
-      if (P.state !== 'old' && !P.retry) P.retry = setTimeout(() => { P.retry = null; loadPush(); }, P.state === 'down' ? 6000 : 4000);
+      P.state = e.status === 404 ? 'old' : e.status === 0 ? 'down' : 'error'; P.error = e.status === 0 ? '' : e.message;
+      P.fails = (P.fails || 0) + 1;
+      // say so, with the server's own message (2026-11-15: an unreadable answers.json left the section silently missing);
+      // drawn again only when what it says changed, so his typing in a section already shown is left alone
+      if (pushKey() !== P.drawn) renderPush();
+      // a dropped request (this box's loopback drops one now and then) must not hide the section until the next minute's
+      // refresh: try again, each time after twice as long (4 s, 8 s ... at most a minute), and only while the tab shows.
+      // It used to come back every 4 s for as long as the file stayed unreadable, on every tab of the editor.
+      const a = $('#app-queue'), shown = Q.root ? true : a && !a.hidden;
+      if (P.state !== 'old' && !P.retry && shown && !document.hidden) P.retry = setTimeout(() => { P.retry = null; loadPush(); }, Math.min(60000, (P.state === 'down' ? 6000 : 4000) * Math.pow(2, Math.min(P.fails - 1, 5))));
     }
     badge();
   }
@@ -1173,7 +1541,7 @@
     if (!el && k.act) el = P.el.querySelector(`[data-act="${k.act}"]${k.pid ? `[data-id="${CSS.escape(k.pid)}"]` : ''}${k.opt ? `[data-opt="${CSS.escape(k.opt)}"]` : ''}`);
     if (el) { el.focus(); try { if (k.sel && k.sel[0] != null) el.setSelectionRange(k.sel[0], k.sel[1]); } catch (e) {} }
   }
-  const pushKey = () => [P.state, P.data ? P.data.id : '', P.ver, P.rev, statusSig(), checksSig()].join('|');     // what the section shows; drawn again only when it moves
+  const pushKey = () => [P.state, P.error, P.data ? P.data.id : '', P.ver, P.rev, statusSig(), checksSig()].join('|');     // what the section shows; drawn again only when it moves
   function renderPush() {
     const el = pushEl(); el.dataset.drawn = '1'; P.drawn = pushKey();
     if (P.state === 'old') {
@@ -1181,10 +1549,16 @@
       el.innerHTML = `<div class="pp-head"><span class="pp-fold" style="cursor:default;padding-left:10px">Push package</span><span class="pp-msg">The photo server needs a restart to show it: re-click the Editor Suite shortcut.</span></div>`;
       return;
     }
+    if (!P.data && (P.state === 'error' || P.state === 'down')) {
+      el.hidden = false; el.classList.remove('open');
+      el.innerHTML = `<div class="pp-head" id="pp-head"><span class="pp-fold" style="cursor:default;padding-left:10px">Push package</span><span class="pp-msg pp-err" role="alert">${pushErr()}</span><button type="button" class="qt-btn sm" data-act="pp-retry">Try again</button></div>`;
+      return;
+    }
     if (!P.data) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false; el.classList.toggle('open', !!P.open);
     keepFocus(el, () => { el.innerHTML = renderPushHead() + (P.open ? `<div class="pp-body">${renderPushBody()}</div>` : ''); });
   }
+  const pushErr = () => P.state === 'down' ? 'The photo server is not answering, so the push package could not be read.' : 'The push package could not be read: ' + esc(P.error || 'no reason given') + '.';
   function renderPushHead() {
     const items = pkgCalls().concat(allChanges()), n = st => items.filter(c => stOf(c.id) === st).length;
     const open = n('open'), work = n('working'), done = n('settled');
@@ -1199,13 +1573,14 @@
         <span class="pp-stat ${ck.length && green === ck.length ? 'done' : 'todo'}" data-stat="checks"><b>${green} of ${ck.length}</b> checks green</span>
       </span>
       <span class="pp-how">${ready ? 'Ready: say <b>push</b> in the session.' : 'Not ready to push yet.'}</span>
+      ${P.state === 'error' || P.state === 'down' ? `<span class="pp-msg pp-err" role="alert" style="flex-basis:100%;padding:0 0 4px 8px">${pushErr()} This is the last read. <button type="button" class="qt-more" data-act="pp-retry">Try again</button></span>` : ''}
     </div>`;
   }
   const listHtml = list => list && list.length ? `<ul class="pp-list">${list.map(x => `<li>${pmd(x)}</li>`).join('')}</ul>` : '';
   const moreHtml = (e, withList) => e.more || (withList && (e.list || []).length) ? `<details class="pp-more"><summary>Details</summary>${e.more ? `<p class="pp-note">${pmd(e.more)}</p>` : ''}${withList ? listHtml(e.list) : ''}</details>` : '';
   function stateLine(id) {
     const s = P.status[id]; if (!s) return '';
-    if (s.state === 'open' && s.reopened) return `<div class="pp-state work"><b>Reopened.</b>${esc(s.text || '')}</div>`;   // the held-back drawer put it back
+    if (s.state === 'open' && s.reopened) return `<div class="pp-state work"><b>Reopened.</b> ${esc(s.text || '')}</div>`;   // the held-back drawer put it back
     if (s.state === 'open') return '';
     return s.state === 'working' ? `<div class="pp-state work"><b>Claude is on it.</b>${s.answer ? ` You: ${esc(s.answer)}` : ''}</div>`
       : `<div class="pp-state done"><b>Settled.</b> ${pmd(s.text || '')}</div>`;
@@ -1241,7 +1616,7 @@
     const fid = 'pp-rp-' + c.id, editing = P.replyEdit.has(c.id);
     if (a.reply && !editing) return `<div class="qt-note"><b>Reply</b>${esc(a.reply)}${a.via ? ` <span style="color:var(--qt-faint)">· ${esc(a.via)}</span>` : ''} <button type="button" class="qt-more" data-act="pp-reply-edit" data-id="${esc(c.id)}" style="padding:0 4px">edit</button></div>`;
     const v = P.drafts[fid] != null ? P.drafts[fid] : (a.reply || '');
-    return `<form class="qt-reply" data-pform="reply" data-id="${esc(c.id)}" autocomplete="off"><textarea id="${esc(fid)}" placeholder="Anything else for Claude…" maxlength="2000" rows="1" aria-label="Reply to Claude">${esc(v)}</textarea><button type="submit" class="qt-btn sm primary">Send</button>${editing ? `<button type="button" class="qt-btn sm" data-act="pp-reply-cancel" data-id="${esc(c.id)}">Cancel</button>` : ''}</form>`;
+    return `<form class="qt-reply" data-pform="reply" data-id="${esc(c.id)}" autocomplete="off"><textarea id="${esc(fid)}" placeholder="Anything else for Claude…" maxlength="2000" rows="1" aria-label="Reply to Claude">${esc(v)}</textarea><button type="submit" class="qt-btn sm primary">Send</button>${editing ? `<button type="button" class="qt-btn sm" data-act="pp-reply-cancel" data-id="${esc(c.id)}">Cancel</button>` : ''}${keyHint('sends')}</form>`;
   }
   function renderCall(c) {
     const a = ans(c.id), shots = shotsHtml(c), answered = !!(a.choice || a.reply), rec = (c.options || []).find(o => o.recommended);
@@ -1259,7 +1634,7 @@
   }
   function renderChange(c) {
     const a = ans(c.id), shots = shotsHtml(c), fid = 'pp-nt-' + c.id, noteOpen = P.noteOpen.has(c.id);
-    const note = noteOpen ? `<form class="pp-noteform" data-pform="note" data-id="${esc(c.id)}" autocomplete="off"><input type="text" id="${esc(fid)}" value="${esc(P.drafts[fid] != null ? P.drafts[fid] : (a.note || ''))}" placeholder="Note for Claude…" maxlength="2000" aria-label="Note for Claude"><button type="submit" class="qt-btn sm primary">Save</button><button type="button" class="qt-btn sm" data-act="pp-note-cancel" data-id="${esc(c.id)}">Cancel</button></form>`
+    const note = noteOpen ? `<form class="pp-noteform" data-pform="note" data-id="${esc(c.id)}" autocomplete="off"><textarea id="${esc(fid)}" rows="1" placeholder="Note for Claude…" maxlength="2000" aria-label="Note for Claude">${esc(P.drafts[fid] != null ? P.drafts[fid] : (a.note || ''))}</textarea><button type="submit" class="qt-btn sm primary">Save</button><button type="button" class="qt-btn sm" data-act="pp-note-cancel" data-id="${esc(c.id)}">Cancel</button>${keyHint('saves')}</form>`
       : a.note ? `<div class="qt-note"><b>Note</b>${esc(a.note)} <button type="button" class="qt-more" data-act="pp-note" data-id="${esc(c.id)}" style="padding:0 4px">edit</button></div>` : '';
     const wasnow = c.was || c.now ? `<div class="pp-wasnow"><span class="lb">Was</span><span>${pmd(c.was)}</span><span class="lb">Now</span><span>${pmd(c.now)}</span></div>` : '';
     return `<div class="pp-chg ${shots ? '' : 'noshots'} ${a.hold ? 'held' : ''} ${a.ok ? 'ok' : ''}" id="pp-e-${esc(c.id)}" data-pid="${esc(c.id)}">
@@ -1373,12 +1748,16 @@
   function pushNoteFrom(id, v) {
     v = String(v || '').trim(); delete P.drafts['pp-nt-' + id]; P.noteOpen.delete(id);
     if ((ans(id).note || '') === v) { renderPushPart(id); return; }
-    pushSet(id, { note: v || null });
+    if (P.sending.has('nt:' + id + ':' + v)) return;       // Enter, then the blur or Close, before the first write is back
+    P.sending.add('nt:' + id + ':' + v);
+    // a note the server did not take (another tab wrote first, the server dropped the request) goes back into its box
+    pushSet(id, { note: v || null }).then(ok => { P.sending.delete('nt:' + id + ':' + v); if (!ok && v && findEntry(id)) { P.drafts['pp-nt-' + id] = v; P.noteOpen.add(id); renderPushPart(id); } });
   }
   function pushSeen(id) { if (findEntry(id) && !ans(id).seen) pushSet(id, { seen: true }); }
   const focusLater = id => setTimeout(() => { const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }, 0);
   function pushAct(el) {
     const act = el.dataset.act, id = el.dataset.id;
+    if (act === 'pp-retry') { P.fails = 0; clearTimeout(P.retry); P.retry = null; el.disabled = true; loadPush(); return; }
     if (act === 'pp-fold') { P.open = !P.open; store.set('push:open', P.open); renderPush(); return; }
     if (act === 'pp-dev') { P.dev = el.dataset.dev; store.set('push:dev', P.dev); renderPush(); return; }
     if (act === 'pp-choose') { pushSet(id, { choice: ans(id).choice === el.dataset.opt ? null : el.dataset.opt }); return; }
@@ -1412,15 +1791,25 @@
     if (f.dataset.pform === 'reply') {
       const ta = f.querySelector('textarea'), v = ta.value.trim(), editing = P.replyEdit.has(id);
       if (!v && !editing) return;
-      delete P.drafts[ta.id]; P.replyEdit.delete(id);
-      pushSet(id, { reply: v || null }).then(ok => { if (ok) toast(v ? 'Reply saved.' : 'Reply cleared.'); });
-    } else if (f.dataset.pform === 'note') pushNoteFrom(id, f.querySelector('input').value);
+      if (P.sending.has('rp:' + id)) return;                // Enter, then Send (or Enter again) before the write is back
+      P.sending.add('rp:' + id);
+      // the draft is dropped only once the write is in (2026-11-15: a reply refused because another tab wrote first was
+      // gone from the page). Refused: the box comes back with his text, beside the newer reply the server sent.
+      const draftId = ta.id;
+      P.drafts[draftId] = v; P.replyEdit.delete(id);
+      pushSet(id, { reply: v || null }).then(ok => {
+        P.sending.delete('rp:' + id);
+        if (ok) { delete P.drafts[draftId]; toast(v ? 'Reply saved.' : 'Reply cleared.'); }
+        else if (findEntry(id)) { P.drafts[draftId] = v; P.replyEdit.add(id); renderPushPart(id); }
+      });
+    } else if (f.dataset.pform === 'note') pushNoteFrom(id, f.querySelector('textarea').value);
   }
   function onPushInput(e) { const t = e.target; if (t.id && /^pp-(rp|nt)-/.test(t.id)) P.drafts[t.id] = t.value; }
   function onPushKey(e) {
     const t = e.target;
-    if (t.matches('form[data-pform="reply"] textarea') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); t.form.requestSubmit(); return; }
-    if (t.matches('form[data-pform="note"] input') && e.key === 'Escape') { e.stopPropagation(); const id = t.form.dataset.id; P.noteOpen.delete(id); delete P.drafts[t.id]; renderPushPart(id); }
+    // the one rule (enterAct): Enter sends, Ctrl+Enter too, Shift+Enter is a new line, a held Enter sends once
+    if (t.matches('form[data-pform="reply"] textarea, form[data-pform="note"] textarea') && e.key === 'Enter') { if (enterAct(e) === 'send') t.form.requestSubmit(); return; }
+    if (t.matches('form[data-pform="note"] textarea') && e.key === 'Escape') { e.stopPropagation(); const id = t.form.dataset.id; P.noteOpen.delete(id); delete P.drafts[t.id]; renderPushPart(id); }
     if (t.matches('form[data-pform="reply"] textarea') && e.key === 'Escape' && P.replyEdit.has(t.form.dataset.id)) { e.stopPropagation(); const id = t.form.dataset.id; P.replyEdit.delete(id); delete P.drafts[t.id]; renderPushPart(id); }
   }
   function onPushToggle(e) {
@@ -1437,9 +1826,10 @@
   function openPushViewer(id, dev) {
     const ids = pushShotIds();
     if (dev) { Q.dev = dev; store.set('viewer:dev', Q.dev); }
-    Q.viewer = { push: true, ids: ids.length ? ids : [id], i: Math.max(0, ids.indexOf(id)) };
-    renderViewer(); seenNow();
-    setTimeout(() => { const x = $('#qt-viewer .qv-x'); if (x) x.focus(); }, 0);
+    Q.viewer = { push: true, ids: ids.length ? ids : [id], i: Math.max(0, ids.indexOf(id)), from: { push: id } };
+    renderViewer();
+    const x = $('#qt-viewer .qv-x'); if (x) x.focus();
+    seenNow();
   }
   function renderPushViewer(v) {
     const id = Q.viewer.ids[Q.viewer.i], f = findEntry(id);
@@ -1448,9 +1838,9 @@
     const fig = (s, cls, cap) => `<figure class="${cls}"><figcaption>${cap}</figcaption>${s ? `<img src="${esc(pushFile(s.src))}" alt="${esc(plain(e.title))}, ${cap.toLowerCase()}" draggable="false">` : `<div class="none">${esc((t && t.before_note) || 'Nothing before')}</div>`}</figure>`;
     const where = f.kind === 'call' ? 'Call ' + e.num : plain(f.sec.title);
     const foot = f.kind === 'call' ? optButtons(e, a)
-      : `<span class="pp-acts" style="margin:0">${flagButtons(e, a)}</span><input type="text" id="qv-pnote" value="${esc(a.note || '')}" placeholder="Note for Claude" title="Saved when you leave the box" maxlength="2000" aria-label="Note for Claude">`;
+      : `<span class="pp-acts" style="margin:0">${flagButtons(e, a)}</span><textarea id="qv-pnote" rows="1" placeholder="Note for Claude" title="Saved when you leave the box or press Enter" maxlength="2000" aria-label="Note for Claude">${esc(a.note || '')}</textarea>${keyHint('saves')}`;
     v.hidden = false; document.body.style.overflow = 'hidden';
-    v.innerHTML = `<div class="qv-bar">
+    viewerKeep(v, 'p:' + id, () => { v.innerHTML = `<div class="qv-bar">
         <button class="qv-x" data-act="close" title="Close (Esc)" aria-label="Close">${I.x}</button>
         <span class="ttl" title="${esc(plain(e.title))}">${esc(plain(e.title))}</span>
         <span class="pos">${Q.viewer.i + 1} / ${Q.viewer.ids.length} · ${esc(where)}</span>
@@ -1461,7 +1851,7 @@
         <button class="qv-nav l" data-act="prev" title="Previous (←)" aria-label="Previous" ${Q.viewer.i === 0 ? 'disabled' : ''}>${I.left}</button>
         <button class="qv-nav r" data-act="next" title="Next (→)" aria-label="Next" ${Q.viewer.i >= Q.viewer.ids.length - 1 ? 'disabled' : ''}>${I.right}</button>
       </div>
-      <div class="qv-foot"><span class="sum">${pmd(e.note || '')}</span>${foot}</div>`;
+      <div class="qv-foot"><span class="sum">${pmd(e.note || '')}</span>${foot}</div>`; });
   }
 
   // ------------------------------------------------------------------ the status strip and the held-back drawer (Kevin,
@@ -1579,14 +1969,14 @@
     }
     const answer = h.push_id ? ' Your push answer was to keep it out, so its push item reopens and waits for a new answer.' : '';
     const pv = hb.preview == null ? 'Checking where it goes…' : hb.preview;
-    return `<div class="qs-confirm warn" role="group" aria-label="Confirm"><p><b>Put the ${esc(h.title)} map back on ${esc(h.page)}?</b>${esc(answer)} Nothing is pushed.</p>
+    return `<div class="qs-confirm warn" role="group" aria-label="Confirm"><p><b>${h.push_id ? 'Put the ' + esc(h.title) + ' map back on ' + esc(h.page) : 'Put the route map back on ' + esc(h.page)}?</b>${esc(answer)} Nothing is pushed.</p>
       <p style="color:var(--qt-mute)">${esc(pv)}</p>
       <div class="acts"><button type="button" class="qt-btn sm primary" data-act="qs-hb-ok" data-key="${esc(h.key)}" ${hb.ok && !hb.busy ? '' : 'disabled'}>${hb.busy ? 'Putting it back…' : 'Yes, put it back'}</button>
         <button type="button" class="qt-btn sm" data-act="qs-hb-cancel" ${hb.busy ? 'disabled' : ''}>Cancel</button></div></div>`;
   }
   function jumpTodos(ids) {                               // open every category and country holding them, then scroll to the first
     const its = ids.map(id => items().find(x => x.id === id)).filter(Boolean); if (!its.length) return false;
-    for (const it of its) { if (Q.catHidden.has(it.cat)) { Q.catHidden.delete(it.cat); store.set('cats:hidden', [...Q.catHidden]); } setCatOpen(it.cat, true); if (isGrouped(it.cat)) setCgOpen(cgId(it.cat, gkey(it)), true); }
+    for (const it of its) { if (Q.catHidden.has(it.cat)) { Q.catHidden.delete(it.cat); store.set('cats:hidden', [...Q.catHidden]); } setCatOpen(it.cat, true); if (isGrouped(it.cat)) { setCgOpen(cgId(it.cat, gkey(it)), true); setPartShut(it.cat + '/' + partOf(gkey(it)), false); } }
     render();
     const r = root(), rows = its.map(it => r.querySelector(`.qt-todo[data-id="${CSS.escape(it.id)}"]`)).filter(Boolean);
     if (rows[0]) rows[0].scrollIntoView({ block: 'center' });
@@ -1645,7 +2035,8 @@
       try {
         S.data = await api('/api/queue/held', { op: 'restore', key, confirm: true }); S.wseq = (S.wseq || 0) + 1;
         S.hb = { key: null, mode: null, preview: null, ok: false, busy: false };
-        toast('Back on ' + (h ? h.page : 'its page') + '. Its push item reopened for a new answer.');
+        const ro = S.data.reopened;                          // null: the map has no item in this push package
+        toast('Back on ' + (h ? h.page : 'its page') + '.' + (ro && !ro.error ? ' Its push item reopened for a new answer.' : ro && ro.error ? ' Its push item could not be reopened: ' + ro.error : ''), !!(ro && ro.error));
         loadPush();
       } catch (err) {
         S.hb.busy = false; S.hb.ok = false; S.hb.preview = (err.body && err.body.error) || err.message;
@@ -1665,6 +2056,7 @@
     const r = root(); if (!r || r.dataset.qtMounted) { if (r) load(); return; }
     r.dataset.qtMounted = '1';
     r.addEventListener('click', onClick); r.addEventListener('submit', onSubmit); r.addEventListener('keydown', onKey); r.addEventListener('change', onChange);
+    r.addEventListener('input', onInput); r.addEventListener('change', onInput);
     r.addEventListener('toggle', onToggleFold, true);
     r.addEventListener('pointerdown', onPointerDown); r.addEventListener('pointermove', onPointerMove); r.addEventListener('pointerup', onPointerUp); r.addEventListener('pointercancel', onPointerUp);
     load();
@@ -1675,9 +2067,13 @@
     if (!r.dataset.qtMounted) return mount();
     if (Date.now() - Q.loadedAt > 20000) load(true); else render();
   }
-  function tick() {                                        // a quiet refresh every minute while the tab shows
+  function tick() {                                        // a quiet refresh every 30 s while the tab shows (the whole list;
+                                                           // a write answers only with what it changed, idea 9, 2026-11-30)
     const a = $('#app-queue'); const shown = Q.root ? true : a && !a.hidden;
-    if (shown && !document.hidden && Q.state === 'ok' && !Q.editing && !Q.busy && !Q.drag && !Q.viewer && Date.now() - Q.loadedAt > 55000) load(true);
+    // not while he is in a box or has unsent text (2026-11-15): a redraw keeps the text now, but it still moved the page
+    // under him. Typing holds the refresh off for at most ten minutes.
+    const held = typing() && Date.now() - Q.loadedAt < 600000;
+    if (shown && !document.hidden && Q.state === 'ok' && !Q.editing && !Q.busy && !Q.tpend.length && !Q.drag && !Q.viewer && !held && Date.now() - Q.loadedAt > 30000) load(true);
     // one lost read left "Server not answering" up until Reload was pressed (stress test 2026-11-11): try again by itself
     else if (shown && !document.hidden && Q.state === 'down' && Q.queue && !Q.editing && !Q.busy && !Q.drag && Date.now() - (Q.triedAt || 0) > 9000) load(true);
     else { const w = $('[data-when]'); if (w && Q.loadedAt && Q.state === 'ok') w.textContent = 'Read ' + when(); }
@@ -1691,7 +2087,7 @@
   P.load = () => loadPush();
   window.__push = P;                                       // test seam (the Push package)
   // the badge wants the count even before the tab is opened once
-  if (!Q.root) api('/api/todo').then(t => { Q.todo = t; badge(); }).catch(() => {});
+  if (!Q.root) api('/api/todo').then(t => { if (!Q.todo) { Q.todo = t; badge(); } }).catch(() => {});
   if (!Q.root) api('/api/push').then(j => { if (P.state === 'idle') { P.data = j.package || null; P.ver = j.package_version || null; P.answers = j.answers || {}; P.rev = j.rev || 0; P.state = 'ok';
     P.status = j.status || {}; P.checks = j.checks || null; P.ready = j.ready || null; badge();
     if (P.el && P.el.dataset.drawn && pushKey() !== P.drawn) renderPush(); } }).catch(() => {});

@@ -155,8 +155,8 @@
   "district_labels": [
     {
       "text": "CHORA",
-      "lat": 36.7255,
-      "lon": 25.302,
+      "lat": 36.72655,
+      "lon": 25.30179,
       "fixed": true,
       "mobile": {
         "lat": 36.731,

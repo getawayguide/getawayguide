@@ -5,8 +5,8 @@
   "osm": ".tmp/rouen_osm.json",
   "article": "Drafts/Field Notes/france/field-notes.html",
   "embed": {
-    "pre": " leaning half-timbered houses, is one of the prettiest streets in the city</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"mont-saint-michel\""
+    "pre": "at the hotel is the one who pointed me to the Aître Saint-Maclou</li>\n    </ul>\n",
+    "post": "  </div>\n  <div class=\"fn-section\" id=\"rennes\""
   },
   "hint": [
     "Touch to explore",
@@ -17,35 +17,114 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "OLD TOWN",
+      "lat": 49.4415,
+      "lon": 1.095,
+      "mobile": {
+        "lat": 49.443186,
+        "lon": 1.095097,
+        "fixed": true
+      }
+    }
+  ],
   "pois": [
+    {
+      "name": "Rouen Cathedral",
+      "cat": "see",
+      "match": "rouen cathedral",
+      "lat": 49.44014,
+      "lon": 1.095008,
+      "href": "https://www.google.com/maps/place/Cath%C3%A9drale+Notre-Dame+de+Rouen/@49.4401395,1.0950081,17z/data=!3m1!4b1!4m6!3m5!1s0x47e0ddd5a6117f1d:0x2f6122347c21068a!8m2!3d49.4401395!4d1.0950081!16zL20vMDdudzA5?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
     {
       "name": "Gros-Horloge",
       "cat": "see",
       "match": "gros-horloge",
-      "lat": 49.441528,
-      "lon": 1.091262
+      "lat": 49.441535,
+      "lon": 1.091263,
+      "href": "https://www.google.com/maps/place/Le+Gros-Horloge/@49.4415347,1.0912631,17z/data=!3m1!4b1!4m6!3m5!1s0x47e0ddd80798c361:0x710fb5d5243c3747!8m2!3d49.4415347!4d1.0912631!16s%2Fm%2F0vzrmq9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Historial Jeanne d'Arc",
       "cat": "see",
       "match": "historial jeanne d'arc",
-      "lat": 49.440471,
-      "lon": 1.095864
+      "lat": 49.440418,
+      "lon": 1.095871,
+      "href": "https://www.google.com/maps/place/Historial+Jeanne+d%E2%80%99Arc/@49.4404181,1.0958709,17z/data=!3m1!4b1!4m6!3m5!1s0x47e0de7896e9c91d:0x805612853f6c3a31!8m2!3d49.4404181!4d1.0958709!16s%2Fg%2F1q670f33x?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Église Sainte-Jeanne-d'Arc",
+      "cat": "see",
+      "match": "église sainte-jeanne-d'arc",
+      "lat": 49.442896,
+      "lon": 1.088368,
+      "href": "https://www.google.com/maps/place/%C3%89glise+Sainte-Jeanne-d'Arc+de+Rouen/@49.4428963,1.0883676,17z/data=!3m1!4b1!4m6!3m5!1s0x47e0ddd8eda1dac3:0x9b4a07d927cdfcfe!8m2!3d49.4428963!4d1.0883676!16s%2Fm%2F0b77g4j?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Joan of Arc Tower",
+      "cat": "see",
+      "match": "donjon de rouen",
+      "lat": 49.446463,
+      "lon": 1.094506,
+      "href": "https://www.google.com/maps/place/Donjon+de+Rouen/@49.4464538,1.094361,17z/data=!4m10!1m2!2m1!1sTour+Jeanne+d'Arc+Rouen!3m6!1s0x47e0ddd6d6fa3213:0x7a8a9fcc02ea4f50!8m2!3d49.4464626!4d1.0945056!15sChdUb3VyIEplYW5uZSBkJ0FyYyBSb3VlbloZIhd0b3VyIGplYW5uZSBkIGFyYyByb3VlbpIBBmNhc3RsZeABAA!16s%2Fg%2F112yg5q2r?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Square Verdrel",
+      "cat": "see",
+      "match": "square verdrel",
+      "lat": 49.445059,
+      "lon": 1.093417,
+      "href": "https://www.google.com/maps/place/Sq.+Verdrel,+76000+Rouen,+France/@49.4450588,1.0934169,17z/data=!3m1!4b1!4m6!3m5!1s0x47e0ddd76b9f35fd:0x4270e64c27c20eca!8m2!3d49.4450588!4d1.0934169!16s%2Fg%2F11f5bwvrry?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Aître Saint-Maclou",
       "cat": "see",
       "match": "aître saint-maclou",
-      "lat": 49.440265,
-      "lon": 1.099846
+      "lat": 49.439889,
+      "lon": 1.099475,
+      "href": "https://www.google.com/maps/place/Aitre+Saint+Maclou/@49.4398894,1.099475,17z/data=!3m1!4b1!4m6!3m5!1s0x47e0de7f74f66c6d:0xfa3eb75aa4cf3f2b!8m2!3d49.4398894!4d1.099475!16s%2Fg%2F12333jrb?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Rue Eau de Robec",
+      "cat": "see",
+      "match": "rue eau de robec",
+      "lat": 49.441827,
+      "lon": 1.105849,
+      "href": "https://www.google.com/maps/place/Rue+Eau+de+Robec,+76000+Rouen,+France/@49.4418271,1.1058495,17z/data=!3m1!4b1!4m6!3m5!1s0x47e0dc2a7e05f807:0xef30fac1936e48dd!8m2!3d49.4418271!4d1.1058495!16s%2Fg%2F11bwn5x53b?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Garden Resto",
+      "cat": "eat",
+      "match": "garden resto",
+      "lat": 49.441889,
+      "lon": 1.094779,
+      "href": "https://www.google.com/maps/place/Garden+Resto/@49.4418889,1.0947793,17z/data=!3m1!4b1!4m6!3m5!1s0x47e0ddd62dac0401:0x119ee85612c1c11b!8m2!3d49.4418889!4d1.0947793!16s%2Fg%2F11b_2x4yvx?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "ibis Rouen Centre Champ de Mars",
+      "cat": "stay",
+      "match": "ibis rouen centre champ de mars",
+      "lat": 49.435762,
+      "lon": 1.103451,
+      "href": "https://www.google.com/maps/place/ibis+Rouen+Centre+Champ-de-Mars/@49.4357617,1.1034507,17z/data=!4m9!3m8!1s0x47e0de873eadf1ad:0xe704e52fc01a0ba7!5m2!4m1!1i2!8m2!3d49.4357617!4d1.1034507!16s%2Fg%2F1tf9xq42?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 49.440896,
-    "lon": 1.095554
+  "proj_lock": {
+    "desktop": [
+      0.01920664,
+      0.99560425,
+      1211486.6075
+    ],
+    "mobile": [
+      0.01914816,
+      0.9956355,
+      1423925.5986
+    ]
   }
 }

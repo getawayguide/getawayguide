@@ -25,6 +25,10 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "proj_lock": {
+    "desktop": [0.77694546, 0.76708923, 563344.0012],
+    "mobile": [0.77689492, 0.76708923, 676005.3944]
+  },
   "pois": [
     {
       "name": "The Cascade Complex",
@@ -178,13 +182,15 @@
   "district_labels": [
     {
       "text": "DOWNTOWN",
-      "lat": 40.1832,
-      "lon": 44.5128
+      "lat": 40.18646,
+      "lon": 44.51285,
+      "fixed": true
     },
     {
       "text": "KOND",
-      "lat": 40.1836,
-      "lon": 44.5008
+      "lat": 40.18102,
+      "lon": 44.50085,
+      "fixed": true
     }
   ]
 }

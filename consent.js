@@ -44,7 +44,8 @@
     el.querySelector('.gg-n').addEventListener('click', function () { choose('denied'); });
     document.body.appendChild(el);
   }
-  window.ggConsent = { open: open, get: get };
+  // europe() is shared: the email sign-up (signup.js) asks the same visitors for an explicit opt-in tick
+  window.ggConsent = { open: open, get: get, europe: europe };
   function start() { if (!get() && europe()) open(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

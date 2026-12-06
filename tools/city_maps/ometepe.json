@@ -1,11 +1,11 @@
 {
   "slug": "ometepe",
   "kicker": "Nicaragua",
-  "city": "Ometepe Island",
+  "city": "Ometepe",
   "osm": ".tmp/ometepe_osm.json",
   "article": "Drafts/Upcoming/nicaragua/field-notes.html",
   "embed": {
-    "pre": "en mic. A good change of pace if you want a night off from the party scene</li>\n    </ul>\n",
+    "pre": "ne to pick if you want a quieter change of pace from the party hostels</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"other\""
   },
   "hint": [
@@ -13,44 +13,102 @@
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.2
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.35,
+    "init_w": 1.0,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "CONCEPCIÓN",
+      "lat": 11.535,
+      "lon": -85.665,
+      "fixed": true,
+      "mobile": {
+        "lat": 11.52943,
+        "lon": -85.66525
+      }
+    }
+  ],
   "pois": [
     {
-      "name": "Puerto San Jorge",
+      "name": "Moyogalpa ferry dock",
       "cat": "see",
-      "match": "puerto san jorge",
-      "lat": 11.4607125,
-      "lon": -85.7905291,
-      "href": "https://www.google.com/maps/place/Puerto+San+Jorge/@11.4607125,-85.7905291,17z/data=!3m1!4b1!4m6!3m5!1s0x8f744fb82c59c11b:0x41b77c77a2ecd71b!8m2!3d11.4607125!4d-85.7905291!16s%2Fg%2F11gz8zcv6?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+      "match": "moyogalpa",
+      "lat": 11.5399857,
+      "lon": -85.6986957,
+      "href": "https://www.google.com/maps/place/Moyogalpa,+Nicaragua/@11.5402473,-85.6987024,16z/data=!3m1!4b1!4m6!3m5!1s0x8f745bccd88fa627:0xf5e693f9c0d40040!8m2!3d11.5399857!4d-85.6986957!16zL20vMDc4dzBw"
+    },
+    {
+      "name": "Kayaking the Istian River",
+      "cat": "see",
+      "match": "istian river",
+      "lat": 11.4727497,
+      "lon": -85.5571377,
+      "href": "https://www.google.com/maps/place/Caiman's+Tours/@11.4727497,-85.5571377,17z/data=!3m1!4b1!4m6!3m5!1s0x8f74f9cb5fa9dfcb:0x5a90b420704b6cfb!8m2!3d11.4727497!4d-85.5571377!16s%2Fg%2F11fx8gdgrk?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        5,
+        -3
+      ]
     },
     {
       "name": "Playa Mango",
       "cat": "see",
       "match": "playa mango",
-      "lat": 11.467894,
-      "lon": -85.561492
+      "lat": 11.4679031,
+      "lon": -85.5615005,
+      "href": "https://www.google.com/maps/place/Playa+Mangos+kayaks+%26+restaurant/@11.4679031,-85.5615005,17z/data=!3m1!4b1!4m6!3m5!1s0x8f74f9bb0de62b4d:0xcb3055554bf490cf!8m2!3d11.4679031!4d-85.5615005!16s%2Fg%2F11hdthq_zk?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Ojo de Agua",
       "cat": "see",
       "match": "ojo de agua",
-      "lat": 11.5191,
-      "lon": -85.566898
+      "lat": 11.5190588,
+      "lon": -85.5669624,
+      "href": "https://www.google.com/maps/place/Reserva+Natural+Ojo+de+Agua/@11.5190588,-85.5669624,17z/data=!3m1!4b1!4m6!3m5!1s0x8f74f7a3fa87ea09:0xdd8c18a1d8301286!8m2!3d11.5190588!4d-85.5669624!16s%2Fg%2F1hm47jb0_?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "El Zopilote",
-      "cat": "stay",
+      "name": "San Jorge ferry port",
+      "cat": "see",
+      "match": "san jorge",
+      "lat": 11.4607125,
+      "lon": -85.7905291,
+      "href": "https://www.google.com/maps/place/Puerto+San+Jorge/@11.4607125,-85.7905291,17z/data=!3m1!4b1!4m6!3m5!1s0x8f744fb82c59c11b:0x41b77c77a2ecd71b!8m2!3d11.4607125!4d-85.7905291!16s%2Fg%2F11gz8zcv6?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "El Zopilote (lasagna night)",
+      "cat": "eat",
       "match": "el zopilote",
-      "lat": 11.486239,
-      "lon": -85.531979
+      "lat": 11.4884215,
+      "lon": -85.5314916,
+      "href": "https://www.google.com/maps/place/El+Zopilote+Hostel,+Restaurant,+Pizzeria/@11.4884215,-85.5314916,17z/data=!4m9!3m8!1s0x8f74f9e3ea68544d:0xda2401f95b7bb84b!5m2!4m1!1i2!8m2!3d11.4884215!4d-85.5314916!16s%2Fg%2F1ptyvzr2v?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        9,
+        0
+      ],
+      "shift_mobile": [
+        9,
+        0
+      ]
+    },
+    {
+      "name": "Raindance Hostel",
+      "cat": "stay",
+      "match": "raindance hostel",
+      "lat": 11.4883932,
+      "lon": -85.5349841,
+      "href": "https://www.google.com/maps/place/Raindance+Hostel/@11.4883932,-85.5349841,17z/data=!4m9!3m8!1s0x8f74f949b408139b:0xce39cd2a45d839d8!5m2!4m1!1i2!8m2!3d11.4883932!4d-85.5349841!16s%2Fg%2F11tsnnhwf2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -9,
+        0
+      ],
+      "shift_mobile": [
+        -9,
+        0
+      ]
     }
-  ],
-  "sea_bg": true
+  ]
 }

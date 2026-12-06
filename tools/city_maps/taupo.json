@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,32 +27,64 @@
       "cat": "see",
       "match": "tongariro alpine cross",
       "lat": -39.090326,
-      "lon": 175.651154
+      "lon": 175.651154,
+      "href": "https://www.google.com/maps/place/Tongariro+Alpine+Crossing,+New+Zealand/@-39.1009235,175.6486843,17z/data=!3m1!4b1!4m6!3m5!1s0x6d6ba849ca86fee9:0x9058c6bd759e6706!8m2!3d-39.1009235!4d175.6486843!16zL20vMDRxcTVs?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Huka Falls",
       "cat": "see",
       "match": "huka falls",
       "lat": -38.649725,
-      "lon": 176.089376
+      "lon": 176.089376,
+      "href": "https://www.google.com/maps/place/Huka+Falls/@-38.6493214,176.0896685,17z/data=!3m1!4b1!4m6!3m5!1s0x6d6bf8f64194743b:0xf19e9087204f5a74!8m2!3d-38.6486357!4d176.0900496!16zL20vMDJxMGZu?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Hole in One Challenge",
       "cat": "see",
       "match": "hole in one challenge",
       "lat": -38.692358,
-      "lon": 176.071535
+      "lon": 176.071535,
+      "shift": [
+        2.2,
+        3.9
+      ],
+      "shift_mobile": [
+        3.4,
+        6.2
+      ],
+      "href": "https://www.google.com/maps/place/Lake+Taupo+Hole+in+One+Challenge/@-38.6915977,176.0723498,17z/data=!3m1!4b1!4m6!3m5!1s0x6d6bf0c01f66762d:0x9e994adf9ee04351!8m2!3d-38.6915977!4d176.0723498!16s%2Fg%2F1yhbl8gv3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mulligans",
       "cat": "eat",
       "match": "mulligans",
       "lat": -38.688966,
-      "lon": 176.069105
+      "lon": 176.069105,
+      "shift": [
+        -3.1,
+        -5.5
+      ],
+      "shift_mobile": [
+        -4.9,
+        -8.8
+      ],
+      "href": "https://www.google.com/maps/place/Mulligans+Public+House/@-38.6889267,176.0691071,17z/data=!3m1!4b1!4m6!3m5!1s0x6d6bf0c171496411:0x5a881cc28f7a075!8m2!3d-38.6889267!4d176.0691071!16s%2Fg%2F1hm3kdmbc?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
     "lat": -38.870025,
     "lon": 175.870265
+  },
+  "proj_lock": {
+    "desktop": [
+      3.07009805,
+      -0.7370712,
+      34975.2868
+    ],
+    "mobile": [
+      3.06951518,
+      -0.7370199,
+      56870.6576
+    ]
   }
 }

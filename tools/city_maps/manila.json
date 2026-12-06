@@ -17,8 +17,8 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.95,
-    "init_x": 0.55,
+    "init_w": 0.86,
+    "init_x": 0.5,
     "init_y": 0.5
   },
   "pois": [
@@ -27,70 +27,136 @@
       "cat": "see",
       "match": "san agustin church",
       "lat": 14.589151,
-      "lon": 120.975184
+      "lon": 120.975184,
+      "shift": [
+        3.1,
+        1.8
+      ],
+      "shift_mobile": [
+        5.2,
+        2.8
+      ],
+      "href": "https://www.google.com/maps/place/Archdiocesan+Shrine+of+Nuestra+Se%C3%B1ora+de+la+Consolaci%C3%B3n+y+Correa+-+San+Agustin+Church/@14.5891514,120.9726037,17z/data=!3m1!4b1!4m6!3m5!1s0x3397ca3d23445363:0x6c2d1781ec26636a!8m2!3d14.5891514!4d120.975184!16zL20vMDRwX2pu?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Manila Cathedral",
       "cat": "see",
       "match": "manila cathedral",
       "lat": 14.591742,
-      "lon": 120.973392
+      "lon": 120.973392,
+      "shift": [
+        -7.9,
+        -7.5
+      ],
+      "shift_mobile": [
+        -12.9,
+        -11.8
+      ],
+      "href": "https://www.google.com/maps/place/Minor+Basilica+and+Metropolitan+Cathedral+of+the+Immaculate+Conception+-+The+Manila+Cathedral/@14.5891514,120.9726037,17z/data=!4m6!3m5!1s0x3397ca17d22e6779:0x6a3a0ef7daa839d!8m2!3d14.5917422!4d120.9733921!16s%2Fm%2F04110jp?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Baluarte de San Diego",
       "cat": "see",
       "match": "baluarte de san diego",
       "lat": 14.585384,
-      "lon": 120.975567
+      "lon": 120.975567,
+      "shift": [
+        -3.5,
+        10.2
+      ],
+      "shift_mobile": [
+        -5.9,
+        16.2
+      ],
+      "href": "https://www.google.com/maps/place/Baluarte+de+San+Diego/@14.5917422,120.9708118,17z/data=!4m6!3m5!1s0x3397ca3b57b4cfe3:0xc5a7b7f34ea45e83!8m2!3d14.5853836!4d120.9755666!16s%2Fm%2F0127x4qg?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Casa Manila",
       "cat": "see",
       "match": "casa manila",
       "lat": 14.589659,
-      "lon": 120.975169
+      "lon": 120.975169,
+      "shift": [
+        12.5,
+        -6.3
+      ],
+      "shift_mobile": [
+        20.1,
+        -10.3
+      ],
+      "href": "https://www.google.com/maps/place/Casa+Manila+Intramuros,+General+Luna+Street,+Intramuros,+Manila,+Metro+Manila,+Philippines/@14.5853836,120.9729863,17z/data=!4m5!3m4!1s0x3397ca3d387a2f81:0x281c87384c325cf7!8m2!3d14.5896588!4d120.9751693?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Manila 1945 Historical Marker and Memorial",
       "cat": "see",
       "match": "manila 1945 historical",
       "lat": 14.590439,
-      "lon": 120.974406
+      "lon": 120.974406,
+      "shift": [
+        1.8,
+        -6.7
+      ],
+      "shift_mobile": [
+        2.9,
+        -10.9
+      ],
+      "href": "https://www.google.com/maps/place/Manila+1945+Memorial/@14.5904387,120.9718254,17z/data=!3m1!4b1!4m6!3m5!1s0x3397ca3d66e6893f:0x150ebef4f59dc8c4!8m2!3d14.5904387!4d120.9744057!16s%2Fg%2F11bx5pzpss?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "National Museum of Anthropology",
       "cat": "see",
       "match": "national museum of ant",
       "lat": 14.585408,
-      "lon": 120.980997
+      "lon": 120.980997,
+      "shift": [
+        1.5,
+        -2.5
+      ],
+      "shift_mobile": [
+        2.5,
+        -4.1
+      ],
+      "href": "https://www.google.com/maps/place/National+Museum+of+Anthropology/@14.5854083,120.9784171,17z/data=!3m1!4b1!4m6!3m5!1s0x3397c96f4c676f4d:0xd0bc19170c93227b!8m2!3d14.5854083!4d120.9809974!16s%2Fm%2F07s4wd0?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Rizal Park",
       "cat": "see",
       "match": "rizal park",
       "lat": 14.582645,
-      "lon": 120.978689
+      "lon": 120.978689,
+      "shift": [
+        -0.6,
+        3.9
+      ],
+      "shift_mobile": [
+        -1.0,
+        6.5
+      ],
+      "href": "https://www.google.com/maps/place/Rizal+Park,+Ermita,+Manila,+Metro+Manila,+Philippines/@14.5854083,120.9784171,17z/data=!4m5!3m4!1s0x3397ca255e7e133f:0xb72a3487b6759a32!8m2!3d14.5826446!4d120.9786887?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mall of Asia",
       "cat": "see",
       "match": "mall of asia",
       "lat": 14.53584,
-      "lon": 120.980416
+      "lon": 120.980416,
+      "href": "https://www.google.com/maps/place/SM+Mall+of+Asia/@14.5337683,120.9816765,17z/data=!4m10!1m2!2m1!1sSM+Mall+of+Asia+Pasay!3m6!1s0x3397cbfc84288ed7:0xe842057d2e701f9b!8m2!3d14.5358397!4d120.980416!15sChVTTSBNYWxsIG9mIEFzaWEgUGFzYXkiA4gBAVoXIhVzbSBtYWxsIG9mIGFzaWEgcGFzYXmSAQ9zaG9wcGluZ19jZW50ZXKaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMnRPVmxZeFpGWmFiR3h4VkZjMU5WZFZXa1ppVjNSUFZFVTFWV0pWUlJBQuABAPoBBAgAEEw!16zL20vMDluNnR5?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Bonifacio Global City (BGC)",
       "cat": "see",
       "match": "bonifacio global city",
       "lat": 14.5509,
-      "lon": 121.0494
+      "lon": 121.0494,
+      "href": "https://www.google.com/maps/place/Bonifacio+High+Street/@14.5507296,121.0503969,17z/data=!3m1!4b1!4m6!3m5!1s0x3397c8eef441243d:0x4b1c29972e8861c9!8m2!3d14.5507296!4d121.0503969!16s%2Fm%2F04n3mnf?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Binondo",
       "cat": "see",
       "match": "binondo",
       "lat": 14.601192,
-      "lon": 120.975007
+      "lon": 120.975007,
+      "href": "https://www.google.com/maps/place/Binondo,+Manila,+1006+Metro+Manila,+Philippines/@14.601164,120.9754454,16z/data=!3m1!4b1!4m6!3m5!1s0x3397ca102d348909:0xedab2029354edff8!8m2!3d14.601192!4d120.9750065!16zL20vMDRucnEy?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mang Inasal",
@@ -98,14 +164,31 @@
       "match": "mang inasal",
       "lat": 14.5630138,
       "lon": 120.9952708,
-      "href": "https://www.google.com/maps/place/Mang+Inasal/@14.5630138,120.9952708,17z/data=!3m1!4b1!4m6!3m5!1s0x3397c975a3897ff9:0xe0a33b058d657357!8m2!3d14.5630138!4d120.9952708!16s%2Fg%2F11r9lvvcb?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Mang+Inasal/@14.5630138,120.9952708,17z/data=!3m1!4b1!4m6!3m5!1s0x3397c975a3897ff9:0xe0a33b058d657357!8m2!3d14.5630138!4d120.9952708!16s%2Fg%2F11r9lvvcb?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.6,
+        0.2
+      ],
+      "shift_mobile": [
+        -1.1,
+        0.4
+      ]
     },
     {
       "name": "Patio de Conchita Restaurant",
       "cat": "eat",
       "match": "patio de conchita rest",
       "lat": 14.590439,
-      "lon": 120.974406
+      "lon": 120.974406,
+      "shift": [
+        -7.7,
+        11.0
+      ],
+      "shift_mobile": [
+        -12.2,
+        17.7
+      ],
+      "href": "https://www.google.com/maps/place/Patio+de+Conchita+Restaurant/@14.5904387,120.9718254,17z/data=!4m14!1m7!3m6!1s0x3397ca3d66e6893f:0x150ebef4f59dc8c4!2sManila+1945+Memorial!8m2!3d14.5904387!4d120.9744057!16s%2Fg%2F11bx5pzpss!3m5!1s0x3397ca17c4631b71:0xaaefa2da98b3d8d2!8m2!3d14.5918507!4d120.9743306!16s%2Fg%2F1hdzgf5bj?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Ola Hostel",
@@ -113,14 +196,23 @@
       "match": "ola hostel",
       "lat": 14.5640557,
       "lon": 120.9986433,
-      "href": "https://www.google.com/maps/place/Ola+Hostel+Manila/@14.5640147,120.9986406,17z/data=!3m1!4b1!4m9!3m8!1s0x3397c970f5de12eb:0xe802800b3d9a9f62!5m2!4m1!1i2!8m2!3d14.5640147!4d120.9986406!16s%2Fg%2F11h1yw4vyd?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Ola+Hostel+Manila/@14.5640147,120.9986406,17z/data=!3m1!4b1!4m9!3m8!1s0x3397c970f5de12eb:0xe802800b3d9a9f62!5m2!4m1!1i2!8m2!3d14.5640147!4d120.9986406!16s%2Fg%2F11h1yw4vyd?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        0.9,
+        -0.3
+      ],
+      "shift_mobile": [
+        1.6,
+        -0.5
+      ]
     },
     {
       "name": "Grand Hyatt Manila",
       "cat": "stay",
       "match": "grand hyatt manila",
       "lat": 14.5564879,
-      "lon": 121.0522929
+      "lon": 121.0522929,
+      "href": "https://www.google.com/maps/place/Grand+Hyatt+Manila/@14.5564879,121.0522929,17z/data=!4m9!3m8!1s0x3397c8f5cbbe8761:0x39bf92861a28ef77!5m2!4m1!1i2!8m2!3d14.5564879!4d121.0522929!16s%2Fg%2F11b6llz6pk?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
@@ -132,18 +224,42 @@
   "district_labels": [
     {
       "text": "INTRAMUROS",
-      "lat": 14.5858,
-      "lon": 120.9735
+      "lat": 14.588092,
+      "lon": 120.999705,
+      "fixed": true,
+      "mobile": {
+        "lat": 14.577499,
+        "lon": 120.992865,
+        "fixed": true
+      }
     },
     {
       "text": "BINONDO",
-      "lat": 14.6072,
-      "lon": 120.9745
+      "lat": 14.613257,
+      "lon": 120.9757,
+      "fixed": true,
+      "mobile": {
+        "lat": 14.606148,
+        "lon": 120.990867,
+        "fixed": true
+      }
     },
     {
       "text": "BGC",
       "lat": 14.5475,
       "lon": 121.047
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      2.11224224,
+      0.25731681,
+      200500.5354
+    ],
+    "mobile": [
+      2.11207254,
+      0.25718386,
+      315479.841
+    ]
+  }
 }

@@ -20,8 +20,14 @@
     },
     {
       "text": "BARRIO LASTARRIA",
-      "lat": -33.4372,
-      "lon": -70.6385
+      "lat": -33.43988,
+      "lon": -70.63849,
+      "fixed": true,
+      "mobile": {
+        "lat": -33.440324,
+        "lon": -70.645495,
+        "fixed": true
+      }
     }
   ],
   "desktop": {
@@ -29,7 +35,7 @@
   },
   "mobile": {
     "pad": 1.15,
-    "init_w": 0.85,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -39,42 +45,48 @@
       "lat": -33.439927,
       "lon": -70.643439,
       "cat": "see",
-      "match": "cerro santa lucía"
+      "match": "cerro santa lucía",
+      "href": "https://www.google.com/maps/place/Santa+Luc%C3%ADa+Hill/@-33.4402773,-70.6433333,15z/data=!3m1!4b1!4m6!3m5!1s0x9662c59f3b42ac29:0x9f9c852a64743e83!8m2!3d-33.4402778!4d-70.6433333!16zL20vMDRqOTNf?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Plaza de Armas",
       "lat": -33.437415,
       "lon": -70.651278,
       "cat": "see",
-      "match": "plaza de armas"
+      "match": "plaza de armas",
+      "href": "https://www.google.com/maps/place/Plaza+de+Armas+de+Santiago/@-33.4378234,-70.6505019,17z/data=!3m1!4b1!4m6!3m5!1s0x9662c5a390957307:0xef87ffe6bed7c7!8m2!3d-33.4378234!4d-70.6505019!16s%2Fm%2F0jwwrs2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Catedral Metropolitana",
       "lat": -33.43775,
       "lon": -70.651912,
       "cat": "see",
-      "match": "catedral metropolitana"
+      "match": "catedral metropolitana",
+      "href": "https://www.google.com/maps/place/Metropolitan+Cathedral+of+Santiago/@-33.4376178,-70.651835,17z/data=!3m1!4b1!4m6!3m5!1s0x9662c5a39ef5a955:0xa63c782182f447e6!8m2!3d-33.4376178!4d-70.651835!16s%2Fm%2F0gyv__j?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Centro Cultural la Moneda (CCM)",
       "lat": -33.44375,
       "lon": -70.653807,
       "cat": "see",
-      "match": "centro cultural la moned"
+      "match": "centro cultural la moned",
+      "href": "https://www.google.com/maps/place/La+Moneda+Cultural+Center/@-33.4437453,-70.6563874,17z/data=!3m1!4b1!4m6!3m5!1s0x9662c5a6fd42d2a9:0xe10d88ac73e32c5a!8m2!3d-33.4437498!4d-70.6538071!16zL20vMGI1NjB6?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "La Moneda Palace",
       "lat": -33.442419,
       "lon": -70.653946,
       "cat": "see",
-      "match": "la moneda palace"
+      "match": "la moneda palace",
+      "href": "https://www.google.com/maps/place/La+Moneda+Palace/@-33.4386198,-70.6550608,17z/data=!4m6!3m5!1s0x9662c5a6fd47e465:0x5d0fa12b4d88ae82!8m2!3d-33.4424189!4d-70.6539455!16zL20vMDJmX3F4?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Paseo Bandera",
       "lat": -33.438624,
       "lon": -70.65248,
       "cat": "see",
-      "match": "paseo bandera"
+      "match": "paseo bandera",
+      "href": "https://www.google.com/maps/place/Bandera,+Santiago,+Regi%C3%B3n+Metropolitana,+Chile/@-33.4386198,-70.6550608,17z/data=!3m1!4b1!4m6!3m5!1s0x9662c5a48a2bf90f:0xa67306bd512f5c79!8m2!3d-33.4386243!4d-70.6524805!16s%2Fg%2F121yh8tt?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Park Plaza Apart Hotel",
@@ -88,5 +100,17 @@
   "center": {
     "lat": -33.4402,
     "lon": -70.647
+  },
+  "proj_lock": {
+    "desktop": [
+      -1.23302275,
+      -0.61991142,
+      1790928.5069
+    ],
+    "mobile": [
+      -1.2330523,
+      -0.61991123,
+      2508409.4133
+    ]
   }
 }

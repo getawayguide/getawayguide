@@ -81,6 +81,7 @@ CAT = {"see":  ("ATTRACTIONS",        "#245A43", "#ffffff", "#245A43"),
        "eat":  ("RESTAURANTS & BARS", "#C8DDD5", "#1C2821", "#3B6B54"),
        "stay": ("ACCOMMODATION",      "#6B716C", "#ffffff", "#565B57")}
 CAT_ORDER = ["see", "eat", "stay"]
+CREDIT = "© OpenStreetMap · getawayguide"
 PIN = "M0 0 C-3.4 -8 -8 -11.4 -8 -17.7 A8 8 0 1 1 8 -17.7 C8 -11.4 3.4 -8 0 0 Z"
 
 # ---- STANDARD FORMAT: uniform across every city so all maps render at the same
@@ -94,6 +95,10 @@ ROADW = {"living_street": 1.0, "pedestrian": 1.1, "residential": 1.2, "unclassif
          "tertiary": 1.7, "tertiary_link": 1.2, "secondary": 2.3, "secondary_link": 1.5,
          "primary": 2.9, "primary_link": 1.8, "trunk": 3.1, "trunk_link": 1.8,
          "motorway": 3.3, "motorway_link": 1.8}
+# footways, steps and paths: drawn only when a config sets "alleys": true. In a medina (Fez, Chefchaouen,
+# Marrakesh) the lanes are mapped as footways and steps, so without them the old town draws as an empty block
+# (Morocco field notes, 2026-11-20).
+MINOR = {"footway": 1.0, "steps": 1.0, "path": 0.85}
 MAJOR = ("tertiary", "tertiary_link", "secondary", "secondary_link", "primary",
          "primary_link", "trunk", "trunk_link", "motorway", "motorway_link")
 
@@ -106,7 +111,7 @@ def parse_osm(elements):
     """Split a raw Overpass export into water polygons/lines, parks, roads, coastline, and
     water-island rings (islands that are HOLES in a water multipolygon, e.g. Stockholm's
     Kungsholmen in Lake Mälaren — filled back as LAND so they don't render flooded)."""
-    water, parks, roads, coast, water_islands, woods, piers = [], [], {k: [] for k in ROADW}, [], [], [], []
+    water, parks, roads, coast, water_islands, woods, piers = [], [], {k: [] for k in (*ROADW, *MINOR)}, [], [], [], []
     for el in elements:
         t = el.get("tags", {})
         if el["type"] == "way" and "geometry" in el and t.get("man_made") == "pier":
@@ -118,7 +123,7 @@ def parse_osm(elements):
             continue
         if el["type"] == "way" and "geometry" in el:
             g = el["geometry"]
-            if t.get("highway") in ROADW: roads[t["highway"]].append(g)
+            if t.get("highway") in roads: roads[t["highway"]].append(g)
             elif t.get("natural") == "coastline": coast.append(g)
             elif t.get("natural") == "water" or t.get("waterway") == "riverbank" or "water" in t: water.append(g)
             elif t.get("waterway") in ("river", "canal"): water.append(("line", g))
@@ -296,7 +301,12 @@ def landmass_polys(coast, px, W, H, pins, flip=False):
 
 
 async def _raster(svg, W, H, dpr=2):
-    doc = (f'<!doctype html><meta charset="utf-8"><body style="margin:0">'
+    # macOS/Linux: pin Helvetica/Hanken -> Arial and Newsreader -> Georgia, which is what Windows has always
+    # resolved them to for this un-styled page (tools/xplat.py); Windows gets no extra sheet, so its PNGs are unchanged
+    import xplat
+    parity = xplat.font_parity_css()
+    doc = (f'<!doctype html><meta charset="utf-8">' + (f'<style>{parity}</style>' if parity else '') +
+           f'<body style="margin:0">'
            f'<div id="t" style="width:{W}px;height:{H}px">{svg}</div></body>')
     from playwright.async_api import async_playwright
     async with async_playwright() as pw:
@@ -528,7 +538,7 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
                 s = proj_str(w); water_s.append(("poly", s)) if s else None
         parks_s = [s for p in parks if len(p) > 2 and (s := proj_str(p))]
         woods_s = [s for p in woods if len(p) > 2 and (s := proj_str(p))]
-        roads_s = {cls: [s for g in roads[cls] if (s := proj_str(g))] for cls in ROADW}
+        roads_s = {cls: [s for g in roads[cls] if (s := proj_str(g))] for cls in (*ROADW, *(MINOR if cfg.get("alleys") else ()))}
         piers_s = [(k, s) for k, g in piers if len(g) > 1 and (s := proj_str(g))]
 
         def basemap():
@@ -591,6 +601,10 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
             # `"roads":"major"` draws only arterials (skip residential/minor) — declutters
             # dense mega-cities (e.g. Cairo) where the full street mesh reads as noise.
             major_only = cfg.get("roads") == "major"
+            if cfg.get("alleys") and not major_only:
+                for cls, wdt in MINOR.items():
+                    for s in roads_s[cls]:
+                        o.append(f'<polyline points="{s}" fill="none" stroke="{TOP}" stroke-width="{wdt*1.3:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
             for cls, wdt in ROADW.items():
                 if major_only and cls not in MAJOR: continue
                 for s in roads_s[cls]:
@@ -735,6 +749,11 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
             for i in range(len(POIS), 0, -1):     # draw high->low so lower (earlier, more important) numbers sit on top
                 name, la, lo, cat, key = POIS[i - 1]
                 x, y = px(la, lo); fill = GRP[cat][1]; nt = GRP[cat][3]
+                # "shift" / "shift_mobile": [dx, dy] in variant pixels draws the pin a few px off its spot so a
+                # tight cluster fans out instead of stacking (one pin hid another; Kevin, 2026-11-13 "fix map pins").
+                # The pins scale with the phone's zoom, so a stack there never comes apart by zooming in either.
+                sh = cfg["pois"][i - 1].get("shift_mobile" if mobile else "shift")
+                if sh: x += sh[0]; y += sh[1]
                 cls = "cmpin active" if active == i else "cmpin"
                 # a labelled pin carries its own name, so the number would only be
                 # a key reference to a key that is not there
@@ -763,7 +782,17 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
             if svg_title:   # desktop draws the title in the SVG; mobile uses a fixed HTML overlay instead
                 o.append(f'<text x="{title_px*0.68:.0f}" y="{title_px*0.58:.0f}" font-family="Hanken Grotesk,Helvetica,Arial,sans-serif" font-size="{title_px*0.27:.0f}" font-weight="600" letter-spacing="{title_px*0.12:.1f}" fill="{KICKER}" stroke="{LAND}" stroke-width="{title_px*0.08:.1f}" paint-order="stroke">{html.escape(kicker)}</text>')
                 o.append(f'<text x="{title_px*0.62:.0f}" y="{title_px*1.66:.0f}" font-family="Newsreader,Georgia,serif" font-size="{title_px}" font-weight="600" fill="{INK}" stroke="{LAND}" stroke-width="{title_px*0.13:.1f}" paint-order="stroke">{html.escape(city)}</text>')
-            o.append(f'<text x="{W-6}" y="{H-6}" font-size="8" fill="#8B978F" text-anchor="end">© OpenStreetMap · getawayguide</text>')
+            # The credit goes in the bottom corner OPPOSITE the key, so the key can never cover it. The desktop
+            # key hangs from the top-right and on a big map runs the full height (Tunis, Yerevan: the credit sat
+            # under it); on the phone the zoom buttons sit bottom-right. So: bottom-LEFT, unless a map's
+            # extra_css moves the desktop key to the left (Star Wars Sites), then bottom-right (2026-11-30).
+            key_left = not mobile and re.search(r"\.cmkey\{[^}]*\bleft:\s*\d", cfg.get("extra_css", ""))
+            cr_x, cr_a = (W - 6, "end") if key_left else (6, "start")
+            # The PHONE credit is not in the base at all: the phone opens zoomed into the base, so a corner of it is
+            # usually off screen and the credit was cut to "enStreetMap" or hidden (2026-12-01). It is a fixed HTML
+            # overlay (.cm-cr, bottom-left of the window, opposite the zoom buttons) instead; see maps_html.
+            if not mobile:
+                o.append(f'<text x="{cr_x}" y="{H-6}" font-size="8" fill="#8B978F" text-anchor="{cr_a}">© OpenStreetMap · getawayguide</text>')
             o.append('</svg>'); return img + "".join(o)
         print(f"  {pngname}: {W}x{H}, raster {len(png)//1024}KB")
         return render
@@ -804,7 +833,7 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
         return (f'<div class="citymap desk"><div class="cmmap">{render_desk(external=external)}</div>{key}</div>'
                 f'<div class="citymap mob"{da}{dd}><div class="cmmap"><div class="cmworld">{render_mob(external=external)}</div></div>'
                 f'<div class="cm-ov"><div class="cm-ov-kick">{html.escape(kicker)}</div><div class="cm-ov-title">{html.escape(city)}</div>'
-                f'<div class="cm-ov-hint">{hint}</div></div></div>')
+                f'<div class="cm-ov-hint">{hint}</div></div><div class="cm-cr">{CREDIT}</div></div>')
 
     # "extra_css": a rule or two for this map alone, inside its own <style> (the figure tag itself stays
     # exactly '<figure class="citymap-fig">', which the re-embed looks for)
@@ -908,6 +937,7 @@ CSS = """
 .cm-ov-kick{font:600 10px/1 Hanken Grotesk,Helvetica,Arial,sans-serif;letter-spacing:3px;color:#245A43;margin-bottom:3px;text-shadow:-1.5px 0 0 #F4F2EC,1.5px 0 0 #F4F2EC,0 -1.5px 0 #F4F2EC,0 1.5px 0 #F4F2EC,-1px -1px 0 #F4F2EC,1px 1px 0 #F4F2EC,-1px 1px 0 #F4F2EC,1px -1px 0 #F4F2EC,0 0 4px #F4F2EC}
 .cm-ov-title{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:40px;color:#1C2821;line-height:1;text-shadow:0 0 5px #F4F2EC,0 0 5px #F4F2EC}
 .cm-ov-hint{margin-top:4px;font:italic 500 11px/1.55 Hanken Grotesk,Helvetica,Arial,sans-serif;color:#586159;max-width:300px;text-shadow:0 0 5px #F4F2EC,0 0 5px #F4F2EC}
+.cm-cr{position:absolute;left:9px;bottom:7px;z-index:4;pointer-events:none;font:500 9px/1 Hanken Grotesk,Helvetica,Arial,sans-serif;color:#6F7B73;text-shadow:0 0 3px #F4F2EC,0 0 3px #F4F2EC,0 0 2px #F4F2EC}   /* phone credit: fixed to the window, never cut (2026-12-01) */
 @media (max-width:700px){ .citymap.desk{display:none} .citymap.mob{display:block} }
 """
 JS = """<script>

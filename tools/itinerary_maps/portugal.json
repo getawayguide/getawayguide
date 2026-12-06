@@ -88,24 +88,32 @@
   "airport": null,
   "legs": [
     {
+      "a": 3,
+      "b": 0,
+      "label": "Bus · 4 hr"
+    },
+    {
       "a": 0,
       "b": 1,
-      "label": "Train · 1 hr"
+      "label": "Bus · 1.5 hr",
+      "chip_side": -1,
+      "chip_dx": 35,
+      "chip_dy": -20
     },
     {
       "a": 1,
       "b": 2,
-      "label": "Train · 40 min"
-    },
-    {
-      "a": 2,
-      "b": 3,
-      "label": "Train · 3 hr"
+      "label": "Bus · 1 hr",
+      "chip_side": -1,
+      "chip_dx": 35,
+      "chip_dy": -5
     },
     {
       "a": 3,
       "b": 4,
-      "label": "Train · 40 min"
+      "label": "Train · 40 min",
+      "chip_dx": 20,
+      "chip_dy": -10
     }
   ]
 }

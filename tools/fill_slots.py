@@ -10,6 +10,8 @@ here, so a choice is placed exactly the way the editor places one:
                                                             # a labeled contact sheet (EXIF-rotated thumbnails, 4 across)
     python tools/fill_slots.py used <country>               # photos already on the country's pages (never use one twice)
     python tools/fill_slots.py apply "<draft>" plan.json [--no-pipeline]
+    python tools/fill_slots.py swap "<draft>" swap.json [--no-pipeline]     # another photo into a filled frame
+    python tools/fill_slots.py crop "<draft>" crop.json [--no-pipeline]     # a photo's framing (focal point, zoom)
 
 plan.json: {"slots": <the count `slots` reported>, "photos": [{"slot": 3, "photo": "Greece (2023)/IMG_1234.HEIC",
             "alt": "...", "city": "Athens", "pos": "50% 40%"}, ...]}
@@ -20,9 +22,23 @@ apply: each photo is archived through the photo server's /api/import (HEIC -> JP
 Kevin's edited copy is reused when it is already there), the slot's [PHOTO] placeholder is replaced by the <img> the
 editor's slotAdopt() writes for that frame, the page is written once (refused if it changed meanwhile), then the
 draft pipeline runs (tools/draft_images.py, tools/fit_image_tiers.py). Photo markup never goes through a review round.
-Needs the photo server on :5003.
+Needs the photo server on :5003. A plan photo may also say "zoom": 1.25 (the editor's zoom form, below).
+
+swap.json: {"target": {"src": "<the photo's src as the page has it>", "before": "<words just before it>"},
+            "photo": "Greece (2023)/IMG_1234.HEIC", "alt": "...", "city": "Athens", "pos": "50% 40%", "zoom": 1.0}
+crop.json: {"target": {...as above}, "pos": "50% 40%", "zoom": 1.25}
+
+swap (phone build-out phase F3, 2026-11-30; editor.html imgSwap + the replace branch of its insert): the photo's frame is
+kept and its <picture> (the old photo's tiers) or <img> is replaced by a bare <img> of the new photo, archived exactly as
+`apply` archives one, with the frame's fill style and the framing asked for; then the same pipeline. The old archive copy
+stays (originals are never deleted). crop: the photo's object-position and the editor's zoom form (transform:scale with
+its origin at the focal point, editor.html positionInFrame) are rewritten on that <img> only, never its pixels; then
+fit_image_tiers.py for the page (a zoom changes the drawn width, so the tiers are cut again at 1.85x/2.8x/3.7x).
+A target is found by its src AND the words before it, never by its number alone (the N1 lesson); a photo that is not
+exactly once on the page as the phone saw it is refused and nothing is written.
 """
 import argparse
+import html as htmllib
 import io
 import json
 import os
@@ -36,9 +52,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
-API = "http://127.0.0.1:5003"
-BACKUP = Path.home() / "Backup"
-PICKS = BACKUP / "_meta" / "picks.json"
+API = os.environ.get("FILL_SLOTS_API") or "http://127.0.0.1:5003"     # the tests point it at a stand-in, never the live one
+import paths                     # noqa: E402  ~/Backup and its _meta, overridable (tools/paths.py)
+BACKUP = paths.BACKUP
+import state_paths as _state  # noqa: E402
+PICKS = _state.picks_file(default=paths.META / "picks.json")   # or Drafts/_state/picks (BLOG_STATE, cloud editor v2 phase 2)
 CACHE = ROOT / ".tmp" / "fill_slots"
 IMG_EXT = (".jpg", ".jpeg", ".heic", ".png")
 SLOT = re.compile(r'<(div|span) class="photo-ph"[^>]*>\[PHOTO\]</\1>')     # span: the editor's single Portrait frame
@@ -182,9 +200,16 @@ def sheet(album, files, out, cols=4, size=300):
     W, H = cols * (size + 10) + 10, rows * (size + 52) + 10
     sh = Image.new("RGB", (W, H), (245, 243, 238))
     dr = ImageDraw.Draw(sh)
-    try:
-        font = ImageFont.truetype("arial.ttf", 13)
-    except Exception:
+    font = None
+    # arial.ttf is found by name on Windows only; macOS keeps Arial as Arial.ttf (Pillow matches case), Linux
+    # has DejaVu (Pillow searches the system font folders for a bare name)
+    for name in ("arial.ttf", "Arial.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf"):
+        try:
+            font = ImageFont.truetype(name, 13)
+            break
+        except Exception:
+            continue
+    if font is None:
         font = ImageFont.load_default()
     meta = {r["name"]: r for r in photos(album)}
     for i, name in enumerate(files):
@@ -293,11 +318,46 @@ def _existing_copy(country, stem, src_dto=None):
     return sorted(hits, key=lambda p: (len(p.stem), p.stem))[0] if hits else None
 
 
-def _img(src_rel, depth, alt, pos, positioned):
+def _img(src_rel, depth, alt, pos, positioned, zoom=1.0):
     url = "../" * depth + src_rel.replace(" ", "%20")
     fill = "position:absolute;top:0;left:0;" if positioned else "display:block;"
     alt = alt.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
-    return '<img src="%s" alt="%s" style="%swidth:100%%;height:100%%;object-fit:cover;object-position:%s;">' % (url, alt, fill, pos or "50% 50%")
+    return '<img src="%s" alt="%s" style="%swidth:100%%;height:100%%;object-fit:cover;object-position:%s;%s">' % (
+        url, alt, fill, pos or "50% 50%", _zoom_css(pos, zoom))
+
+
+def _zoom_css(pos, zoom):
+    """the editor's zoom form (positionInFrame): scale about the focal point; nothing at 1x"""
+    try:
+        z = float(zoom or 1)
+    except (TypeError, ValueError):
+        z = 1.0
+    if z <= 1.001:
+        return ""
+    return "transform:scale(%.3f);transform-origin:%s;" % (min(z, 3.0), pos or "50% 50%")
+
+
+def _archive(page, cty, it, taken, root, log, label):
+    """one album photo into the archive (Images/<Country>/<City>/) the way the editor's import does, or the copy already
+    there; refused when it is on another page of the country (same key AND capture time) unless it says reuse: true"""
+    name = it["photo"].split("/", 1)[1]
+    stem = re.sub(r"\(\d+\)$", "", Path(name).stem)
+    key = _key(Path(name).stem)
+    src_dto = _dto(BACKUP / it["photo"])
+    clash = sorted({pg for pg, ar in taken.get(key, ()) if _same_photo(ar, src_dto)})
+    if clash and not it.get("reuse"):
+        raise SystemExit("%s is already on %s: pick another (or say reuse: true)" % (stem, ", ".join(clash)))
+    taken.setdefault(key, set()).add((page, None if not src_dto else "__pending__%s" % src_dto))
+    hit = _existing_copy(cty, stem, src_dto)
+    if hit:
+        log.append("%s: %s (the copy already in %s)" % (label, hit.name, hit.parent.relative_to(ROOT).as_posix()))
+        return hit.relative_to(ROOT).as_posix()
+    r = _post("/api/import", {"root": root, "path": it["photo"], "country": country_dir(cty), "city": _ascii(it.get("city", "")),
+                              "rot": 0, "flip": None, "angle": 0, "dev": {}, "masks": [], "recipe": {"erases": []}})
+    if not r.get("ok"):
+        raise SystemExit("import failed for %s: %s" % (it["photo"], r))
+    log.append("%s: %s -> %s" % (label, it["photo"], r["src"]))
+    return r["src"]
 
 
 def apply(page, plan, pipeline=True):
@@ -325,54 +385,243 @@ def apply(page, plan, pipeline=True):
         if cty != country:
             for k, v in used_files(cty).items():
                 taken.setdefault(k, set()).update(v)
-        name = it["photo"].split("/", 1)[1]
-        stem = re.sub(r"\(\d+\)$", "", Path(name).stem)
-        key = _key(Path(name).stem)
-        src_dto = _dto(BACKUP / it["photo"])
-        clash = sorted({pg for pg, ar in taken.get(key, ()) if _same_photo(ar, src_dto)})
-        if clash and not it.get("reuse"):
-            raise SystemExit("%s is already on %s: pick another (or say reuse: true)" % (stem, ", ".join(clash)))
-        taken.setdefault(key, set()).add((page, None if not src_dto else "__pending__%s" % src_dto))
-        hit = _existing_copy(cty, stem, src_dto)
-        if hit:
-            src = hit.relative_to(ROOT).as_posix()
-            log.append("slot %d: %s (the copy already in %s)" % (i, hit.name, hit.parent.relative_to(ROOT).as_posix()))
-        else:
-            r = _post("/api/import", {"root": root, "path": it["photo"], "country": country_dir(cty), "city": _ascii(it.get("city", "")),
-                                      "rot": 0, "flip": None, "angle": 0, "dev": {}, "masks": [], "recipe": {"erases": []}})
-            if not r.get("ok"):
-                raise SystemExit("import failed for %s: %s" % (it["photo"], r))
-            src = r["src"]
-            log.append("slot %d: %s -> %s" % (i, it["photo"], src))
-        chosen[i] = (src, it.get("alt", ""), it.get("pos", "50% 50%"))
+        src = _archive(page, cty, it, taken, root, log, "slot %d" % i)
+        chosen[i] = (src, it.get("alt", ""), it.get("pos", "50% 50%"), it.get("zoom", 1.0))
     s = _read(p)
     if p.stat().st_mtime_ns != stamp or s != s0:
         raise SystemExit("the page changed while the photos were archived (an editor save?): nothing written; run apply again")
     for i in sorted(chosen, reverse=True):
         m, old = found[i]
-        src, alt, pos = chosen[i]
+        src, alt, pos, zoom = chosen[i]
         if old:                                                          # the old frame is replaced by today's frame
-            img = _img(src, depth, alt, pos, True)
+            img = _img(src, depth, alt, pos, True, zoom)
             rep = ('<span style="%s">%s</span>' % (PAIR_CELL, img)) if "2/3" in m.group(1) else '<div class="img-landscape">%s</div>' % img
         else:
             po = OPEN_TAG.search(s[max(0, m.start() - 600):m.start()])
             tag, attrs = (po.group(1), po.group(2)) if po else ("div", "")
             positioned = tag == "span" or "img-landscape" in attrs       # editor.html slotAdopt()
-            rep = _img(src, depth, alt, pos, positioned)
+            rep = _img(src, depth, alt, pos, positioned, zoom)
         s = s[:m.start()] + rep + s[m.end():]
     io.open(p, "w", encoding="utf-8", newline="").write(s)
     log.append("%s: %d slot(s) filled, %d left empty" % (page, len(chosen), len(found) - len(chosen)))
     if pipeline:
-        for cmd in ([sys.executable, str(TOOLS / "draft_images.py"), page], [sys.executable, str(TOOLS / "fit_image_tiers.py"), page]):
-            r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=7200)
-            tail = (r.stdout or r.stderr).strip().splitlines()[-2:]
-            log.append("%s: %s" % (Path(cmd[1]).name, "ok" if r.returncode == 0 else "FAILED (%d)" % r.returncode) + (" | " + " / ".join(tail) if tail else ""))
+        _pipeline(page, log, strict=False)
+    return log
+
+
+def _pipeline(page, log, tools=("draft_images.py", "fit_image_tiers.py"), strict=True):
+    """the draft pipeline (tools/draft_images.py: the six-step tier tools; tools/fit_image_tiers.py: the tiers recut from
+    the original at the drawn width, 1.85x/2.8x/3.7x on desktop). Needs the photo server. strict: a failed step stops
+    here with its words (swap/crop: the phone's job then needs a look); apply keeps its old way (a line in the log)."""
+    for t in tools:
+        cmd = [sys.executable, str(TOOLS / t), page]
+        r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=7200)
+        tail = (r.stdout or r.stderr).strip().splitlines()[-2:]
+        log.append("%s: %s" % (t, "ok" if r.returncode == 0 else "FAILED (%d)" % r.returncode) + (" | " + " / ".join(tail) if tail else ""))
+        if strict and r.returncode != 0:
+            raise SystemExit("%s failed on %s: %s" % (t, page, " / ".join(tail)))
+
+
+# ------------------------------------------------------------------------------------------------ swap and crop (F3)
+IMG_TAG = re.compile(r"<img\b[^>]*>", re.I)
+PICTURE = re.compile(r"<picture\b[^>]*>.*?</picture\s*>", re.I | re.S)
+
+
+def squash(t):
+    """words as letters and digits only, lower case: the phone's DOM text and this file's tag-stripped text agree on it"""
+    return re.sub(r"[\W_]+", "", htmllib.unescape(t or "").lower())
+
+
+def _attr(tag, name):
+    m = re.search(r"\s%s\s*=\s*(\"([^\"]*)\"|'([^']*)')" % re.escape(name), tag, re.I)
+    return None if not m else (m.group(2) if m.group(2) is not None else m.group(3))
+
+
+def _body_at(s):
+    a = s.find('class="article-body"')
+    return a if a >= 0 else s.find('class="artbody"')
+
+
+def body_photos(s):
+    """every photo in the article body, in page order: {start, end (its <picture> when it has one, else the <img>),
+    img (the tag), tag_at, src}"""
+    a = _body_at(s)
+    pics = [(m.start(), m.end()) for m in PICTURE.finditer(s)]
+    out = []
+    for m in IMG_TAG.finditer(s):
+        if m.start() < a:
+            continue
+        box = next(((x, y) for x, y in pics if x <= m.start() < y), (m.start(), m.end()))
+        out.append({"start": box[0], "end": box[1], "img": m.group(0), "tag_at": m.start(),
+                    "src": htmllib.unescape(_attr(m.group(0), "src") or "")})
+    return out
+
+
+def _before(s, at):
+    return squash(_text(s[max(0, at - 2500):at]))
+
+
+def find_photo(s, target):
+    """the one body photo the phone meant: same src, and (when that src is there more than once) the words just before
+    it. Raises SystemExit (nothing written) when it is not there exactly once."""
+    src = htmllib.unescape(str((target or {}).get("src") or ""))
+    if not src:
+        raise SystemExit("the job names no photo")
+    hits = [p for p in body_photos(s) if p["src"] == src]
+    if not hits:
+        raise SystemExit("that photo is no longer on the page (changed at home?): nothing done")
+    want = squash((target or {}).get("before"))[-40:]
+    if len(hits) > 1:
+        hits = [p for p in hits if want and _before(s, p["start"]).endswith(want)]
+        if len(hits) != 1:
+            raise SystemExit("that photo is on the page more than once and the words before it do not tell which: nothing done")
+    return hits[0]
+
+
+def find_slot(s, anchor):
+    """(index, count) of the empty slot the phone meant, by the words just before it (then its heading), never by its
+    number alone"""
+    found = _slot_matches(s)
+    want = squash((anchor or {}).get("before"))[-40:]
+    if not want:
+        raise SystemExit("the job does not say where the slot is")
+    hits = [i for i, (m, _o) in enumerate(found) if _before(s, m.start()).endswith(want)]
+    head = squash((anchor or {}).get("heading"))
+    if len(hits) > 1 and head:
+        heads = [(m.start(), _text(m.group(2))) for m in re.finditer(r"<(h2|h3)\b[^>]*>(.*?)</\1>", s, re.S)]
+        hits = [i for i in hits if squash(([h for at, h in heads if at < found[i][0].start()] or [""])[-1]) == head]
+    if len(hits) == 1:
+        return hits[0], len(found)
+    if not hits:
+        raise SystemExit("that empty slot is not on the page any more (filled, or the words around it changed): nothing done")
+    raise SystemExit("more than one empty slot reads like that one: nothing done")
+
+
+def _style(tag):
+    out = []
+    for part in (_attr(tag, "style") or "").split(";"):
+        if ":" in part:
+            k, v = part.split(":", 1)
+            out.append([k.strip().lower(), v.strip()])
+    return out
+
+
+def _with_style(tag, decls):
+    css = "".join("%s:%s;" % (k, v) for k, v in decls).replace('"', "'")
+    if re.search(r"\sstyle\s*=", tag, re.I):
+        return re.sub(r"(\sstyle\s*=\s*)(\"[^\"]*\"|'[^']*')", lambda m: m.group(1) + '"' + css + '"', tag, count=1, flags=re.I)
+    return re.sub(r"\s*/?>$", lambda m: ' style="%s"%s' % (css, m.group(0).strip()), tag, count=1)
+
+
+def _framing(decls, pos, zoom):
+    """object-position and the zoom (transform:scale about the focal point) set on a style, everything else kept"""
+    keep = [d for d in decls if d[0] not in ("object-position", "transform", "transform-origin")]
+    keep.append(["object-position", pos])
+    z = _zoom_css(pos, zoom)
+    if z:
+        keep += [["transform", re.search(r"transform:([^;]+)", z).group(1)], ["transform-origin", pos]]
+    return keep
+
+
+def _pos(v):
+    m = re.fullmatch(r"\s*(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%\s*", str(v or "50% 50%"))
+    if not m or float(m.group(1)) > 100 or float(m.group(2)) > 100:
+        raise SystemExit("a focal point is two percentages, like 50% 40%")
+    f = lambda x: ("%.1f" % float(x)).rstrip("0").rstrip(".")
+    return "%s%% %s%%" % (f(m.group(1)), f(m.group(2)))
+
+
+def _zoom(v):
+    try:
+        z = float(v or 1)
+    except (TypeError, ValueError):
+        raise SystemExit("a zoom is a number from 1 to 3")
+    if not 1 <= z <= 3:
+        raise SystemExit("a zoom is a number from 1 to 3")
+    return z
+
+
+def _host(s, at):
+    """the element the photo sits in when the photo is all it holds: (tag, attrs), else (None, "")"""
+    po = OPEN_TAG.search(s[max(0, at - 600):at])
+    return (po.group(1).lower(), po.group(2)) if po else (None, "")
+
+
+def _write_if_same(p, s0, stamp, s):
+    if p.stat().st_mtime_ns != stamp or _read(p) != s0:
+        raise SystemExit("the page changed meanwhile (an editor save?): nothing written; ask again")
+    io.open(p, "w", encoding="utf-8", newline="").write(s)
+
+
+def swap(page, plan, pipeline=True):
+    """another album photo into a filled frame: the frame stays, the old <picture>/<img> goes, a bare <img> of the new
+    photo takes its place with the frame's fill and the framing asked for (editor.html imgSwap, replace branch)"""
+    import draft_paths as dp
+    p = ROOT / page
+    country = dp.country_of(page)
+    s0 = _read(p)
+    stamp = p.stat().st_mtime_ns
+    hit = find_photo(s0, plan.get("target"))
+    pos, zoom = _pos(plan.get("pos")), _zoom(plan.get("zoom"))
+    log = []
+    cty = (plan.get("country") or country).lower()
+    taken = used_files(country)
+    if cty != country:
+        for k, v in used_files(cty).items():
+            taken.setdefault(k, set()).update(v)
+    root = _get("/api/pick_root")["root"]
+    alt = plan.get("alt")
+    if alt is None:
+        alt = htmllib.unescape(_attr(hit["img"], "alt") or "")
+    src = _archive(page, cty, {"photo": plan["photo"], "city": plan.get("city", ""), "reuse": plan.get("reuse")}, taken, root, log, "swap")
+    depth = len(page.split("/")) - 1
+    tag, attrs = _host(s0, hit["start"])
+    cls = (re.search(r'class="([^"]*)"', attrs) or [None, ""])[1].split()
+    framed = tag is not None and ("img-landscape" in cls or "ls" in cls or "fr" in cls
+                                  or "aspect-ratio" in (re.search(r'style="([^"]*)"', attrs) or [None, ""])[1])
+    if framed:
+        rep = _img(src, depth, alt, pos, tag == "span" or "img-landscape" in cls, zoom)
+    else:                                       # a block photo: its own look stays, with the new photo and its framing
+        decls = [d for d in _style(hit["img"]) if d[0] != "filter"]
+        if any(d[0] == "object-fit" and d[1] == "cover" for d in decls):
+            decls = _framing(decls, pos, zoom)
+        a2 = alt.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+        bare = '<img src="%s" alt="%s">' % ("../" * depth + src.replace(" ", "%20"), a2)
+        rep = _with_style(bare, decls) if decls else bare
+    s = s0[:hit["start"]] + rep + s0[hit["end"]:]
+    _write_if_same(p, s0, stamp, s)
+    log.append("%s: swapped %s for %s%s" % (page, Path(hit["src"]).name, Path(src).name, " in its frame" if framed else ""))
+    if pipeline:
+        _pipeline(page, log)
+    return log
+
+
+def crop(page, plan, pipeline=True):
+    """a framed photo's framing: object-position + the zoom, on that <img> only (never its pixels); its tiers recut"""
+    p = ROOT / page
+    s0 = _read(p)
+    stamp = p.stat().st_mtime_ns
+    hit = find_photo(s0, plan.get("target"))
+    decls = _style(hit["img"])
+    if not any(d[0] == "object-fit" and d[1] == "cover" for d in decls):
+        raise SystemExit("that photo is not in a frame (it shows whole), so there is nothing to crop: change it in the editor at home")
+    pos, zoom = _pos(plan.get("pos")), _zoom(plan.get("zoom"))
+    new = _with_style(hit["img"], _framing(decls, pos, zoom))
+    s = s0[:hit["tag_at"]] + new + s0[hit["tag_at"] + len(hit["img"]):]
+    log = []
+    if s == s0:
+        log.append("%s: the framing was already %s at %.2fx; nothing to change" % (page, pos, zoom))
+        return log
+    _write_if_same(p, s0, stamp, s)
+    log.append("%s: %s framed at %s, %.2fx" % (page, Path(hit["src"]).name, pos, zoom))
+    if pipeline:
+        _pipeline(page, log, ("fit_image_tiers.py",))
     return log
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["slots", "photos", "sheet", "used", "apply"])
+    ap.add_argument("cmd", choices=["slots", "photos", "sheet", "used", "apply", "swap", "crop"])
     ap.add_argument("arg")
     ap.add_argument("plan", nargs="?")
     ap.add_argument("--place", action="append", default=[], help="sheet: only photos whose place or city contains this")
@@ -401,9 +650,9 @@ def main():
         out = a.out or str(CACHE / "sheets" / ("%s-%s.jpg" % (re.sub(r"[^\w-]+", "_", a.arg), re.sub(r"[^\w-]+", "_", "-".join(a.place) or "all"))))
         print(sheet(a.arg, names, out))
         print("%d photos: %s" % (len(names), ", ".join(names)))
-    elif a.cmd == "apply":
+    elif a.cmd in ("apply", "swap", "crop"):
         plan = json.load(open(a.plan, encoding="utf-8"))
-        print("\n".join(apply(a.arg, plan, not a.no_pipeline)))
+        print("\n".join({"apply": apply, "swap": swap, "crop": crop}[a.cmd](a.arg, plan, not a.no_pipeline)))
 
 
 if __name__ == "__main__":

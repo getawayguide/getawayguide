@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,35 +27,56 @@
       "cat": "see",
       "match": "old town tbilisi",
       "lat": 41.695453,
-      "lon": 44.796282
+      "lon": 44.796282,
+      "href": "https://www.google.com/maps/place/Old+Tbilisi,+Tbilisi,+Georgia/@41.6981359,44.7428232,13z/data=!3m1!4b1!4m6!3m5!1s0x40440cc144daeeb1:0xfd22fa4e812fe5d1!8m2!3d41.6954531!4d44.7962822!16s%2Fm%2F02rbrhj?entry=ttu&g_ep=EgoyMDI2MDcwNy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Clock Tower",
       "cat": "see",
       "match": "clock tower",
       "lat": 41.695783,
-      "lon": 44.806546
+      "lon": 44.806546,
+      "shift": [
+        -2.6,
+        -3.0
+      ],
+      "shift_mobile": [
+        -4.9,
+        -5.6
+      ],
+      "href": "https://www.google.com/maps/place/The+Clock+Tower/@41.695787,44.8039657,16z/data=!3m1!4b1!4m6!3m5!1s0x40440ce51e087709:0x3a0e30389c06edfb!8m2!3d41.695783!4d44.806546!16s%2Fg%2F11g690ss23?entry=ttu&g_ep=EgoyMDI2MDcwNy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Anchiskhati Basilica",
       "cat": "see",
       "match": "anchiskhati basilica",
       "lat": 41.695502,
-      "lon": 44.806873
+      "lon": 44.806873,
+      "shift": [
+        3.8,
+        4.3
+      ],
+      "shift_mobile": [
+        6.9,
+        8.0
+      ],
+      "href": "https://www.google.com/maps/place/Anchiskhati+Basilica/@41.6955071,44.8067599,17z/data=!3m1!4b1!4m6!3m5!1s0x40440ce5203400fb:0xe25f20c4953da1a2!8m2!3d41.6955071!4d44.8067599!16zL20vMGJ0MW14?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Georgian National Museum",
       "cat": "see",
       "match": "georgian national muse",
       "lat": 41.696043,
-      "lon": 44.800221
+      "lon": 44.800221,
+      "href": "https://www.google.com/maps/place/Georgian+National+Museum/@41.6960103,44.8002318,17z/data=!3m1!4b1!4m6!3m5!1s0x40440cef543a5e2f:0x1d2e538dc87da98e!8m2!3d41.6960103!4d44.8002318!16s%2Fm%2F02w82_j?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Capela Sfântului Abo",
       "cat": "see",
       "match": "capela sfântului abo",
       "lat": 41.690375,
-      "lon": 44.810493
+      "lon": 44.810493,
+      "href": "https://www.google.com/maps/place/Capela+Sf%C3%A2ntului+Abo/@41.6943129,44.8042661,16z/data=!4m14!1m7!3m6!1s0x40440ce51e087709:0x3a0e30389c06edfb!2sThe+Clock+Tower!8m2!3d41.695783!4d44.806546!16s%2Fg%2F11g690ss23!3m5!1s0x40440d0052bb2aa5:0x77e0373d9380f4fc!8m2!3d41.6903753!4d44.8104926!16s%2Fg%2F11zgq3lm2w?entry=ttu&g_ep=EgoyMDI2MDcwNy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Holy Trinity Cathedral",
@@ -63,7 +84,6 @@
       "match": "holy trinity cathedral",
       "lat": 41.697652,
       "lon": 44.816452,
-      "frame": false,
       "href": "https://www.google.com/maps/place/Holy+Trinity+Cathedral+of+Tbilisi/@41.6976516,44.8164521,17z/data=!3m1!4b1!4m6!3m5!1s0x40440cfd14a9a29b:0x9a438625d9da2c32!8m2!3d41.6976516!4d44.8164521!16zL20vMGZkcXlj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
@@ -71,7 +91,8 @@
       "cat": "see",
       "match": "rike park",
       "lat": 41.693199,
-      "lon": 44.809987
+      "lon": 44.809987,
+      "href": "https://www.google.com/maps/place/Rike+Park/@41.693114,44.810232,17z/data=!3m1!4b1!4m6!3m5!1s0x40440cfae6b42e2d:0x7113a448ec104f5b!8m2!3d41.693114!4d44.810232!16s%2Fg%2F11clt7hbp9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Sololaki Street",
@@ -86,56 +107,64 @@
       "cat": "see",
       "match": "mother of georgia",
       "lat": 41.68815,
-      "lon": 44.804524
+      "lon": 44.804524,
+      "href": "https://www.google.com/maps/place/Mother+of+Georgia/@41.6919481,44.8080829,16z/data=!4m14!1m7!3m6!1s0x40440cfa3f0623c3:0x464bf39c2e5936ea!2sMother+of+Georgia+Tramway!8m2!3d41.6919441!4d44.8106632!16s%2Fg%2F11b_02m52y!3m5!1s0x40440cf3f9e21e01:0x6419bd0463bdf322!8m2!3d41.6881503!4d44.8045239!16zL20vMGJ0Mnho?entry=ttu&g_ep=EgoyMDI2MDcwNy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Tabor Monastery",
       "cat": "see",
       "match": "tabor monastery",
       "lat": 41.685651,
-      "lon": 44.812962
+      "lon": 44.812962,
+      "href": "https://www.google.com/maps/place/Tabor+Monastery+of+the+Transfiguration/@41.6921025,44.8069174,15.77z/data=!4m6!3m5!1s0x40440c58bbf6b171:0x3ce5c088ddf6c4a4!8m2!3d41.6856507!4d44.8129624!16s%2Fg%2F11b6tgcwvj?entry=ttu&g_ep=EgoyMDI2MDcwNy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Betlemi Rise Viewpoint",
       "cat": "see",
       "match": "betlemi rise viewpoint",
       "lat": 41.689031,
-      "lon": 44.804732
+      "lon": 44.804732,
+      "href": "https://www.google.com/maps/place/Betlemi+rise+viewpoint/@41.6886136,44.8075705,15.77z/data=!4m6!3m5!1s0x40440ddb4778e437:0x257d7d78bcb89424!8m2!3d41.6890306!4d44.8047321!16s%2Fg%2F11h79l09zn?entry=ttu&g_ep=EgoyMDI2MDcwNy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Racha",
       "cat": "eat",
       "match": "racha",
       "lat": 41.691222,
-      "lon": 44.802256
+      "lon": 44.802256,
+      "href": "https://www.google.com/maps/place/Racha/@41.6912208,44.8022397,17z/data=!3m1!4b1!4m6!3m5!1s0x40440cf1e872aba1:0x42caf232efca1f47!8m2!3d41.6912208!4d44.8022397!16s%2Fg%2F11cnbg04jh?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Cafe Daphna",
       "cat": "eat",
       "match": "cafe daphna",
       "lat": 41.69991,
-      "lon": 44.802201
+      "lon": 44.802201,
+      "href": "https://www.google.com/maps/place/Cafe+Daphna+Tbilisi+%2F+%E1%83%99%E1%83%90%E1%83%A4%E1%83%94+%E1%83%93%E1%83%90%E1%83%A4%E1%83%9C%E1%83%90+%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98/@41.6999009,44.8021271,17z/data=!3m1!4b1!4m6!3m5!1s0x40440d7c8a1be847:0xdb4c8a3b81aae94f!8m2!3d41.6999009!4d44.8021271!16s%2Fg%2F11h1dsjtx2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Puri Guliani",
       "cat": "eat",
       "match": "puri guliani",
       "lat": 41.702176,
-      "lon": 44.805186
+      "lon": 44.805186,
+      "href": "https://www.google.com/maps/place/Puri+Guliani/@41.7013513,44.7842954,15z/data=!4m10!1m2!2m1!1sPuri+Guliani+Tbilisi!3m6!1s0x40440d044f632297:0x9f8116b3ecb17aaa!8m2!3d41.7021756!4d44.8051858!15sChRQdXJpIEd1bGlhbmkgVGJpbGlzaVoWIhRwdXJpIGd1bGlhbmkgdGJpbGlzaZIBBGNhZmXgAQA!16s%2Fg%2F11h7krtntl?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Pasanauri",
       "cat": "eat",
       "match": "pasanauri",
       "lat": 41.692564,
-      "lon": 44.799002
+      "lon": 44.799002,
+      "href": "https://www.google.com/maps/place/Pasanauri/@41.7065346,44.7748847,14z/data=!4m10!1m2!2m1!1sPasanauri+Restaurant+Tbilisi!3m6!1s0x40440d521ac2aa25:0x27cd7ae6e18a8864!8m2!3d41.6925637!4d44.7990023!15sChxQYXNhbmF1cmkgUmVzdGF1cmFudCBUYmlsaXNpWh4iHHBhc2FuYXVyaSByZXN0YXVyYW50IHRiaWxpc2mSARNnZW9yZ2lhbl9yZXN0YXVyYW50mgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5UVU52Y0VwbVgyMW5SUkFC4AEA-gEECEEQTA!16s%2Fg%2F11gn27008g?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Envoy Hostel & Tours",
       "lat": 41.6888076,
       "lon": 44.8087662,
       "cat": "stay",
-      "match": "envoy"
+      "match": "envoy",
+      "href": "https://www.google.com/maps/place/Envoy+Hostel+%26+Tours+%7C+Tbilisi/@41.6888076,44.8087662,17z/data=!4m9!3m8!1s0x40440cf133a5e681:0xe5b518f9f3a75d2c!5m2!4m1!1i2!8m2!3d41.6888076!4d44.8087662!16s%2Fg%2F119tqcjcm?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
@@ -146,24 +175,43 @@
     {
       "name": "Kazbegi",
       "time": "Full Day",
-      "href": "https://www.google.com/maps/search/?api=1&query=Kazbegi+Georgia"
+      "href": "https://www.google.com/maps/place/Stepantsminda,+Georgia/@42.656608,44.6419414,15z/data=!3m1!4b1!4m6!3m5!1s0x4045351b5859a157:0xf8d6751dcb058582!8m2!3d42.6583174!4d44.6409521!16s%2Fm%2F02vmvg8?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mtskheta, Gori and Uplistsikhe",
       "time": "Full Day",
-      "href": "https://www.google.com/maps/search/?api=1&query=Mtskheta+Georgia"
+      "href": "https://www.google.com/maps/place/Mtskheta,+Georgia/@41.8455235,44.7009015,14z/data=!3m1!4b1!4m6!3m5!1s0x40446f787455a33b:0x77ae54d3155fc6c2!8m2!3d41.8454251!4d44.7202739!16zL20vMDI4NHdm?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Kakheti Wine Region",
       "time": "Full Day",
-      "href": "https://www.google.com/maps/search/?api=1&query=Kakheti+wine+region+Georgia"
+      "href": "https://www.google.com/maps/place/Vineria+Kakheti/@41.814586,45.8757594,9z/data=!4m10!1m2!2m1!1sKakheti+wine+region+Georgia!3m6!1s0x404427d7b054ba1b:0x7128f00da714b62e!8m2!3d41.7263148!4d45.4216557!15sChtLYWtoZXRpIHdpbmUgcmVnaW9uIEdlb3JnaWFaHSIba2FraGV0aSB3aW5lIHJlZ2lvbiBnZW9yZ2lhkgELd2luZV9jZWxsYXKaASNDaFpEU1VoTk1HOW5TMFZKUTBGblRVUkJkelEzVjFoM0VBReABAPoBBAgSEEI!16s%2Fg%2F11gk92sf_t?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "district_labels": [
     {
       "text": "OLD TOWN",
-      "lat": 41.6895,
-      "lon": 44.808
+      "lat": 41.690623,
+      "lon": 44.806584,
+      "fixed": true,
+      "mobile": {
+        "lat": 41.688075,
+        "lon": 44.810519,
+        "fixed": true
+      }
     }
-  ]
+  ],
+  "extra_css": "\n/* a tall key: rows 15 px, no padding, so it stays inside the 470 px map (2026-11-15) */\n.citymap-fig:has(.cmbase[src*=\"city-maps/tbilisi.\"]) .cmrow{padding-top:0;padding-bottom:0;min-height:15px}\n.citymap-fig:has(.cmbase[src*=\"city-maps/tbilisi.\"]) .cmhead{height:15px}\n",
+  "proj_lock": {
+    "desktop": [
+      0.78206915,
+      0.80200785,
+      898840.3714
+    ],
+    "mobile": [
+      0.78201863,
+      0.80206202,
+      1159286.9128
+    ]
+  }
 }

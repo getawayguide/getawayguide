@@ -1,6 +1,6 @@
 {
   "slug": "manila-routes",
-  "page": "Drafts/Full Articles/philippines/manila.html",
+  "page": "Drafts/Upcoming/philippines/manila.html",
   "outline_file": "tools/itinerary_maps/geo/manila-routes-main.json",
   "smooth": false,
   "pin_scale": 1.15,
@@ -17,6 +17,14 @@
     127.5,
     15.6
   ],
+  "airport": {
+    "name": "Clark",
+    "lat": 15.1976,
+    "lon": 120.5572,
+    "anchor": "end",
+    "dx": -10,
+    "dy": 4
+  },
   "stops": [
     {
       "n": 0,
@@ -25,7 +33,7 @@
       "lon": 120.9804,
       "anchor": "start",
       "dx": 14,
-      "dy": -6,
+      "dy": -16,
       "marker": "star",
       "no_number": true
     },
@@ -82,8 +90,14 @@
   ],
   "legs": [
     {
+      "a": 0,
+      "b": "air",
+      "label": "",
+      "color": "#2D6B50"
+    },
+    {
       "a": 1,
-      "b": 0,
+      "b": "air",
       "label": "",
       "color": "#7C9488",
       "dash": true
@@ -97,7 +111,8 @@
     },
     {
       "a": 3,
-      "b": 0,
+      "b": "air",
+      "bow": -0.04,
       "label": "",
       "color": "#7C9488",
       "dash": true
@@ -125,6 +140,10 @@
         "label": "Flight",
         "color": "#7C9488",
         "dash": true
+      },
+      {
+        "label": "Airport shuttle",
+        "color": "#2D6B50"
       }
     ]
   },

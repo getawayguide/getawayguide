@@ -1,5 +1,12 @@
 {
-  "airport": null,
+  "airport": {
+    "anchor": "end",
+    "dx": -10,
+    "dy": 4,
+    "lat": 15.1976,
+    "lon": 120.5572,
+    "name": "Clark"
+  },
   "area_keep": 0.002,
   "country_width": 560,
   "dots": [],
@@ -7,6 +14,15 @@
   "legs": [
     {
       "a": 0,
+      "b": "air",
+      "label": "Shuttle · 2 hr",
+      "chip_off": 0,
+      "chip_side": 0,
+      "chip_dx": 60,
+      "chip_dy": -26
+    },
+    {
+      "a": "air",
       "b": 1,
       "dash": true,
       "label": "Flight · 1 hr",

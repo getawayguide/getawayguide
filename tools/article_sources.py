@@ -30,9 +30,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
 OUT = ROOT / ".tmp" / "kevin_reviewer" / "sources"
-JOURNALS = [Path.home() / "Projects" / "Travel Journals" / "Travel Journals.html",
-            Path.home() / "OneDrive" / "Documents" / "Travel Journals" / "Travel Journals.html"]
-BACKUP = Path.home() / "Backup"
+import paths                     # noqa: E402  every location, overridable per machine (tools/paths.py)
+JOURNALS = paths.JOURNALS        # ~/Projects/Travel Journals/..., then OneDrive/Documents/Travel Journals/...
+BACKUP = paths.BACKUP
 
 # slug words that say what kind of article it is, not where it is
 STOP = set("""the and for with from into day days trip trips tour tours hike hikes guide guides top lake blue cruise

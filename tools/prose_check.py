@@ -194,7 +194,9 @@ def check(html, drafting=False):
             lo = max(0, h.start() - WINDOW)
             opens = list(OPEN.finditer(inner, lo, h.start()))
             back = inner[opens[-1].start():h.start()] if opens else inner[lo:h.start()]
-            if prose_rules.em_dash_is_separator(back):
+            # in a <p> only a marked-up label (bold, or a link opening it) separates (O8, 2026-11-25); `back` starts
+            # inside the element, after its own tag, so the block's kind is passed rather than read from the markup
+            if prose_rules.em_dash_is_separator(back, paragraph=(m.group(1).lower() == "p") if not opens else None):
                 continue
             seen += 1
             at = len(_visible(inner[:h.start()])) if len(inner) < 20000 else 0

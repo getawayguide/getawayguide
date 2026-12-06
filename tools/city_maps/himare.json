@@ -25,9 +25,9 @@
   },
   "mobile": {
     "pad": 1.16,
-    "init_w": 0.74,
+    "init_w": 0.75,
     "init_x": 0.5,
-    "init_y": 0.5
+    "init_y": 0.375
   },
   "pois": [
     {

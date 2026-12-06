@@ -5,8 +5,8 @@
   "osm": ".tmp/osaka_osm.json",
   "article": "Drafts/Field Notes/japan/field-notes.html",
   "embed": {
-    "pre": "the neon and the food, and it's a short walk to Shinsekai and Den Den Town</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"hiroshima\""
+    "pre": "<!-- city map: osaka -->\n",
+    "post": "<!-- /city map: osaka -->"
   },
   "hint": [
     "Touch to explore",
@@ -16,96 +16,128 @@
     "pad": 1.3
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.28,
+    "init_w": 1.0,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "NAMBA",
+      "lat": 34.6647,
+      "lon": 135.49898
+    },
+    {
+      "text": "SHINSEKAI",
+      "lat": 34.65296,
+      "lon": 135.49922
+    }
+  ],
   "pois": [
     {
       "name": "Dotonbori",
       "cat": "see",
-      "match": "dotonbori",
-      "lat": 34.669031,
-      "lon": 135.501572
+      "lat": 34.6686471,
+      "lon": 135.5030983,
+      "href": "https://www.google.com/maps/place/Dotonbori,+Chuo+Ward,+Osaka,+542-0071,+Japan/@34.6685324,135.5040921,16z/data=!3m1!4b1!4m6!3m5!1s0x6000e71526dc6083:0xe43d6b861e80b709!8m2!3d34.6686471!4d135.5030983!16s%2Fg%2F1pxxyn9jt?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Shinsekai",
       "cat": "see",
-      "match": "shinsekai",
-      "lat": 34.65209,
-      "lon": 135.506191
+      "lat": 34.6516013,
+      "lon": 135.5059562,
+      "href": "https://www.google.com/maps/place/Shinsekai/@34.6516013,135.5059562,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e7607657a257:0x36b1d7d86ab8d6fb!8m2!3d34.6516013!4d135.5059562!16s%2Fg%2F11b73sr8k8?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Osaka Castle",
       "cat": "see",
-      "match": "osaka castle",
-      "lat": 34.687373,
-      "lon": 135.525856
+      "lat": 34.6872571,
+      "lon": 135.5258546,
+      "href": "https://www.google.com/maps/place/Osaka+Castle/@34.6872571,135.5258546,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e0cd5c283afd:0xf01d07d5ca11e41!8m2!3d34.6872571!4d135.5258546!16zL20vMDI0Yl9n?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Kuromon Ichiba Market",
       "cat": "see",
-      "match": "kuromon ichiba market",
-      "lat": 34.664189,
-      "lon": 135.506951
+      "lat": 34.6653511,
+      "lon": 135.5062417,
+      "href": "https://www.google.com/maps/place/Kuromon+Market/@34.6653511,135.5062417,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e741e541225d:0xac1d2c78be23c141!8m2!3d34.6653511!4d135.5062417!16s%2Fm%2F0nbf11h?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Namba Yasaka Shrine",
       "cat": "see",
-      "match": "namba yasaka shrine",
-      "lat": 34.661482,
-      "lon": 135.496733
+      "lat": 34.6615592,
+      "lon": 135.4967039,
+      "href": "https://www.google.com/maps/place/Namba+Yasaka+Jinja/@34.6615592,135.4967039,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e77279bd5541:0x80c374197554ea9f!8m2!3d34.6615592!4d135.4967039!16s%2Fg%2F122hcwpb?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Den Den Town",
       "cat": "see",
-      "match": "den den town",
-      "lat": 34.659215,
-      "lon": 135.505824
-    },
-    {
-      "name": "Universal Studios Japan",
-      "cat": "see",
-      "match": "universal studios japa",
-      "lat": 34.665639,
-      "lon": 135.432453
+      "lat": 34.6604678,
+      "lon": 135.5061904,
+      "href": "https://www.google.com/maps/place/Nipponbashi+Denden+Town/@34.6604678,135.5061904,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e767fb3facbf:0x77b328bcc17d6a1f!8m2!3d34.6604678!4d135.5061904!16s%2Fg%2F122p7vvx?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Kura Sushi",
       "cat": "eat",
-      "match": "kura sushi",
       "lat": 34.6685366,
       "lon": 135.5036138,
-      "href": "https://www.google.com/maps/place/KURA+SUSHI+Dotonbori+Global+Flagship+Store/@34.663356,135.5009152,16z/data=!4m10!1m2!2m1!1sKura+Sushi+Namba,+Osaka,+Japan!3m6!1s0x6000e777dfcfa0bb:0x7e81b7b505044057!8m2!3d34.6685366!4d135.5036138!15sCh5LdXJhIFN1c2hpIE5hbWJhLCBPc2FrYSwgSmFwYW4iA4gBAVoeIhxrdXJhIHN1c2hpIG5hbWJhIG9zYWthIGphcGFukgEXY2FzdWFsX3N1c2hpX3Jlc3RhdXJhbnSaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMjFHYldFeGJ6TlZSVkl6VG10d2RtTlVhRU5rYWxacVQwYzBNbHB1WXhBQuABAPoBBAgAEEE!16s%2Fg%2F11n7j8wqnd?hl=en&entry=ttu&g_ep=EgoyMDI2MDkyNy4xIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/KURA+SUSHI+Dotonbori+Global+Flagship+Store/@34.663356,135.5009152,16z/data=!4m10!1m2!2m1!1sKura+Sushi+Namba,+Osaka,+Japan!3m6!1s0x6000e777dfcfa0bb:0x7e81b7b505044057!8m2!3d34.6685366!4d135.5036138!15sCh5LdXJhIFN1c2hpIE5hbWJhLCBPc2FrYSwgSmFwYW4iA4gBAVoeIhxrdXJhIHN1c2hpIG5hbWJhIG9zYWthIGphcGFukgEXY2FzdWFsX3N1c2hpX3Jlc3RhdXJhbnSaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMjFHYldFeGJ6TlZSVkl6VG10d2RtTlVhRU5rYWxacVQwYzBNbHB1WXhBQuABAPoBBAgAEEE!16s%2Fg%2F11n7j8wqnd?hl=en&entry=ttu&g_ep=EgoyMDI2MDkyNy4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        13,
+        3
+      ],
+      "shift_mobile": [
+        22,
+        5
+      ]
     },
     {
       "name": "Sukiya",
       "cat": "eat",
-      "match": "sukiya",
-      "lat": 34.6660704,
-      "lon": 135.4992217
+      "lat": 34.6830927,
+      "lon": 135.5170286,
+      "href": "https://www.google.com/maps/place/Sukiya+Tanimachi+Sanchome+Ten/@34.6830927,135.5170286,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e72fdd3a1eff:0x78e3cd9cfb07b3!8m2!3d34.6830927!4d135.5170286!16s%2Fg%2F1tdcw_45?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Shikaku",
+      "name": "NEXT Shikaku",
       "cat": "eat",
-      "match": "shikaku",
-      "lat": 34.664159,
-      "lon": 135.503315
+      "lat": 34.6642464,
+      "lon": 135.5034963,
+      "href": "https://www.google.com/maps/place/next+shikaku/@34.6642464,135.5034963,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e78c9c9cea6b:0x63b6fc655e9c9ee8!8m2!3d34.6642464!4d135.5034963!16s%2Fg%2F11q8gz1fg_?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Space Station bar",
+      "name": "Wols",
       "cat": "eat",
-      "match": "space station bar",
-      "lat": 34.670003,
-      "lon": 135.49796
+      "lat": 34.6655996,
+      "lon": 135.5050869,
+      "href": "https://www.google.com/maps/place/Wols/@34.6655996,135.5050869,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e7369dba4b63:0xaa8355ccaf5881b4!8m2!3d34.6655996!4d135.5050869!16s%2Fg%2F11s8h0f19f?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -12,
+        -2
+      ],
+      "shift_mobile": [
+        -20,
+        -3
+      ]
+    },
+    {
+      "name": "PC and Retro Bar Space Station",
+      "cat": "eat",
+      "lat": 34.6700542,
+      "lon": 135.4980023,
+      "href": "https://www.google.com/maps/place/PC+and+Retro+Bar+Space+Station/@34.6700542,135.4980023,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e711ece51eaf:0x6a07eec386221795!8m2!3d34.6700542!4d135.4980023!16s%2Fg%2F1vhkkflz?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "day_trips": [
     {
+      "name": "Universal Studios Japan",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Universal+Studios+Japan/@34.6656768,135.4323185,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e0d083d5e25d:0x3605fe25303252aa!8m2!3d34.6656768!4d135.4323185!16zL20vMDczN3g1?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
       "name": "Kobe",
-      "match": "kobe",
-      "time": "Full Day"
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Kobe,+Hyogo,+Japan/@34.7575317,135.1070715,11z/data=!3m1!4b1!4m6!3m5!1s0x60007d812aed89d9:0xc7126106c2f670f4!8m2!3d34.6910387!4d135.1955442!16zL20vMGczYmM?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ]
 }

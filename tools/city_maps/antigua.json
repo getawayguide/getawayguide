@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,7 +27,8 @@
       "cat": "see",
       "match": "arch of santa catalina",
       "lat": 14.5596256,
-      "lon": -90.7342772
+      "lon": -90.7342772,
+      "href": "https://www.google.com/maps/place/Arco+de+Santa+Catalina/@14.5596256,-90.7342772,17z/data=!3m1!4b1!4m6!3m5!1s0x85890e74b3771e19:0x68ec9eeea79fd9a7!8m2!3d14.5596256!4d-90.7342772!16s%2Fm%2F065zx4d?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Parque Central",
@@ -42,105 +43,152 @@
       "cat": "see",
       "match": "cerro de la cruz",
       "lat": 14.5643144,
-      "lon": -90.7317686
+      "lon": -90.7317686,
+      "href": "https://www.google.com/maps/place/Cerro+de+La+Cruz/@14.5643144,-90.7317686,17z/data=!3m1!4b1!4m6!3m5!1s0x85890ddf7e176d4d:0xbc0113cc6798f1fa!8m2!3d14.5643144!4d-90.7317686!16s%2Fg%2F11d_d244f6?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "San José Cathedral",
       "cat": "see",
       "match": "san josé cathedral",
       "lat": 14.5565474,
-      "lon": -90.7330108
+      "lon": -90.7330108,
+      "href": "https://www.google.com/maps/place/San+Jos%C3%A9+Cathedral+Antigua/@14.5562521,-90.7361956,17.14z/data=!4m6!3m5!1s0x85890e731179facf:0x6ce100da8faba28c!8m2!3d14.5565474!4d-90.7330108!16s%2Fm%2F065zm9p?entry=ttu&g_ep=EgoyMDI2MDkwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Convento Santa Clara",
       "cat": "see",
       "match": "convento santa clara",
       "lat": 14.5547673,
-      "lon": -90.7310089
+      "lon": -90.7310089,
+      "href": "https://www.google.com/maps/place/Convento+Santa+Clara/@14.5544602,-90.7313165,18z/data=!4m17!1m10!3m9!1s0x85890e725eeea4e5:0xbcd173dfc9fc26bc!2sHotel+Las+Piletas!5m2!4m1!1i2!8m2!3d14.5544933!4d-90.7317447!16s%2Fg%2F11btmqwbr2!3m5!1s0x85890e72482b6c03:0x91577c31f02ecc05!8m2!3d14.5547673!4d-90.7310089!16s%2Fg%2F1tddb56r?entry=ttu&g_ep=EgoyMDI2MDkwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Iglesia de La Merced",
       "cat": "see",
       "match": "iglesia de la merced",
       "lat": 14.5612835,
-      "lon": -90.7341287
+      "lon": -90.7341287,
+      "href": "https://www.google.com/maps/place/Iglesia+de+la+Merced/@14.5612835,-90.7341287,17z/data=!3m1!4b1!4m6!3m5!1s0x85890e74d4cf0d67:0x7ce151bc1d29a9cd!8m2!3d14.5612835!4d-90.7341287!16s%2Fm%2F065_vzg?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "San Francisco the Great Sanctuary",
       "cat": "see",
       "match": "san francisco the great sanctuary",
       "lat": 14.5539257,
-      "lon": -90.7293626
+      "lon": -90.7293626,
+      "href": "https://www.google.com/maps/place/San+Francisco+the+Great+Sanctuary/@14.554046,-90.7312779,18z/data=!4m17!1m10!3m9!1s0x85890e725eeea4e5:0xbcd173dfc9fc26bc!2sHotel+Las+Piletas!5m2!4m1!1i2!8m2!3d14.5544933!4d-90.7317447!16s%2Fg%2F11btmqwbr2!3m5!1s0x85890e7221a8c923:0xa22faa41ec239000!8m2!3d14.5539257!4d-90.7293626!16s%2Fg%2F11b6gnj07n?entry=ttu&g_ep=EgoyMDI2MDkwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Tanque La Unión",
       "cat": "see",
       "match": "tanque la unión",
       "lat": 14.5552353,
-      "lon": -90.7312278
+      "lon": -90.7312278,
+      "href": "https://www.google.com/maps/place/Tanque+La+Uni%C3%B3n/@14.5544602,-90.7313165,18z/data=!4m17!1m10!3m9!1s0x85890e725eeea4e5:0xbcd173dfc9fc26bc!2sHotel+Las+Piletas!5m2!4m1!1i2!8m2!3d14.5544933!4d-90.7317447!16s%2Fg%2F11btmqwbr2!3m5!1s0x85890e72514fda83:0x6936508d06c06c89!8m2!3d14.5552353!4d-90.7312278!16s%2Fg%2F1tg35k2l?entry=ttu&g_ep=EgoyMDI2MDkwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "El Mercado Central",
       "cat": "see",
       "match": "el mercado central",
       "lat": 14.5583509,
-      "lon": -90.739074
+      "lon": -90.739074,
+      "href": "https://www.google.com/maps/place/El+Mercado+Central+Antigua+Guatemala/@14.5605872,-90.7374546,16z/data=!4m6!3m5!1s0x85890e0eaa96c241:0x8912d79f66d5481e!8m2!3d14.5583509!4d-90.739074!16s%2Fg%2F11c6057sjm?entry=ttu&g_ep=EgoyMDI2MDkwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "El Portón",
       "cat": "eat",
       "match": "el portón",
       "lat": 14.5557181,
-      "lon": -90.7322524
+      "lon": -90.7322524,
+      "shift": [
+        -4.1,
+        -2.3
+      ],
+      "shift_mobile": [
+        -6.2,
+        -3.5
+      ],
+      "href": "https://www.google.com/maps/place/El+Port%C3%B3n+Tipico/@14.5557181,-90.7322524,17z/data=!3m1!4b1!4m6!3m5!1s0x85890e72e418937b:0xf4324dc8bc22fbf9!8m2!3d14.5557181!4d-90.7322524!16s%2Fg%2F11c0zzw35_?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Rincóncito Antigüeño",
       "cat": "eat",
       "match": "rincóncito",
       "lat": 14.5556467,
-      "lon": -90.7321214
+      "lon": -90.7321214,
+      "shift": [
+        5.8,
+        3.3
+      ],
+      "shift_mobile": [
+        8.9,
+        5.0
+      ],
+      "href": "https://www.google.com/maps/place/Rinc%C3%B3ncito+Antig%C3%BCe%C3%B1o/@14.5565426,-90.732866,18z/data=!4m6!3m5!1s0x85890e72fe4e24d1:0x1aae9b2a6ef4af01!8m2!3d14.5556467!4d-90.7321214!16s%2Fg%2F11b674jhzl?entry=ttu&g_ep=EgoyMDI2MDkwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Café Sky",
       "cat": "eat",
       "match": "café sky",
       "lat": 14.5553922,
-      "lon": -90.7296229
+      "lon": -90.7296229,
+      "shift": [
+        -0.6,
+        0.9
+      ],
+      "shift_mobile": [
+        -0.6,
+        2.3
+      ],
+      "href": "https://www.google.com/maps/place/Cafe+Sky+Bar/@14.5553922,-90.7296229,17z/data=!3m1!4b1!4m6!3m5!1s0x85890e719e073c35:0x30c7edc79147fc65!8m2!3d14.5553922!4d-90.7296229!16s%2Fg%2F1tf6mjmg?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Casa de Sopa",
       "cat": "eat",
       "match": "casa de sopa",
       "lat": 14.5587835,
-      "lon": -90.7362203
+      "lon": -90.7362203,
+      "href": "https://www.google.com/maps/place/La+Casa+de+las+Sopas/@14.5587835,-90.7362203,17z/data=!3m1!4b1!4m6!3m5!1s0x85890e0b7d2716f5:0x8e7209c098f3ccc7!8m2!3d14.5587835!4d-90.7362203!16s%2Fg%2F1hc7p7p_z?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Dobladas San Carlos",
       "cat": "eat",
       "match": "dobladas san carlos",
       "lat": 14.5553034,
-      "lon": -90.7351284
+      "lon": -90.7351284,
+      "href": "https://www.google.com/maps/place/Dobladas+San+Carlos/@14.5553034,-90.7351284,17z/data=!3m1!4b1!4m6!3m5!1s0x85890f4ceb312d85:0x264d1e82120c4c21!8m2!3d14.5553034!4d-90.7351284!16s%2Fg%2F11s553lgp9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Café No Sé",
       "cat": "eat",
       "match": "café no sé",
       "lat": 14.5556581,
-      "lon": -90.7295763
+      "lon": -90.7295763,
+      "shift": [
+        1.2,
+        -5.8
+      ],
+      "shift_mobile": [
+        1.3,
+        -7.1
+      ],
+      "href": "https://www.google.com/maps/place/Cafe+No+Se/@14.5556581,-90.7295763,17z/data=!3m1!4b1!4m6!3m5!1s0x85890e7180126053:0x95ce390904147581!8m2!3d14.5556581!4d-90.7295763!16s%2Fg%2F1tqty66f?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Antigua Brewing Company",
       "cat": "eat",
       "match": "antigua brewing",
       "lat": 14.5583609,
-      "lon": -90.7347046
+      "lon": -90.7347046,
+      "href": "https://www.google.com/maps/place/Antigua+Brewing+Co.+%2F+ABC+Antigua+Guatemala/@24.9200983,-105.6978537,5z/data=!4m10!1m2!2m1!1sAntigua+Brewing+Company!3m6!1s0x85890e0ca6f83831:0xde2e0acbd7a8b3d9!8m2!3d14.5583609!4d-90.7347046!15sChdBbnRpZ3VhIEJyZXdpbmcgQ29tcGFueZIBB2JyZXdlcnngAQA!16s%2Fg%2F11cp74w20y?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Tropicana Hostel",
       "cat": "stay",
       "match": "tropicana",
       "lat": 14.5555292,
-      "lon": -90.7334899
+      "lon": -90.7334899,
+      "href": "https://www.google.com/maps/place/Tropicana+Hostel/@14.5555292,-90.7334899,17z/data=!3m1!4b1!4m9!3m8!1s0x85890e0d2f289f21:0x9ba00f8576a83934!5m2!4m1!1i2!8m2!3d14.5555292!4d-90.7334899!16s%2Fg%2F11btmrfwxt?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Flore Hostel",
@@ -148,14 +196,23 @@
       "match": "flore hostel",
       "lat": 14.5546022,
       "lon": -90.7297171,
-      "href": "https://www.google.com/maps/place/Flore+Boutique+Hostel/@14.5546022,-90.7297171,17z/data=!4m9!3m8!1s0x85890f2c1907993d:0x904d24455e95bab6!5m2!4m1!1i2!8m2!3d14.5546022!4d-90.7297171!16s%2Fg%2F11tw_12crc?hl=en&entry=ttu&g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Flore+Boutique+Hostel/@14.5546022,-90.7297171,17z/data=!4m9!3m8!1s0x85890f2c1907993d:0x904d24455e95bab6!5m2!4m1!1i2!8m2!3d14.5546022!4d-90.7297171!16s%2Fg%2F11tw_12crc?hl=en&entry=ttu&g_ep=EgoyMDI2MDkyMS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.4,
+        4.5
+      ],
+      "shift_mobile": [
+        -0.4,
+        3.8
+      ]
     },
     {
       "name": "Hotel Las Piletas",
       "cat": "stay",
       "match": "hotel las piletas",
       "lat": 14.5544933,
-      "lon": -90.7317447
+      "lon": -90.7317447,
+      "href": "https://www.google.com/maps/place/Hotel+Las+Piletas/@14.554346,-90.731751,18z/data=!4m9!3m8!1s0x85890e725eeea4e5:0xbcd173dfc9fc26bc!5m2!4m1!1i2!8m2!3d14.5544933!4d-90.7317447!16s%2Fg%2F11btmqwbr2?entry=ttu&g_ep=EgoyMDI2MDkwOC4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
@@ -166,12 +223,27 @@
     {
       "name": "Chichicastenango",
       "match": "chichicastenango",
-      "time": "Full Day"
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Chichicastenango+Market/@14.9428309,-91.1111559,17z/data=!4m10!1m2!2m1!1sChichicastenango+market+Guatemala!3m6!1s0x8589514a87fcacff:0xfb05fe1e7e89c7d6!8m2!3d14.9429877!4d-91.1104459!15sCiFDaGljaGljYXN0ZW5hbmdvIG1hcmtldCBHdWF0ZW1hbGFaIyIhY2hpY2hpY2FzdGVuYW5nbyBtYXJrZXQgZ3VhdGVtYWxhkgEJY2FmZXRlcmlh4AEA!16s%2Fg%2F1tftljxh?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Sumpango Kite Festival",
       "match": "sumpango",
-      "time": "Half Day"
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Sumpango+Kite+Festival/@14.6507734,-90.7410538,17z/data=!3m1!4b1!4m6!3m5!1s0x85890d488da60e25:0xec006f44782e7db8!8m2!3d14.6507734!4d-90.7410538!16s%2Fg%2F11c2ppnb4m?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
-  ]
+  ],
+  "extra_css": "\n/* a tall key: rows 15 px, no padding, so it stays inside the 470 px map (2026-11-15) */\n.citymap-fig:has(.cmbase[src*=\"city-maps/antigua.\"]) .cmrow{padding-top:0;padding-bottom:0;min-height:15px}\n.citymap-fig:has(.cmbase[src*=\"city-maps/antigua.\"]) .cmhead{height:15px}\n",
+  "proj_lock": {
+    "desktop": [
+      -1.58348137,
+      0.25687835,
+      1419029.1332
+    ],
+    "mobile": [
+      -1.58361085,
+      0.25688938,
+      2577888.9414
+    ]
+  }
 }

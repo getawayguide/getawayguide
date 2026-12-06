@@ -158,7 +158,11 @@
       "text": "SULTANAHMET",
       "lat": 41.002,
       "lon": 28.9749,
-      "fixed": true
+      "fixed": true,
+      "mobile": {
+        "lat": 41.00049,
+        "lon": 28.97499
+      }
     },
     {
       "text": "KARAKÖY",
@@ -173,8 +177,8 @@
       "lon": 28.951,
       "fixed": true,
       "mobile": {
-        "lat": 41.0201,
-        "lon": 28.946
+        "lat": 41.02016,
+        "lon": 28.94437
       }
     }
   ],

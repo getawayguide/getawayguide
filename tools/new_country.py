@@ -42,8 +42,10 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.stdout.reconfigure(encoding="utf-8")
 
 A_EXT = ' target="_blank" rel="noopener noreferrer"'
-UL = '<ul style="list-style:none;padding:0;margin:1.5rem 0">'
-LI = '<li style="padding:.6rem 0;border-bottom:1px solid rgba(26,22,16,.1);font-family:Hanken Grotesk,Helvetica,Arial,sans-serif">'
+# plain bullets, as on his finished guides (Belgrade, Skopje); the old unbulleted ruled list drew Kevin's
+# 2026-12-01 "restaurant section should be structured as bullets similar to recent articles"
+UL = '<ul>'
+LI = '<li>'
 PH = ('<div class="photo-ph" style="width:100%;{dim}background:#F2F0E9;border:1px dashed #C9C3B4;border-radius:3px;display:flex;'
       'align-items:center;justify-content:center;color:#8C8676;font-family:\'Hanken Grotesk\',Helvetica,Arial,sans-serif;'
       'font-size:11px;font-weight:600;letter-spacing:.16em">[PHOTO]</div>')

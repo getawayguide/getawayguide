@@ -5,102 +5,259 @@
   "osm": ".tmp/barcelona_osm.json",
   "article": "Drafts/Field Notes/spain/field-notes.html",
   "embed": {
-    "pre": "celona is notorious for pickpockets, especially on La Rambla and the metro</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"madrid\""
+    "pre": "<!-- city map: barcelona -->\n",
+    "post": "<!-- /city map: barcelona -->"
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.4
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "sea_bg": true,
   "pois": [
     {
       "name": "Sagrada Família",
       "cat": "see",
       "match": "sagrada família",
-      "lat": 41.403505,
-      "lon": 2.174428
+      "lat": 41.4036299,
+      "lon": 2.1743558,
+      "href": "https://www.google.com/maps/place/Basilica+of+the+Sagrada+Familia/@41.4036299,2.1743558,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2dcd83dfb93:0x9bd8aac21bc3c950!8m2!3d41.4036299!4d2.1743558!16zL20vMGc2bjM?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Park Güell",
       "cat": "see",
       "match": "park güell",
-      "lat": 41.414235,
-      "lon": 2.152458
+      "lat": 41.4144948,
+      "lon": 2.1526945,
+      "href": "https://www.google.com/maps/place/Park+G%C3%BCell/@41.4144948,2.1526945,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2ae52d441ab:0x899a0ba01aaace58!8m2!3d41.4144948!4d2.1526945!16zL20vMG52cw?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "La Rambla",
+      "name": "Casa Batlló",
       "cat": "see",
-      "match": "la rambla",
-      "lat": 41.380669,
-      "lon": 2.1737
+      "match": "casa batlló",
+      "lat": 41.3917,
+      "lon": 2.164918,
+      "href": "https://www.google.com/maps/place/Casa+Batll%C3%B3/@41.3916047,2.1647423,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2ed494b4161:0x40d2782f9e2e4e0f!8m2!3d41.3917!4d2.164918!16zL20vMG52OQ?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Gothic Quarter",
+      "name": "Casa Vicens",
       "cat": "see",
-      "match": "gothic quarter",
-      "lat": 41.38384,
-      "lon": 2.174512
+      "match": "casa vicens",
+      "lat": 41.4034978,
+      "lon": 2.1506455,
+      "href": "https://www.google.com/maps/place/Casa+Vicens+Gaud%C3%AD/@41.4034978,2.1506455,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2a2323480a1:0xcef2071fd9460247!8m2!3d41.4034978!4d2.1506455!16zL20vMDQyMm1k?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Casa Milà",
+      "cat": "see",
+      "match": "casa milà",
+      "lat": 41.3952155,
+      "lon": 2.1619024,
+      "href": "https://www.google.com/maps/place/La+Pedrera+-+Casa+Mil%C3%A0/@41.3952155,2.1619024,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a293998ae1d5:0xc49fa3624f371e6a!8m2!3d41.3952155!4d2.1619024!16zL20vMG53OA?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "La Boqueria",
+      "cat": "see",
+      "match": "la boqueria",
+      "lat": 41.3817399,
+      "lon": 2.1715853,
+      "href": "https://www.google.com/maps/place/Mercat+de+la+Boqueria/@41.3817399,2.1715853,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2f7b51e5a01:0x860ac654dc73add5!8m2!3d41.3817399!4d2.1715853!16s%2Fm%2F02qcxkq?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Columbus Monument",
+      "cat": "see",
+      "match": "columbus monument",
+      "lat": 41.3758087,
+      "lon": 2.1777606,
+      "href": "https://www.google.com/maps/place/Christopher+Columbus+monument/@41.3758087,2.1777606,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a256d7bd004b:0x2adc0acddfeb6cb7!8m2!3d41.3758087!4d2.1777606!16s%2Fm%2F04crww4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Barcelona Cathedral",
+      "cat": "see",
+      "match": "barcelona cathedral",
+      "lat": 41.383962,
+      "lon": 2.1761991,
+      "href": "https://www.google.com/maps/place/Cathedral+of+Barcelona/@41.383962,2.1761991,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2f996716c83:0x16f6112475e15883!8m2!3d41.383962!4d2.1761991!16zL20vMHZseWI?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Santa Maria del Mar",
+      "cat": "see",
+      "match": "santa maria del mar",
+      "lat": 41.3838871,
+      "lon": 2.1820711,
+      "href": "https://www.google.com/maps/place/Bas%C3%ADlica+de+Santa+Maria+del+Mar/@41.3838871,2.1820711,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2fe5e0da457:0xb4bc945c1fc0e160!8m2!3d41.3838871!4d2.1820711!16s%2Fm%2F0281t0q?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        0.6,
+        8.0
+      ],
+      "shift_mobile": [
+        1.2,
+        13.8
+      ]
     },
     {
       "name": "Palau de la Música Catalana",
       "cat": "see",
-      "match": "palau de la música cat",
-      "lat": 41.387584,
-      "lon": 2.175232
+      "match": "palau de la música catalana",
+      "lat": 41.3875752,
+      "lon": 2.1753128,
+      "href": "https://www.google.com/maps/place/Palau+de+la+M%C3%BAsica+Catalana/@41.3875752,2.1753128,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2fa77ab0441:0x7faa64b56a736c43!8m2!3d41.3875752!4d2.1753128!16zL20vMHFsbTI?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "MOCO Museum",
       "cat": "see",
       "match": "moco museum",
-      "lat": 41.384727,
-      "lon": 2.181564
+      "lat": 41.3847244,
+      "lon": 2.1815552,
+      "href": "https://www.google.com/maps/place/Moco+Museum+Barcelona/@41.3847244,2.1815552,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a3b205dd7239:0x89427c7bc4df0460!8m2!3d41.3847244!4d2.1815552!16s%2Fg%2F11rcwhlm5b?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -5.5,
+        -13.8
+      ],
+      "shift_mobile": [
+        -9.6,
+        -23.3
+      ]
+    },
+    {
+      "name": "Barceloneta Beach",
+      "cat": "see",
+      "match": "barceloneta",
+      "lat": 41.3783713,
+      "lon": 2.1924685,
+      "href": "https://www.google.com/maps/place/Barceloneta+Beach/@41.3792694,2.1941018,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a3a809389627:0x1e8e0ed73f4965fb!8m2!3d41.3783713!4d2.1924685!16s%2Fm%2F0nbd1cd?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Cal Pep",
+      "cat": "eat",
+      "match": "cal pep",
+      "lat": 41.3839621,
+      "lon": 2.1834106,
+      "href": "https://www.google.com/maps/place/Cal+Pep/@41.3839621,2.1834106,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2fe3969df6d:0x724c5bb2b05ac2b7!8m2!3d41.3839621!4d2.1834106!16s%2Fg%2F1td8nkcb?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        4.0,
+        2.1
+      ],
+      "shift_mobile": [
+        9.3,
+        4.2
+      ]
     },
     {
       "name": "El Xampanyet",
       "cat": "eat",
       "match": "el xampanyet",
-      "lat": 41.384509,
-      "lon": 2.181675
+      "lat": 41.3845391,
+      "lon": 2.181679,
+      "href": "https://www.google.com/maps/place/El+Xampanyet/@41.3845391,2.181679,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2fe8bb2db47:0x7c0703c76612adb8!8m2!3d41.3845391!4d2.181679!16s%2Fg%2F1thn7k2p?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        3.8,
+        0.1
+      ],
+      "shift_mobile": [
+        5.5,
+        -0.5
+      ]
     },
     {
       "name": "El Nacional",
       "cat": "eat",
       "match": "el nacional",
-      "lat": 41.390693,
-      "lon": 2.168479
+      "lat": 41.390583,
+      "lon": 2.1683914,
+      "href": "https://www.google.com/maps/place/El+Nacional+Barcelona/@41.390583,2.1683914,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2f26e459133:0xaec7b1e0ea06b75!8m2!3d41.390583!4d2.1683914!16s%2Fg%2F11b6g7krc3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Dr. Stravinsky",
       "cat": "eat",
       "match": "dr. stravinsky",
-      "lat": 41.38418,
-      "lon": 2.180672
+      "lat": 41.3842035,
+      "lon": 2.1806664,
+      "href": "https://www.google.com/maps/place/Dr.+Stravinsky+cocktail+bar/@41.3842035,2.1806664,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4a2fec1a942af:0x614212c2714a2ecb!8m2!3d41.3842035!4d2.1806664!16s%2Fg%2F11dxkdg8z5?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -2.6,
+        5.0
+      ],
+      "shift_mobile": [
+        -6.9,
+        8.2
+      ]
+    },
+    {
+      "name": "Kabul Party Hostel",
+      "cat": "stay",
+      "match": "kabul party hostel",
+      "lat": 41.3796725,
+      "lon": 2.1753302,
+      "href": "https://www.google.com/maps/place/Party+Hostel+Kabul/@41.3796725,2.1753302,17z/data=!4m9!3m8!1s0x12a4a257ee73e08d:0x24053a99de18bd87!5m2!4m1!1i2!8m2!3d41.3796725!4d2.1753302!16s%2Fg%2F1tkzj7t0?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "sea_bg": true,
-  "center": {
-    "lat": 41.397452,
-    "lon": 2.167066
-  },
   "day_trips": [
-    {
-      "name": "Cal Pep",
-      "match": "cal pep",
-      "time": "Full Day"
-    },
     {
       "name": "Montserrat",
       "match": "montserrat",
-      "time": "Half Day"
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Santa+Maria+de+Montserrat+Abbey/@41.5944558,1.8372243,17z/data=!4m10!1m2!2m1!1sMontserrat+Monastery+Barcelona!3m6!1s0x12a4f5513a53dd33:0xf3a841dba1734af1!8m2!3d41.5933378!4d1.8376246!15sCh5Nb250c2VycmF0IE1vbmFzdGVyeSBCYXJjZWxvbmFaICIebW9udHNlcnJhdCBtb25hc3RlcnkgYmFyY2Vsb25hkgEFYWJiZXngAQA!16s%2Fm%2F03cd0cy?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
-  ]
+  ],
+  "district_labels": [
+    {
+      "text": "EL BORN",
+      "lat": 41.389506,
+      "lon": 2.187696,
+      "fixed": true,
+      "mobile": {
+        "lat": 41.390902,
+        "lon": 2.183995,
+        "fixed": true
+      }
+    },
+    {
+      "text": "EIXAMPLE",
+      "lat": 41.393481,
+      "lon": 2.157076,
+      "fixed": true,
+      "mobile": {
+        "lat": 41.393149,
+        "lon": 2.154973,
+        "fixed": true
+      }
+    },
+    {
+      "text": "GRÀCIA",
+      "lat": 41.402978,
+      "lon": 2.157223,
+      "fixed": true,
+      "mobile": {
+        "lat": 41.401961,
+        "lon": 2.157391,
+        "fixed": true
+      }
+    },
+    {
+      "text": "EL CLOT",
+      "lat": 41.41,
+      "lon": 2.188
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      0.03795203,
+      0.79505696,
+      385655.3711
+    ],
+    "mobile": [
+      0.03790082,
+      0.79518317,
+      497489.7174
+    ]
+  }
 }

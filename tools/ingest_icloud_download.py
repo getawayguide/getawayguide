@@ -40,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backup_lib as pb        # noqa: E402  (BACKUP, manifests, unique_name, stem_key)
 import photo_editor as pe      # noqa: E402  (registers the HEIF opener)
 import content_match as cm     # noqa: E402
+import video_store as vs       # noqa: E402  (videos moved to the backup drive, tools/move_videos.py)
 from PIL import Image, ImageOps  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -427,14 +428,24 @@ def upgrade_existing(album, items, apply):
     if not vpath.exists():
         return
     vman = json.loads(vpath.read_text(encoding="utf-8"))
+    # Videos moved to the backup drive (tools/move_videos.py) are NOT missing: with the drive out, every one
+    # of them would look new and be imported again, so the video half stops here instead (2026-11-30).
+    if vs.moved_record(d) and not vs.drive_online(fresh=True):
+        print("  videos skipped: " + vs.offline_message(album))
+        return
+
+    def vfile(f, sub="videos"):
+        """The backup's copy of a video: on the PC, else on the backup drive (None if neither)."""
+        return vs.resolve(d, f"{sub}/{f}") if f else None
+
     vdl = [(it.get("video_edit") or it["video"], it) for it in items.values() if "video" in it]
     vsig = {}
     pending = sorted({r["file"] for r in vman.values() if r.get("file") and not r.get("full")
-                      and (d / "videos" / r["file"]).exists()})
+                      and vfile(r["file"])})
     print(f"  videos still album copies: {len(pending)}")
     vdone = 0
     for f in pending:
-        mine = cm.video_sig(d / "videos" / f)
+        mine = cm.video_sig(vfile(f))
         if not mine:
             continue
         best = None
@@ -463,7 +474,11 @@ def upgrade_existing(album, items, apply):
                 vman[e] = {"file": newname, "full": True, "size": (d / "videos" / newname).stat().st_size,
                            "matched": f"icloud.com download, frames distance {dist:.0f}"}
         resc = d / "_rescue" / "album-copies"; resc.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(d / "videos" / f), str(resc / f))
+        if (d / "videos" / f).is_file():
+            shutil.move(str(d / "videos" / f), str(resc / f))
+        else:                                  # on the backup drive: copy it back, never delete from the drive
+            shutil.copy2(vfile(f), resc / f)
+            rec = vs.moved_record(d); rec.pop(f"videos/{f}", None); vs.write_moved_record(d, rec)
     if apply:
         pb.write_json(vpath, vman)
     print(f"  videos upgraded: {vdone}")
@@ -481,7 +496,7 @@ def upgrade_existing(album, items, apply):
         if len(stems) < 2:
             continue
         for stem, ents in stems.items():
-            copy = next((c for e in ents for c in [d / "_rescue" / "videos" / e] + [
+            copy = next((c for e in ents for c in [vfile(e, "_rescue/videos") or d / "_rescue" / "videos" / e] + [
                 r / e for r in pb.SHARED.glob(album + "*") if r.is_dir()] if c.exists()), None)
             if not copy:
                 continue
@@ -500,19 +515,19 @@ def upgrade_existing(album, items, apply):
             if not best or best[0] > cm.VIDEO_MAX:
                 continue
             dist, v = best
-            if (d / "videos" / v.name).exists() and any(r.get("file") == v.name for e2, r in vman.items()
+            if vs.exists(d, f"videos/{v.name}") and any(r.get("file") == v.name for e2, r in vman.items()
                                                         if pb.stem_key(e2) == stem):
                 continue                               # this stem already has it
             fixed += 1; used.add(v)
             print(f"    mispaired: {ents[0][:24]} was {f}, its own clip is {v.name} (frames distance {dist:.0f})")
             if not apply:
                 continue
-            newname = v.name if not (d / "videos" / v.name).exists() else pb.unique_name(
+            newname = v.name if not vs.exists(d, f"videos/{v.name}") else pb.unique_name(
                 v.name, {r.get("file") for r in vman.values()})
-            if not (d / "videos" / newname).exists():
+            if not vs.exists(d, f"videos/{newname}"):
                 shutil.copy2(v, d / "videos" / newname)
             for e in ents:
-                vman[e] = {"file": newname, "full": True, "size": (d / "videos" / newname).stat().st_size,
+                vman[e] = {"file": newname, "full": True, "size": vfile(newname).stat().st_size,
                            "matched": f"icloud.com download, frames distance {dist:.0f} (was mispaired with {f})"}
     if apply:
         pb.write_json(vpath, vman)
@@ -528,8 +543,8 @@ def upgrade_existing(album, items, apply):
     # video (album copy or original) by frames
     bsig = {}
     for r in vman.values():
-        fp = d / "videos" / (r.get("file") or "")
-        if r.get("file") and fp.exists() and r["file"] not in bsig:
+        fp = vfile(r.get("file"))
+        if fp and r["file"] not in bsig:
             bsig[r["file"]] = cm.video_sig(fp)
     vadded = 0
     for v, it in vdl:
@@ -566,14 +581,19 @@ def main():
                          "(rebuilding an album from its own files, where a mismatch means a bug)")
     ap.add_argument("--replace", action="store_true",
                     help="build the album from the download alone and replace the old backup folder")
+    ap.add_argument("--keep-videos", action="store_true",
+                    help="skip the routine after --apply (album copied to the backup drive, then its videos "
+                         "moved there, verified; tools/move_videos.py after_ingest)")
     a = ap.parse_args()
     resume = False
-    if a.apply and not a.ignore_watcher:
+    import photo_suite
+    # the watcher was RETIRED (2026-10-12) and photo_suite lost watcher_pids(); without this check every --apply
+    # refused with "The backup watcher won't stop" (Tunisia, 2026-11-30)
+    if a.apply and not a.ignore_watcher and hasattr(photo_suite, "watcher_pids"):
         # the watcher writes the same manifests. Pause it here and confirm it is gone,
         # then restart it at the end: a separate `photo_suite pause` kept losing a race
         # with the watcher coming back up, and the import refused (2026-10-02)
         import time
-        import photo_suite
         for _ in range(10):
             try:                      # the CIM process query can time out on a busy box
                 if not photo_suite.watcher_pids():
@@ -587,11 +607,31 @@ def main():
             sys.exit("The backup watcher won't stop; nothing was changed.")
     try:
         run(a)
+        if a.apply and not a.keep_videos:
+            videos_to_drive(a.album)
     finally:
         if resume:
             import photo_suite
             photo_suite.resume()
             print("Backup watcher resumed.")
+
+
+def videos_to_drive(album):
+    """The routine after every album download (Kevin, 2026-11-30: "let's make the video clean up a routine thing
+    whenever a new album is downloaded"): the album is copied to the backup drive and checked, then its videos are
+    moved there, each one SHA-256 verified before the PC copy goes. With the drive out nothing is deleted: the album
+    waits in .tmp/video_move/pending.json. A failure here never undoes the import."""
+    import move_videos
+    print("Backup drive + videos:")
+    try:
+        r = move_videos.after_ingest(album, log=lambda s: print("  " + s))
+    except Exception as e:                  # the import itself is done; the album stays pending
+        print(f"  video routine failed ({type(e).__name__}: {e}); {album} stays in .tmp/video_move/pending.json, "
+              f"nothing was deleted. Retry: python tools/move_videos.py move --pending --apply")
+        return None
+    if r["failed"]:
+        print(f"  NOT finished for {', '.join(r['failed'])}: those files stay on the PC and the album stays pending")
+    return r
 
 
 def run(a):
@@ -655,6 +695,12 @@ def replace_album(album, items, apply, require_count=False):
             exp = json.loads(ep.read_text(encoding="utf-8")) if ep.exists() else {}
             exp[album] = have
             pb.write_json(ep, exp)
+    moved = vs.moved_record(d) if d.exists() else {}
+    if moved:
+        # the rebuilt album takes its videos from the download, so they land on the PC again; the drive's
+        # copies are left alone (nothing on the drive is ever deleted)
+        print(f"  note: {len(moved)} of this album's videos were on the backup drive; the rebuilt album has its "
+              f"videos on the PC. Move them again with: python tools/move_videos.py move --album \"{album}\" --apply")
     new = pb.BACKUP / (album + " .replacing")
     if new.exists():
         shutil.rmtree(new)

@@ -5,8 +5,8 @@
   "osm": ".tmp/da-nang_osm.json",
   "article": "Drafts/Field Notes/vietnam/field-notes.html",
   "embed": {
-    "pre": "nightlife strip and a short ride from both Hoi An and the Marble Mountains</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"saigon\""
+    "pre": "and. Either is a short ride from Hoi An and the Marble Mountains</li>\n    </ul>\n",
+    "post": "  </div>\n  <div class=\"fn-section\" id=\"hoi-an\""
   },
   "hint": [
     "Touch to explore",
@@ -17,50 +17,113 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "HAI CHAU",
+      "lat": 16.064,
+      "lon": 108.215
+    },
+    {
+      "text": "SON TRA",
+      "lat": 16.07,
+      "lon": 108.238
+    }
+  ],
   "pois": [
     {
       "name": "My Khe Beach",
       "cat": "see",
       "match": "my khe beach",
-      "lat": 16.075638,
-      "lon": 108.246874
+      "lat": 16.061694,
+      "lon": 108.246935,
+      "href": "https://www.google.com/maps/place/My+Khe+Beach/@16.0619421,108.247174,16z/data=!3m1!4b1!4m6!3m5!1s0x31421782f7fa0ee3:0xeafb8ba272ee55ac!8m2!3d16.0616944!4d108.2469346!16s%2Fg%2F1223wyjj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Marble Mountains",
+      "name": "Zone 5 Military Museum",
       "cat": "see",
-      "match": "marble mountains",
-      "lat": 16.00402,
-      "lon": 108.262775
+      "match": "zone 5 military museum",
+      "lat": 16.048681,
+      "lon": 108.217581,
+      "href": "https://www.google.com/maps/place/Ho+Chi+Minh+Museum/@16.0486814,108.217581,17z/data=!3m1!4b1!4m6!3m5!1s0x314219c69cf3c7a3:0x2927993f5153d336!8m2!3d16.0486814!4d108.217581!16s%2Fm%2F011py73s?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Asia Park",
       "cat": "see",
       "match": "asia park",
-      "lat": 16.041222,
-      "lon": 108.226668
+      "lat": 16.04026,
+      "lon": 108.226631,
+      "href": "https://www.google.com/maps/place/Sun+World+Asia+Park,+H%C3%B2a+C%C6%B0%E1%BB%9Dng,+%C4%90%C3%A0+N%E1%BA%B5ng,+Vietnam/@16.0410491,108.2273266,17z/data=!3m1!4b1!4m6!3m5!1s0x314219e7a6f8802d:0x14969e171f7f89fe!8m2!3d16.0402596!4d108.2266311!16s%2Fg%2F11cpj7dg0l?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Da Nang Museum",
+      "name": "Dragon Bridge",
       "cat": "see",
-      "match": "da nang museum",
-      "lat": 16.075013,
-      "lon": 108.223935
+      "match": "dragon bridge",
+      "lat": 16.061104,
+      "lon": 108.227693,
+      "href": "https://www.google.com/maps/place/Dragon+Bridge/@16.0611042,108.2276926,17z/data=!3m1!4b1!4m6!3m5!1s0x31421996588a512f:0x493b652aa06b12e!8m2!3d16.0611042!4d108.2276926!16s%2Fm%2F0b73rjx?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Banh Xeo Ba Duong",
       "cat": "eat",
       "match": "banh xeo ba duong",
-      "lat": 16.058803,
-      "lon": 108.216035
+      "lat": 16.058877,
+      "lon": 108.216166,
+      "href": "https://www.google.com/maps/place/B%C3%A1nh+X%C3%A8o+B%C3%A0+D%C6%B0%E1%BB%A1ng/@16.0588772,108.216166,17z/data=!3m1!4b1!4m6!3m5!1s0x314219ca278828ad:0xe50ace1cbe8f6f9f!8m2!3d16.0588772!4d108.216166!16s%2Fg%2F11csqxxgqn?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Golden Pine Pub",
+      "cat": "eat",
+      "match": "golden pine pub",
+      "lat": 16.07426,
+      "lon": 108.229087,
+      "href": "https://www.google.com/maps/place/New+Golden+Pine+Pub/@16.0742601,108.2290869,17z/data=!3m1!4b1!4m6!3m5!1s0x3142183036a53179:0x7aa769c276478387!8m2!3d16.0742601!4d108.2290869!16s%2Fg%2F1ptz3rpkc?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Sky36",
+      "cat": "eat",
+      "match": "sky36",
+      "lat": 16.077186,
+      "lon": 108.223835,
+      "href": "https://www.google.com/maps/place/Sky36/@16.0771856,108.2238351,17z/data=!3m1!4b1!4m6!3m5!1s0x3142183ae54d6015:0xa61168c6e58166a2!8m2!3d16.0771856!4d108.2238351!16s%2Fg%2F11gcplt_4x?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "OQ Club",
+      "cat": "eat",
+      "match": "oq club",
+      "lat": 16.079572,
+      "lon": 108.223641,
+      "href": "https://www.google.com/maps/place/OQ+Club/@16.0795722,108.2236413,17z/data=!3m1!4b1!4m6!3m5!1s0x31421946747f0e01:0x391b7d6f4ec32617!8m2!3d16.0795722!4d108.2236413!16s%2Fg%2F11jl2vp0dr?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
-  "center": {
-    "lat": 16.039829,
-    "lon": 108.239405
+  "day_trips": [
+    {
+      "name": "Marble Mountains",
+      "time": "Half Day",
+      "match": "marble mountains",
+      "href": "https://www.google.com/maps/place/The+Marble+Mountains/@16.0037104,108.2631605,17z/data=!3m1!4b1!4m6!3m5!1s0x31420dd4e14b2edb:0xbc6e1faf738be4c5!8m2!3d16.0037104!4d108.2631605!16s%2Fm%2F02623q9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ba Na Hills & Golden Bridge",
+      "time": "Full Day",
+      "match": "ba na hills",
+      "href": "https://www.google.com/maps/place/Ba+Na+Hills/@15.9951364,107.9961392,17z/data=!3m1!4b1!4m6!3m5!1s0x3141f7b5026661c9:0x847bab3e51ad7ea2!8m2!3d15.9951364!4d107.9961392!16s%2Fm%2F0gfdsrk?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      1.88903964,
+      0.28406497,
+      484762.6241
+    ],
+    "mobile": [
+      1.88899691,
+      0.28416502,
+      627143.7714
+    ]
   }
 }

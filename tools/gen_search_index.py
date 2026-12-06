@@ -154,6 +154,16 @@ def main():
     kb = os.path.getsize(dst) / 1024
     print(f"wrote search-index.js  ({len(countries)} countries, "
           f"{len(articles)} articles, {len(pages)} pages, {kb:.0f} KB)")
+    # The index above carries no photos, so every rebuild used to blank the search results' thumbnails until
+    # build_search_thumbs.py ran. The Nov 13 Serbia push went live that way (Kevin, 2026-11-15: "add site search
+    # photos back"). Put them back every time; it reuses every thumbnail that exists and cuts only new ones.
+    if os.environ.get("SEARCH_INDEX_NO_THUMBS") != "1":
+        import subprocess, sys
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_search_thumbs.py")],
+                           cwd=ROOT, capture_output=True, text=True)
+        tail = (r.stdout or "").strip().splitlines()[-1:] or ["(no output)"]
+        print(("search photos: " + tail[0]) if r.returncode == 0
+              else "WARN: build_search_thumbs.py failed - run it by hand")
 
 
 if __name__ == "__main__":

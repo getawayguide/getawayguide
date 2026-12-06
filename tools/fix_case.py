@@ -18,6 +18,8 @@ from pathlib import Path
 from urllib.parse import unquote
 
 BASE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE / 'tools'))
+import xplat   # noqa: E402  fold_name: s.lower() on Windows; NFC first on macOS, whose Finder names are NFD
 
 # Cache: dir -> {lower_name: real_name}
 _dir_cache = {}
@@ -27,10 +29,10 @@ def real_filename(directory: Path, name: str) -> str | None:
     key = str(directory)
     if key not in _dir_cache:
         try:
-            _dir_cache[key] = {e.lower(): e for e in os.listdir(directory)}
+            _dir_cache[key] = {xplat.fold_name(e): e for e in os.listdir(directory)}
         except FileNotFoundError:
             _dir_cache[key] = {}
-    return _dir_cache[key].get(name.lower())
+    return _dir_cache[key].get(xplat.fold_name(name))
 
 
 def fix_src(src: str) -> str:
@@ -47,6 +49,8 @@ def fix_src(src: str) -> str:
     if real is None:
         print(f'  MISSING: {src}')
         return src
+    if not xplat.IS_WIN:
+        real = xplat.nfc(real)            # write the composed form GitHub Pages serves, never a Mac's NFD
     if real != name:
         enc_name = src.rsplit('/', 1)[1]
         corrected = src[:-len(enc_name)] + real.replace(' ', '%20')

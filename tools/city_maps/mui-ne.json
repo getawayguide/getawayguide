@@ -1,11 +1,11 @@
 {
   "slug": "mui-ne",
   "kicker": "Vietnam",
-  "city": "Phan Thiet / Mui Ne",
+  "city": "Mui Ne",
   "osm": ".tmp/mui-ne_osm.json",
   "article": "Drafts/Field Notes/vietnam/field-notes.html",
   "embed": {
-    "pre": "r to the Fairy Stream and dunes end cut down on transit time to the sights</li>\n    </ul>\n",
+    "pre": "Mui Ne village cut the ride to the dunes and the fishing village</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"other\""
   },
   "hint": [
@@ -17,36 +17,112 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "PHAN THIET",
+      "lat": 10.926873,
+      "lon": 108.101325,
+      "fixed": true,
+      "mobile": {
+        "lat": 10.96002,
+        "lon": 108.119218,
+        "fixed": true
+      }
+    },
+    {
+      "text": "MUI NE",
+      "lat": 10.956129,
+      "lon": 108.282624,
+      "fixed": true,
+      "mobile": {
+        "lat": 10.969794,
+        "lon": 108.286732,
+        "fixed": true
+      }
+    }
+  ],
   "pois": [
+    {
+      "name": "Mui Ne Fishing Village",
+      "cat": "see",
+      "match": "mui ne fishing village",
+      "lat": 10.94101,
+      "lon": 108.279127,
+      "href": "https://www.google.com/maps/place/Mui+Ne+Fishing+Village/@10.9415454,108.277859,17z/data=!4m10!1m2!2m1!1sMui+Ne+Fishing+Village!3m6!1s0x31768fc953f45d09:0x7eab3988ab5bea53!8m2!3d10.9410098!4d108.2791267!15sChZNdWkgTmUgRmlzaGluZyBWaWxsYWdlWhgiFm11aSBuZSBmaXNoaW5nIHZpbGxhZ2WSARJ0b3VyaXN0X2F0dHJhY3Rpb26aAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMnhDZVZkR1ZuSmhWbXhWVlRFNVQxWkZjRWRWUjA1VFdUTlNSVlpWUlJBQuABAPoBBAgAEDo!16s%2Fg%2F11cjj_8gsk?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
     {
       "name": "Fairy Stream",
       "cat": "see",
       "match": "fairy stream",
-      "lat": 10.952008,
-      "lon": 108.256701
+      "lat": 10.95122,
+      "lon": 108.25634,
+      "href": "https://www.google.com/maps/place/Fairy+Stream,+Mui+Ne/@10.9512201,108.25634,17z/data=!3m1!4b1!4m6!3m5!1s0x31768fbf22d8de49:0x781da0ae90c8ad81!8m2!3d10.9512201!4d108.25634!16s%2Fg%2F1219y7j1?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Red Sand Dunes",
       "cat": "see",
       "match": "red sand dunes",
-      "lat": 10.949071,
-      "lon": 108.295364
+      "lat": 10.949296,
+      "lon": 108.29635,
+      "href": "https://www.google.com/maps/place/Red+Sand+Dunes/@10.9492961,108.2963502,17z/data=!3m1!4b1!4m6!3m5!1s0x31768fac53024b1b:0x153b24c8ad4ca418!8m2!3d10.9492961!4d108.2963502!16s%2Fg%2F11j490y2lh?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Mui Ne Fishing Village",
-      "cat": "see",
-      "match": "mui ne fishing village",
-      "lat": 10.940984,
-      "lon": 108.279361
+      "name": "Che Hue O Nhung",
+      "cat": "eat",
+      "match": "che hue o nhung",
+      "lat": 10.931796,
+      "lon": 108.108301,
+      "href": "https://www.google.com/maps/place/Ch%C3%A8+Hu%E1%BA%BF+O+Nhung/@10.9317958,108.1083014,17z/data=!3m1!4b1!4m6!3m5!1s0x317683c14051dd7f:0x64a666c9d370cb97!8m2!3d10.9317958!4d108.1083014!16s%2Fg%2F11gj83_4kw?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Cay Bang Restaurant",
+      "cat": "eat",
+      "match": "cay bang restaurant",
+      "lat": 10.936814,
+      "lon": 108.187881,
+      "href": "https://www.google.com/maps/place/Cay+Bang+Restaurant/@10.9368143,108.1878814,17z/data=!3m1!4b1!4m6!3m5!1s0x317684e184bfbfe3:0x226a9106e4f0f16a!8m2!3d10.9368143!4d108.1878814!16s%2Fg%2F1tlc5kv6?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        3.3,
+        0.9
+      ]
+    },
+    {
+      "name": "Ocean Vista",
+      "cat": "stay",
+      "match": "ocean vista",
+      "lat": 10.938373,
+      "lon": 108.182099,
+      "href": "https://www.google.com/maps/place/Ocean+Vista+-+Sea+links+M%C5%A9i+N%C3%A9/@10.9382937,108.1826588,17z/data=!4m10!1m2!2m1!1sOcean+Vista+Phan+Thiet!3m6!1s0x31768549d3d3662d:0x196bf3b13d416160!8m2!3d10.9383733!4d108.1820994!15sChZPY2VhbiBWaXN0YSBQaGFuIFRoaWV0WhgiFm9jZWFuIHZpc3RhIHBoYW4gdGhpZXSSARhob2xpZGF5X2FwYXJ0bWVudF9yZW50YWyaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMjA1WVUxdVRsbGhSV3MwWlZadk5XTnBNSGxaV0doNlRtMXNabVJyUlJBQuABAPoBBAgAEEk!16s%2Fg%2F11nhyy3mlv?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -4.8,
+        -1.3
+      ]
     }
   ],
   "sea_bg": true,
-  "center": {
-    "lat": 10.946496,
-    "lon": 108.276033
+  "roads": "major",
+  "day_trips": [
+    {
+      "name": "White Sand Dunes",
+      "time": "Half Day",
+      "match": "white sand dunes",
+      "href": "https://www.google.com/maps/place/C%C3%A1t+Tr%E1%BA%AFng+B%C3%ACnh+Thu%E1%BA%ADn/@11.1123939,108.4858992,17z/data=!3m1!4b1!4m6!3m5!1s0x3176c3d4593e585f:0x53776724f38a3e34!8m2!3d11.1123939!4d108.4858992!16s%2Fg%2F11gg651_vc?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      1.88848684,
+      0.1925335,
+      182664.6404
+    ],
+    "mobile": [
+      1.88848684,
+      0.19229204,
+      132367.8583
+    ]
   }
 }

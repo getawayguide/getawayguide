@@ -5,7 +5,7 @@
   "osm": ".tmp/hanoi_osm.json",
   "article": "Drafts/Field Notes/vietnam/field-notes.html",
   "embed": {
-    "pre": "eric heart of the city, if a noisy one, and everything is on your doorstep</li>\n    </ul>\n",
+    "pre": "). Ask for a room away from the street if you're a light sleeper</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"ha-long-bay\""
   },
   "hint": [
@@ -17,56 +17,116 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
-  "pois": [
+  "district_labels": [
     {
-      "name": "Hanoi Old Quarter",
-      "cat": "see",
-      "match": "hanoi old quarter",
-      "lat": 21.029582,
-      "lon": 105.843321
+      "text": "OLD QUARTER",
+      "lat": 21.0365,
+      "lon": 105.8478,
+      "mobile": {
+        "lat": 21.036771,
+        "lon": 105.847793,
+        "fixed": true
+      }
     },
     {
-      "name": "Ta Hien",
+      "text": "BA DINH",
+      "lat": 21.0335,
+      "lon": 105.833,
+      "mobile": {
+        "lat": 21.033513,
+        "lon": 105.833556,
+        "fixed": true
+      }
+    }
+  ],
+  "pois": [
+    {
+      "name": "Hoan Kiem Lake",
       "cat": "see",
-      "match": "ta hien",
-      "lat": 21.035304,
-      "lon": 105.851985
+      "match": "hoan kiem lake",
+      "lat": 21.028667,
+      "lon": 105.852148,
+      "href": "https://www.google.com/maps/place/Ho%C3%A0n+Ki%E1%BA%BFm+Lake/@21.0287748,105.8523647,17z/data=!3m1!4b1!4m6!3m5!1s0x3135ab953357c995:0x1babf6bb4f9a20e!8m2!3d21.0286669!4d105.8521484!16zL20vMGdwNjV3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ngoc Son Temple",
+      "cat": "see",
+      "match": "ngoc son temple",
+      "lat": 21.030718,
+      "lon": 105.852377,
+      "href": "https://www.google.com/maps/place/Ngoc+Son+Temple/@21.0307178,105.8523766,17z/data=!3m1!4b1!4m6!3m5!1s0x3135abc000809ea7:0xbb2716ec0282371d!8m2!3d21.0307178!4d105.8523766!16s%2Fm%2F0gtxhmt?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Hoa Lo Prison",
       "cat": "see",
       "match": "hoa lo prison",
-      "lat": 21.025422,
-      "lon": 105.846509
+      "lat": 21.02533,
+      "lon": 105.846478,
+      "href": "https://www.google.com/maps/place/Hoa+Lo+Prison+Relic/@21.0253297,105.8464781,17z/data=!3m1!4b1!4m6!3m5!1s0x3135ab96aa51de95:0x9701e10bee31af54!8m2!3d21.0253297!4d105.8464781!16zL20vMG45d3A?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Dong Xuan Market",
       "cat": "see",
       "match": "dong xuan market",
-      "lat": 21.038256,
-      "lon": 105.849671
+      "lat": 21.038143,
+      "lon": 105.850039,
+      "href": "https://www.google.com/maps/place/%C4%90%E1%BB%93ng+Xu%C3%A2n+Market,+Ph%E1%BB%91+c%E1%BB%95+H%C3%A0+N%E1%BB%99i,+Ho%C3%A0n+Ki%E1%BA%BFm,+H%C3%A0+N%E1%BB%99i+100000,+Vietnam/@21.0381434,105.8500387,17z/data=!3m1!4b1!4m6!3m5!1s0x3135abb8e6c24487:0xd9def483e7f217e6!8m2!3d21.0381434!4d105.8500387!16s%2Fm%2F09v1r31?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "pho",
+      "name": "Temple of Literature",
+      "cat": "see",
+      "match": "temple of literature",
+      "lat": 21.028118,
+      "lon": 105.835669,
+      "href": "https://www.google.com/maps/place/Temple+Of+Literature/@21.0281175,105.8356692,17z/data=!3m1!4b1!4m6!3m5!1s0x3135ab9926e7bd67:0x580e078874d5df1e!8m2!3d21.0281175!4d105.8356692!16zL20vMGI5aGp6?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ho Chi Minh Mausoleum",
+      "cat": "see",
+      "match": "ho chi minh mausoleum",
+      "lat": 21.036897,
+      "lon": 105.834667,
+      "href": "https://www.google.com/maps/place/Ho+Chi+Minh's+Mausoleum/@21.0368973,105.8346667,17z/data=!3m1!4b1!4m6!3m5!1s0x3135aba15ec15d17:0x620e85c2cfe14d4c!8m2!3d21.0368973!4d105.8346667!16s%2Fm%2F02xbhg7?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Train Street",
+      "cat": "see",
+      "match": "hanoi train street",
+      "lat": 21.017752,
+      "lon": 105.840882,
+      "href": "https://www.google.com/maps/place/Ng.+224+L%C3%AA+Du%E1%BA%A9n,+V%C4%83n+Mi%E1%BA%BFu+-+Qu%E1%BB%91c+T%E1%BB%AD+Gi%C3%A1m,+H%C3%A0+N%E1%BB%99i,+Vietnam/@21.0177521,105.8408822,17z/data=!3m1!4b1!4m6!3m5!1s0x3135ab8f79ec7ee3:0x6b75fbf815f8470a!8m2!3d21.0177521!4d105.8408822!16s%2Fg%2F11fpjwz14j?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ta Hien Beer Street",
       "cat": "eat",
-      "match": "pho",
-      "lat": 21.042942,
-      "lon": 105.871545
+      "match": "ta hien beer street",
+      "lat": 21.034621,
+      "lon": 105.85234,
+      "href": "https://www.google.com/maps/place/Ta+Hien+Beer+Street/@21.0344549,105.8522493,17z/data=!4m10!1m2!2m1!1sTa+Hien+Beer+Street+Hanoi!3m6!1s0x3135abc0c715ae77:0x18dc10a721595cba!8m2!3d21.034621!4d105.85234!15sChlUYSBIaWVuIEJlZXIgU3RyZWV0IEhhbm9pWhsiGXRhIGhpZW4gYmVlciBzdHJlZXQgaGFub2mSARJ0b3VyaXN0X2F0dHJhY3Rpb26aASRDaGREU1VoTk1HOW5TMFZKUTBGblRVTlJkR1JsVUdkUlJSQULgAQD6AQQIABBJ!16s%2Fg%2F11h7s4jlnz?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 21.034182,
-    "lon": 105.857433
-  },
   "day_trips": [
     {
-      "name": "Ninh Binh",
+      "name": "Ninh Binh & Tam Coc",
+      "time": "Full Day",
       "match": "ninh binh",
-      "time": "Half Day"
+      "href": "https://www.google.com/maps/place/Hoa+Lu,+Ninh+Binh,+Vietnam/@20.2671245,105.955782,13z/data=!3m1!4b1!4m6!3m5!1s0x313679f0d9f25fd3:0x2df5442da5a00929!8m2!3d20.2676067!4d105.9582372!16zL20vMDdtMjNm?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      1.84735067,
+      0.3755466,
+      907550.6826
+    ],
+    "mobile": [
+      1.84731795,
+      0.3755858,
+      1247578.9002
+    ]
+  }
 }

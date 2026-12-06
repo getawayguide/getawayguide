@@ -126,8 +126,12 @@
   "district_labels": [
     {
       "text": "OLD BAZAAR",
-      "lat": 42.0012,
-      "lon": 21.4352
+      "lat": 42.00186,
+      "lon": 21.43409,
+      "mobile": {
+        "lat": 42.00114,
+        "lon": 21.43676
+      }
     },
     {
       "text": "CENTAR",
@@ -137,7 +141,11 @@
     {
       "text": "DEBAR MAALO",
       "lat": 42.0,
-      "lon": 21.4234
+      "lon": 21.4234,
+      "mobile": {
+        "lat": 42.00024,
+        "lon": 21.42342
+      }
     }
   ]
 }

@@ -5,51 +5,129 @@
   "osm": ".tmp/phuket_osm.json",
   "article": "Drafts/Field Notes/thailand/field-notes.html",
   "embed": {
-    "pre": "rooftop that does good cheap food; one of the best I stayed in in Thailand</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"krabi\""
+    "pre": "<!-- city map: phuket -->\n",
+    "post": "<!-- /city map: phuket -->"
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
+  "sea_bg": true,
   "desktop": {
-    "pad": 1.3
+    "pad": 1.2
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.25,
+    "init_w": 0.925,
     "init_x": 0.5,
-    "init_y": 0.5
+    "init_y": 0.425
   },
+  "district_labels": [
+    {
+      "text": "PATONG",
+      "lat": 7.905,
+      "lon": 98.31,
+      "mobile": {
+        "lat": 7.90497,
+        "lon": 98.31181
+      }
+    },
+    {
+      "text": "OLD TOWN",
+      "lat": 7.8765,
+      "lon": 98.387
+    }
+  ],
   "pois": [
     {
       "name": "Kata Noi",
       "cat": "see",
-      "match": "kata noi",
-      "lat": 7.809337,
-      "lon": 98.299386
+      "lat": 7.8063168,
+      "lon": 98.2990071,
+      "href": "https://www.google.com/maps/place/Kata+Noi+Beach/@7.8063405,98.2988136,17z/data=!3m1!4b1!4m6!3m5!1s0x305025f1c04de847:0x71bbdd4e9c537482!8m2!3d7.8063168!4d98.2990071!16zL20vMDVjbmxx?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Big Buddha Phuket",
+      "name": "Big Buddha",
       "cat": "see",
-      "match": "big buddha phuket",
-      "lat": 7.827521,
-      "lon": 98.312445
+      "lat": 7.8275763,
+      "lon": 98.3128423,
+      "href": "https://www.google.com/maps/place/Phuket+Big+Buddha/@7.8275763,98.3128423,17z/data=!3m1!4b1!4m6!3m5!1s0x30502f60cf972939:0x7fcb3b1b04652c5c!8m2!3d7.8275763!4d98.3128423!16s%2Fg%2F122qm6lg?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Phuket Old Town",
+      "cat": "see",
+      "lat": 7.8858652,
+      "lon": 98.3876197,
+      "href": "https://www.google.com/maps/place/Old+Phuket+Town,+Mueang+Phuket+District,+Phuket+83000,+Thailand/@7.8856292,98.3879871,17z/data=!3m1!4b1!4m6!3m5!1s0x305031fa86b77bc9:0x6ff4ee13278fa1f3!8m2!3d7.8858652!4d98.3876197!16s%2Fm%2F010hlh1l?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Jungceylon",
+      "cat": "eat",
+      "lat": 7.8924738,
+      "lon": 98.2986149,
+      "href": "https://www.google.com/maps/place/Jungceylon/@7.8924738,98.2986149,17z/data=!3m1!4b1!4m6!3m5!1s0x30503aa36ab23c7b:0x4caa87e4e3681eca!8m2!3d7.8924738!4d98.2986149!16s%2Fg%2F1hc56cbg1?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        2.8,
+        0.6
+      ],
+      "shift_mobile": [
+        4.8,
+        0.8
+      ]
     },
     {
       "name": "Bangla Road",
-      "cat": "see",
-      "match": "bangla road",
-      "lat": 7.893599,
-      "lon": 98.296558
+      "cat": "eat",
+      "lat": 7.8935457,
+      "lon": 98.2968022,
+      "href": "https://www.google.com/maps/place/Bangla+Rd,+Tambon+Patong,+Amphoe+Kathu,+Chang+Wat+Phuket+83150,+Thailand/@7.8935457,98.2968022,17z/data=!3m1!4b1!4m6!3m5!1s0x30503abca3ef6d49:0xaa5e766fce3724ff!8m2!3d7.8935457!4d98.2968022!16s%2Fg%2F1hm2zyr9p?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -4.8,
+        1.3
+      ],
+      "shift_mobile": [
+        -8.5,
+        2.5
+      ]
+    },
+    {
+      "name": "Bearpacker Hostel",
+      "cat": "stay",
+      "lat": 7.8961394,
+      "lon": 98.2964485,
+      "href": "https://www.google.com/maps/place/BearPacker+Patong+Hostel/@7.8961394,98.2964485,17z/data=!4m9!3m8!1s0x30503abd1f2c0a2b:0x3ced2a063346529!5m2!4m1!1i2!8m2!3d7.8961394!4d98.2964485!16s%2Fg%2F11c1nxhxx9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.1,
+        -3.2
+      ],
+      "shift_mobile": [
+        2.3,
+        -5.3
+      ]
     }
   ],
-  "sea_bg": true,
   "day_trips": [
     {
       "name": "Phang Nga Bay",
-      "match": "phang nga bay",
-      "time": "Full Day"
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Ao+Phang+Nga+National+Park/@8.4046663,98.5081793,17z/data=!3m1!4b1!4m6!3m5!1s0x3051006d0d09a975:0x84fa3a0f2d18c4bd!8m2!3d8.4046663!4d98.5081793!16s%2Fm%2F03h0wrj?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Similan Islands",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Similan+Islands/@8.648735,97.6452604,14z/data=!3m1!4b1!4m6!3m5!1s0x305a71a2bdeee5fd:0xe8d3e2bd15fe3719!8m2!3d8.6578626!4d97.6466734!16zL20vMGQybjgz?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      1.71659306,
+      0.13751827,
+      188432.7795
+    ],
+    "mobile": [
+      1.71639229,
+      0.13772267,
+      273020.9034
+    ]
+  }
 }

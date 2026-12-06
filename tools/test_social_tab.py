@@ -41,6 +41,13 @@ file:// with window.SOCIAL_API pointed at that port, so the live photo server is
          reaches smtp.gmail.com. IG1-IG8 + EM1: the preview in the Post tab (account, 4:5 carousel from the render, 1/3,
          dots, arrows, swipe, keys, the caption cut at ~125 characters with "more", the profile grid's 3:4 tile), the send
          from the button, the stale warning with the crops drawn instead, the request state turning to Sent, 393 px
+  NOV 15 (Kevin, 2026-11-13) LOOK K1-K9: the claude.ai link is gone; a Layout menu where it was: four layouts (Standard 5 /
+         Compact 10 / Large 3 / List 1 to a row in the Shortlist; the Post view's preview and files change with it) and four
+         colors (Dark = the suite's bar #1C2821 by default, Green = the old one, Blue, Clay) reaching the tab, the picker and
+         the maker in its iframe, kept per browser across a reload, Esc / a click outside close it, 393 px.
+         ADD L1-L4: the library picker with a big album (60 photos) keeps every photo in its own square (the grid's rows
+         collapsed and every tile sat on the others); two photos added at once land as two cards, each in its own cell,
+         the Photos view scrolls to them and marks them, and a set article filter is cleared so they show
   REAL   the real store, renders and Pictures\\IG untouched (no email request there either)
 
     python tools/test_social_tab.py
@@ -523,8 +530,8 @@ try:
         pg2.keyboard.press("Control+Alt+6"); pg2.wait_for_timeout(300)
         v6 = pg2.evaluate("[document.getElementById('app-social').hidden, document.getElementById('app-queue').hidden, location.hash]")
         ok("U2 Ctrl+Alt+7 shows Queue, Ctrl+Alt+6 brings Social back (#social)", v7 == [True, False] and v6 == [False, True, "#social"], (v7, v6))
-        ok("U3 the country picker shows Armenia with its flag, the claude.ai link and the maker iframe on this server in embed mode", pg2.locator(".so-country").input_value() == "armenia"
-           and "flags/am.png" in (pg2.get_attribute(".so-pick img", "src") or "") and "claude.ai/artifact/" in (pg2.get_attribute(".so-btn.art", "href") or "")
+        ok("U3 the country picker shows Armenia with its flag and the maker iframe on this server in embed mode", pg2.locator(".so-country").input_value() == "armenia"
+           and "flags/am.png" in (pg2.get_attribute(".so-pick img", "src") or "")
            and f"127.0.0.1:{PORT}/social/armenia/page?embed=1" in (pg2.get_attribute("#so-frame", "src") or ""), pg2.get_attribute("#so-frame", "src"))
         seg = pg2.locator(".so-seg:not(.sm) button")
         ok("U3a the two output types sit at the top, Personal post on by default", seg.count() == 2 and seg.nth(0).inner_text() == "Personal post" and seg.nth(1).inner_text() == "Travel Blog post"
@@ -543,8 +550,10 @@ try:
            and pg2.locator(".so-btn[data-act='library']").count() == 1 and pg2.locator(".so-btn[data-act='preview']").count() == 1
            and "Shift+arrows" in (pg2.get_attribute(".so-ib[data-act='help']", "title") or "") and pg2.inner_text(".so-btn[data-act='rendernow']").strip().lower() == "render"
            and pg2.locator(".so-pill").count() == 0 and "ready to render" not in pg2.inner_text("#app-social").lower() and fr.locator("#hint").count() == 0, (labels, pg2.inner_text(".so-tabs .acts")))
-        ok("U3g the three round buttons at the top (open in a window, import, reload) are gone; the claude.ai link stays",
-           pg2.locator(".so-top .so-ib").count() == 0 and pg2.locator(".so-top [data-act='import'], .so-top [data-act='reload']").count() == 0 and pg2.locator(".so-top .so-btn.art").count() == 1, pg2.inner_html(".so-top")[-300:])
+        ok("U3g the three round buttons at the top (open in a window, import, reload) are gone, and (Nov 13) the claude.ai link too, though the country has an artifact",
+           pg2.locator(".so-top .so-ib").count() == 0 and pg2.locator(".so-top [data-act='import'], .so-top [data-act='reload']").count() == 0
+           and pg2.locator("#app-social a[href*='claude.ai']").count() == 0 and "claude.ai" not in pg2.inner_text("#app-social").lower()
+           and pg2.locator(".so-top .so-btn.look").count() == 1, pg2.inner_html(".so-top")[-300:])
         cards = fr.locator(".card[data-id]")
         tops = fr.locator(".grid").evaluate("g => [...g.querySelectorAll('.card')].slice(0, 6).map(c => Math.round(c.getBoundingClientRect().top))")
         fo = fr.locator("html").evaluate("e => [e.scrollWidth, e.clientWidth]")
@@ -635,6 +644,10 @@ try:
             fr.locator("html").evaluate("() => window.__socialDb.poll()"); pg2.wait_for_timeout(600)
         def drag(src, dst):
             src.scroll_into_view_if_needed(); a = src.bounding_box(); b_ = dst.bounding_box()
+            for _ in range(20):                          # a poll's redraw can swap the slots out from under the locator (Nov 15)
+                if a and b_:
+                    break
+                pg2.wait_for_timeout(250); a = src.bounding_box(); b_ = dst.bounding_box()
             x0, y0 = a["x"] + a["width"] / 2, a["y"] + a["height"] / 2
             pg2.mouse.move(x0, y0); pg2.mouse.down(); pg2.mouse.move(x0 + 14, y0 + 14, steps=3)
             pg2.mouse.move(b_["x"] + b_["width"] / 2, b_["y"] + b_["height"] / 2, steps=12); pg2.mouse.up(); pg2.wait_for_timeout(900)
@@ -785,6 +798,43 @@ try:
         pg2.locator(".so-btn[data-act='library']").click(); pg2.wait_for_selector("#so-lib:not([hidden]) .t", timeout=10000)
         ok("N9d the picker shows the added photo as already in", pg2.locator(f"#so-lib .t.in[data-n='{lib_names[1]}']").count() == 1, "")
         pg2.keyboard.press("Escape"); pg2.wait_for_timeout(200)
+
+        # ADD, Nov 15 (Kevin, 2026-11-13: "photos added from the library land on top of each other; each should get its own
+        # slot"). A real album has hundreds of photos (Greece 2.0: 575); the picker's grid is also its scroller, and its
+        # square tiles collapsed to nothing, every photo on top of the others. 60 tiles here (two real files, the rest
+        # names whose thumbnails are mocked), then two added at once
+        for k_, wid in ((2, web_ids[2]), (3, web_ids[0])):
+            shutil.copyfile(IG / "armenia" / "web" / (wid + ".jpg"), BACKUP / ALBUM / ("IMG_90%02d.JPG" % k_))
+        big = lib_names + ["IMG_9002.JPG", "IMG_9003.JPG"] + ["IMG_95%02d.JPG" % k_ for k_ in range(56)]
+        pg2.route(f"http://127.0.0.1:{PORT}/api/backup_browse*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"album": ALBUM, "photos": [{"n": x, "picked": i % 7 == 0} for i, x in enumerate(big)]})))
+        art0 = man["photos"][0]["article"]
+        pg2.locator(".so-sel[data-act='article']").select_option(value=art0); pg2.wait_for_timeout(500)
+        pg2.locator(".so-btn[data-act='library']").click(); pg2.wait_for_selector("#so-lib:not([hidden]) .t", timeout=10000); pg2.wait_for_timeout(500)
+        boxes = pg2.evaluate("[...document.querySelectorAll('#so-lib .t')].slice(0, 12).map(t => { const b = t.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; })")
+        gsz = pg2.evaluate("(() => { const g = document.querySelector('#so-lib .grid'); return [g.scrollHeight, g.clientHeight]; })()")
+        ok("L1 a big album (60 photos): every tile is its own square, five to a row, the rows one under another, and the grid scrolls (they used to collapse onto each other)",
+           pg2.locator("#so-lib .t").count() == 60 and all(abs(w - h) <= 1 and h > 80 for _, _, w, h in boxes) and len({(x, y) for x, y, _, _ in boxes}) == len(boxes)
+           and len({y for _, y, _, _ in boxes[:5]}) == 1 and boxes[5][1] >= boxes[0][1] + boxes[0][3] and gsz[0] > gsz[1] * 2, (boxes[:7], gsz))
+        pg2.screenshot(path=str(SHOTS / "social-library-picker-big-1440.png"))
+        pg2.locator("#so-lib .t[data-n='IMG_9002.JPG']").click(); pg2.locator("#so-lib .t[data-n='IMG_9003.JPG']").click()
+        pg2.locator("#so-lib [data-l='add']").click()
+        pg2.wait_for_function("document.getElementById('so-lib').hidden", timeout=60000)
+        man3 = json.loads((IG / "armenia" / "manifest.json").read_text(encoding="utf-8"))
+        new2 = [x["id"] for x in man3["photos"] if x.get("source") == "library" and x.get("name") in ("IMG_9002.JPG", "IMG_9003.JPG")]
+        fresh = False
+        try:
+            fr.locator(".card.fresh").nth(1).wait_for(timeout=20000); fresh = fr.locator(".card.fresh").count() == 2
+        except Exception:
+            pass
+        cb = [fr.locator(f".card[data-id='{x}']").bounding_box() for x in new2] if len(new2) == 2 else []
+        inview = fr.locator(f".card[data-id='{new2[0] if new2 else 'x'}']").evaluate("c => { const b = c.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }") if new2 else False
+        ok("L2 two photos added at once: two manifest entries with their own ids, two cards each in its own cell (no overlap)",
+           len(new2) == 2 and len(set(new2)) == 2 and len(cb) == 2 and all(cb) and (abs(cb[0]["x"] - cb[1]["x"]) >= cb[0]["width"] - 1 or abs(cb[0]["y"] - cb[1]["y"]) >= cb[0]["height"] - 1), (new2, cb))
+        ok("L3 the Photos view scrolls to them and marks them, and the article filter that hid them is cleared (tab and page)",
+           fresh and inview and pg2.locator(".so-sel[data-act='article']").input_value() == "" and fr.locator(".card[data-id]").count() > sum(1 for x in man3["photos"] if x["article"] == art0), (fresh, inview, pg2.locator(".so-sel[data-act='article']").input_value()))
+        pg2.screenshot(path=str(SHOTS / "social-library-added-two-1440.png"))
+        pg2.wait_for_timeout(2800)
+        ok("L4 the mark goes away by itself", fr.locator(".card.fresh").count() == 0, fr.locator(".card.fresh").count())
 
         # Travel Blog post
         pg2.locator(".so-seg button[data-type='blog']").click(); pg2.wait_for_timeout(900)
@@ -1018,6 +1068,78 @@ try:
         pg2.screenshot(path=str(SHOTS / "social-redesign-test-shortlist-393.png"))
         pg2.set_viewport_size({"width": 1440, "height": 900})
         ok("U9 no page errors in the editor", not errs2, errs2[:3])
+
+        # LOOK, Nov 15 (Kevin, 2026-11-13: "a few different layouts to choose from, and a color scheme you can switch";
+        # "Not sure I like the current green ... maybe a darker shade that i use on the bars")
+        cvar = lambda name: pg2.evaluate(f"getComputedStyle(document.documentElement).getPropertyValue('{name}').trim()")
+        fvar = lambda name: fr.locator("html").evaluate(f"e => getComputedStyle(e).getPropertyValue('{name}').trim()")
+        cols = lambda: fr.locator(".rowwrap.final .slots").evaluate("g => getComputedStyle(g).gridTemplateColumns.split(' ').length")
+        pg2.locator(".so-tab[data-view='final']").click(); pg2.wait_for_timeout(700)
+        look_btn = pg2.locator(".so-top .so-btn.look")
+        ok("K1 a Layout button at the top right (where the claude.ai link was), its menu closed; the default color is the bars' dark (#1C2821), in the tab and in the maker",
+           look_btn.count() == 1 and look_btn.get_attribute("aria-expanded") == "false" and pg2.locator(".so-look").is_hidden() and cvar("--so-acc").upper() == "#1C2821"
+           and pg2.locator(".so-tab.on").evaluate("e => getComputedStyle(e).borderBottomColor") == "rgb(28, 40, 33)" and fvar("--accent").upper() == "#1C2821", (cvar("--so-acc"), fvar("--accent")))
+        look_btn.click(); pg2.wait_for_timeout(250)
+        ok("K2 the menu: four layouts (Standard on) and four colors (Dark on), the layout's description under them",
+           pg2.locator(".so-look").is_visible() and pg2.evaluate("[...document.querySelectorAll('.so-look-l button')].map(b => b.dataset.layout).join()") == "standard,compact,large,list"
+           and pg2.evaluate("[...document.querySelectorAll('.so-look-c button')].map(b => b.dataset.scheme).join()") == "bar,green,blue,clay"
+           and pg2.locator(".so-look-l button.on[data-layout='standard']").count() == 1 and pg2.locator(".so-look-c button.on[data-scheme='bar']").count() == 1
+           and "five to a row" in pg2.inner_text(".so-look-tip").lower(), pg2.inner_text(".so-look"))
+        pg2.screenshot(path=str(SHOTS / "social-look-menu-1440.png"))
+        want = {"compact": 10, "large": 3, "list": 1, "standard": 5}
+        got = {}
+        for lay in ("compact", "large", "list", "standard"):
+            pg2.locator(f".so-look-l button[data-layout='{lay}']").click(); pg2.wait_for_timeout(400)
+            got[lay] = (fr.locator("html").get_attribute("data-layout"), cols(), fr.locator(".slot").first.evaluate("e => getComputedStyle(e).flexDirection"))
+            if lay in ("compact", "list"):
+                pg2.screenshot(path=str(SHOTS / f"social-look-shortlist-{lay}-1440.png"))
+        ok("K3 each layout reaches the Shortlist in the maker: Compact 10 to a row, Large 3, List 1 (photo beside its note), Standard 5",
+           all(got[k][0] == k and got[k][1] == want[k] for k in want) and got["list"][2] == "row" and got["standard"][2] == "column", got)
+        pg2.locator(".so-look-c button[data-scheme='green']").click(); pg2.wait_for_timeout(400)
+        ok("K4 Green (the old color) recolors the tab and the maker; the menu stays open on it",
+           pg2.locator(".so-tab.on").evaluate("e => getComputedStyle(e).borderBottomColor") == "rgb(45, 107, 80)" and fvar("--accent").upper() == "#2D6B50"
+           and pg2.locator(".so-look").is_visible() and pg2.locator(".so-look-c button.on[data-scheme='green']").count() == 1, (fvar("--accent"),))
+        pg2.keyboard.press("Escape"); pg2.wait_for_timeout(250)
+        k5a = pg2.locator(".so-look").is_hidden() and pg2.evaluate("document.activeElement && document.activeElement.classList.contains('look')")
+        look_btn.click(); pg2.wait_for_timeout(200); pg2.locator(".so-meta").click(); pg2.wait_for_timeout(250)
+        ok("K5 Esc closes the menu (focus back on the button) and so does a click outside it", k5a and pg2.locator(".so-look").is_hidden(), k5a)
+        look_btn.click(); pg2.locator(".so-look-l button[data-layout='compact']").click(); pg2.locator(".so-look-c button[data-scheme='clay']").click(); pg2.keyboard.press("Escape")
+        pg2.reload(); pg2.wait_for_selector("#app-social:not([hidden]) .so-tabs", timeout=20000)
+        try:
+            fr.locator("html[data-layout='compact']").wait_for(timeout=20000)
+        except Exception:
+            pass
+        ok("K6 the choice is kept per browser: after a reload Compact and Clay again, in the tab and in the maker (localStorage so:layout / so:scheme)",
+           fr.locator("html").get_attribute("data-layout") == "compact" and fvar("--accent").upper() == "#9A4A2F" and cvar("--so-acc").upper() == "#9A4A2F"
+           and pg2.evaluate("[localStorage.getItem('so:layout'), localStorage.getItem('so:scheme')]") == ["compact", "clay"], (fr.locator("html").get_attribute("data-layout"), fvar("--accent")))
+        # the Post view follows the layout: List = the files as numbered rows (a click opens the lightbox), Large = a big
+        # preview over everything else, Compact = a small one
+        pg2.locator(".so-tab[data-view='renders']").click(); pg2.wait_for_selector(".so-post", timeout=15000); pg2.wait_for_timeout(600)
+        nfree = len(list(FREE.glob("*.jpg")))
+        ig_c = pg2.evaluate("document.querySelector('.so-ig-phone').getBoundingClientRect().width")
+        look_btn = pg2.locator(".so-top .so-btn.look")
+        look_btn.click(); pg2.locator(".so-look-l button[data-layout='list']").click(); pg2.keyboard.press("Escape"); pg2.wait_for_timeout(400)
+        rows_ = pg2.locator(".so-flist .so-frow")
+        k7 = rows_.count() == nfree and nfree > 0 and pg2.locator(".so-frow .k").first.inner_text() == "01"
+        pg2.screenshot(path=str(SHOTS / "social-look-post-list-1440.png"))
+        rows_.nth(1).click(); pg2.wait_for_timeout(400)
+        k7b = pg2.locator("#so-light").is_visible(); pg2.keyboard.press("Escape"); pg2.wait_for_timeout(200)
+        look_btn.click(); pg2.locator(".so-look-l button[data-layout='large']").click(); pg2.keyboard.press("Escape"); pg2.wait_for_timeout(400)
+        ig_l = pg2.evaluate("document.querySelector('.so-ig-phone').getBoundingClientRect().width")
+        one_col = pg2.evaluate("getComputedStyle(document.querySelector('.so-post')).gridTemplateColumns.split(' ').length")
+        pg2.screenshot(path=str(SHOTS / "social-look-post-large-1440.png"))
+        ok("K7 the Post view follows it: List = the rendered files as numbered rows (a click opens the lightbox), Large = one column with a big preview, Compact = a small preview",
+           k7 and k7b and one_col == 1 and ig_l > 500 and ig_c <= 321, (rows_.count(), nfree, k7b, one_col, ig_l, ig_c))
+        pg2.set_viewport_size({"width": 393, "height": 852}); pg2.wait_for_timeout(400)
+        pg2.locator(".so-tab[data-view='final']").click(); pg2.wait_for_timeout(500)
+        pg2.locator(".so-top .so-btn.look").click(); pg2.wait_for_timeout(250)
+        mb = pg2.locator(".so-look").bounding_box()
+        over = pg2.evaluate("[document.scrollingElement.scrollWidth, document.querySelector('.so-body').scrollWidth, document.querySelector('.so-body').clientWidth]")
+        ok("K8 393 px: the Layout button is a round icon, the menu fits the screen, no sideways scroll", mb and mb["x"] >= 0 and mb["x"] + mb["width"] <= 393 and over[0] <= 393
+           and pg2.locator(".so-top .so-btn.look").bounding_box()["width"] <= 36, (mb, over))
+        pg2.screenshot(path=str(SHOTS / "social-look-menu-393.png"))
+        pg2.keyboard.press("Escape"); pg2.set_viewport_size({"width": 1440, "height": 900})
+        ok("K9 no page errors through the look checks", not errs2, errs2[:3])
 
         pg3 = ctx.new_page()
         pg3.route(f"http://127.0.0.1:{PORT}/api/social", lambda r: r.fulfill(status=404, body="not found"))

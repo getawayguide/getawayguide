@@ -12,7 +12,12 @@ Two stores, both under .tmp/ (override the folder with QUEUE_TAB_DIR; QUEUE_TAB_
   kevin_todo.json   Kevin's own to-do list (add, check off, edit, reorder, delete, due date, link).
 
 Markers in the Queue section:  [ ] pending   [x] done   [~] or [>] running   [-] on hold
-(a pending item whose first line says "running" also reads as running).
+(the marks only, since 2026-11-15: a pending line that merely says "running" is pending, as in queue_status.running();
+a running item cannot go on hold, because Resume could only write "[ ]" back and the item would silently stop reading
+as running).
+
+A file that is not clean UTF-8 (a line written through a cp1252 console) still opens: the odd bytes are shown as their
+cp1252 characters and written back byte for byte.
 
 Every top-level checkbox line in the Queue section is an item, numbered ("9. [ ] ...") or not ("- [ ] ..."); the
 file mixes both since 2026-11-10. An item is its first line plus the indented lines under it, nothing else. A line
@@ -46,7 +51,11 @@ Routes (CORS open like the rest of the photo server; the cloud editor mirrors th
                paths under .tmp/review_hub/shots, served at /site/<path>), round: {slug, changes, left}, created, …}
   POST /api/todo    {version?, op: "add",     cat, title, summary?, kind?, links?, shots?, due?, note?, id?, position?: "top",
                                               cat_name? (creates the category when cat is new; else it lands in "mine")}
+                                              a merged-away category id lands where its items live now (MERGED_CATS:
+                                              "upgrades" and "shadow" -> "rounds"); an id or a name in another case is
+                                              matched; an unknown one still lands in "mine", and the answer says so in `hint`
                     {version?, op: "update",  id, title?, summary?, status?, note?, reply?, due?, links?, shots?, cat?}
+                                              cat moves the item (same mapping; unknown: left where it is, with a `hint`)
                     {version?, op: "toggle",  id, done?}                     done <-> seen
                     {version?, op: "delete",  id}
                     {version?, op: "reorder", cat, order: [id, ...]}          Kevin's order inside one category
@@ -56,8 +65,16 @@ Routes (CORS open like the rest of the photo server; the cloud editor mirrors th
                                                                         and Backlog (kept in upcoming_override; folders never move)
                     {version?, op: "batch",   ops: [ ...any of the above ]}
                                         -> the GET payload; 409 when a version is sent and differs; 400 on a bad op
-  An agent adds a review item with: op add, id "<type>-<slug>", cat maps|rounds|upgrades|social, kind "review", title,
+                    any of the above with "delta": true (the Queue tab, 2026-11-30)
+                                        -> {ok, delta: true, base: <the version written on>, version, changed: [items],
+                                            removed: [ids], order?: [every id, only when the order moved], and the GET
+                                            payload's other keys}: laid over the list as of `base` it is exactly the GET
+                                            payload. A 409 still sends the whole list.
+  An agent adds a review item with: op add, id "<type>-<slug>", cat rounds|maps|social|feedback, kind "review", title,
   summary, links {editor: <repo path>}, shots {desktop, phone} from tools/review_hub_shot.py, status "new".
+  A rewritten article ("upgrade-<slug>") is a review of that article: cat "rounds" (the old id "upgrades" is still taken
+  and mapped there). Read `hint` in the answer: it is set when the category was not known and the item went to "mine".
+  Bad input is a 400 with a plain sentence (a date that is no date, an order that is not a list of ids, done: "false").
   Kevin's status, note, reply and order are his: read them, never overwrite them.
   Every item comes back with `group`: {key, name, flag} = its country (from `country`, the article path, or the round
   slug; see item_group), or null. The tab draws the categories in `grouped` ("rounds") as collapsible per-country groups.
@@ -70,6 +87,9 @@ Routes (CORS open like the rest of the photo server; the cloud editor mirrors th
   A queue item's "(started YYYY-MM-DD HH:MM)" stamp comes back as `started` (and is left out of its summary).
 
 Standalone (tests, the cloud editor):  python tools/queue_tab.py --serve 5033
+One-time repair (2026-11-15):  python tools/queue_tab.py --repair-cats [--dry-run]   review items an agent filed with a
+  category the store did not know ("upgrades") landed in "mine"; this moves the "upgrade-*" items and the other agent
+  review items that name a country to "rounds", beside their article. --dry-run only lists them and writes nothing.
 """
 import hashlib
 import json
@@ -181,13 +201,15 @@ class Doc:
 
     def __init__(self, data: bytes):
         self.bom = data.startswith(b"\xef\xbb\xbf")
-        text = data[3:].decode("utf-8") if self.bom else data.decode("utf-8")
+        # surrogateescape: a byte that is not UTF-8 (an em dash written through a cp1252 console) survives the round trip
+        # exactly, instead of taking the whole tab down with a decode error (stress test 2026-11-15)
+        text = (data[3:] if self.bom else data).decode("utf-8", "surrogateescape")
         self.nl = "\r\n" if "\r\n" in text else "\n"
         self.lines = text.split(self.nl)
         self.version = version_of(data)
 
     def to_bytes(self):
-        out = self.nl.join(self.lines).encode("utf-8")
+        out = self.nl.join(self.lines).encode("utf-8", "surrogateescape")
         return (b"\xef\xbb\xbf" + out) if self.bom else out
 
     def sections(self):
@@ -204,6 +226,24 @@ class Doc:
             if name.strip().lower().split(" (")[0].split(":")[0] in QUEUE_NAMES:
                 return s, e
         return None
+
+
+_ESCAPED = re.compile("[\udc80-\udcff]")
+
+
+def show_text(s):
+    """a string read with surrogateescape, as it should be shown: each stray byte as its cp1252 character"""
+    return _ESCAPED.sub(lambda m: bytes([ord(m.group()) - 0xDC00]).decode("cp1252", "replace"), s) if isinstance(s, str) else s
+
+
+def _shown(v):
+    if isinstance(v, str):
+        return show_text(v)
+    if isinstance(v, list):
+        return [_shown(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _shown(x) for k, x in v.items()}
+    return v
 
 
 def _is_cont(line):
@@ -284,8 +324,8 @@ def item_of(block):
     title, rest = title_of(text)
     mark = block["mark"].lower()
     state = {"x": "done", "-": "hold", "~": "running", ">": "running"}.get(mark, "pending")
-    if state == "pending" and re.search(r"\b(is )?running\b", text, re.I) and not re.search(r"\bnot (be )?running\b", text, re.I):
-        state = "running"
+    # the marks only (stress test 2026-11-15): a pending line that says "waits until no upgrade is running" was counted
+    # as running in the column header while the Running now strip (queue_status.running) left it out
     added = re.search(r"\(added by Kevin (\d{4}-\d{2}-\d{2})\)", text)
     done = re.search(r"\bDONE (\d{4}-\d{2}-\d{2})", text)
     done_on = done.group(1) if done else _done_short(text) if state == "done" else None
@@ -366,7 +406,18 @@ def parse(doc: Doc):
         else:
             items = [{"text": l.strip()} for l in body if l.strip()]
         out["sections"].append({"name": name, "kind": kind, "items": items})
-    return out
+    return _shown(out)
+
+
+def valid_date(v):
+    """a real calendar date written YYYY-MM-DD (2026-13-45 matched the old pattern and was stored)"""
+    if not isinstance(v, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", v):
+        return False
+    try:
+        date.fromisoformat(v)
+        return True
+    except ValueError:
+        return False
 
 
 def load_doc():
@@ -438,11 +489,25 @@ def apply_queue_op(doc: Doc, body: dict):
     groups = [u["group"] for u in units if u["kind"] == "head"]
     op = body.get("op")
     if op == "add":
+        if not isinstance(body.get("title") or "", str):
+            return "the title must be text"
         title = (body.get("title") or "").strip()
         if not title:
             return "the item needs a title"
-        title = title.replace("\r", " ").replace("\n", " ")
-        details = [d.strip() for d in str(body.get("details") or "").replace("\r", "").split("\n") if d.strip()]
+        # the line wraps the title in ** itself: his own ** used to come out as "****bold** title**"
+        title = re.sub(r"\s+", " ", title.replace("**", "")).strip()[:300]
+        if not title:
+            return "the item needs a title"
+        det = body.get("details")
+        if isinstance(det, list) and all(isinstance(d, str) for d in det):
+            det = "\n".join(det)
+        if det is not None and not isinstance(det, str):
+            return "details must be text, one detail per line"
+        details = [d.strip() for d in (det or "").replace("\r", "").split("\n") if d.strip()]
+        if body.get("position") not in (None, "", "end", "top"):
+            return 'position must be "end" or "top"'
+        if body.get("date") is not None and not valid_date(body.get("date")):
+            return "date must be a real date, YYYY-MM-DD"
         g = body.get("group")
         if g is not None and (isinstance(g, bool) or g not in groups):
             return f"no group {g!r}"
@@ -474,6 +539,8 @@ def apply_queue_op(doc: Doc, body: dict):
             g = body.get("group")
             if isinstance(g, bool) or g not in groups:
                 return f"no group {g!r}"
+            if body.get("position") not in (None, "", "end", "top"):
+                return 'position must be "end" or "top"'
             k = _group_slot(units, g, body.get("position") or "top", skip=src)
             k -= 1 if _ix(units, src) < k else 0     # the slot was counted with the item still in place
             units.pop(_ix(units, src))
@@ -486,6 +553,12 @@ def apply_queue_op(doc: Doc, body: dict):
             return err
         if b["mark"].lower() == "x":
             return f"“{title_of(b['text'])[0]}” is done; it cannot go on hold"
+        if not isinstance(body.get("hold"), bool):
+            return "say hold: true or false"
+        if b["mark"] in ("~", ">"):
+            # Hold then Resume used to turn a running item's [~] into [ ]: it dropped out of Running now while Claude was
+            # still on it, and the next tick could start it a second time (stress test 2026-11-15). The mark is Claude's.
+            return f"“{show_text(title_of(b['text'])[0])}” is running: Claude is already on it. Hold is for items that have not started."
         want = "-" if body.get("hold") else " "
         b["first"] = b["first"][:b["mark_at"]] + want + b["first"][b["mark_at"] + 1:]
         b["mark"] = want
@@ -659,7 +732,13 @@ def load_todo():
         return empty_store(), version_of(b"")
     data = p.read_bytes()
     try:
-        obj = json.loads(data.decode("utf-8-sig"))
+        try:
+            text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            # written through a cp1252 console (an agent's PowerShell): read the stray bytes as cp1252 instead of locking
+            # the whole list; the next save writes clean UTF-8
+            text = show_text(data.decode("utf-8", "surrogateescape")).lstrip("\ufeff")
+        obj = json.loads(text)
     except Exception as e:
         raise RuntimeError(f"{p.name} is unreadable, refusing to overwrite it: {e}")
     if not isinstance(obj, dict) or not isinstance(obj.get("items"), list):
@@ -752,11 +831,13 @@ def group_runs(obj):
     return moved
 
 
-def todo_payload(obj, version):
+def todo_payload(obj, version, with_items=True):
+    """the GET answer. with_items=False leaves the items out (todo_delta sends only the ones that changed)"""
     counts = {}
     items = []
     for it in obj["items"]:
-        items.append(dict(it, group=item_group(it)))        # the country group is derived on every read, never stored
+        if with_items:
+            items.append(dict(it, group=item_group(it)))    # the country group is derived on every read, never stored
         c = counts.setdefault(it["cat"], {"open": 0, "new": 0, "done": 0, "needs": 0})
         if it["status"] == "done":
             c["done"] += 1
@@ -766,17 +847,74 @@ def todo_payload(obj, version):
                 c["new"] += 1
             if it["status"] == "needs-changes":
                 c["needs"] += 1
-    return {"ok": True, "version": version, "categories": obj["categories"], "items": items, "counts": counts,
-            "statuses": list(STATUSES), "shots_dir": SHOTS_DIR, "flags_dir": FLAGS_DIR, "grouped": ["rounds"],
-            # the review countries split like the Drafts folders (Kevin, 2026-11-11: "the country review should be split
-            # into upcoming and backlog"): a country with a Drafts/Upcoming/<country>/ folder is Upcoming, unless he dragged
-            # it ("let me drag between upcoming and backlog"): his drag is kept in upcoming_override and wins. The folders
-            # never move from here.
-            "upcoming": upcoming_keys(obj)}
+    out = {"ok": True, "version": version, "categories": obj["categories"], "items": items, "counts": counts,
+           "statuses": list(STATUSES), "shots_dir": SHOTS_DIR, "flags_dir": FLAGS_DIR, "grouped": ["rounds"],
+           # the review countries split like the Drafts folders (Kevin, 2026-11-11: "the country review should be split
+           # into upcoming and backlog"): a country with a Drafts/Upcoming/<country>/ folder is Upcoming, unless he dragged
+           # it ("let me drag between upcoming and backlog"): his drag is kept in upcoming_override and wins. The folders
+           # never move from here.
+           "upcoming": upcoming_keys(obj)}
+    if not with_items:
+        del out["items"]
+    return out
+
+
+def item_sigs(obj):
+    """id -> the item as text: what todo_delta compares to tell which items a write changed"""
+    return {it.get("id"): json.dumps(it, sort_keys=True, ensure_ascii=False, default=str) for it in obj["items"]}
+
+
+def todo_delta(obj, base, version, ids0, sigs0):
+    """The answer to a write that asked for `delta` (the Queue tab; Fable's stress test 2026-11-23, O9 / idea 9, Kevin
+    2026-11-30). The store is ~560 items and the full answer ~480 KB, which took 120-420 ms on this machine's loopback for
+    every move. The write's version check proves the tab holds the list as of `base`, so it only needs what this write
+    changed: the new version, the items that differ (with their derived group), the ids that left, and the whole id order
+    only when the order moved. Everything else in the GET answer (categories, counts, upcoming, ...) is small and comes
+    along as it is. The tab lays it over its list; the result is exactly what a GET would answer (tools/test_queue_fast.py)."""
+    out = todo_payload(obj, version, with_items=False)
+    ids = [it.get("id") for it in obj["items"]]
+    have = set(ids)
+    out.update(delta=True, base=base,
+               changed=[dict(it, group=item_group(it)) for it in obj["items"]
+                        if sigs0.get(it.get("id")) != json.dumps(it, sort_keys=True, ensure_ascii=False, default=str)],
+               removed=[i for i in ids0 if i not in have])
+    if ids != ids0:
+        out["order"] = ids
+    return out
+
+
+def resolve_cat(obj, raw):
+    """(category id | None, hint | None) for the category an agent or the tab names. An id that was merged away maps to
+    where its items live now ("upgrades" -> "rounds": the module's own docstring told agents to use "upgrades", and those
+    items fell through to "mine", stress test 2026-11-15); a different case or the category's name is matched too."""
+    cats = obj["categories"]
+    ids = {c["id"] for c in cats}
+    if not isinstance(raw, str) or not raw.strip():
+        return None, None
+    c = raw.strip()
+    if c in ids:
+        return c, None
+    low = c.lower()
+    if MERGED_CATS.get(low) in ids:
+        return MERGED_CATS[low], None
+    hit = next((x["id"] for x in cats if x["id"].lower() == low or str(x.get("name", "")).lower() == low), None)
+    if hit:
+        return hit, None
+    return None, f"category {c[:40]!r} is not one of {', '.join(sorted(ids))}"
 
 
 def _clean_str(v, n=2000):
     return str(v).replace("\r", " ").replace("\n", " ").strip()[:n] if v is not None else ""
+
+
+def _clean_text(v, n=2000):
+    """A note or a reply keeps its line breaks (Shift+Enter in the Queue tab's boxes, 2026-11-21): CRLF and CR become LF,
+    trailing spaces go, and three or more line breaks in a row become one blank line. Titles and the rest stay one line
+    (_clean_str)."""
+    if v is None:
+        return ""
+    t = re.sub(r"\n{3,}", "\n\n", str(v).replace("\r\n", "\n").replace("\r", "\n"))
+    return "\n".join(x.rstrip() for x in t.split("\n")).strip()[:n]
 
 
 def _clean_links(v):
@@ -794,62 +932,100 @@ def _clean_shots(v):
     return out or None
 
 
+ID_RE = re.compile(r"^[\w.:-]{1,80}$")          # letters, digits, _ . : - (what every id in use looks like); no spaces or markup
+
+
+def _text_fields(body, keys):
+    """an error when one of the named fields is there and is not text (a dict or a list used to be stored as its repr)"""
+    for k in keys:
+        if body.get(k) is not None and not isinstance(body[k], (str, int, float)) or isinstance(body.get(k), bool):
+            return f"{k} must be text"
+    return None
+
+
+def _bad_links(v):
+    if v is None or isinstance(v, str):
+        return None
+    if not isinstance(v, dict) or not all(isinstance(k, str) and isinstance(x, str) for k, x in v.items()):
+        return "links must be an object of text values, like {\"editor\": \"greece/athens.html\"}"
+    return None
+
+
 def new_item(body, now):
+    err = _text_fields(body, ("id", "cat", "title", "text", "summary", "note", "due", "cat_name")) or _bad_links(body.get("links") if "links" in body else body.get("link"))
+    if err:
+        return None, err
+    if body.get("id") is not None and not ID_RE.match(str(body["id"])):
+        return None, "id must be 1 to 80 letters, digits, dashes, dots or underscores"
     cat = _clean_str(body.get("cat"), 40) or "mine"
     it = {"id": _clean_str(body.get("id"), 80) or uuid.uuid4().hex[:10], "cat": cat,
           "kind": body.get("kind") if body.get("kind") in ("todo", "review", "question") else ("review" if body.get("shots") else "todo"),
-          "title": _clean_str(body.get("title") or body.get("text")), "summary": _clean_str(body.get("summary")) or None,
+          "title": _clean_str(body.get("title") or body.get("text"), 500), "summary": _clean_str(body.get("summary")) or None,
           "status": body.get("status") if body.get("status") in STATUSES else "new",
-          "note": _clean_str(body.get("note")) or None, "reply": None, "due": None,
+          "note": _clean_text(body.get("note")) or None, "reply": None, "due": None,
           "links": _clean_links(body.get("links") or body.get("link")), "shots": _clean_shots(body.get("shots")),
           "created": now, "done_at": None, "seen_at": None}
     for k in ("country", "article", "round", "source"):
         if body.get(k) is not None:
             it[k] = body[k]
-    due = _clean_str(body.get("due"), 10)
+    due = _clean_str(body.get("due"), 12)
     if due:
-        if not re.match(r"^\d{4}-\d{2}-\d{2}$", due):
-            return None, "due must be YYYY-MM-DD"
+        if not valid_date(due):
+            return None, "due must be a real date, YYYY-MM-DD"
         it["due"] = due
     if not it["title"]:
         return None, "the item needs a title"
     return it, None
 
 
-def apply_todo_op(obj, body):
+def _id_list(order):
+    return isinstance(order, list) and all(isinstance(x, str) for x in order)
+
+
+def apply_todo_op(obj, body, hints=None):
+    """one operation on the store; returns an error sentence or None. `hints` (a list) collects what the caller should
+    know about a write that went through differently than asked (an unknown category)."""
     op = body.get("op")
     items = obj["items"]
     cats = obj["categories"]
+    hints = hints if hints is not None else []
     now = datetime.now().isoformat(timespec="seconds")
     if op == "add":
         it, err = new_item(body, now)
         if err:
             return err
-        if it["cat"] not in {c["id"] for c in cats}:
-            if body.get("cat_name"):
-                cats.append({"id": it["cat"], "name": _clean_str(body["cat_name"], 60)})
-            else:
-                it["cat"] = "mine"
+        cat, why = resolve_cat(obj, it["cat"])
+        if cat:
+            it["cat"] = cat
+        elif body.get("cat_name") and ID_RE.match(it["cat"]) and _clean_str(body["cat_name"], 60):
+            cats.append({"id": it["cat"], "name": _clean_str(body["cat_name"], 60)})
+        else:
+            hints.append(f"{it['id']}: {why or 'no category named'}; it went to My own to-dos (mine). Move it with op update, cat.")
+            it["cat"] = "mine"
         if any(x["id"] == it["id"] for x in items):
             return f"an item {it['id']!r} exists; use update"
         if body.get("position") == "top":
             first = next((i for i, x in enumerate(items) if x["cat"] == it["cat"]), len(items))
             items.insert(first, it)
+        elif it["cat"] in GROUPED_CATS and it["kind"] == "review":
+            insert_with_article(items, it, it["cat"])   # a review lands beside its article's rounds, like the live ones
         else:
             items.append(it)                      # the end of its category: Kevin's order is never reshuffled
         return None
     if op == "reorder_cats":
         order = body.get("order")
         ids = [c["id"] for c in cats]
-        if not isinstance(order, list) or sorted(order) != sorted(ids):
+        if not _id_list(order) or sorted(order) != sorted(ids):
             return "the order must list every category exactly once"
         by = {c["id"]: c for c in cats}
         obj["categories"] = [by[i] for i in order]
         return None
     if op == "set_upcoming":                                # his drag between Upcoming and Backlog
-        key = str(body.get("key") or "").strip()
+        key = body.get("key").strip() if isinstance(body.get("key"), str) else ""
         if not key or key == "_other" or key not in COUNTRIES:
-            return f"no country {key!r}"
+            return f"no country {str(body.get('key'))[:40]!r}"
+        if not isinstance(body.get("upcoming"), bool):
+            return "say upcoming: true or false"
         ov = obj.setdefault("upcoming_override", {})
         if bool(body.get("upcoming")) == (key in _upcoming_folders()):
             ov.pop(key, None)                                  # back to what the folder says: no override needed
@@ -860,59 +1036,75 @@ def apply_todo_op(obj, body):
         c = next((c for c in cats if c["id"] == body.get("id")), None)
         if not c:
             return f"no category {body.get('id')!r}"
-        c["name"] = _clean_str(body.get("name"), 60) or c["name"]
+        name = _clean_str(body.get("name"), 60) if isinstance(body.get("name"), str) else ""
+        if not name:
+            return "the category needs a name"
+        c["name"] = name
         return None
     if op == "reorder":
         order = body.get("order")
         cat = body.get("cat")
         if cat:                                   # the order inside one category; other categories keep theirs
             mine = [x["id"] for x in items if x["cat"] == cat]
-            if not isinstance(order, list) or sorted(order) != sorted(mine) or len(set(order)) != len(mine):
+            if not _id_list(order) or sorted(order) != sorted(mine) or len(set(order)) != len(mine):
                 return "the order must list every item of the category exactly once"
             by = {x["id"]: x for x in items}
             seq = iter(order)
             obj["items"] = [by[next(seq)] if x["cat"] == cat else x for x in items]
             return None
         ids = [x["id"] for x in items]
-        if not isinstance(order, list) or sorted(order) != sorted(ids) or len(set(order)) != len(ids):
+        if not _id_list(order) or sorted(order) != sorted(ids) or len(set(order)) != len(ids):
             return "the order must list every to-do's id exactly once"
         by = {x["id"]: x for x in items}
         obj["items"] = [by[i] for i in order]
         return None
-    it = next((x for x in items if x.get("id") == body.get("id")), None)
+    it = next((x for x in items if x.get("id") == body.get("id")), None) if isinstance(body.get("id"), str) else None
     if not it:
-        return f"no to-do {body.get('id')!r}"
+        return f"no to-do {str(body.get('id'))[:80]!r}"
     if op == "update":
+        err = _text_fields(body, ("title", "text", "summary", "note", "reply", "due")) or _bad_links(body.get("links") if "links" in body else body.get("link"))
+        if err:
+            return err
         for k in ("title", "text"):
             if k in body:
-                t = _clean_str(body[k])
+                t = _clean_str(body[k], 500)
                 if not t:
                     return "the item needs a title"
                 it["title"] = t
         if "due" in body:
-            due = _clean_str(body["due"], 10)
-            if due and not re.match(r"^\d{4}-\d{2}-\d{2}$", due):
-                return "due must be YYYY-MM-DD"
+            due = _clean_str(body["due"], 12)
+            if due and not valid_date(due):
+                return "due must be a real date, YYYY-MM-DD"
             it["due"] = due or None
         for k in ("summary", "note", "reply"):
             if k in body:
-                it[k] = _clean_str(body[k]) or None
+                it[k] = (_clean_str if k == "summary" else _clean_text)(body[k]) or None
                 if k == "reply":
                     it["replied_at"] = now if it[k] else None
         if "links" in body or "link" in body:
             it["links"] = _clean_links(body.get("links") if "links" in body else body.get("link"))
         if "shots" in body:
             it["shots"] = _clean_shots(body["shots"])
-        if "cat" in body and isinstance(body["cat"], str) and body["cat"] in {c["id"] for c in cats} and body["cat"] != it["cat"]:
-            it["cat"] = body["cat"]
-            items.remove(it)
-            items.append(it)
+        if "cat" in body:
+            cat, why = resolve_cat(obj, body["cat"])
+            if not cat:
+                hints.append(f"{it['id']}: {why or 'cat must name a category'}; it stays in {it['cat']}.")
+            elif cat != it["cat"]:
+                it["moved_from"] = it["cat"]
+                it["cat"] = cat
+                items.remove(it)
+                if cat in GROUPED_CATS:
+                    insert_with_article(items, it, cat)
+                else:
+                    items.append(it)
         if "status" in body:
             st = body["status"]
             if st not in STATUSES:
                 return f"status must be one of {', '.join(STATUSES)}"
             _set_status(it, st, now)
     elif op == "toggle":
+        if "done" in body and not isinstance(body["done"], bool):
+            return "say done: true or false"                  # "false" (text) used to count as true
         done = bool(body.get("done", it["status"] != "done"))
         _set_status(it, "done" if done else "seen", now)
     elif op == "delete":
@@ -1002,6 +1194,10 @@ def sync_live(obj):
     """upsert the live round and Shadow items; returns True when anything changed"""
     now = datetime.now().isoformat(timespec="seconds")
     changed = False
+    # 2026-11-15: two comment files whose names end in the same slug feed one "shadow-<slug>" item, and each pass set its
+    # count to the first and back to the second, so this said "changed" on every read and every GET rewrote the store
+    # with nothing new but its `updated` stamp. What counts is whether the items differ at the end.
+    snapshot = json.dumps(obj["items"], sort_keys=True, default=str)
     by_id = {x["id"]: x for x in obj["items"]}
     rounds = live_rounds()
     for slug, r in rounds.items():
@@ -1080,16 +1276,18 @@ def sync_live(obj):
             _set_status(it, "done", now)
             it["summary"] = "All answered."
             changed = True
-    return changed
+    return changed and json.dumps(obj["items"], sort_keys=True, default=str) != snapshot
 
 
 _sync_at = {"t": 0.0}
 
 
 def save_todo(obj):
+    """writes the store; returns the bytes written (version_of(them) is the store's new version)"""
     obj.pop("_migrated", None)
     obj["updated"] = datetime.now().isoformat(timespec="seconds")
-    write_bytes_atomic(todo_path(), json.dumps(obj, indent=1, ensure_ascii=False).encode("utf-8"))
+    data = json.dumps(obj, indent=1, ensure_ascii=False).encode("utf-8")
+    write_bytes_atomic(todo_path(), data)
     # (2026-12-06) R2 keeps exactly the open to-dos' screenshots, so the cloud editor shows them and a done one's go
     # (tools/cloud_shots.py, in the background, at most every 30 s; nothing unless the cloud is on and this is the real store)
     try:
@@ -1097,6 +1295,7 @@ def save_todo(obj):
         cloud_shots.kick("review")
     except Exception:
         pass
+    return data
 
 
 def import_review_hub(obj, docs_dir=None):
@@ -1129,6 +1328,29 @@ def import_review_hub(obj, docs_dir=None):
     return n
 
 
+def repair_cats(obj):
+    """One-time repair (stress test 2026-11-15). Agents were told to file rewritten articles under "upgrades", an id the
+    store dropped on 2026-11-08, so those items fell into "mine" (My own to-dos) instead of Review. Moves, in place:
+    every "upgrade-*" item, and every other agent review item (kind "review") that names a country, from "mine" to
+    "rounds", each right after the last item of its article there. Status, note, reply and everything else are untouched.
+    Returns [{id, title, status, country}] of what moved (call it on a copy for a dry run: it changes obj)."""
+    moving = [it for it in obj["items"] if it.get("cat") == "mine"
+              and (str(it.get("id", "")).startswith("upgrade-") or (it.get("kind") == "review" and item_country(it)))]
+    if not moving or not any(c["id"] == "rounds" for c in obj["categories"]):
+        return []
+    ids = {id(it) for it in moving}
+    obj["items"] = [it for it in obj["items"] if id(it) not in ids]
+    out = []
+    for it in moving:
+        it["cat"] = "rounds"
+        it["moved_from"] = "mine"
+        insert_with_article(obj["items"], it, "rounds")
+        k = item_country(it)
+        out.append({"id": it.get("id"), "title": it.get("title") or "", "status": it.get("status"), "country": COUNTRIES[k][0] if k else None})
+    group_runs(obj)
+    return out
+
+
 # ------------------------------------------------------------------------------------- routes
 def _json():
     b = request.get_json(force=True, silent=True)
@@ -1140,7 +1362,10 @@ def api_queue():
     if request.method == "OPTIONS":
         return "", 204
     if request.method == "GET":
-        doc = load_doc()
+        try:
+            doc = load_doc()
+        except OSError as e:
+            return jsonify({"ok": False, "error": f"{queue_path().name} could not be read: {e}"}), 423
         if doc is None:
             return jsonify({"ok": False, "error": f"{queue_path()} does not exist"}), 404
         return jsonify(dict(parse(doc), path=str(queue_path())))
@@ -1157,7 +1382,10 @@ def api_queue():
                                     error="The queue changed since this page read it (Claude or another tab edited "
                                           "the file). Nothing was written; here is the current list, try again on it.")), 409
             before = doc.to_bytes()
-            err = apply_queue_op(doc, body)
+            try:
+                err = apply_queue_op(doc, body)
+            except (TypeError, ValueError, KeyError, AttributeError, IndexError):
+                err = "that request could not be read: check the fields and their types"
             if err:
                 return jsonify({"ok": False, "error": err}), 400
             after = doc.to_bytes()
@@ -1193,21 +1421,43 @@ def api_todo():
             if body.get("version") is not None and body.get("version") != v:
                 return jsonify(dict(todo_payload(obj, v), ok=False, stale=True,
                                     error="The to-do list changed since this page read it. Nothing was written.")), 409
+            hints = []
+            # delta: true (the Queue tab) -> only what changed comes back (todo_delta); without it, the whole list, as always
+            # (agents' scripts and anything else that reads the answer as the list). Ids must be unique for a delta to be
+            # read back unambiguously; a store where they are not gets the whole list.
+            ids0 = [it.get("id") for it in obj["items"]] if body.get("delta") is True else None
+            if ids0 is not None and len(set(ids0)) != len(ids0):
+                ids0 = None
+            sigs0 = item_sigs(obj) if ids0 is not None else None
+
+            def run(o):
+                try:
+                    return apply_todo_op(obj, o, hints)
+                except (TypeError, ValueError, KeyError, AttributeError, IndexError):   # a field of the wrong type: a sentence, not a trace
+                    return "that request could not be read: check the fields and their types"
             if body.get("op") == "batch":
                 ops = body.get("ops")
                 if not isinstance(ops, list) or not all(isinstance(o, dict) for o in ops):
                     return jsonify({"ok": False, "error": "a batch needs ops: a list of operations"}), 400
                 for i, o in enumerate(ops):
-                    err = apply_todo_op(obj, o)
+                    err = run(o)
                     if err:
                         return jsonify({"ok": False, "error": f"op {i}: {err}"}), 400
             else:
-                err = apply_todo_op(obj, body)
+                err = run(body)
                 if err:
                     return jsonify({"ok": False, "error": err}), 400
-            save_todo(obj)
-            obj, v = load_todo()
-            return jsonify(todo_payload(obj, v))
+            group_runs(obj)                       # a moved or added review keeps its country's items together in the file
+            data = save_todo(obj)
+            ids = [it.get("id") for it in obj["items"]]
+            if ids0 is not None and len(set(ids)) == len(ids):
+                out = todo_delta(obj, v, version_of(data), ids0, sigs0)
+            else:
+                obj, v = load_todo()
+                out = todo_payload(obj, v)
+            if hints:
+                out["hint"] = " ".join(hints)
+            return jsonify(out)
     except RuntimeError as e:
         return jsonify({"ok": False, "error": str(e)}), 423
 
@@ -1279,8 +1529,25 @@ if __name__ == "__main__":
         else:
             obj, _v = load_todo()
             new = [x for x in obj["items"] if x.get("reply") and (done.get(x["id"]) or {}).get("reply") != x["reply"]]
-            out_ = [f"{len(new)} replies waiting"] + [f"  {x['id']} [{x.get('cat')}/{x.get('kind')}, {x.get('status')}] {x.get('title', '')[:70]}\n      reply: {x['reply']}" for x in new]
+            out_ = [f"{len(new)} replies waiting"] + [f"  {x['id']} [{x.get('cat')}/{x.get('kind')}, {x.get('status')}] {x.get('title', '')[:70]}\n      reply: {x['reply'].replace(chr(10), chr(10) + ' ' * 13)}" for x in new]
             sys.stdout.buffer.write(("\n".join(out_) + "\n").encode("utf-8"))
+    elif "--repair-cats" in sys.argv:
+        dry = "--dry-run" in sys.argv
+        say = lambda t: sys.stdout.buffer.write((t + "\n").encode("utf-8"))     # this box's redirected stdout is cp1252
+        if dry:
+            obj, _v = load_todo()                 # read only: no lock file, nothing written
+            moves = repair_cats(obj)
+        else:
+            if readonly():
+                sys.exit("this store is read-only (QUEUE_TAB_READONLY=1)")
+            with FileLock(todo_path()):
+                obj, _v = load_todo()
+                moves = repair_cats(obj)
+                if moves:
+                    save_todo(obj)
+        say(f"{todo_path()}: {len(moves)} item{'' if len(moves) == 1 else 's'} {'would move' if dry else 'moved'} from My own to-dos to Review" + (" (dry run, nothing written)" if dry else ""))
+        for m in moves:
+            say(f"  {m['id']}  [{m['status']}]  {m['country'] or 'no country: Other'}  {m['title'][:70]}")
     elif "--import-hub" in sys.argv:
         with FileLock(todo_path()):
             obj, _v = load_todo()

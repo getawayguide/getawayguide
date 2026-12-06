@@ -82,7 +82,7 @@ COUNTRIES = {
     "philippines": ("Philippines", "asia", 12.88, 121.77), "serbia": ("Serbia", "europe", 44.02, 21.0),
     "slovenia": ("Slovenia", "europe", 46.15, 14.99), "sweden": ("Sweden", "europe", 60.13, 18.64),
     "switzerland": ("Switzerland", "europe", 46.82, 8.23), "tanzania": ("Tanzania", "africa", -6.37, 34.89),
-    "turkiye": ("Türkiye", "asia", 38.96, 35.24),
+    "turkiye": ("Türkiye", "asia", 38.96, 35.24), "tunisia": ("Tunisia", "africa", 33.89, 9.54),
 }
 BORDERS = {
     "albania": "montenegro kosovo north-macedonia greece", "argentina": "chile brazil", "armenia": "georgia turkiye",
@@ -94,7 +94,7 @@ BORDERS = {
     "latvia": "estonia", "mexico": "guatemala", "montenegro": "croatia bosnia serbia kosovo albania", "netherlands": "belgium germany",
     "north-macedonia": "kosovo serbia albania greece", "peru": "colombia brazil chile", "serbia": "hungary croatia bosnia montenegro kosovo north-macedonia",
     "slovenia": "croatia hungary", "sweden": "finland denmark", "switzerland": "germany", "turkiye": "greece georgia armenia",
-    "australia": "", "egypt": "", "india": "", "indonesia": "", "philippines": "", "tanzania": "", "new-zealand": "",
+    "australia": "", "egypt": "", "india": "", "indonesia": "", "philippines": "", "tanzania": "", "new-zealand": "", "tunisia": "",
 }
 KIND_LABEL = {"itinerary": "Itinerary", "top10": "Top 10", "guide": "In-depth guide", "field-notes": "Field notes"}
 

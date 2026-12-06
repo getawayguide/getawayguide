@@ -5,7 +5,7 @@
   "osm": ".tmp/granada_osm.json",
   "article": "Drafts/Upcoming/nicaragua/field-notes.html",
   "embed": {
-    "pre": " the walking tour, Laguna de Apoyo and the Treehouse Party. Just stay here</li>\n    </ul>\n",
+    "pre": "e Treehouse Party, which makes it the easiest place to stay in Granada</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"sjds\""
   },
   "hint": [
@@ -13,32 +13,71 @@
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 2.0
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.6,
+    "init_w": 0.9,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "CENTRO",
+      "lat": 11.9282,
+      "lon": -85.9538
+    }
+  ],
   "pois": [
     {
-      "name": "Oasis Hostel",
+      "name": "Iglesia La Merced",
       "cat": "see",
-      "match": "oasis hostel",
-      "lat": 11.928027,
-      "lon": -85.955743
+      "match": "iglesia la merced",
+      "lat": 11.9294153,
+      "lon": -85.9567695,
+      "href": "https://www.google.com/maps/place/Parroquia+de+Nuestra+Se%C3%B1ora+de+la+Merced/@11.9294153,-85.9567695,17z/data=!3m1!4b1!4m6!3m5!1s0x8f740c9348a63ebf:0xc7462fba95ab264e!8m2!3d11.9294153!4d-85.9567695!16s%2Fg%2F11fhkmk344?hl=en&entry=ttu&g_ep=EgoyMDI2MDkwOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Laguna de Apoyo",
+      "name": "Granada Cathedral",
       "cat": "see",
+      "match": "cathedral",
+      "lat": 11.9298587,
+      "lon": -85.953358,
+      "href": "https://www.google.com/maps/place/Immaculate+Conception+of+Mary+Cathedral+Church/@11.9298587,-85.953358,17z/data=!3m1!4b1!4m6!3m5!1s0x8f740c94de092f83:0xb4775303e05d565f!8m2!3d11.9298587!4d-85.953358!16s%2Fg%2F1210xp7j"
+    },
+    {
+      "name": "Municipal Market (vigorón)",
+      "cat": "eat",
+      "match": "market",
+      "lat": 11.9265306,
+      "lon": -85.9547329,
+      "href": "https://www.google.com/maps/place/Mercado+en+Granada/@11.9265306,-85.9547329,17z/data=!3m1!4b1!4m6!3m5!1s0x8f740ceb6e9d0b4d:0x194770eae10ba0f!8m2!3d11.9265306!4d-85.9547329!16s%2Fg%2F11xktq1nv"
+    },
+    {
+      "name": "Oasis Hostel",
+      "cat": "stay",
+      "match": "oasis hostel",
+      "lat": 11.9279609,
+      "lon": -85.9559094,
+      "href": "https://www.google.com/maps/place/Hostel+Oasis/@11.9279609,-85.9559094,17z/data=!4m9!3m8!1s0x8f740ceb59d2d0fd:0x6cacff6a8c30027e!5m2!4m1!1i2!8m2!3d11.9279609!4d-85.9559094!16s%2Fg%2F113fy4rgk?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "day_trips": [
+    {
+      "name": "Laguna de Apoyo",
       "match": "laguna de apoyo",
-      "lat": 11.913322,
-      "lon": -86.035967
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Apoyo+Lagoon/@11.9240142,-86.0318353,14z/data=!3m1!4b1!4m6!3m5!1s0x8f740e94a851a7f1:0xb8031871eeae5868!8m2!3d11.9240319!4d-86.0274622!16s%2Fg%2F11bwdxbwhn?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Jungle / Treehouse Party",
+      "match": "jungle / treehouse party",
+      "time": "Night",
+      "href": "https://www.google.com/maps/place/Treehouse+Nicaragua/@11.855462,-86.0077896,17z/data=!3m1!4b1!4m9!3m8!1s0x8f741203e2df98f1:0x8fa72ac984355c1!5m2!4m1!1i2!8m2!3d11.855462!4d-86.0077896!16s%2Fg%2F11c2k65fq4"
     }
   ],
   "center": {
-    "lat": 11.920675,
-    "lon": -85.995855
+    "lat": 11.9284,
+    "lon": -85.9522
   }
 }

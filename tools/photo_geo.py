@@ -291,14 +291,53 @@ def _build():
     # cannot be folded into whatever POI happens to sit nearest that pin
     city_names = {_norm(c["name"]) for c in cities}
     merged = []
+    # Only a place within 0.01 deg lat and 0.013 deg lon of p can merge with it, so p looks only at the places in its
+    # grid cell and the cells around it, in the order they were added: the first match is the one the old scan of
+    # every merged place found (14 s for ~4,300 places, editor-perf 2026-11-21). A coordinate that is not a finite
+    # number goes to the None cell, and such a place, or a place near one, is compared with everything, as before.
+    cells = {}
+
+    # Two points are "apart" when both are plain coordinates (finite, latitude inside -89..89, longitude inside
+    # -180..180), their latitudes differ by more than some deg, and they are not within 10 deg of longitude of being
+    # on opposite sides of the earth: then _hav is at least deg x 111 km and cannot fail, so skipping it changes
+    # nothing. Anything else is measured exactly as before.
+    def _plain(lat, lon):
+        try:
+            return math.isfinite(lat) and math.isfinite(lon) and -89 < lat < 89 and -180 <= lon <= 180
+        except TypeError:
+            return False
+
+    cpl = [_plain(c["lat"], c["lon"]) for c in cities]       # beside `cities`, entry for entry
+
+    def _cell(lat, lon):
+        try:
+            if math.isfinite(lat) and math.isfinite(lon):
+                return (math.floor(lat / 0.01), math.floor(lon / 0.013))
+        except TypeError:
+            pass
+        return None
+
+    def _near(key):
+        if key is None:
+            return range(len(merged))
+        out = list(cells.get(None, ()))
+        for dy in (-2, -1, 0, 1, 2):
+            for dx in (-2, -1, 0, 1, 2):
+                out.extend(cells.get((key[0] + dy, key[1] + dx), ()))
+        return sorted(out)
+
     for p in places:
         nm = re.sub(r"^(the|el|la|los|las)\s+", "", p["name"], flags=re.I) or p["name"]
         nn = _norm(nm)
         if nn in city_names:
-            if not any(_hav(c["lat"], c["lon"], p["lat"], p["lon"]) < 3000 for c in cities):
+            pp, plat, plon = _plain(p["lat"], p["lon"]), p["lat"], p["lon"]
+            if not any(not (pp and cpl[i] and abs(c["lat"] - plat) > 0.03 and abs(abs(c["lon"] - plon) - 180) > 10)
+                       and _hav(c["lat"], c["lon"], p["lat"], p["lon"]) < 3000 for i, c in enumerate(cities)):
                 cities.append({"name": nm, "lat": p["lat"], "lon": p["lon"], "r": 7000})
+                cpl.append(pp)
             continue
-        for q in merged:
+        key = _cell(p["lat"], p["lon"])
+        for q in (merged[i] for i in _near(key)):
             if abs(q["lat"] - p["lat"]) > 0.01 or abs(q["lon"] - p["lon"]) > 0.013:
                 continue
             d = _hav(q["lat"], q["lon"], p["lat"], p["lon"])
@@ -314,13 +353,31 @@ def _build():
         else:
             merged.append({"name": nm, "lat": p["lat"], "lon": p["lon"], "r": _radius(nm),
                            "aliases": {_norm(nm)}})
+            cells.setdefault(key, []).append(len(merged) - 1)
     cmerged = []
     for c in sorted(cities, key=lambda c: -c["r"]):
         if not any(_hav(q["lat"], q["lon"], c["lat"], c["lon"]) < 3000 for q in cmerged):
             cmerged.append(c)
-    # each place remembers its group: the nearest city within 60 km, else itself
+    # each place remembers its group: the nearest city within 60 km, else itself. A city "apart" by 0.6 deg of
+    # latitude (see _plain) is more than 66 km away, so it can neither be that nearest city nor bring one under
+    # 60 km: the cities in the latitude band, and the few near p's antipode, are measured in cmerged's own order
+    # (the same answer, ties included). With any coordinate that is not plain every city is measured, as before.
+    banded = all(_plain(c["lat"], c["lon"]) for c in cmerged)
+    if banded:
+        import bisect
+        by_lat = sorted(range(len(cmerged)), key=lambda i: cmerged[i]["lat"])
+        lats = [cmerged[i]["lat"] for i in by_lat]
+        by_lon = sorted(range(len(cmerged)), key=lambda i: cmerged[i]["lon"])
+        lons = [cmerged[i]["lon"] for i in by_lon]
     for p in merged:
-        best = min(((_hav(p["lat"], p["lon"], c["lat"], c["lon"]), c["name"]) for c in cmerged),
+        if banded and _plain(p["lat"], p["lon"]):
+            idx = set(by_lat[bisect.bisect_left(lats, p["lat"] - 0.6):bisect.bisect_right(lats, p["lat"] + 0.6)])
+            for lo, hi in ((p["lon"] + 170, p["lon"] + 190), (p["lon"] - 190, p["lon"] - 170)):
+                idx.update(by_lon[bisect.bisect_left(lons, lo):bisect.bisect_right(lons, hi)])
+            near = [cmerged[i] for i in sorted(idx)]
+        else:
+            near = cmerged
+        best = min(((_hav(p["lat"], p["lon"], c["lat"], c["lon"]), c["name"]) for c in near),
                    default=(None, None))
         p["city"] = best[1] if best[0] is not None and best[0] < 60000 else "Other"
         p["aliases"] = sorted(p["aliases"])
@@ -397,6 +454,13 @@ def _assign(lat, lon, cities):
     return "Unplaced", "Other"
 
 
+def _names_in(places, out_groups):
+    """the names of the index's places that the folder's groups use, sorted. One set of the groups' names, not a scan
+    of every group for each of ~4,300 places (458,000 comparisons, half of each /api/geo call; editor-perf 2026-11-21)."""
+    inside = {x["name"] for g in out_groups for x in g["places"]}
+    return sorted({p["name"] for p in places if p["name"] in inside})
+
+
 def folder_geo(paths):
     """Everything the UI needs for one folder of photos."""
     geo, pending = locate(paths)
@@ -419,8 +483,7 @@ def folder_geo(paths):
                            "places": [{"name": k, "n": v} for k, v in items]})
     out_groups.sort(key=lambda g: -g["n"])
     places, _ = places_index()
-    names = sorted({p["name"] for p in places if any(
-        p["name"] == x["name"] for g in out_groups for x in g["places"])})
+    names = _names_in(places, out_groups)
     aliases = {p["name"]: p["aliases"] for p in places if p["name"] in names}
     return {"photos": photos, "groups": out_groups, "noGps": no_gps,
             "pending": pending, "located": len(geo), "total": len(paths), "aliases": aliases}

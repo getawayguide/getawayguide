@@ -48,6 +48,7 @@ TEXT = "Last updated: %s · Based on firsthand experience · Contains affiliate 
 LINE = '<div class="measure gg-updated">%s</div>'
 ANY_LINE_RE = re.compile(r'<div class="[^"]*\bgg-updated\b[^"]*"[^>]*>[^<]*</div>')
 XM_RE = re.compile(r'<section class="xm[" ]')
+SU_RE = re.compile(r'<div class="gg-su"')        # the email sign-up's slot (signup.js), 2026-11-21
 
 # hero dates
 GUIDE_DATE_STYLE = ("position:relative;z-index:1;margin-top:.6rem;font-family:'DM Mono',monospace;font-size:.58rem;"
@@ -154,8 +155,9 @@ def _close_of(text, start):
 
 
 def line_spot(rel, text):
-    """where the footnote goes: before Explore More; else the article body's last line; else before the footer"""
-    m = XM_RE.search(text)
+    """where the footnote goes: before the email sign-up's slot (tools/newsletter_signup.py, which sits right before
+    Explore More); else before Explore More; else the article body's last line; else before the footer"""
+    m = SU_RE.search(text) or XM_RE.search(text)
     if m:
         return m.start()
     m = ARTICLE_RE.search(text)

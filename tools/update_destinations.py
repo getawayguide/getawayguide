@@ -11,7 +11,7 @@ Updates destinations.html and site-wide nav for the 5 destinations tasks:
 
 import os, re
 
-ROOT = r'c:\Users\kevin\Projects\Travel Blog'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repo, wherever it is checked out
 
 # ──────────────────────────────────────────────────────────────────────────────
 # DESTINATIONS.HTML

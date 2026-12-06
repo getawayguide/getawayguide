@@ -5,7 +5,7 @@
   "osm": ".tmp/lisbon_osm.json",
   "article": "Drafts/Field Notes/portugal/field-notes.html",
   "embed": {
-    "pre": "ner noreferrer\">Bairro Alto</a> if you want the nightlife on your doorstep</li>\n    </ul>\n",
+    "pre": "bon adds a tourist tax of €4 ($4.60) per person per night (2026)</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"sintra\""
   },
   "hint": [
@@ -17,133 +17,271 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
-  "pois": [
+  "district_labels": [
     {
-      "name": "Alfama",
-      "cat": "see",
-      "match": "alfama",
-      "lat": 38.71177,
-      "lon": -9.12838
+      "text": "DOWNTOWN",
+      "lat": 38.721042,
+      "lon": -9.14921,
+      "fixed": true,
+      "mobile": {
+        "lat": 38.724105,
+        "lon": -9.154376,
+        "fixed": true
+      }
     },
+    {
+      "text": "BELÉM",
+      "lat": 38.697577,
+      "lon": -9.21533,
+      "fixed": true,
+      "mobile": {
+        "lat": 38.698677,
+        "lon": -9.190309,
+        "fixed": true
+      }
+    }
+  ],
+  "pois": [
     {
       "name": "Miradouro de Santa Luzia",
       "cat": "see",
-      "match": "miradouro de santa luz",
-      "lat": 38.711741,
-      "lon": -9.130216
+      "match": "miradouro de santa luzia",
+      "lat": 38.711696,
+      "lon": -9.130197,
+      "href": "https://www.google.com/maps/place/Miradouro+de+Santa+Luzia/@38.7116956,-9.1301972,17z/data=!3m1!4b1!4m6!3m5!1s0xd1933849770e4c7:0x41203b21edcd2769!8m2!3d38.7116956!4d-9.1301972!16s%2Fg%2F1216ftv9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        0.1,
+        -0.6
+      ],
+      "shift_mobile": [
+        2.9,
+        -4.0
+      ]
     },
     {
       "name": "Feira da Ladra",
       "cat": "see",
       "match": "feira da ladra",
-      "lat": 38.715393,
-      "lon": -9.125929
+      "lat": 38.715248,
+      "lon": -9.126207,
+      "href": "https://www.google.com/maps/place/Feira+da+Ladra/@38.715248,-9.1262075,17z/data=!3m1!4b1!4m6!3m5!1s0xd1933cfbcaa206f:0xcc15fdcf6640d0f0!8m2!3d38.715248!4d-9.1262075!16s%2Fg%2F122hp8nn?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Sé de Lisboa",
+      "cat": "see",
+      "match": "sé de lisboa",
+      "lat": 38.709834,
+      "lon": -9.132953,
+      "href": "https://www.google.com/maps/place/Lisbon+Cathedral/@38.7098339,-9.1329535,17z/data=!3m1!4b1!4m6!3m5!1s0xd1934773e51dc9b:0x926e1d1ce1b76219!8m2!3d38.7098339!4d-9.1329535!16zL20vMDFmMnp6?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -2.7,
+        -4.1
+      ],
+      "shift_mobile": [
+        -5.6,
+        -7.8
+      ]
     },
     {
       "name": "Castelo de São Jorge",
       "cat": "see",
       "match": "castelo de são jorge",
-      "lat": 38.713926,
-      "lon": -9.133483
+      "lat": 38.713909,
+      "lon": -9.133476,
+      "href": "https://www.google.com/maps/place/Castelo+de+S%C3%A3o+Jorge/@38.7139092,-9.1334762,17z/data=!3m1!4b1!4m6!3m5!1s0xd193477b40ec39b:0xb4c0704199e433d7!8m2!3d38.7139092!4d-9.1334762!16zL20vMDgybDJw?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        0.7,
+        -4.5
+      ]
     },
     {
       "name": "Miradouro da Senhora do Monte",
       "cat": "see",
-      "match": "miradouro da senhora d",
-      "lat": 38.719159,
-      "lon": -9.13281
+      "match": "miradouro da senhora do monte",
+      "lat": 38.719209,
+      "lon": -9.132777,
+      "href": "https://www.google.com/maps/place/Miradouro+da+Senhora+do+Monte/@38.7192091,-9.1327772,17z/data=!3m1!4b1!4m6!3m5!1s0xd19338f34837d57:0x611f8deb59a26af4!8m2!3d38.7192091!4d-9.1327772!16s%2Fg%2F120zpds0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Miradouro de São Pedro de Alcântara",
       "cat": "see",
-      "match": "miradouro de são pedro",
-      "lat": 38.715437,
-      "lon": -9.144048
-    },
-    {
-      "name": "Jerónimos Monastery",
-      "cat": "see",
-      "match": "jerónimos monastery",
-      "lat": 38.697753,
-      "lon": -9.205591
-    },
-    {
-      "name": "Torre de Belém",
-      "cat": "see",
-      "match": "torre de belém",
-      "lat": 38.691586,
-      "lon": -9.215929
-    },
-    {
-      "name": "Padrão dos Descobrimentos",
-      "cat": "see",
-      "match": "padrão dos descobrimen",
-      "lat": 38.693605,
-      "lon": -9.2057
+      "match": "miradouro de são pedro de alcântara",
+      "lat": 38.715309,
+      "lon": -9.144176,
+      "href": "https://www.google.com/maps/place/Miradouro+de+S%C3%A3o+Pedro+de+Alc%C3%A2ntara/@38.7153095,-9.1441762,17z/data=!3m1!4b1!4m6!3m5!1s0xd19338037000861:0x1beb7972336de3a1!8m2!3d38.7153095!4d-9.1441762!16s%2Fg%2F1224hf85?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -1.7,
+        -6.3
+      ]
     },
     {
       "name": "Praça do Comércio",
       "cat": "see",
       "match": "praça do comércio",
-      "lat": 38.707793,
-      "lon": -9.136554
+      "lat": 38.707283,
+      "lon": -9.136361,
+      "href": "https://www.google.com/maps/place/Pra%C3%A7a+do+Com%C3%A9rcio/@38.7072828,-9.1363613,17z/data=!3m1!4b1!4m6!3m5!1s0xd19347a30a54b63:0x30532f5f6b28e044!8m2!3d38.7072828!4d-9.1363613!16zL20vMGczbDNz?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -3.0,
+        6.4
+      ]
     },
     {
-      "name": "Santa Justa Lift",
+      "name": "Jerónimos Monastery",
       "cat": "see",
-      "match": "santa justa lift",
-      "lat": 38.712117,
-      "lon": -9.139375
+      "match": "jerónimos monastery",
+      "lat": 38.697891,
+      "lon": -9.206704,
+      "href": "https://www.google.com/maps/place/Jer%C3%B3nimos+Monastery/@38.6978909,-9.2067039,17z/data=!3m1!4b1!4m6!3m5!1s0xd1ecb42c3c29c4b:0x87755d348e96ebed!8m2!3d38.6978909!4d-9.2067039!16zL20vMDUwOWt2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -2.6,
+        -4.1
+      ]
+    },
+    {
+      "name": "Padrão dos Descobrimentos",
+      "cat": "see",
+      "match": "padrão dos descobrimentos",
+      "lat": 38.693597,
+      "lon": -9.205711,
+      "href": "https://www.google.com/maps/place/Monument+to+the+Discoveries/@38.6935973,-9.2057115,17z/data=!3m1!4b1!4m6!3m5!1s0xd1ecb440d5eca49:0x7f48f00e8bf9e619!8m2!3d38.6935973!4d-9.2057115!16zL20vMDdjYm03?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        1.2,
+        5.0
+      ]
+    },
+    {
+      "name": "Torre de Belém",
+      "cat": "see",
+      "match": "torre de belém",
+      "lat": 38.691584,
+      "lon": -9.215977,
+      "href": "https://www.google.com/maps/place/Bel%C3%A9m+Tower/@38.6915837,-9.2159773,17z/data=!3m1!4b1!4m6!3m5!1s0xd1ecb42c3c29c4b:0x3002dcadcf52513f!8m2!3d38.6915837!4d-9.2159773!16zL20vMDVnYng2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Time Out Market",
       "cat": "eat",
       "match": "time out market",
-      "lat": 38.707093,
-      "lon": -9.145897
+      "lat": 38.707061,
+      "lon": -9.145669,
+      "href": "https://www.google.com/maps/place/Time+Out+Market/@38.7067939,-9.1455843,17z/data=!4m10!1m2!2m1!1sTime+Out+Market+Mercado+da+Ribeira+Lisbon!3m6!1s0xd193487595e6075:0x138fe14e4972dc92!8m2!3d38.7070608!4d-9.1456691!15sCilUaW1lIE91dCBNYXJrZXQgTWVyY2FkbyBkYSBSaWJlaXJhIExpc2JvbiIDiAEBWisiKXRpbWUgb3V0IG1hcmtldCBtZXJjYWRvIGRhIHJpYmVpcmEgbGlzYm9ukgEKZm9vZF9jb3VydOABAA!16s%2Fg%2F11c2pm29hf?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -2.3,
+        -0.2
+      ],
+      "shift_mobile": [
+        -4.0,
+        -4.1
+      ]
     },
     {
       "name": "O Trevo",
       "cat": "eat",
       "match": "o trevo",
-      "lat": 38.710952,
-      "lon": -9.143058
+      "lat": 38.710865,
+      "lon": -9.143094,
+      "href": "https://www.google.com/maps/place/O+Trevo/@38.710865,-9.1430943,17z/data=!3m1!4b1!4m6!3m5!1s0xd19347fa8fe09bd:0xd6fe73efee2fb6fc!8m2!3d38.710865!4d-9.1430943!16s%2Fg%2F1pv5ydhjn?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.0,
+        -1.4
+      ],
+      "shift_mobile": [
+        2.3,
+        1.1
+      ]
+    },
+    {
+      "name": "O Cofre",
+      "cat": "eat",
+      "match": "o cofre",
+      "lat": 38.708955,
+      "lon": -9.132059,
+      "href": "https://www.google.com/maps/place/O+Cofre/@38.7089554,-9.132059,17z/data=!3m1!4b1!4m6!3m5!1s0xd1934772c79fc07:0xcc1a7fc930d3885!8m2!3d38.7089554!4d-9.132059!16s%2Fg%2F1tnpm84d?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        3.7,
+        6.7
+      ],
+      "shift_mobile": [
+        4.6,
+        15.6
+      ]
     },
     {
       "name": "Pastéis de Belém",
       "cat": "eat",
       "match": "pastéis de belém",
-      "lat": 38.69748,
-      "lon": -9.20332
+      "lat": 38.69751,
+      "lon": -9.203228,
+      "href": "https://www.google.com/maps/place/Past%C3%A9is+de+Bel%C3%A9m/@38.6975105,-9.2032276,17z/data=!3m1!4b1!4m6!3m5!1s0xd1ecb452efd715b:0xffeff6c6b46d9665!8m2!3d38.6975105!4d-9.2032276!16s%2Fg%2F1q5bm9555?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        2.5,
+        0.8
+      ]
     },
     {
-      "name": "Ginjinha",
+      "name": "A Ginjinha",
       "cat": "eat",
       "match": "ginjinha",
-      "lat": 38.714696,
-      "lon": -9.139064
+      "lat": 38.714739,
+      "lon": -9.13908,
+      "href": "https://www.google.com/maps/place/A+Ginjinha/@38.7147387,-9.1390797,17z/data=!3m1!4b1!4m6!3m5!1s0xd19338747596099:0x785b95f0823eebd2!8m2!3d38.7147387!4d-9.1390797!16s%2Fg%2F1hb_f9khk?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Pink Street",
+      "cat": "eat",
+      "match": "pink street",
+      "lat": 38.707246,
+      "lon": -9.143785,
+      "href": "https://www.google.com/maps/place/Pink+Street/@38.7072464,-9.1437847,17z/data=!3m1!4b1!4m6!3m5!1s0xd19352efae3f381:0x98d83ac3037bab1e!8m2!3d38.7072464!4d-9.1437847!16s%2Fg%2F11kbz8xq67?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        3.2,
+        2.3
+      ],
+      "shift_mobile": [
+        5.8,
+        17.1
+      ]
+    },
+    {
+      "name": "HUB Lisbon Patio",
+      "cat": "stay",
+      "match": "hub lisbon patio",
+      "lat": 38.731384,
+      "lon": -9.148053,
+      "href": "https://www.google.com/maps/place/WOT+Patio+Social/@38.7313842,-9.1480527,17z/data=!4m9!3m8!1s0xd19337503158a7d:0x88792f37f5432a83!5m2!4m1!1i2!8m2!3d38.7313842!4d-9.1480527!16s%2Fg%2F11dz_02xzd?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "We Hate F****** Tourists",
+      "cat": "stay",
+      "match": "we hate f****** tourists",
+      "lat": 38.722231,
+      "lon": -9.1366,
+      "href": "https://www.google.com/maps/place/We+Hate+F+Tourists+-+Hostel/@38.7222311,-9.1366002,17z/data=!4m9!3m8!1s0xd19331b28e9d6e7:0x722759cbe60c7193!5m2!4m1!1i2!8m2!3d38.7222311!4d-9.1366002!16s%2Fg%2F11rsvfkztq?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 38.705372,
-    "lon": -9.170929
-  },
   "day_trips": [
     {
       "name": "Cascais",
+      "time": "Half Day",
       "match": "cascais",
-      "time": "Half Day"
+      "href": "https://www.google.com/maps/place/Cascais,+Portugal/@38.7224393,-9.3973137,12z/data=!3m1!4b1!4m6!3m5!1s0xd1ec42e9c75e329:0xe91066897ab203!8m2!3d38.7237001!4d-9.4006146!16zL20vMDNoMzJy?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "district_labels": [
-    {
-      "text": "BAIXA",
-      "lat": 38.710124,
-      "lon": -9.137024
-    }
-  ]
+  "proj_lock": {
+    "desktop": [
+      -0.15972557,
+      0.73386639,
+      254432.4575
+    ],
+    "mobile": [
+      -0.16006575,
+      0.73389789,
+      277282.4261
+    ]
+  },
+  "sea_bg": true
 }

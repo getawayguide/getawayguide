@@ -5,61 +5,99 @@
   "osm": ".tmp/hiroshima_osm.json",
   "article": "Drafts/Field Notes/japan/field-notes.html",
   "embed": {
-    "pre": "kes it a good spot to slow down for a day after a long stretch on the road</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"other\""
+    "pre": "<!-- city map: hiroshima -->\n",
+    "post": "<!-- /city map: hiroshima -->"
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.35
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.25,
+    "init_w": 1.0,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "DOWNTOWN",
+      "lat": 34.3935,
+      "lon": 132.462
+    }
+  ],
   "pois": [
     {
       "name": "Hiroshima Peace Memorial Park",
       "cat": "see",
-      "match": "hiroshima peace memori",
-      "lat": 34.393171,
-      "lon": 132.452301
+      "lat": 34.3926867,
+      "lon": 132.4522012,
+      "href": "https://www.google.com/maps/place/Peace+Memorial+Park+-+Hiroshima/@34.3926867,132.4522012,17z/data=!3m1!4b1!4m6!3m5!1s0x355aa26d54333083:0xe129ced5b9751665!8m2!3d34.3926867!4d132.4522012!16zL20vMGN0c3o4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "A-Bomb Dome",
+      "cat": "see",
+      "lat": 34.395483,
+      "lon": 132.453592,
+      "href": "https://www.google.com/maps/place/Atomic+Bomb+Dome/@34.395483,132.453592,17z/data=!3m1!4b1!4m6!3m5!1s0x355aa20cdb2780a9:0x34e6677ae0c6c096!8m2!3d34.395483!4d132.453592!16zL20vMDFmYnoy?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Hiroshima Peace Memorial Museum",
       "cat": "see",
-      "match": "hiroshima peace memori",
-      "lat": 34.39155,
-      "lon": 132.453098
+      "lat": 34.3915027,
+      "lon": 132.4531578,
+      "href": "https://www.google.com/maps/place/Hiroshima+Peace+Memorial+Museum/@34.3934928,132.4528966,17z/data=!4m10!1m2!2m1!1sHiroshima+Peace+Memorial+Museum!3m6!1s0x355aa212cbda2bb7:0xf13067716a928180!8m2!3d34.3915027!4d132.4531578!15sCh9IaXJvc2hpbWEgUGVhY2UgTWVtb3JpYWwgTXVzZXVtWiEiH2hpcm9zaGltYSBwZWFjZSBtZW1vcmlhbCBtdXNldW2SAQp3YXJfbXVzZXVtmgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5UVVIzZFhCRVVYSkJSUkFC4AEA-gEECAAQQg!16s%2Fm%2F025tsky?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Miyajima Island",
+      "name": "Hondori",
       "cat": "see",
-      "match": "miyajima island",
-      "lat": 34.271448,
-      "lon": 132.308872
+      "lat": 34.3932351,
+      "lon": 132.4584538,
+      "href": "https://www.google.com/maps/place/Hiroshima+Hondori+Shopping+St,+Naka+Ward,+Hiroshima,+Japan/@34.3932351,132.4584538,17z/data=!3m1!4b1!4m6!3m5!1s0x355aa2514eb740e5:0x933bfc2435dd1335!8m2!3d34.3932351!4d132.4584538!16s%2Fg%2F11nh44757l?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Daishoin Temple",
-      "cat": "see",
-      "match": "daishoin temple",
-      "lat": 34.287472,
-      "lon": 132.318141
+      "name": "Okonomimura",
+      "cat": "eat",
+      "lat": 34.3914342,
+      "lon": 132.4619014,
+      "href": "https://www.google.com/maps/place/Okonomimura/@34.3914342,132.4619014,17z/data=!3m1!4b1!4m6!3m5!1s0x355aa20f9d1e0bf3:0x13789370c4488ad6!8m2!3d34.3914342!4d132.4619014!16s%2Fm%2F0fqly4g?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Kome Kome Shokudo",
+      "cat": "eat",
+      "lat": 34.393873,
+      "lon": 132.4596057,
+      "href": "https://www.google.com/maps/place/Kome+Kome+Shokudo/@34.393873,132.4596057,17z/data=!3m1!4b1!4m6!3m5!1s0x355aa20ec4b45c61:0x92fe0cc877bf8d60!8m2!3d34.393873!4d132.4596057!16s%2Fg%2F12qfh1q8f?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ootoya",
+      "cat": "eat",
+      "lat": 34.3934705,
+      "lon": 132.457927,
+      "href": "https://www.google.com/maps/place/Ootoya+Hiroshima+Hondori+Branch/@34.3934705,132.457927,17z/data=!3m1!4b1!4m6!3m5!1s0x355aa20e83112789:0x6c1f494bdfc7f836!8m2!3d34.3934705!4d132.457927!16s%2Fg%2F1tlzy010?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Boulangerie 101 Brio",
+      "cat": "eat",
+      "lat": 34.3975271,
+      "lon": 132.4653986,
+      "href": "https://www.google.com/maps/place/Boulangerie+101+Brio/@34.3975271,132.4653986,17z/data=!3m1!4b1!4m6!3m5!1s0x355aa20090a4f7a5:0xa31121838591e6d0!8m2!3d34.3975271!4d132.4653986!16s%2Fg%2F1td45tfb?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "WeBase Hiroshima",
       "cat": "stay",
-      "match": "webase hiroshima",
-      "lat": 34.390172,
-      "lon": 132.459329
+      "lat": 34.3901487,
+      "lon": 132.459272,
+      "href": "https://www.google.com/maps/place/WeBase+Hiroshima/@34.3901487,132.459272,17z/data=!3m1!4b1!4m9!3m8!1s0x355aa376b26d7447:0xff695a49918198ae!5m2!4m1!1i2!8m2!3d34.3901487!4d132.459272!16s%2Fg%2F11fmvjktl0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 34.33231,
-    "lon": 132.3841
-  }
+  "day_trips": [
+    {
+      "name": "Miyajima Island",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Itsukushima/@34.2713878,132.3054226,13z/data=!3m1!4b1!4m6!3m5!1s0x355ab6cf888dc919:0xc91f62ebee004301!8m2!3d34.2732114!4d132.3052488!16zL20vMDQzMXds?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ]
 }

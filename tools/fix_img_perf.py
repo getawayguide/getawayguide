@@ -19,6 +19,14 @@ DRY = "--dry-run" in sys.argv
 # --page <repo path>: that one page only (the compress queue's run for one article must not rewrite another
 # article that is open in the editor, 2026-10-16)
 PAGE = sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv[:-1] else None
+# Any other flag (--help, a typo) used to fall through to a run over EVERY live page; two agents did that on
+# 2026-11-15 trying `--help`. Unknown arguments now print the usage and stop.
+_known = {"--dry-run", "--page", PAGE}
+_bad = [a for a in sys.argv[1:] if a not in _known]
+if _bad:
+    print(__doc__.strip() + "\n\n  py tools/fix_img_perf.py --page <repo path>   one page only\n\nunknown argument(s): "
+          + " ".join(_bad))
+    sys.exit(0 if any(a in ("-h", "--help") for a in _bad) else 2)
 IMG = re.compile(r"<img\b[^>]*>")
 
 # Page furniture that must never be mistaken for the LCP image: nav flags (.fl),

@@ -21,7 +21,7 @@ import develop_v2 as D  # noqa: E402
 import photo_editor as pe  # noqa: E402  (brush_alphas: the painted mask the way the import decodes it)
 
 API = "http://127.0.0.1:5003"
-REL = ".tmp/photo_editor/parity/test.png"
+REL = ".tmp/qa/parity/test.png"          # the suites' scratch: /site/ serves .tmp/qa/, not .tmp/photo_editor/ (2026-11-30)
 MEAN_MAX = 0.6      # mean |diff| in 8-bit units
 P99_MAX = 6.0       # 99th percentile
 
@@ -108,7 +108,7 @@ async def main():
             print("%-18s mean %.3f  p99 %.1f  max %3d  %s" % (name, mean, p99, mx, "ok" if ok else "FAIL"))
             if not ok:
                 fails.append(name)
-                out = ROOT / ".tmp" / "photo_editor" / "parity"
+                out = ROOT / ".tmp" / "qa" / "parity"
                 Image.fromarray(px).save(out / f"{name}-preview.png")
                 Image.fromarray(bake.astype(np.uint8)).save(out / f"{name}-bake.png")
                 Image.fromarray(np.clip(diff * 8, 0, 255).astype(np.uint8)).save(out / f"{name}-diff.png")

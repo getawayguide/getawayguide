@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -28,48 +28,84 @@
       "cat": "see",
       "match": "uluwatu temple",
       "lat": -8.8293693,
-      "lon": 115.0843428
+      "lon": 115.0843428,
+      "href": "https://www.google.com/maps/place/Uluwatu+Temple/@-8.8293567,115.0851721,18z/data=!3m1!4b1!4m6!3m5!1s0x2dd24ffc20cb8191:0xcb98d1ba7db0495!8m2!3d-8.8291432!4d115.0849069!16zL20vMGRuNWp4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "GWK Cultural Park",
       "cat": "see",
       "match": "gwk cultural park",
       "lat": -8.8103891,
-      "lon": 115.1667584
+      "lon": 115.1667584,
+      "href": "https://www.google.com/maps/place/Garuda+Wisnu+Kencana+Cultural+Park/@-8.8101936,115.1680614,17z/data=!3m1!4b1!4m6!3m5!1s0x2dd244cf54e1dec7:0x1988663e064f5a51!8m2!3d-8.8101936!4d115.1680614!16zL20vMGRyenpx?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Savaya (beach club)",
       "cat": "see",
       "match": "savaya (beach club",
       "lat": -8.8464133,
-      "lon": 115.1406518
+      "lon": 115.1406518,
+      "href": "https://www.google.com/maps/place/Savaya+Bali/@-8.8464743,115.1407208,17z/data=!3m1!4b1!4m6!3m5!1s0x2dd25b4eacff5fad:0x490c50762da8725e!8m2!3d-8.8464743!4d115.1407208!16s%2Fg%2F11mvp4jzt1?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Nusa Dua Beach",
       "cat": "see",
       "match": "nusa dua beach",
       "lat": -8.7957616,
-      "lon": 115.2328213
+      "lon": 115.2328213,
+      "shift_mobile": [
+        -0.4,
+        -0.5
+      ],
+      "href": "https://www.google.com/maps/place/Nusa+Dua+Beach/@-8.7958466,115.2312068,17z/data=!3m1!4b1!4m6!3m5!1s0x2dd243213c2ea8df:0xfe9b8fbae7a12e8f!8m2!3d-8.7957616!4d115.2328213!16s%2Fg%2F1ptyl7nz0?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Pura Bias Tugel",
       "cat": "see",
       "match": "pura bias tugel",
       "lat": -8.803705,
-      "lon": 115.2387644
+      "lon": 115.2387644,
+      "shift_mobile": [
+        0.6,
+        0.8
+      ],
+      "href": "https://www.google.com/maps/place/Pura+Bias+Tugel/@-8.8032559,115.238817,19.1z/data=!4m6!3m5!1s0x2dd242d451f23337:0x2ee8bf928ee661f2!8m2!3d-8.803705!4d115.2387644!16s%2Fg%2F1pzxb2nxy?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
   "district_labels": [
     {
       "text": "ULUWATU",
-      "lat": -8.828,
-      "lon": 115.091
+      "lat": -8.82799,
+      "lon": 115.097042,
+      "fixed": true,
+      "mobile": {
+        "lat": -8.827565,
+        "lon": 115.112146,
+        "fixed": true
+      }
     },
     {
       "text": "NUSA DUA",
       "lat": -8.798,
-      "lon": 115.226
+      "lon": 115.226,
+      "mobile": {
+        "lat": -8.804383,
+        "lon": 115.208828,
+        "fixed": true
+      }
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      2.00994828,
+      -0.15431841,
+      225589.2151
+    ],
+    "mobile": [
+      2.00994828,
+      -0.15444132,
+      161192.7566
+    ]
+  }
 }

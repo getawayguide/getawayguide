@@ -16,10 +16,10 @@
     "pad": 1.42
   },
   "mobile": {
-    "pad": 1.15,
-    "init_w": 0.85,
-    "init_x": 0.5,
-    "init_y": 0.5
+    "pad": 1.725,
+    "init_w": 0.65,
+    "init_x": 0.475,
+    "init_y": 0.0
   },
   "pois": [
     {
@@ -151,12 +151,20 @@
     {
       "text": "OLD TOWN",
       "lat": 43.8572,
-      "lon": 18.4325
+      "lon": 18.4325,
+      "mobile": {
+        "lat": 43.85588,
+        "lon": 18.43249
+      }
     },
     {
       "text": "DOWNTOWN",
       "lat": 43.8555,
-      "lon": 18.411
+      "lon": 18.411,
+      "mobile": {
+        "lat": 43.85696,
+        "lon": 18.42275
+      }
     },
     {
       "text": "TREBEVIĆ",

@@ -5,47 +5,91 @@
   "osm": ".tmp/seville_osm.json",
   "article": "Drafts/Field Notes/spain/field-notes.html",
   "embed": {
-    "pre": ", so a place with a pool or serious air-conditioning is worth prioritising</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"ibiza\""
+    "pre": "<!-- city map: seville -->\n",
+    "post": "<!-- /city map: seville -->"
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.4
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
   "pois": [
     {
-      "name": "Real Alcázar",
-      "cat": "see",
-      "match": "real alcázar",
-      "lat": 37.38321,
-      "lon": -5.990183
-    },
-    {
       "name": "Plaza de España",
       "cat": "see",
       "match": "plaza de españa",
-      "lat": 37.376974,
-      "lon": -5.98694
+      "lat": 37.3771957,
+      "lon": -5.986893,
+      "href": "https://www.google.com/maps/place/Plaza+de+Espa%C3%B1a/@37.3769987,-5.9871791,17z/data=!4m10!1m2!2m1!1sPlaza+de+Espana+Seville!3m6!1s0xd126ea76eb6b10f:0x8926f5e874d3da39!8m2!3d37.3771957!4d-5.986893!15sChdQbGF6YSBkZSBFc3BhbmEgU2V2aWxsZVoZIhdwbGF6YSBkZSBlc3BhbmEgc2V2aWxsZZIBBXBsYXph4AEA!16zL20vMGJrdGd5?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Real Alcázar",
+      "cat": "see",
+      "match": "real alcázar",
+      "lat": 37.3830519,
+      "lon": -5.9902257,
+      "href": "https://www.google.com/maps/place/Royal+Alc%C3%A1zar+of+Seville/@37.3830519,-5.9902257,17z/data=!3m1!4b1!4m6!3m5!1s0xd126c198c41a24b:0xbaa976bfaec1fe87!8m2!3d37.3830519!4d-5.9902257!16zL20vMDhkZnB5?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Seville Cathedral & Giralda",
+      "cat": "see",
+      "match": "seville cathedral",
+      "lat": 37.3858247,
+      "lon": -5.9931068,
+      "href": "https://www.google.com/maps/place/Catedral+de+Sevilla/@37.3858247,-5.9931068,17z/data=!3m1!4b1!4m6!3m5!1s0xd126c1755b54781:0xe49da05de71e6de5!8m2!3d37.3858247!4d-5.9931068!16zL20vMDVodmg2?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "La Brunilda",
       "cat": "eat",
       "match": "la brunilda",
-      "lat": 37.388325,
-      "lon": -5.999406
+      "lat": 37.3883556,
+      "lon": -5.99945,
+      "href": "https://www.google.com/maps/place/La+Brunilda/@37.3883556,-5.99945,17z/data=!3m1!4b1!4m6!3m5!1s0xd126c122c848dd1:0x94be8fbaaa9ad015!8m2!3d37.3883556!4d-5.99945!16s%2Fg%2F119tjs125?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Alameda de Hércules",
+      "cat": "eat",
+      "match": "alameda de hércules",
+      "lat": 37.3989437,
+      "lon": -5.9933946,
+      "href": "https://www.google.com/maps/place/Alameda+de+H%C3%A9rcules,+Casco+Antiguo,+41002+Sevilla,+Spain/@37.3989437,-5.9933946,17z/data=!3m1!4b1!4m6!3m5!1s0xd126c0881d678a7:0x4ab2b5faaa3058e6!8m2!3d37.3989437!4d-5.9933946!16s%2Fg%2F119x2p8vy?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 37.382649,
-    "lon": -5.993173
+  "district_labels": [
+    {
+      "text": "SANTA CRUZ",
+      "lat": 37.3855,
+      "lon": -5.988,
+      "mobile": {
+        "lat": 37.385512,
+        "lon": -5.987675,
+        "fixed": true
+      }
+    },
+    {
+      "text": "CENTRO",
+      "lat": 37.3925,
+      "lon": -5.996
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      -0.10460058,
+      0.70450559,
+      725316.0683
+    ],
+    "mobile": [
+      -0.10466157,
+      0.70451006,
+      1057762.7964
+    ]
   }
 }

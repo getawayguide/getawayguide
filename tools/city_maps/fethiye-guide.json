@@ -122,13 +122,13 @@
  "district_labels": [
   {
    "text": "FETHIYE",
-   "lat": 36.6555,
-   "lon": 29.117
+   "lat": 36.64872,
+   "lon": 29.14195
   },
   {
    "text": "ÖLÜDENİZ",
-   "lat": 36.5545,
-   "lon": 29.1335
+   "lat": 36.5605,
+   "lon": 29.1333
   }
  ],
  "day_trips": [

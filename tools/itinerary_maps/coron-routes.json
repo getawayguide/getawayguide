@@ -1,6 +1,6 @@
 {
   "slug": "coron-routes",
-  "page": "Drafts/Full Articles/philippines/coron.html",
+  "page": "Drafts/Upcoming/philippines/coron.html",
   "outline_file": "tools/itinerary_maps/geo/coron-routes-main.json",
   "smooth": false,
   "pin_scale": 1.15,
@@ -17,6 +17,14 @@
     124.75,
     15.05
   ],
+  "airport": {
+    "name": "Clark",
+    "lat": 15.1976,
+    "lon": 120.5572,
+    "anchor": "end",
+    "dx": -10,
+    "dy": 4
+  },
   "stops": [
     {
       "n": 0,
@@ -66,6 +74,12 @@
   "legs": [
     {
       "a": 1,
+      "b": "air",
+      "label": "",
+      "color": "#2D6B50"
+    },
+    {
+      "a": "air",
       "b": 0,
       "label": "",
       "color": "#7C9488",
@@ -120,6 +134,10 @@
       {
         "label": "Boat expedition",
         "color": "#5E93A3"
+      },
+      {
+        "label": "Airport shuttle",
+        "color": "#2D6B50"
       }
     ]
   },
@@ -150,6 +168,32 @@
   ],
   "mobile": {
     "country_width": 378,
-    "crop_pad": 8
+    "crop_pad": 8,
+    "stops": {
+      "3": {
+        "anchor": "end",
+        "dx": -12,
+        "dy": -6
+      }
+    },
+    "legend": {
+      "pos": "bl",
+      "scale": 0.9,
+      "items": [
+        {
+          "label": "Flight",
+          "color": "#7C9488",
+          "dash": true
+        },
+        {
+          "label": "Boat expedition",
+          "color": "#5E93A3"
+        },
+        {
+          "label": "Airport shuttle",
+          "color": "#2D6B50"
+        }
+      ]
+    }
   }
 }

@@ -5,75 +5,213 @@
   "osm": ".tmp/madrid_osm.json",
   "article": "Drafts/Field Notes/spain/field-notes.html",
   "embed": {
-    "pre": "rid stays up famously late, so a central room means you can just walk home</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"seville\""
+    "pre": "<!-- city map: madrid -->\n",
+    "post": "<!-- /city map: madrid -->"
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.4
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "roads": "major",
   "pois": [
     {
       "name": "Prado Museum",
       "cat": "see",
       "match": "prado museum",
-      "lat": 40.413792,
-      "lon": -3.692041
+      "lat": 40.4137818,
+      "lon": -3.6921271,
+      "href": "https://www.google.com/maps/place/Museo+Nacional+del+Prado/@40.4137818,-3.6921271,17z/data=!3m1!4b1!4m6!3m5!1s0xd42289d66d8a2ed:0x1094f07d93ad885a!8m2!3d40.4137818!4d-3.6921271!16zL20vMDFobHEz?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -0.6,
+        0.5
+      ]
     },
     {
-      "name": "Parque del Retiro",
+      "name": "San Jerónimo el Real",
       "cat": "see",
-      "match": "parque del retiro",
-      "lat": 40.414946,
-      "lon": -3.683285
-    },
-    {
-      "name": "Royal Palace of Madrid",
-      "cat": "see",
-      "match": "royal palace of madrid",
-      "lat": 40.41674,
-      "lon": -3.713622
-    },
-    {
-      "name": "Plaza Mayor",
-      "cat": "see",
-      "match": "plaza mayor",
-      "lat": 40.419455,
-      "lon": -3.704468
+      "match": "san jerónimo el real",
+      "lat": 40.4145358,
+      "lon": -3.6909801,
+      "href": "https://www.google.com/maps/place/Iglesia+de+San+Jer%C3%B3nimo+el+Real/@40.4145358,-3.6909801,17z/data=!3m1!4b1!4m6!3m5!1s0xd42289d7445cc67:0x5072f96c241507c2!8m2!3d40.4145358!4d-3.6909801!16s%2Fm%2F03ydp81?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        0.9,
+        -0.8
+      ]
     },
     {
       "name": "Plaza de Cibeles",
       "cat": "see",
       "match": "plaza de cibeles",
-      "lat": 40.41942,
-      "lon": -3.692538
+      "lat": 40.4193432,
+      "lon": -3.6930919,
+      "href": "https://www.google.com/maps/place/Plaza+de+Cibeles,+Madrid,+Spain/@40.4193967,-3.6930237,17z/data=!3m1!4b1!4m6!3m5!1s0xd422884b6a63843:0x6a54857cd288eda8!8m2!3d40.4193432!4d-3.6930919!16zL20vMDZfbDU4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "National Archaeological Museum",
+      "cat": "see",
+      "match": "national archaeological museum",
+      "lat": 40.4233265,
+      "lon": -3.6888235,
+      "href": "https://www.google.com/maps/place/National+Museum+of+Archaeology/@40.4233265,-3.6888235,17z/data=!3m1!4b1!4m6!3m5!1s0xd42289a08c127c9:0x3bdf2473c721c4cb!8m2!3d40.4233265!4d-3.6888235!16zL20vMGZqZG1o?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Puerta del Sol",
+      "cat": "see",
+      "match": "puerta del sol",
+      "lat": 40.4169473,
+      "lon": -3.7035285,
+      "href": "https://www.google.com/maps/place/Puerta+del+Sol,+Centro,+Madrid,+Spain/@40.4169019,-3.7034834,17z/data=!3m1!4b1!4m6!3m5!1s0xd422880a07d7dc7:0x694aee57da1dc679!8m2!3d40.4169473!4d-3.7035285!16zL20vMDdtcGM3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Plaza Mayor",
+      "cat": "see",
+      "match": "plaza mayor",
+      "lat": 40.415511,
+      "lon": -3.7074009,
+      "href": "https://www.google.com/maps/place/Plaza+Mayor/@40.415511,-3.7074009,17z/data=!3m1!4b1!4m6!3m5!1s0xd42287ed77a7e65:0x49a63c540111181c!8m2!3d40.415511!4d-3.7074009!16zL20vMGNkMnJj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        0.5,
+        -0.1
+      ]
+    },
+    {
+      "name": "Royal Palace of Madrid",
+      "cat": "see",
+      "match": "royal palace of madrid",
+      "lat": 40.417955,
+      "lon": -3.714312,
+      "href": "https://www.google.com/maps/place/Royal+Palace+of+Madrid/@40.417955,-3.714312,17z/data=!3m1!4b1!4m6!3m5!1s0xd42287e7da4a9c1:0x2e7fec79d6ce4851!8m2!3d40.417955!4d-3.714312!16zL20vMDRtM3lr?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Parque del Retiro",
+      "cat": "see",
+      "match": "parque del retiro",
+      "lat": 40.415258,
+      "lon": -3.6834657,
+      "href": "https://www.google.com/maps/place/El+Retiro+Park/@40.415258,-3.6834657,17z/data=!3m1!4b1!4m6!3m5!1s0xd42289ff511827b:0x9e6c2716b524a3ae!8m2!3d40.415258!4d-3.6834657!16zL20vMDNybXp4?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Palacio de Cristal",
+      "cat": "see",
+      "match": "palacio de cristal",
+      "lat": 40.4136352,
+      "lon": -3.6819997,
+      "href": "https://www.google.com/maps/place/Palacio+de+Cristal/@40.4136352,-3.6819997,17z/data=!3m1!4b1!4m6!3m5!1s0xd4228a007be2e9b:0x79abeb55cc8dfa59!8m2!3d40.4136352!4d-3.6819997!16s%2Fm%2F0cm7_wz?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mercado de San Miguel",
       "cat": "eat",
       "match": "mercado de san miguel",
-      "lat": 40.415374,
-      "lon": -3.709015
+      "lat": 40.4153794,
+      "lon": -3.7089697,
+      "href": "https://www.google.com/maps/place/Mercado+de+San+Miguel/@40.4153794,-3.7089697,17z/data=!3m1!4b1!4m6!3m5!1s0xd42287921196e2d:0x162fe6d34dd190e8!8m2!3d40.4153794!4d-3.7089697!16s%2Fm%2F0h3v9yq?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -0.7,
+        0.1
+      ]
     },
     {
       "name": "Oink",
       "cat": "eat",
       "match": "oink",
-      "lat": 40.420653,
-      "lon": -3.699635
+      "lat": 40.4200279,
+      "lon": -3.7004269,
+      "href": "https://www.google.com/maps/place/Bocadillos+Oink+Gran+V%C3%ADa/@40.4200279,-3.7004269,17z/data=!3m1!4b1!4m6!3m5!1s0xd4228871cd07615:0x668cce683ee96aa9!8m2!3d40.4200279!4d-3.7004269!16s%2Fg%2F11c0rmt5x2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Museo del Jamón",
+      "cat": "eat",
+      "match": "museo del jamón",
+      "lat": 40.416563,
+      "lon": -3.701547,
+      "href": "https://www.google.com/maps/place/Museo+del+Jam%C3%B3n+Carrera+de+San+Jer%C3%B3nimo/@40.4213708,-3.7011695,13z/data=!4m10!1m2!2m1!1sMuseo+del+Jamon+Madrid!3m6!1s0xd422880eaf1de1f:0x4b6efe15ae279974!8m2!3d40.416563!4d-3.701547!15sChZNdXNlbyBkZWwgSmFtb24gTWFkcmlkIgOIAQFaGCIWbXVzZW8gZGVsIGphbW9uIG1hZHJpZJIBEHRhcGFzX3Jlc3RhdXJhbnTgAQA!16s%2Fg%2F1v_z5mkc?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Mola! Hostel",
+      "cat": "stay",
+      "match": "mola! hostel",
+      "lat": 40.4141773,
+      "lon": -3.7038134,
+      "href": "https://www.google.com/maps/place/Mola!+Hostel/@40.4141773,-3.7038134,17z/data=!4m9!3m8!1s0xd42287fc21411d9:0x1fddedbd3fdbeec2!5m2!4m1!1i2!8m2!3d40.4141773!4d-3.7038134!16s%2Fg%2F11cm3psvtp?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 40.417223,
-    "lon": -3.698454
+  "day_trips": [
+    {
+      "name": "Toledo",
+      "match": "toledo",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Toledo,+Spain/@39.8684,-3.9974133,11z/data=!3m1!4b1!4m6!3m5!1s0xd6a0bac96ab0c93:0x13b248f7d9270289!8m2!3d39.8628296!4d-4.0273067!16zL20vMDdxM3M?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Segovia",
+      "match": "segovia",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Segovia,+Spain/@40.9412502,-4.1122019,14z/data=!3m1!4b1!4m6!3m5!1s0xd413ee6a93332f9:0x54567221bf13dfb7!8m2!3d40.9429032!4d-4.1088069!16zL20vMGpnMm4?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "district_labels": [
+    {
+      "text": "CENTRO",
+      "lat": 40.418943,
+      "lon": -3.705977,
+      "fixed": true,
+      "mobile": {
+        "lat": 40.419589,
+        "lon": -3.70604,
+        "fixed": true
+      }
+    },
+    {
+      "text": "GRAN VÍA",
+      "lat": 40.419238,
+      "lon": -3.700099,
+      "fixed": true,
+      "mobile": {
+        "lat": 40.422703,
+        "lon": -3.701131,
+        "fixed": true
+      }
+    },
+    {
+      "text": "LA LATINA",
+      "lat": 40.411,
+      "lon": -3.711
+    },
+    {
+      "text": "MALASAÑA",
+      "lat": 40.426,
+      "lon": -3.704
+    },
+    {
+      "text": "CHUECA",
+      "lat": 40.423,
+      "lon": -3.696,
+      "mobile": {
+        "lat": 40.423665,
+        "lon": -3.695999,
+        "fixed": true
+      }
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      -0.06441694,
+      0.77248825,
+      740869.2634
+    ],
+    "mobile": [
+      -0.064545,
+      0.77250029,
+      770345.7627
+    ]
   }
 }

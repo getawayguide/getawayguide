@@ -17,8 +17,8 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.92,
-    "init_x": 0.5,
+    "init_w": 0.9,
+    "init_x": 0.45,
     "init_y": 0.5
   },
   "pois": [
@@ -126,8 +126,8 @@
   "district_labels": [
     {
       "text": "OLD TOWN",
-      "lat": 42.6405,
-      "lon": 18.108
+      "lat": 42.64091,
+      "lon": 18.10826
     },
     {
       "text": "PLOČE",
@@ -137,7 +137,11 @@
     {
       "text": "MOUNT SRĐ",
       "lat": 42.6495,
-      "lon": 18.1075
+      "lon": 18.1075,
+      "mobile": {
+        "lat": 42.64746,
+        "lon": 18.10749
+      }
     }
   ],
   "sea_bg": true,

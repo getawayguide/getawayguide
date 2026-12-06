@@ -5,7 +5,7 @@
   "osm": ".tmp/havana_osm.json",
   "article": "Drafts/Field Notes/cuba/field-notes.html",
   "embed": {
-    "pre": "es (drivers, restaurant tips, currency questions) for the rest of the trip</li>\n    </ul>\n",
+    "pre": "most of the big hotels are on the Prohibited Accommodations List</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"cienfuegos\""
   },
   "hint": [
@@ -13,82 +13,166 @@
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.25
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.15,
+    "init_w": 1.0,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "sea_bg": true,
+  "district_labels": [
+    {
+      "text": "OLD HAVANA",
+      "lat": 23.1338,
+      "lon": -82.3528
+    },
+    {
+      "text": "CENTRO HABANA",
+      "lat": 23.1375,
+      "lon": -82.3665
+    }
+  ],
   "pois": [
     {
-      "name": "Old Havana",
+      "name": "Plaza Vieja",
       "cat": "see",
-      "match": "old havana",
-      "lat": 23.136075,
-      "lon": -82.350025
+      "match": "plaza vieja",
+      "lat": 23.1359565,
+      "lon": -82.3500208
+    },
+    {
+      "name": "Plaza de la Catedral",
+      "cat": "see",
+      "match": "plaza de la catedral",
+      "lat": 23.1408348,
+      "lon": -82.3516173
+    },
+    {
+      "name": "Plaza de Armas",
+      "cat": "see",
+      "match": "plaza de armas",
+      "lat": 23.1401781,
+      "lon": -82.3495215
     },
     {
       "name": "Malecón",
       "cat": "see",
       "match": "malecón",
-      "lat": 23.144075,
-      "lon": -82.378535
+      "lat": 23.14206,
+      "lon": -82.3651
+    },
+    {
+      "name": "El Morro",
+      "cat": "see",
+      "match": "el morro",
+      "lat": 23.1501676,
+      "lon": -82.3565951
     },
     {
       "name": "Capitolio",
       "cat": "see",
       "match": "capitolio",
-      "lat": 23.135272,
-      "lon": -82.359706
+      "lat": 23.1349853,
+      "lon": -82.3596036
+    },
+    {
+      "name": "Parque de la Fraternidad",
+      "cat": "see",
+      "match": "parque de la fraternidad",
+      "lat": 23.1332491,
+      "lon": -82.3593256
+    },
+    {
+      "name": "Chinatown gate",
+      "cat": "see",
+      "match": "chinatown gate",
+      "lat": 23.1334532,
+      "lon": -82.363097
     },
     {
       "name": "Iberostar Parque Central",
       "cat": "see",
-      "match": "iberostar parque centr",
-      "lat": 23.138597,
-      "lon": -82.35846
+      "match": "iberostar parque central",
+      "lat": 23.1385666,
+      "lon": -82.358585
     },
     {
       "name": "Museo de la Revolución",
       "cat": "see",
       "match": "museo de la revolución",
-      "lat": 23.14156,
-      "lon": -82.356688
+      "lat": 23.1416662,
+      "lon": -82.3567043
+    },
+    {
+      "name": "Museo Nacional de Bellas Artes",
+      "cat": "see",
+      "match": "museo nacional de bellas artes",
+      "lat": 23.1402462,
+      "lon": -82.3572667
+    },
+    {
+      "name": "Christ of Havana",
+      "cat": "see",
+      "match": "christ of havana",
+      "lat": 23.1439429,
+      "lon": -82.3449066
+    },
+    {
+      "name": "Romeo y Julieta",
+      "cat": "see",
+      "match": "romeo y julieta",
+      "lat": 23.1287898,
+      "lon": -82.3694041
     },
     {
       "name": "Somos",
       "cat": "eat",
       "match": "somos",
-      "lat": 23.138366,
-      "lon": -82.351099
+      "lat": 23.1380504,
+      "lon": -82.3510709
+    },
+    {
+      "name": "El Chanchullero",
+      "cat": "eat",
+      "match": "el chanchullero",
+      "lat": 23.1356334,
+      "lon": -82.3561704
     },
     {
       "name": "O'Reilly 304",
       "cat": "eat",
       "match": "o'reilly 304",
-      "lat": 23.139339,
-      "lon": -82.353306
+      "lat": 23.1393928,
+      "lon": -82.3532717
     },
     {
       "name": "La Bodeguita del Medio",
       "cat": "eat",
       "match": "la bodeguita del medio",
-      "lat": 23.140839,
-      "lon": -82.352279
+      "lat": 23.1407935,
+      "lon": -82.352202,
+      "shift": [
+        -13,
+        5
+      ],
+      "shift_mobile": [
+        -24,
+        9
+      ]
     }
   ],
-  "sea_bg": true,
-  "center": {
-    "lat": 23.139674,
-    "lon": -82.36428
-  },
   "day_trips": [
     {
       "name": "Viñales",
       "match": "viñales",
       "time": "Full Day"
+    },
+    {
+      "name": "Fábrica de Arte Cubano",
+      "match": "fábrica de arte cubano",
+      "time": "Night"
     }
   ]
 }

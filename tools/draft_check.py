@@ -170,7 +170,12 @@ ASIDE_BEFORE = re.compile(r"\b(?:like(?:\s+the)?|reminded\s+me(?:\s+a\s+lot)?\s+
                           r"|answer\s+to|used\s+to\s+live\s+in|liv(?:e|ed|es|ing)\s+in"
                           r"|(?:guy|girl|man|woman|couple|traveler|friend|kid|family|sister|brother|people|person)s?\s+from)\s+"
                           r"(?:the\s+)?" + _LIST + r"$", re.I)
-ATTRIBUTIVE_AFTER = re.compile(r"(?:'s)?\s+(?:airports?|stations?|terminals?|hostels?|hotels?|kind|style|logo|clothing|brand|state|province|county|department"
+# One or two plain modifiers may stand between the name and the thing: "the Malmö train station", "the Malmö ferry
+# terminal", "Skopje international airport" are the station, the terminal and the airport, not the city (stress test
+# 2026-11-15: crosslink linked both as Malmö because only the word right after the name was read).
+_ATTR_MOD = (r"(?:(?:main|central|old|new|international|domestic|train|railway|rail|bus|coach|ferry|cruise|metro|subway|tram"
+             r"|north|south|east|west|northern|southern|eastern|western)\s+){0,2}")
+ATTRIBUTIVE_AFTER = re.compile(r"(?:'s|’s)?\s+" + _ATTR_MOD + r"(?:airports?|stations?|terminals?|hostels?|hotels?|kind|style|logo|clothing|brand|state|province|county|department"
                                r"|region|group|chats?|apps?|compan(?:y|ies)|airlines?|tours?|trips?|restaurants?|dishes|food|cuisine"
                                r"|wines?|beers?|coffees?|locals?|embassy|consulate)\b", re.I)
 _MOVE = (r"fl(?:y|ew|own|ying|ights?)|bus(?:es)?|minibus(?:es)?|vans?|trains?|ferr(?:y|ies)|boats?|cross(?:ed|es|ing)?|head(?:ed|ing|s)?"

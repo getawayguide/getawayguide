@@ -39,6 +39,18 @@ three "Explore More" cards at the end of every live page (Kevin's rules; his pin
 `tools/explore_pins.json` are kept). Both run from `retire_field_notes.py` and `publish_country.py`;
 never add those cards by hand.
 
+**The launch also does what North Macedonia's needed by hand** (2026-11-11; `tools/test_launch_steps.py`):
+`retire_field_notes.py` adds a home tile under Explore by Destination when the guide country has none (a free cell,
+or `--replace-tile=<slug>` to take that tile's slot; with the grid full it logs `ACTION NEEDED` and writes nothing,
+so ask Kevin which tile makes way), then runs `fit_backgrounds.py index.html`; every page of the country gets a
+share image if it lacks its own (`gen_og_images.ensure`, no PAGE_SRC edit needed); `build_search_thumbs.py` runs
+after the search index; every draft's nav is refreshed, nav block only and byte-safe (`update_draft_nav.py`).
+
+**Sitemaps** (2026-11-23): `gen_sitemap.py`, which both launch tools run, writes `sitemap.xml` and the image sitemap
+`sitemap-images.xml` together (`tools/image_sitemap.py`: each live page's own photos, one file each at its largest
+desktop tier, page URL from its canonical); both are named in robots.txt. Check with
+`python tools/image_sitemap.py --check`; tests in `tools/test_image_sitemap.py`.
+
 `dateModified` comes from the last commit that changed the page's **prose**, not `git log -1`
 — sitewide asset passes touch every page at once, and publishing that everywhere is untrue
 and reads as a bulk refresh. A page published today has no commits yet, so it dates as today.

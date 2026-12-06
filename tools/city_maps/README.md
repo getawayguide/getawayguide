@@ -65,12 +65,58 @@ the phone base (or `false` leaves it off the phone), and on an orientation map `
 = `n|e|s|w` is the name's side on the phone alone (the phone's pins are 1.6x). The map editor's
 Phone view writes both: drag the label or click the name while in Phone view.
 
+STACKED PINS: `pois[].shift` = `[dx, dy]` (desktop px) and `pois[].shift_mobile` = `[dx, dy]` (phone base px)
+draw a pin a few pixels off its spot so a tight cluster fans out instead of hiding a pin (lower numbers are
+drawn on top, and their tails cover a pin just below them). Phone pins scale WITH the phone's zoom, so a stack
+there never comes apart by zooming in; it needs its own `shift_mobile`. Keep shifts small (Medellín's El Poblado
+fan tops out at 20 px desktop). Added 2026-11-15 for "Fix map pins cut off on phones"; the framing and fan values
+on 24 maps were computed by a scratch framer (max scale with every pin inside the phone's opening view, clear of
+the title overlay and zoom buttons, then eased to 0.85 and centered) and written as `proj_lock` + `init_*`.
+A tall key that overruns the 470 px map gets 15 px rows through `extra_css` (Tbilisi, Stockholm, Antigua, Cusco);
+on a page whose map style was adopted into `<head>` (re-embed replaces the figure only) add that CSS to the head
+by hand.
+
 DAY TRIPS: `day_trips` is a list of `{name, time, match?, href?}` rendered as a final
 legend-only **DAY TRIPS** section — a dash "–" marker (no number = clearly NOT on the map)
 and a `(time)` estimate ("Half Day"/"Full Day"). Use it for the article's day-trip / far
 nature spots that are too far to plot (reef & Daintree for Cairns, Blue Mountains for
 Sydney, Great Ocean Road for Melbourne, Mostar for Sarajevo…). `match` finds the article's
 Google-Maps link like a POI does.
+
+CREDIT: the "© OpenStreetMap · getawayguide" line sits in the bottom corner OPPOSITE the key: bottom-left on
+both variants (the desktop key hangs top-right and on a big map runs the full height; the phone's zoom buttons
+sit bottom-right), bottom-right on the desktop when `extra_css` moves the key to the left (Star Wars Sites).
+Until 2026-11-30 it was bottom-right everywhere and the key covered it on Tunis and Yerevan, and the zoom
+buttons covered it on every phone map. On the PHONE the credit is no longer in the base at all (2026-12-01): the phone
+opens zoomed into the base, so the base's corner was usually off screen and the credit read "enStreetMap" or was
+missing on 136 maps. It is a fixed overlay, `<div class="cm-cr">` after `.cm-ov`, pinned bottom-left of the window
+(the zoom buttons are bottom-right, the title top-left), styled by the `.cm-cr` rule next to `.cm-ov-hint`.
+
+PHONE OPENING VIEW: nothing that matters may sit under the title overlay's text or be cut by the window's edge when
+the phone map opens. `check_map_overlaps.py` reports both (pins cut by the edge are listed but do not fail: outliers
+are a pan away). Fix with `mobile.init_w/x/y`. A pin in the base's top-left corner can never leave the overlay (the
+base cannot be panned past its edge), so such a map needs a wider phone base: raise `mobile.pad` (keep the opening
+view's area by lowering `init_w` in proportion) and rebuild with fresh OSM data (Buenos Aires, Sarajevo, Cappadocia,
+Delhi, Ghent, Meteora, Atitlán, Rainbow Beach and Ruta de las Flores, 2026-12-01).
+
+LABELS VS PINS: a district label must not sit under a pin, on desktop OR phone (the phone's pins are 1.6x, so
+a label clear on desktop can be under one there; use `district_labels[].mobile`). Move the LABEL, never the pin.
+`python tools/check_map_overlaps.py [page ...]` measures both (credit vs key / zoom buttons / title overlay, label
+boxes vs pin boxes) on every map page at desktop, tablet and phone widths (2026-11-30).
+When moving a label by hand (23 maps on 2026-12-01): a label is wider than its letter count suggests when it has
+W/M/O/D in it (DOWNTOWN draws ~11 px per letter on desktop, ARASHIYAMA ~9.3), so estimate per glyph or leave a few px
+spare; a `fixed: true` label was put partly on water on purpose (GAMLA STAN, SULTANAHMET, CLOUD 9), so move it the
+few px off the pin rather than onto dry land a district away; and on the phone keep it out from under the zoom buttons
+and title overlay at the opening view (the checker's `--json` has both rects).
+OLDER EMBEDS (2026-12-01, 37 maps): a figure whose labels are plain `<text ... fill="#9DAAA0">` with no `cmdl` class was
+built before `district_labels` placement existed, so its labels live only in the page: move them by editing the label's
+x/y in the figure (desktop 760-wide svg and phone 660-wide svg separately), never by re-embedding the whole figure. Both
+copies of a map (field notes + draft) usually carry the same figure; change them together. The phone's 1.6x pins leave
+no room on dense clusters (Cartagena's walled city, Budapest's Buda side, Lucerne's old-town strip between the Musegg
+wall and the Reuss): measure the label at its real size (Hanken Grotesk caps draw ~0.9x of the per-glyph estimate) and
+let it sit just beside the cluster, on the district's own side of any river, rather than a district away. A label that opens
+off screen may be a framing problem, not a label problem: Port Barton's phone opened on empty land west of town
+(`init_x` 0.0), so the fix was `init_x` 1.0, not moving MAIN TOWN into the empty land.
 
 LEGEND: long labels wrap to two lines automatically. The whole legend must still fit the
 470px map — keep pins + day-trips + headers to **≈24–25 rows**; if it overflows, trim the

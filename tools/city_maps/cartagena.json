@@ -1,5 +1,5 @@
 {
-  "slug": "cartagena",
+  "slug": "cartagena-field-notes",
   "kicker": "COLOMBIA",
   "city": "Cartagena",
   "osm": ".tmp/cartagena_osm.json",
@@ -16,20 +16,33 @@
   "district_labels": [
     {
       "text": "WALLED CITY",
-      "lat": 10.4238,
-      "lon": -75.551
+      "lat": 10.425197,
+      "lon": -75.550985,
+      "fixed": true,
+      "mobile": {
+        "lat": 10.426483,
+        "lon": -75.539884,
+        "fixed": true
+      }
     },
     {
       "text": "GETSEMANÍ",
-      "lat": 10.421,
-      "lon": -75.548
+      "lat": 10.419962,
+      "lon": -75.546938,
+      "fixed": true,
+      "mobile": {
+        "lat": 10.415947,
+        "lon": -75.539647,
+        "fixed": true
+      }
     }
   ],
-  "day_trips": [
+  "multi_day_trips": [
     {
       "name": "San Bernardo Islands",
-      "time": "Full Day",
-      "match": "san bernardo"
+      "time": "2 nights",
+      "match": "san bernardo",
+      "href": "https://www.google.com/maps/place/Archipelago+of+San+Bernardo/@9.7364171,-75.7642896,14z/data=!4m10!1m2!2m1!1sSan+Bernardo+Islands+Colombia!3m6!1s0x8e585735580b8ae7:0xa29462bca0cea451!8m2!3d9.7364171!4d-75.7436902!15sCh1TYW4gQmVybmFyZG8gSXNsYW5kcyBDb2xvbWJpYVofIh1zYW4gYmVybmFyZG8gaXNsYW5kcyBjb2xvbWJpYZIBC2FyY2hpcGVsYWdvmgFEQ2k5RFFVbFJRVU52WkVOb2RIbGpSamx2VDJ4YVVGWlhkRmxsVmpsbVVUQmFZVTVWVG05UmVrNUxWREZ3YldSRlJSQULgAQD6AQQIABAe!16s%2Fm%2F0gtv50q?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "desktop": {
@@ -38,7 +51,7 @@
   "mobile": {
     "pad": 1.15,
     "init_w": 0.85,
-    "init_x": 0.5,
+    "init_x": 0.225,
     "init_y": 0.5
   },
   "pois": [
@@ -47,7 +60,16 @@
       "lat": 10.42305,
       "lon": -75.549212,
       "cat": "see",
-      "match": "puerta del reloj"
+      "match": "puerta del reloj",
+      "shift": [
+        1.4,
+        1.3
+      ],
+      "shift_mobile": [
+        3.7,
+        7.5
+      ],
+      "href": "https://www.google.com/maps/place/Monumento+Torre+del+Reloj/@10.4229787,-75.5492183,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef625fa6fffffff:0xc5e9aefe72bf812e!8m2!3d10.4229787!4d-75.5492183!16s%2Fg%2F11dxdzkt4x?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Walls of Cartagena de Indias",
@@ -58,53 +80,72 @@
       "href": "https://www.google.com/maps/place/Walls+of+Cartagena/@10.4296098,-75.544865,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef62f9f3fb420c7:0x2553d110a2ea22e0!8m2!3d10.4296098!4d-75.544865!16s%2Fg%2F1yg4fj782?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Café del Mar",
-      "lat": 10.424478,
-      "lon": -75.553784,
-      "cat": "see",
-      "match": "café del mar"
-    },
-    {
       "name": "Parque de Bolívar",
       "lat": 10.423277,
       "lon": -75.551261,
       "cat": "see",
-      "match": "parque de bolívar"
+      "match": "parque de bolívar",
+      "shift": [
+        -1.0,
+        -2.1
+      ],
+      "shift_mobile": [
+        -7.1,
+        -1.7
+      ],
+      "href": "https://www.google.com/maps/place/Parque+de+Bol%C3%ADvar,+El+Centro,+Cartagena,+Cartagena+de+Indias,+Bol%C3%ADvar,+Colombia/@10.4228966,-75.5509151,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef62f9ff580432b:0x5a81cb94ed6bcb6!8m2!3d10.4228966!4d-75.5509151!16s%2Fg%2F11gg_x4y5k?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Cathedral Santa Catalina de Alejandría",
       "lat": 10.4238,
       "lon": -75.5508,
       "cat": "see",
-      "match": "cathedral santa catalina"
+      "match": "cathedral santa catalina",
+      "shift_mobile": [
+        0.3,
+        -8.9
+      ],
+      "href": "https://www.google.com/maps/place/Catedral+de+Santa+Catalina+de+Alejandr%C3%ADa/@10.4236446,-75.5506735,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef62f9ff3e34a7b:0xe48918f3f4c4ecdd!8m2!3d10.4236446!4d-75.5506735!16s%2Fm%2F0g5681n?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Las Bóvedas",
       "lat": 10.430016,
       "lon": -75.546538,
       "cat": "see",
-      "match": "las bóvedas"
+      "match": "las bóvedas",
+      "href": "https://www.google.com/maps/place/Las+B%C3%B3vedas/@10.4301532,-75.5464571,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef62f9974d9448b:0x773b422bbea8f05!8m2!3d10.4301532!4d-75.5464571!16s%2Fm%2F0412m9k?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Museo del Oro Zenú",
       "lat": 10.4227,
       "lon": -75.550976,
       "cat": "see",
-      "match": "museo del oro zenú"
+      "match": "museo del oro zenú",
+      "shift": [
+        1.5,
+        3.0
+      ],
+      "shift_mobile": [
+        6.1,
+        10.7
+      ],
+      "href": "https://www.google.com/maps/place/Museo+del+Oro+Zen%C3%BA/@10.423112,-75.5508703,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef62fa01daa59cd:0xcadbf57c76abbc4b!8m2!3d10.423112!4d-75.5508703!16s%2Fg%2F121hxj2n?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Plaza de la Trinidad",
       "lat": 10.420614,
       "lon": -75.545398,
       "cat": "see",
-      "match": "plaza de la trinidad"
+      "match": "plaza de la trinidad",
+      "href": "https://www.google.com/maps/place/Plaza+de+la+Trinidad/@10.420606,-75.5453627,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef62f75e088ab1f:0xc0e8daca58e29fb9!8m2!3d10.420606!4d-75.5453627!16s%2Fg%2F1yfj49xmj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "San Felipe de Barajas Fort",
       "lat": 10.422506,
       "lon": -75.539271,
       "cat": "see",
-      "match": "san felipe de barajas fo"
+      "match": "san felipe de barajas fo",
+      "href": "https://www.google.com/maps/place/San+Felipe+de+Barajas+Fort/@10.4220285,-75.5395771,17z/data=!4m10!1m2!2m1!1sCastillo+San+Felipe+Cartagena!3m6!1s0x8ef62f82af0c292b:0x56335e1e7a81b1c1!8m2!3d10.422506!4d-75.539271!15sCh1DYXN0aWxsbyBTYW4gRmVsaXBlIENhcnRhZ2VuYVofIh1jYXN0aWxsbyBzYW4gZmVsaXBlIGNhcnRhZ2VuYZIBE2hpc3RvcmljYWxfbGFuZG1hcmvgAQA!16s%2Fm%2F0g54bjy?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Convento de La Popa",
@@ -119,21 +160,40 @@
       "lat": 10.425531,
       "lon": -75.547508,
       "cat": "eat",
-      "match": "restaurante 1595"
+      "match": "restaurante 1595",
+      "shift_mobile": [
+        -2.0,
+        1.3
+      ],
+      "href": "https://www.google.com/maps/place/RESTAURANTE+1595/@10.4255124,-75.5475465,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef62f9efb31ff65:0x7d1e563cb8f0c686!8m2!3d10.4255124!4d-75.5475465!16s%2Fg%2F1yg586t7d?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Restaurante La Mulata San Felipe",
-      "lat": 10.422893,
-      "lon": -75.540043,
+      "name": "Restaurante La Mulata",
+      "lat": 10.426248,
+      "lon": -75.546763,
       "cat": "eat",
-      "match": "restaurante la mulata sa"
+      "match": "restaurante la mulata",
+      "shift_mobile": [
+        4.3,
+        1.8
+      ],
+      "href": "https://www.google.com/maps/place/La+Mulata/@10.4245706,-75.543403,17z/data=!4m10!1m2!2m1!1sRestaurante+La+Mulata,+Calle+del+Quero,+Cartagena,+Colombia!3m6!1s0x8ef62f9ec0840015:0x4cb7a46670dba5d5!8m2!3d10.4262482!4d-75.5467631!15sCjtSZXN0YXVyYW50ZSBMYSBNdWxhdGEsIENhbGxlIGRlbCBRdWVybywgQ2FydGFnZW5hLCBDb2xvbWJpYVo6IjhyZXN0YXVyYW50ZSBsYSBtdWxhdGEgY2FsbGUgZGVsIHF1ZXJvIGNhcnRhZ2VuYSBjb2xvbWJpYZIBFGNhcmliYmVhbl9yZXN0YXVyYW50mgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5TVVJLT0hCSGEzTkJSUkFC4AEA-gEECAAQPA!16s%2Fg%2F1ydntyxgg?hl=en&entry=ttu&g_ep=EgoyMDI2MTExMC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mirador Gastro Bar",
       "lat": 10.423327,
       "lon": -75.54951,
       "cat": "eat",
-      "match": "mirador gastro bar"
+      "match": "mirador gastro bar",
+      "shift": [
+        -2.0,
+        -1.9
+      ],
+      "shift_mobile": [
+        0.1,
+        -8.1
+      ],
+      "href": "https://www.google.com/maps/place/Mirador+Gastro+Bar/@10.4236066,-75.5504671,18z/data=!4m14!1m7!3m6!1s0x8ef62f26ecba0c29:0xb0e8dae01abbdfd7!2sEL+RINC%C3%93N!8m2!3d10.4245273!4d-75.5503496!16s%2Fg%2F11s3d_f3gy!3m5!1s0x8ef62f9ed438c06d:0x5693fe085a8d5f94!8m2!3d10.4233268!4d-75.5495104!16s%2Fg%2F11clvvlm0_?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Viajero Cartagena",
@@ -141,7 +201,23 @@
       "lon": -75.54689,
       "cat": "stay",
       "match": "viajero",
-      "href": "https://www.google.com/maps/place/Viajero+Cartagena+-+Centro+Hostel/@10.4270391,-75.5468902,17z/data=!4m9!3m8!1s0x8ef625876a913435:0x5ba3fdca234c1fb2!5m2!4m1!1i2!8m2!3d10.4270391!4d-75.5468902!16s%2Fg%2F1td7_46f?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Viajero+Cartagena+-+Centro+Hostel/@10.4270391,-75.5468902,17z/data=!4m9!3m8!1s0x8ef625876a913435:0x5ba3fdca234c1fb2!5m2!4m1!1i2!8m2!3d10.4270391!4d-75.5468902!16s%2Fg%2F1td7_46f?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -2.1,
+        -5.1
+      ]
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      -1.31839387,
+      0.18300171,
+      1302572.6254
+    ],
+    "mobile": [
+      -1.31839386,
+      0.18297683,
+      968019.1098
+    ]
+  }
 }

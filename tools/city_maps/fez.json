@@ -5,7 +5,7 @@
   "osm": ".tmp/fez_osm.json",
   "article": "Drafts/Field Notes/morocco/field-notes.html",
   "embed": {
-    "pre": "uscous, kefta tagine, an array of Moroccan salads, and pastilla or briouat</li>\n    </ul>\n",
+    "pre": "e or another gate, since you'll be carrying your bags in on foot</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"chefchaouen\""
   },
   "hint": [
@@ -17,35 +17,127 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "FES EL-BALI",
+      "lat": 34.062771,
+      "lon": -4.975699,
+      "fixed": true,
+      "mobile": {
+        "lat": 34.061706,
+        "lon": -4.970871,
+        "fixed": true
+      }
+    },
+    {
+      "text": "FES EL-JDID",
+      "lat": 34.056011,
+      "lon": -4.994814,
+      "fixed": true,
+      "mobile": {
+        "lat": 34.057251,
+        "lon": -4.990251,
+        "fixed": true
+      }
+    }
+  ],
   "pois": [
     {
-      "name": "Fes el-Bali",
+      "name": "Bab Bou Jeloud",
       "cat": "see",
-      "match": "fes el-bali",
-      "lat": 34.06069,
-      "lon": -4.980112
+      "match": "bab bou jeloud",
+      "lat": 34.061729,
+      "lon": -4.984005,
+      "href": "https://www.google.com/maps/place/Bab+Boujloud/@34.0617289,-4.9840054,17z/data=!3m1!4b1!4m6!3m5!1s0xd9ff4af0e94a903:0xeb1371f4654b8c3d!8m2!3d34.0617289!4d-4.9840054!16s%2Fg%2F119pg7sjs?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -3.2,
+        1.8
+      ]
+    },
+    {
+      "name": "Medersa Bou Inania",
+      "cat": "see",
+      "match": "medersa bou inania",
+      "lat": 34.062277,
+      "lon": -4.982841,
+      "href": "https://www.google.com/maps/place/Bou+Inania+Madrasa/@34.0622774,-4.9828413,17z/data=!3m1!4b1!4m6!3m5!1s0xd9ff4af477e648d:0x957eb0f34b372714!8m2!3d34.0622774!4d-4.9828413!16s%2Fm%2F0466f9f?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        4.6,
+        -2.6
+      ]
+    },
+    {
+      "name": "Al-Qarawiyyin",
+      "cat": "see",
+      "match": "al-qarawiyyin",
+      "lat": 34.06493,
+      "lon": -4.973367,
+      "href": "https://www.google.com/maps/place/Mosque+and+University+of+al-Qarawiyyin/@34.0649299,-4.9733667,17z/data=!3m1!4b1!4m6!3m5!1s0xd9ff359c4e30d3f:0x8614a8beafd0df83!8m2!3d34.0649299!4d-4.9733667!16zL20vMDUzYnd5?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Chouara Tannery",
       "cat": "see",
       "match": "chouara tannery",
-      "lat": 34.065918,
-      "lon": -4.970992
+      "lat": 34.066037,
+      "lon": -4.971027,
+      "href": "https://www.google.com/maps/place/Moroccan+Tannery/@34.0660373,-4.9710272,17z/data=!3m1!4b1!4m6!3m5!1s0xd9ff391122c8bdf:0x21a8c7fe5f3dbd4e!8m2!3d34.0660373!4d-4.9710272!16s%2Fg%2F11fkvr6l3m?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Royal Palace gates",
+      "cat": "see",
+      "match": "royal palace of fez",
+      "lat": 34.053202,
+      "lon": -4.993622,
+      "href": "https://www.google.com/maps/place/Royal+palace+of+Fes/@34.0532017,-4.9936217,17z/data=!3m1!4b1!4m6!3m5!1s0xd9ff4b527b09711:0x3e0d1029255008bd!8m2!3d34.0532017!4d-4.9936217!16s%2Fg%2F12135yt3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Mellah",
+      "cat": "see",
+      "match": "mellah",
+      "lat": 34.051427,
+      "lon": -4.991598,
+      "href": "https://www.google.com/maps/place/Mellah,+Fes,+Morocco/@34.0511482,-4.9909311,17z/data=!3m1!4b1!4m6!3m5!1s0xd9f8b4cc7575b8d:0x8d83a39281c34543!8m2!3d34.0514267!4d-4.9915976!16s%2Fg%2F11bxdrgh51?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Merenid Tombs",
+      "cat": "see",
+      "match": "merenid tombs",
+      "lat": 34.069873,
+      "lon": -4.979434,
+      "href": "https://www.google.com/maps/place/Marinid+Tombs/@34.0698728,-4.9794336,17z/data=!3m1!4b1!4m6!3m5!1s0xd9ff4a128f4daf1:0xd7a327609c46c0f8!8m2!3d34.0698728!4d-4.9794336!16s%2Fm%2F0glsz7j?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Art Naji pottery",
+      "cat": "see",
+      "match": "art naji",
+      "lat": 34.060603,
+      "lon": -4.949542,
+      "href": "https://www.google.com/maps/place/Art+Naji/@34.0606033,-4.9495416,17z/data=!3m1!4b1!4m6!3m5!1s0xd9ff33140450f57:0x7958141157d8e8b7!8m2!3d34.0606033!4d-4.9495416!16s%2Fg%2F1ptxltrq6?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Medina Social Club",
-      "cat": "see",
+      "cat": "stay",
       "match": "medina social club",
-      "lat": 34.063587,
-      "lon": -4.978688
+      "lat": 34.063693,
+      "lon": -4.979016,
+      "href": "https://www.google.com/maps/place/M%C3%A9dina+Social+Club/@34.0636934,-4.9790158,17z/data=!3m1!4b1!4m9!3m8!1s0xd9ff4a878b903ad:0xe133c8e846f32cd4!5m2!4m1!1i2!8m2!3d34.0636934!4d-4.9790158!16s%2Fg%2F11dfh53m4q?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "center": {
-    "lat": 34.063304,
-    "lon": -4.975552
-  }
+  "proj_lock": {
+    "desktop": [
+      -0.08677047,
+      0.63298652,
+      779310.8613
+    ],
+    "mobile": [
+      -0.08677047,
+      0.63297183,
+      564692.4544
+    ]
+  },
+  "alleys": true
 }

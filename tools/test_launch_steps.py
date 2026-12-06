@@ -392,8 +392,8 @@ def test_draft_navs(root):
 # ---------------------------------------------------------------- 6. wiring
 def test_wiring():
     rf = (HERE / "retire_field_notes.py").read_text(encoding="utf-8")
-    fin = rf[rf.index("def _finish("):]
-    order = ["gen_og_images.ensure", "import explore_more", '"gen_search_index.py"', "search_thumbs(dry)", "draft_navs(dry)"]
+    fin = rf[rf.index("def _finish_steps("):]      # the steps themselves (2026-11-15: _finish wraps them so a dry run previews right)
+    order = ["gen_og_images.ensure", "import explore_more", '"gen_search_index.py"', "search_thumbs(dry)", "draft_navs(dry, dest)"]
     pos = [fin.find(x) for x in order]
     check("retire: steps present", all(p >= 0 for p in pos), dict(zip(order, pos)))
     check("retire: og before Explore More, thumbs after the index", pos == sorted(pos), dict(zip(order, pos)))

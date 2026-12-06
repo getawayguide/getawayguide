@@ -282,6 +282,23 @@ check("name_matches: Bitola City Park !~ Bitola", not cx.name_matches("Bitola Ci
 check("name_matches: Gyumri Train Station !~ Gyumri", not cx.name_matches("Gyumri Train Station", "Gyumri"))
 check("name_matches: Lake Ohrid Boat Tour !~ Lake Ohrid", not cx.name_matches("Lake Ohrid Boat Tour", "Lake Ohrid"))
 
+# "the Malmö train station", "The Malmö ferry terminal": the station and the terminal, not the city (stress test 2026-11-15;
+# draft_check.ATTRIBUTIVE_AFTER read only the word right after the name)
+def prob(sentence, name="Malmö"):
+    h = "<p>%s</p>" % sentence
+    i = h.index(name)
+    return cx.mention_problem(h, i, i + len(name), name, True, 0)
+
+
+check("attributive: the Malmö train station", prob("Walk ten minutes to the Malmö train station first.") == "attributive", prob("Walk ten minutes to the Malmö train station first."))
+check("attributive: The Malmö ferry terminal", prob("The Malmö ferry terminal is next door.") == "attributive", prob("The Malmö ferry terminal is next door."))
+check("attributive: Malmö's main bus station", prob("It leaves from Malmö’s main bus station.") == "attributive", prob("It leaves from Malmö’s main bus station."))
+check("attributive: Malmö international airport", prob("Fly into Malmö international airport.") == "attributive")
+check("attributive: Malmö station (as before)", prob("Meet at Malmö station.") == "attributive")
+check("not attributive: Malmö is ...", prob("From Copenhagen, Malmö is a short ride over the bridge.") is None, prob("From Copenhagen, Malmö is a short ride over the bridge."))
+check("not attributive: trains to Malmö run", prob("The trains to Malmö run all day, and the station is central.") is None)
+check("not attributive: Malmö old town walk", prob("I liked Malmö more than I expected, old town and all.") is None)
+
 shutil.rmtree(TMP, ignore_errors=True)
 sys.stdout.buffer.write(("%d passed, %d failed\n" % (passed, failed)).encode("utf-8"))
 sys.exit(1 if failed else 0)

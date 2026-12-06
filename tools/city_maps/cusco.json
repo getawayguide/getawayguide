@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -27,112 +27,136 @@
       "cat": "see",
       "match": "plaza de armas",
       "lat": -13.516757,
-      "lon": -71.978813
+      "lon": -71.978813,
+      "href": "https://www.google.com/maps/place/Plaza+de+Armas/@-13.5183432,-71.9808038,16z/data=!4m6!3m5!1s0x916dd6739cd7f175:0x27c9a9082fc6343!8m2!3d-13.5167567!4d-71.9788134!16s%2Fg%2F122n59jb?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Saqsaywaman",
       "cat": "see",
       "match": "saqsaywaman",
       "lat": -13.509856,
-      "lon": -71.981688
+      "lon": -71.981688,
+      "href": "https://www.google.com/maps/place/Saqsaywaman,+Cusco,+Peru/@-13.5161895,-71.9804531,17z/data=!4m5!3m4!1s0x916dd66e7c08a8fd:0x9e3cb8b1e4c3803c!8m2!3d-13.509856!4d-71.9816878?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "San Blas Market",
       "cat": "see",
       "match": "san blas market",
       "lat": -13.51569,
-      "lon": -71.972763
+      "lon": -71.972763,
+      "href": "https://www.google.com/maps/place/Mercado+%22San+Blas%22/@-13.509856,-71.9842681,17z/data=!4m6!3m5!1s0x916dd60c8aa20c3f:0x70e15d582ba75ea3!8m2!3d-13.51569!4d-71.9727632!16s%2Fg%2F11c2j2ycss?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mirador de Plaza San Cristóbal",
       "cat": "see",
       "match": "mirador de plaza san c",
       "lat": -13.513499,
-      "lon": -71.97962
+      "lon": -71.97962,
+      "href": "https://www.google.com/maps/place/Mirador+de+S%C3%A1n+Cristobal/@-13.5134991,-71.9822003,17z/data=!3m1!4b1!4m6!3m5!1s0x916dd672423fffff:0x4e4e2fd101f699a2!8m2!3d-13.5134991!4d-71.97962!16s%2Fg%2F11bx8hlzsm?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mirador desde el Cristo Blanco",
       "cat": "see",
       "match": "mirador desde el crist",
       "lat": -13.509641,
-      "lon": -71.978116
+      "lon": -71.978116,
+      "href": "https://www.google.com/maps/place/Mirador+desde+el+Cristo+Blanco/@-13.5096406,-71.9806962,17z/data=!3m1!4b1!4m6!3m5!1s0x916dd66d04feffff:0x44319e3f05b6130!8m2!3d-13.5096406!4d-71.9781159!16s%2Fg%2F11bx8j2fm0?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "San Blas Viewpoint",
       "cat": "see",
       "match": "san blas viewpoint",
       "lat": -13.51383,
-      "lon": -71.974093
+      "lon": -71.974093,
+      "href": "https://www.google.com/maps/place/San+Blas+View+Point/@-13.5144965,-71.9767533,17z/data=!4m10!1m2!2m1!1sSan+Blas+lookout+!3m6!1s0x916dd60d18f1b9bb:0x709c725d2dee60fa!8m2!3d-13.5138297!4d-71.9740933!15sChBTYW4gQmxhcyBsb29rb3V0WhIiEHNhbiBibGFzIGxvb2tvdXSSARBvYnNlcnZhdGlvbl9kZWNrmgEjQ2haRFNVaE5NRzluUzBWSlEwRm5TVVIyT0RVdGIwTm5FQUXgAQD6AQQIKxA6!16s%2Fg%2F11g6pp5344?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Siete Borreguitos",
       "cat": "see",
       "match": "siete borreguitos",
       "lat": -13.512304,
-      "lon": -71.978267
+      "lon": -71.978267,
+      "shift_mobile": [
+        -0.5,
+        1.2
+      ],
+      "href": "https://www.google.com/maps/place/C.+Siete+Borreguitos,+Cusco,+Peru/@-13.5096406,-71.9806962,17z/data=!4m6!3m5!1s0x916dd672835d9155:0xbda542bc5a866756!8m2!3d-13.5123044!4d-71.9782667!16s%2Fg%2F11h3mtdpwg?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Q'enco Archaeological Complex",
       "cat": "see",
       "match": "q'enco archaeological ",
       "lat": -13.508898,
-      "lon": -71.970656
+      "lon": -71.970656,
+      "href": "https://www.google.com/maps/place/Q'enco+Archaeological+Complex/@-13.5088984,-71.9732361,17z/data=!3m1!4b1!4m6!3m5!1s0x916dd61234a0e6bb:0xa80b297d8c27d!8m2!3d-13.5088984!4d-71.9706558!16s%2Fm%2F076yq31?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Sapantiana Aqueduct",
       "cat": "see",
       "match": "sapantiana aqueduct",
       "lat": -13.511866,
-      "lon": -71.978095
+      "lon": -71.978095,
+      "shift_mobile": [
+        0.7,
+        -1.8
+      ],
+      "href": "https://www.google.com/maps/place/Sapantiana+Aqueduct/@-13.5088984,-71.9732361,17z/data=!4m6!3m5!1s0x916dd7f710626c2f:0xc874c4d0a8989820!8m2!3d-13.5118658!4d-71.9780948!16s%2Fg%2F11fcljq9s0?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Regional Historical Museum of Cusco",
       "cat": "see",
       "match": "regional historical mu",
       "lat": -13.517636,
-      "lon": -71.980215
+      "lon": -71.980215,
+      "href": "https://www.google.com/maps/place/Regional+Historical+Museum+of+Cusco/@-13.5174595,-71.9803184,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICD3JmWvQE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FAPNQkAHQZDYYS8FYSXVPuu95KF94kLR72uMGLl0vL7dhi9YDNstifvaQwXuC0ZoexT0Yvlt-wpCERdTiHHnaRh7OcdON4aEAQelId7k7-nxEXZDC8Uh-r-pNnCTgMp7n_Sqm3IBLI84krQ%3Dw139-h86-k-no!7i2100!8i1298!4m7!3m6!1s0x916dd6740a30d0eb:0x67ee5aec0a4a502e!8m2!3d-13.5176362!4d-71.9802151!10e5!16s%2Fg%2F11ghs9ml82?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Inka Museum",
       "cat": "see",
       "match": "inka museum",
       "lat": -13.515593,
-      "lon": -71.978154
+      "lon": -71.978154,
+      "href": "https://www.google.com/maps/place/Inka+Museum/@-13.51569,-71.9753435,17z/data=!4m6!3m5!1s0x916dd67305e2281b:0x9be38134c1405bf!8m2!3d-13.5155932!4d-71.9781538!16s%2Fg%2F11f1059yzt?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Chira Restaurante",
       "cat": "eat",
       "match": "chira restaurante",
       "lat": -13.518978,
-      "lon": -71.976178
+      "lon": -71.976178,
+      "href": "https://www.google.com/maps/place/Chira+Restobar+Cusco/@-13.5189779,-71.9787586,17z/data=!3m1!4b1!4m6!3m5!1s0x916dd7ada478d177:0xb56298b7b990e76b!8m2!3d-13.5189779!4d-71.9761783!16s%2Fg%2F11swvhjv84?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Xapiri Ground",
       "cat": "eat",
       "match": "xapiri ground",
       "lat": -13.515201,
-      "lon": -71.974096
+      "lon": -71.974096,
+      "href": "https://www.google.com/maps/place/Xapiri+Ground/@-13.5189779,-71.9787586,17z/data=!4m6!3m5!1s0x916dd67409dbf965:0x3b53a4fdd73123b4!8m2!3d-13.515201!4d-71.974096!16s%2Fg%2F11dxqjmdb_?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Qosqo Maki Panadería",
       "cat": "eat",
       "match": "qosqo maki panadería",
       "lat": -13.518947,
-      "lon": -71.973857
+      "lon": -71.973857,
+      "href": "https://www.google.com/maps/place/Qosqo+Maki+Panader%C3%ADa+Cafeter%C3%ADa-Tullumayo/@-13.518947,-71.9764373,17z/data=!3m1!4b1!4m6!3m5!1s0x916dd7df59359b6f:0x58d39f0ab2274a79!8m2!3d-13.518947!4d-71.973857!16s%2Fg%2F11rxvl91jt?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Café Panam",
       "cat": "eat",
       "match": "café panam",
       "lat": -13.517016,
-      "lon": -71.97985
+      "lon": -71.97985,
+      "href": "https://www.google.com/maps/place/Caf%C3%A9-Panaderia+Panam+%26+co./@-13.5170162,-71.9824306,17z/data=!3m1!4b1!4m6!3m5!1s0x916dd6738c4af15f:0xe97264d6cc53694c!8m2!3d-13.5170162!4d-71.9798503!16s%2Fg%2F1tcym30b?entry=ttu&g_ep=EgoyMDI2MDYyMy4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Viajero Kokopelli Cusco",
       "cat": "stay",
       "match": "viajero kokopelli ",
       "lat": -13.5197201,
-      "lon": -71.978671
+      "lon": -71.978671,
+      "href": "https://www.google.com/maps/place/Viajero+Cusco+Hostel/@-13.5198688,-71.9788244,17z/data=!4m9!3m8!1s0x916dd67457e3d6cb:0x75e1fcc6979be6c2!5m2!4m1!1i2!8m2!3d-13.5198688!4d-71.9788244!16s%2Fg%2F11bvcvl_94?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
@@ -143,34 +167,63 @@
     {
       "name": "Rainbow Mountain",
       "time": "Full Day",
-      "match": "rainbow mountain"
+      "match": "rainbow mountain",
+      "href": "https://www.google.com/maps/place/Vinicunca/@-13.8701656,-71.3029901,15z/data=!3m1!4b1!4m6!3m5!1s0x916ee6d8f2a9511b:0x1999fa34ef3c2636!8m2!3d-13.8701658!4d-71.3029901!16s%2Fg%2F11c7hgcd6f?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Humantay Lake",
       "time": "Full Day",
-      "match": "humantay"
+      "match": "humantay",
+      "href": "https://www.google.com/maps/place/Humantay+Lake/@-13.3781926,-72.5845777,17z/data=!3m1!4b1!4m6!3m5!1s0x916da38e1c529e59:0xe604354f8bf53662!8m2!3d-13.3793789!4d-72.5844385!16s%2Fg%2F11c5_4z78g?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Sacred Valley",
       "time": "Full Day",
-      "match": "sacred valley"
+      "match": "sacred valley",
+      "href": "https://www.google.com/maps/place/Sacred+Valley/@-13.332816,-72.0844649,15z/data=!3m1!4b1!4m6!3m5!1s0x916ddc67b07f175f:0xec350c3572844d9!8m2!3d-13.3328163!4d-72.0844649!16zL20vMDVkdjc2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Machu Picchu",
       "time": "Full Day",
-      "match": "machu picchu"
+      "match": "machu picchu",
+      "href": "https://www.google.com/maps/place/Historic+Sanctuary+of+Machu+Picchu/@-13.1631988,-72.5452621,17z/data=!3m1!4b1!4m6!3m5!1s0x916d9a5f89555555:0x3a10370ea4a01a27!8m2!3d-13.1631988!4d-72.5452621!16zL20vMGtyZnk?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "district_labels": [
     {
       "text": "SAN BLAS",
-      "lat": -13.5152,
-      "lon": -71.9755
+      "lat": -13.515628,
+      "lon": -71.97593,
+      "fixed": true,
+      "mobile": {
+        "lat": -13.515775,
+        "lon": -71.975516,
+        "fixed": true
+      }
     },
     {
       "text": "CENTRO",
-      "lat": -13.5172,
-      "lon": -71.9805
+      "lat": -13.516504,
+      "lon": -71.981374,
+      "fixed": true,
+      "mobile": {
+        "lat": -13.516413,
+        "lon": -71.981623,
+        "fixed": true
+      }
     }
-  ]
+  ],
+  "extra_css": "\n/* a tall key: rows 15 px, no padding, so it stays inside the 470 px map (2026-11-15) */\n.citymap-fig:has(.cmbase[src*=\"city-maps/cusco.\"]) .cmrow{padding-top:0;padding-bottom:0;min-height:15px}\n.citymap-fig:has(.cmbase[src*=\"city-maps/cusco.\"]) .cmhead{height:15px}\n",
+  "proj_lock": {
+    "desktop": [
+      -1.25619179,
+      -0.23810833,
+      1589302.7779
+    ],
+    "mobile": [
+      -1.25622118,
+      -0.23806725,
+      2270446.4273
+    ]
+  }
 }

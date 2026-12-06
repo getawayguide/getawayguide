@@ -15,8 +15,14 @@
   "district_labels": [
     {
       "text": "EAST BANK",
-      "lat": 25.7,
-      "lon": 32.645
+      "lat": 25.699993,
+      "lon": 32.650044,
+      "fixed": true,
+      "mobile": {
+        "lat": 25.697181,
+        "lon": 32.647409,
+        "fixed": true
+      }
     },
     {
       "text": "WEST BANK",
@@ -29,7 +35,7 @@
   },
   "mobile": {
     "pad": 1.15,
-    "init_w": 0.85,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -39,14 +45,16 @@
       "lat": 25.699502,
       "lon": 32.639051,
       "cat": "see",
-      "match": "luxor temple"
+      "match": "luxor temple",
+      "href": "https://www.google.com/maps/place/Luxor+Temple/@25.700005,32.6398832,17z/data=!4m6!3m5!1s0x144915c41edadf61:0x7693895c346c7d81!8m2!3d25.699502!4d32.6390509!16zL20vMDNwcDd2?entry=ttu&g_ep=EgoyMDI2MDcyMi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "The Valley of the Kings",
       "lat": 25.740164,
       "lon": 32.601411,
       "cat": "see",
-      "match": "the valley of the kings"
+      "match": "the valley of the kings",
+      "href": "https://www.google.com/maps/place/Valley+of+the+Kings/@25.7425897,32.5964331,16z/data=!3m1!4b1!4m6!3m5!1s0x14493d8ab5defed7:0x718fccf6a2e3a9da!8m2!3d25.7401643!4d32.601411!16zL20vMDhtOHc2?entry=ttu&g_ep=EgoyMDI2MDcyMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Karnak Temple",
@@ -61,22 +69,37 @@
       "lat": 25.738277,
       "lon": 32.606491,
       "cat": "see",
-      "match": "temple of hatshepsut"
+      "match": "temple of hatshepsut",
+      "href": "https://www.google.com/maps/place/Mortuary+Temple+of+Hatshepsut/@25.7377691,32.6071126,17z/data=!4m6!3m5!1s0x14491618c7bfa7dd:0x31fe17a1563b5d3!8m2!3d25.7382773!4d32.6064906!16s%2Fm%2F02z0krq?entry=ttu&g_ep=EgoyMDI2MDcyMi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Colossi of Memnon",
       "lat": 25.720495,
       "lon": 32.610441,
       "cat": "see",
-      "match": "colossi of memnon"
+      "match": "colossi of memnon",
+      "href": "https://www.google.com/maps/place/Colossi+of+Memnon/@25.7203984,32.6104276,17z/data=!3m1!4b1!4m6!3m5!1s0x1449166b7c9f0809:0x75789827d3bea3b!8m2!3d25.7203984!4d32.6104276!16zL20vMDJmeHBs?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Pyramisa Hotel Luxor",
       "lat": 25.6865649,
       "lon": 32.6306535,
       "cat": "stay",
-      "match": "pyramisa"
+      "match": "pyramisa",
+      "href": "https://www.google.com/maps/place/Pyramisa+Hotel+Luxor/@25.6865649,32.6306535,17z/data=!4m9!3m8!1s0x144914288c5021ed:0x269e41125d4cbf7c!5m2!4m1!1i2!8m2!3d25.6865649!4d32.6306535!16s%2Fg%2F1tdhj2ym?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
-  "roads": "major"
+  "roads": "major",
+  "proj_lock": {
+    "desktop": [
+      0.56964542,
+      0.46465344,
+      316527.9512
+    ],
+    "mobile": [
+      0.56948942,
+      0.4648315,
+      431257.5748
+    ]
+  }
 }

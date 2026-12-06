@@ -8,14 +8,14 @@ emits clean URLs, and uses each file's last git-commit date as <lastmod>.
 Usage: python tools/gen_sitemap.py
 Re-run any time you add/rename pages (or wire it into the publish flow).
 """
-import os, glob, subprocess, datetime, re
+import os, sys, glob, subprocess, datetime, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = "https://getawayguide.io"
 EXCLUDE = {"editor.html", "404.html"}   # private/tool pages, and the noindex 404
 TODAY = datetime.date.today().isoformat()
 
-def rel(p): return os.path.relpath(p, ROOT).replace("\\", "/")
+def rel(p, root=None): return os.path.relpath(p, root or ROOT).replace("\\", "/")
 
 def url_for(r):
     if r == "index.html": return DOMAIN + "/"
@@ -46,7 +46,7 @@ def git_lastmod(path):
     except Exception:
         return TODAY
 
-def robots_disallows():
+def robots_disallows(root=None):
     """The paths robots.txt tells crawlers to stay out of.
 
     Read rather than hardcoded, so the sitemap can never contradict robots
@@ -56,7 +56,7 @@ def robots_disallows():
     Console, and archive/ is a duplicate of every live page, which is the last
     thing to hand a crawler.
     """
-    rp = os.path.join(ROOT, "robots.txt")
+    rp = os.path.join(root or ROOT, "robots.txt")
     if not os.path.exists(rp):
         return []
     out = []
@@ -69,44 +69,71 @@ def robots_disallows():
     return out
 
 
-DISALLOW = robots_disallows()
+def live_pages(root=None):
+    """the live, indexable pages (repo-relative), homepage first. tools/image_sitemap.py lists photos for this same set."""
+    root = root or ROOT
+    disallow = robots_disallows(root)
+    pages = []
+    for p in glob.glob(os.path.join(root, "**", "*.html"), recursive=True):
+        r = rel(p, root)
+        # tools/ holds helper pages (ig_post_page.html, 2026-11-07), never site content
+        if r.startswith(("Drafts/", ".tmp/", ".git/", "tools/", "_content/", "workflows/", "assets/")): continue
+        if os.path.basename(r) in EXCLUDE: continue
+        if any(r == d or r.startswith(d) for d in disallow): continue
+        # a retired page's redirect stub (retire_field_notes.py) is noindex: the page it sends readers to is listed
+        src = open(p, encoding="utf-8", errors="replace").read()
+        if 'http-equiv="refresh"' in src: continue
+        # a page that asks not to be indexed (links.html, the Instagram bio page) must not be submitted either:
+        # Search Console reports that as "Submitted URL marked noindex"
+        if re.search(r'<meta[^>]+name=["\']robots["\'][^>]+noindex', src, re.I): continue
+        pages.append(r)
+    pages.sort(key=lambda r: (r != "index.html", r))   # homepage first
+    return pages
 
-pages = []
-for p in glob.glob(os.path.join(ROOT, "**", "*.html"), recursive=True):
-    r = rel(p)
-    # tools/ holds helper pages (ig_post_page.html, 2026-11-07), never site content
-    if r.startswith(("Drafts/", ".tmp/", ".git/", "tools/", "_content/", "workflows/", "assets/")): continue
-    if os.path.basename(r) in EXCLUDE: continue
-    if any(r == d or r.startswith(d) for d in DISALLOW): continue
-    # a retired page's redirect stub (retire_field_notes.py) is noindex: the page it sends readers to is listed
-    src = open(p, encoding="utf-8", errors="replace").read()
-    if 'http-equiv="refresh"' in src: continue
-    # a page that asks not to be indexed (links.html, the Instagram bio page) must not be submitted either:
-    # Search Console reports that as "Submitted URL marked noindex"
-    if re.search(r'<meta[^>]+name=["\']robots["\'][^>]+noindex', src, re.I): continue
-    pages.append(r)
-pages.sort(key=lambda r: (r != "index.html", r))   # homepage first
 
-lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-for r in pages:
-    lines += ["  <url>",
-              "    <loc>%s</loc>" % url_for(r),
-              "    <lastmod>%s</lastmod>" % git_lastmod(os.path.join(ROOT, r)),
-              "    <changefreq>%s</changefreq>" % changefreq(r),
-              "    <priority>%s</priority>" % priority(r),
-              "  </url>"]
-lines.append("</urlset>")
-open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
-print("Wrote sitemap.xml with %d URLs" % len(pages))
-
-# register sitemap in robots.txt (idempotent)
-rp = os.path.join(ROOT, "robots.txt")
-robots = open(rp, encoding="utf-8").read() if os.path.exists(rp) else "User-agent: *\n"
-if "Sitemap:" not in robots:
+def register_in_robots(root, name):
+    """a Sitemap: line for <name> in robots.txt (idempotent). Google reads any number of them."""
+    rp = os.path.join(root, "robots.txt")
+    raw = open(rp, "rb").read().decode("utf-8") if os.path.exists(rp) else "User-agent: *\n"
+    eol = "\r\n" if "\r\n" in raw else "\n"        # keep the file's own line endings (a CRLF checkout stays CRLF)
+    robots = raw.replace("\r\n", "\n")
+    line = "Sitemap: %s/%s" % (DOMAIN, name)
+    if re.search(r"(?im)^\s*" + re.escape(line) + r"\s*$", robots):
+        return False
     if not robots.endswith("\n"): robots += "\n"
-    robots += "\nSitemap: %s/sitemap.xml\n" % DOMAIN
-    open(rp, "w", encoding="utf-8", newline="\n").write(robots)
-    print("Added Sitemap line to robots.txt")
-else:
-    print("robots.txt already references a sitemap")
+    if "Sitemap:" not in robots: robots += "\n"
+    robots += line + "\n"
+    open(rp, "w", encoding="utf-8", newline=eol).write(robots)
+    return True
+
+
+def main(argv=()):
+    pages = live_pages(ROOT)
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for r in pages:
+        lines += ["  <url>",
+                  "    <loc>%s</loc>" % url_for(r),
+                  "    <lastmod>%s</lastmod>" % git_lastmod(os.path.join(ROOT, r)),
+                  "    <changefreq>%s</changefreq>" % changefreq(r),
+                  "    <priority>%s</priority>" % priority(r),
+                  "  </url>"]
+    lines.append("</urlset>")
+    open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
+    print("Wrote sitemap.xml with %d URLs" % len(pages))
+
+    # the photos of the same pages, for Google Images (tools/image_sitemap.py; Kevin, 2026-11-23). Every caller of this
+    # script (publish_country.py, retire_field_notes.py, by hand) rebuilds both files, so they can never disagree.
+    names = ["sitemap.xml"]
+    if "--no-images" not in argv:
+        import image_sitemap
+        image_sitemap.write(ROOT, pages)
+        names.append(image_sitemap.OUT_NAME)
+
+    # register both in robots.txt (idempotent)
+    added = [n for n in names if register_in_robots(ROOT, n)]
+    print("Added %s to robots.txt" % ", ".join(added) if added else "robots.txt already references the sitemaps")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

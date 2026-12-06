@@ -6,13 +6,15 @@
    an overall country sub tab and identical sub tab for each article".
 
    So: choose a country. Claude's checks run once over every page of it (they launch together,
-   which is what the relink and not-launching checks need), and each article's sub-tab shows the
+   which is what the cross-link and not-launching checks need), and each article's sub-tab shows the
    findings on that page; the Overview adds the country-wide checks and a table of every page.
    Kevin's checks are ticked per article, each showing what the page says today.
    The checks live in tools/prelaunch.py on the photo server. */
 (function () {
   'use strict';
-  const API = 'http://127.0.0.1:5003';
+  // the photo server. A test page sets window.LAUNCH_API before this script loads, so a spare server on another port
+  // can be driven without touching the live one (stress test 2026-11-15)
+  const API = window.LAUNCH_API || 'http://127.0.0.1:5003';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const store = {
@@ -170,13 +172,15 @@
   .ln-bar i{display:block;height:100%;background:var(--ln-green)}
   .ln-ov{margin-bottom:28px;overflow-x:auto}
   .ln-counts{flex-wrap:wrap} .ln-counts span{white-space:nowrap}
-  @media (max-width:700px){.ln-table .c-st{display:none}.ln-table th,.ln-table td{padding:10px}.ln-bar{width:56px}}
+  .ln-table td:last-child{white-space:nowrap}
+  @media (max-width:700px){.ln-table .c-st{display:none}.ln-table th,.ln-table td{padding:10px}.ln-bar{width:40px;margin-right:6px}
+    .ln-grid input,.ln-k input{width:24px;height:24px}.ln-item input{width:22px;height:22px;transform:translateY(5px)}}
   .ln-col h2.ln-h2-gap{margin-top:22px}
   .ln-btn[disabled]{cursor:default}
   .ln-empty{padding:60px 20px;text-align:center;color:var(--ln-mute);font-size:.9rem;line-height:1.6}
   .ln-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ln-ink);color:#fff;font-size:.8rem;padding:.7rem 1rem;border-radius:10px;
     z-index:200;max-width:min(560px,90vw);box-shadow:0 8px 30px rgba(0,0,0,.18);white-space:pre-line}
-  @media (max-width:700px){.ln-wrap{padding:16px 16px 40px}.ln-row,.ln-k{grid-template-columns:22px minmax(0,1fr)}.ln-acts{grid-column:2;justify-content:flex-start;max-width:none}.ln-items{grid-column:1 / 3}}
+  @media (max-width:700px){.ln-wrap{padding:16px 16px 40px}.ln-row,.ln-k{grid-template-columns:22px minmax(0,1fr)}.ln-acts{grid-column:2;justify-content:flex-start;max-width:none}.ln-items{grid-column:1 / 3}.ln-k{grid-template-columns:26px minmax(0,1fr)}}
   `;
   document.head.appendChild(css);
 
@@ -233,12 +237,12 @@
     const items = (r.items || []).filter(i => i.page === rel);
     if (!items.length) return { status: 'pass', items: [], note: r.note,
       summary: (id === 'mentions' && r.per_page && r.per_page[rel]) || r.pass_text || ((L.defs.pass_text || {})[id]) || 'Clear on this page.' };
-    if (items.every(i => i.ok)) return { status: 'pass', summary: items.map(i => i.detail).join(' · '), items: [] };
+    if (items.every(i => i.ok)) return { status: 'pass', summary: [...new Set(items.map(i => i.detail))].join(' · '), items: [] };
     let status = r.status === 'pass' ? 'warn' : r.status;
     if (items.some(i => i.sev)) status = items.some(i => i.sev === 'high') ? 'fail' : 'warn';
-    const n = items.length, uniq = [...new Set(items.map(i => i.detail))];
-    const summary = id === 'relink' ? `${n} link${n === 1 ? '' : 's'} could open your own article instead of Google Maps.`
-      : id === 'maps-search' ? `${n} map link${n === 1 ? '' : 's'} still open${n === 1 ? 's' : ''} a Google search.`
+    const bad = items.filter(i => !i.ok);
+    const n = bad.length, uniq = [...new Set(bad.map(i => i.detail))];
+    const summary = id === 'maps-search' ? `${n} map link${n === 1 ? '' : 's'} still open${n === 1 ? 's' : ''} a Google search.`
       : id === 'voice' ? items.map(i => i.detail).join(' · ')
       : `${n} here: ${uniq.slice(0, 3).join('; ')}${uniq.length > 3 ? '…' : ''}`;
     return Object.assign({}, r, { status, items, summary });
@@ -349,7 +353,7 @@
     kosovo: 'xk', mexico: 'mx', 'new-zealand': 'nz', nicaragua: 'ni', 'north-macedonia': 'mk', peru: 'pe', philippines: 'ph',
     serbia: 'rs', tanzania: 'tz', vietnam: 'vn', croatia: 'hr', montenegro: 'me', spain: 'es', portugal: 'pt', france: 'fr', thailand: 'th',
     morocco: 'ma', cuba: 'cu', chile: 'cl', indonesia: 'id', germany: 'de', netherlands: 'nl', belgium: 'be', uk: 'gb', turkiye: 'tr', turkey: 'tr',
-    estonia: 'ee', finland: 'fi', hungary: 'hu', latvia: 'lv', slovenia: 'si', sweden: 'se', switzerland: 'ch', paraguay: 'py', bali: 'id',
+    estonia: 'ee', finland: 'fi', hungary: 'hu', latvia: 'lv', slovenia: 'si', sweden: 'se', switzerland: 'ch', tunisia: 'tn', paraguay: 'py', bali: 'id',
     patagonia: 'cl', amsterdam: 'nl', ibiza: 'es', normandy: 'fr', paris: 'fr', copenhagen: 'dk', cologne: 'de', munich: 'de' };
   function flagImg(slug) {
     const k = String(slug || '').toLowerCase().replace(/[_\s]+/g, '-').replace(/-(guide|ig|in-depth-guide|field-notes|\d{4})$/g, '');
@@ -495,15 +499,13 @@
   }
   function itemRow(id, i, rel, v) {
     const pg = !rel && i.page ? `<span class="pg">${esc(short(i.page))}</span>` : '';
-    if (id === 'mentions') {
-      const k = relinkKey(i), on = L.sel[k] !== false;
-      return `<label class="ln-item"><input type="checkbox" data-sel="${esc(k)}"${on ? ' checked' : ''}>${pg}
-        <span>“${esc(i.text)}” \u2192 <b>${esc(short(i.target))}</b></span><code>${esc(i.value || '')}</code></label>`;
-    }
-    if (id === 'relink') {
+    if (id === 'mentions' && i.text && i.target) {
+      // a row the tab can link today has a tick box; a link from a live page to a draft is added by the launch itself
+      // (apply false), so it is listed without one. The relink rows that used to be drawn here are gone: that check
+      // was retired on 2026-11-10, and an old last-run file still drew its offers with an Apply button (2026-11-15)
       const k = relinkKey(i), on = L.sel[k] !== false;
       return `<label class="ln-item">${i.apply ? `<input type="checkbox" data-sel="${esc(k)}"${on ? ' checked' : ''}>` : ''}${pg}
-        <span>“${esc(i.text)}” → <b>${esc(short(i.target))}</b></span><code>${esc(i.href)}</code>${i.apply ? '' : `<span class="later">${esc(i.why)}</span>`}</label>`;
+        <span>“${esc(i.text)}” \u2192 <b>${esc(short(i.target))}</b></span><code>${esc(i.value || '')}</code>${i.apply ? '' : '<span class="later">the launch adds this link</span>'}</label>`;
     }
     const go = !rel && v && v.tool && i.page && art(i.page) ? `<button class="go" data-go="${esc(v.tool.kind)}" data-rel="${esc(i.page)}">Open</button>` : '';
     return `<div class="ln-item">${pg}<span>${esc(i.detail || '')}</span>${i.value ? `<code>${esc(String(i.value).slice(0, 180))}</code>` : ''}${go}</div>`;
@@ -665,9 +667,8 @@
       L.plan = d.field_notes;
     } catch (e) { toast('The photo server did not answer, so the choice was not saved.'); }
     render();
-    if (Object.keys(L.results).length) {                       // relinks out of retiring field notes drop out
-      if (L.job || L.starting) L.pendingRerun = ['relink']; else run(['relink']);
-    }
+    // nothing to run again: the findings on a retiring field-notes page are filtered here (viewOf). This used to start a
+    // run of the relink check, retired on 2026-11-10, on every toggle (stress test 2026-11-15)
   }
 
   async function openRel(rel) {
@@ -696,7 +697,8 @@
     if (!r || !r.fix) return;
     const v = viewOf(id, rel || null);
     let body = { kind: r.fix.kind };
-    if (r.fix.kind === 'relink' || r.fix.kind === 'mentions') {
+    if (r.fix.kind === 'relink') return toast('Retired: Google Maps pins and booking links stay as they are.');
+    if (r.fix.kind === 'mentions') {
       const items = (v.items || []).filter(i => i.apply && L.sel[relinkKey(i)] !== false);
       if (!items.length) return toast('Nothing selected.');
       body.items = items;
@@ -717,7 +719,7 @@
     L.busy[id] = false;
     toast((out.log || (out.ok ? 'Done.' : 'That did not work.')) + (out.ok && out.pages && out.pages.length ? '\nIf one of these is open in the editor, reopen it to see the change.' : ''), 7000);
     // re-run what the fix touches
-    const again = { relink: ['relink', 'internal', 'unlaunched'], mentions: ['mentions', 'internal'], photos: ['photos', 'tiers', 'alt'], dates: ['dates'], share: ['cards'] }[r.fix.kind] || [id];
+    const again = { mentions: ['mentions', 'internal', 'unlaunched'], photos: ['photos', 'tiers', 'alt'], dates: ['dates'], share: ['cards'] }[r.fix.kind] || [id];
     run(again);
   }
 
@@ -806,6 +808,9 @@
           .then(d => { if (!stale()) { L.retire = d.retire || false; render(); } })
           .catch(() => { if (!stale()) { L.retire = false; render(); } });
       }
+      // a FULL run is under way (the page was reloaded mid-run): the answers on disk are the run before it, and the
+      // checks this run has not reached showed them with no spinner. They start empty and fill as the run goes
+      if (act && act.job && !(act.only && act.only.length)) { L.results = {}; L.ranRels = rels(); }
       render();
       if (act && act.job) follow(act.job, act.only && act.only.length ? act.only : null, act.started ? Date.parse(act.started) : Date.now());
     } catch (e) {
@@ -863,6 +868,7 @@
       if (last && (last.finished || null) !== L.finished && !L.job) {      // a run finished (or was lost) while away
         L.results = last.results || {}; L.finished = last.finished || null; L.ranRels = last.rels || null;
       }
+      if (act && act.job && L.job !== act.job && !(act.only && act.only.length)) { L.results = {}; L.ranRels = rels(); }
       render();
       if (act && act.job && L.job !== act.job) follow(act.job, act.only && act.only.length ? act.only : null, act.started ? Date.parse(act.started) : Date.now());
     } catch (e) {}

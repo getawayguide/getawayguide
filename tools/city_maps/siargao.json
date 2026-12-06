@@ -17,7 +17,7 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
@@ -35,42 +35,68 @@
       "cat": "see",
       "match": "explore general luna d",
       "lat": 9.783753,
-      "lon": 126.156571
+      "lon": 126.156571,
+      "href": "https://www.google.com/maps/place/General+Luna,+Surigao+del+Norte,+Philippines/@9.7236386,126.0548581,12z/data=!3m1!4b1!4m6!3m5!1s0x3303f6166cdeb5c3:0xfc31fd20a784309e!8m2!3d9.7837527!4d126.1565715!16zL20vMDZwMWpz?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Siargao Wakepark",
       "cat": "see",
       "match": "siargao wakepark",
       "lat": 9.801332,
-      "lon": 126.113256
+      "lon": 126.113256,
+      "href": "https://www.google.com/maps/place/Siargao+Wakepark/@9.8013324,126.1106754,17z/data=!3m1!4b1!4m6!3m5!1s0x3303f740f0320e65:0xdaa405b912c4948b!8m2!3d9.8013324!4d126.1132557!16s%2Fg%2F11gj71rz21?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Sunset Bridge",
       "cat": "see",
       "match": "sunset bridge",
       "lat": 9.809349,
-      "lon": 126.157033
+      "lon": 126.157033,
+      "shift_mobile": [
+        -2.0,
+        0.9
+      ],
+      "href": "https://www.google.com/maps/place/The+Sunset+Bridge+Siargao+Food+Park/@9.8093488,126.1544532,17z/data=!3m1!4b1!4m6!3m5!1s0x330409005df76f97:0xb09a650c01092341!8m2!3d9.8093488!4d126.1570335!16s%2Fg%2F11xw148bw7?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Sana Bowl",
       "cat": "eat",
       "match": "sana bowl",
       "lat": 9.785896,
-      "lon": 126.161369
+      "lon": 126.161369,
+      "shift": [
+        -0.5,
+        0.6
+      ],
+      "shift_mobile": [
+        -2.2,
+        2.9
+      ],
+      "href": "https://www.google.com/maps/place/Sanabowl+Superfood+Caf%C3%A9/@9.7858964,126.1587883,16z/data=!3m1!4b1!4m6!3m5!1s0x3303f7de3ea0c8d1:0x212ba9d1951c33e0!8m2!3d9.7858964!4d126.1613686!16s%2Fg%2F11stvq1rzt?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Kurvada",
       "cat": "eat",
       "match": "kurvada",
       "lat": 9.787171,
-      "lon": 126.162378
+      "lon": 126.162378,
+      "shift": [
+        0.7,
+        -0.9
+      ],
+      "shift_mobile": [
+        3.2,
+        -4.1
+      ],
+      "href": "https://www.google.com/maps/place/Kurvada/@9.7858964,126.1587883,16z/data=!4m6!3m5!1s0x3303f7efc6df48b3:0xbc71535b5c11e77!8m2!3d9.7871711!4d126.1623775!16s%2Fg%2F11jj0vwzcz?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Backyard Steakhouse",
       "cat": "eat",
       "match": "backyard steakhouse",
       "lat": 9.807634,
-      "lon": 126.166507
+      "lon": 126.166507,
+      "href": "https://www.google.com/maps/place/Backyard+Steak+House/@9.8076338,126.1639269,17z/data=!3m1!4b1!4m6!3m5!1s0x3303f7f9d4313245:0x9486f73560b0e788!8m2!3d9.8076338!4d126.1665072!16s%2Fg%2F11s7zwldzz?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Big Mama's Cafe & Laundry",
@@ -85,7 +111,8 @@
       "cat": "eat",
       "match": "felix surf club",
       "lat": 9.813163,
-      "lon": 126.161645
+      "lon": 126.161645,
+      "href": "https://www.google.com/maps/place/Felix+surf+club+%E8%82%A5%E5%8A%9B%E5%86%B2%E6%B5%AA%E4%BF%B1%E4%B9%90%E9%83%A8/@9.8131627,126.1590647,17z/data=!3m1!4b1!4m6!3m5!1s0x330409beb1362f31:0x6a987e74218ef73e!8m2!3d9.8131627!4d126.161645!16s%2Fg%2F11s2lrl2dj?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Mad Monkey Siargao",
@@ -93,14 +120,19 @@
       "match": "mad monkey siargao",
       "lat": 9.810204,
       "lon": 126.158923,
-      "href": "https://www.google.com/maps/place/Mad+Monkey+Siargao/@9.8102035,126.1589229,17z/data=!4m9!3m8!1s0x3304092dd794a263:0xaa6e6d2770ac5a41!5m2!4m1!1i2!8m2!3d9.8102035!4d126.1589229!16s%2Fg%2F11h0x1lqr9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Mad+Monkey+Siargao/@9.8102035,126.1589229,17z/data=!4m9!3m8!1s0x3304092dd794a263:0xaa6e6d2770ac5a41!5m2!4m1!1i2!8m2!3d9.8102035!4d126.1589229!16s%2Fg%2F11h0x1lqr9?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        2.9,
+        -1.3
+      ]
     },
     {
       "name": "Kayan Siargao",
       "cat": "stay",
       "match": "kayan siargao",
       "lat": 9.808,
-      "lon": 126.1625
+      "lon": 126.1625,
+      "href": "https://www.google.com/maps/place/Kayan+Siargao/@9.8069225,126.1613515,17z/data=!4m9!3m8!1s0x3304092a2a6d5c4f:0x179c0816bfc7fdf3!5m2!4m1!1i2!8m2!3d9.8069225!4d126.1613515!16s%2Fg%2F11y093phsd?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
@@ -111,13 +143,36 @@
   "district_labels": [
     {
       "text": "GENERAL LUNA",
-      "lat": 9.793,
-      "lon": 126.1575
+      "lat": 9.792187,
+      "lon": 126.153696,
+      "fixed": true,
+      "mobile": {
+        "lat": 9.792494,
+        "lon": 126.148462,
+        "fixed": true
+      }
     },
     {
       "text": "CLOUD 9",
-      "lat": 9.8095,
-      "lon": 126.1665
+      "lat": 9.802858,
+      "lon": 126.157946,
+      "fixed": true,
+      "mobile": {
+        "lat": 9.80264,
+        "lon": 126.1579
+      }
     }
-  ]
+  ],
+  "proj_lock": {
+    "desktop": [
+      2.20181889,
+      0.17183733,
+      417959.7756
+    ],
+    "mobile": [
+      2.20155625,
+      0.1719035,
+      467439.9239
+    ]
+  }
 }

@@ -5,7 +5,7 @@
   "osm": ".tmp/faro_osm.json",
   "article": "Drafts/Field Notes/portugal/field-notes.html",
   "embed": {
-    "pre": "ion, so a night here is usually plenty before moving on to Lagos or Lisbon</li>\n    </ul>\n",
+    "pre": "a short walk from the bus station, and a night is usually plenty</li>\n    </ul>\n",
     "post": "  </div>\n  <div class=\"fn-section\" id=\"lisbon\""
   },
   "hint": [
@@ -17,36 +17,81 @@
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "district_labels": [
+    {
+      "text": "OLD TOWN",
+      "lat": 37.014,
+      "lon": -7.935
+    },
+    {
+      "text": "DOWNTOWN",
+      "lat": 37.0185,
+      "lon": -7.933
+    }
+  ],
   "pois": [
     {
       "name": "Capela dos Ossos",
       "cat": "see",
       "match": "capela dos ossos",
-      "lat": 37.020423,
-      "lon": -7.934736
+      "lat": 37.020366,
+      "lon": -7.934814,
+      "href": "https://www.google.com/maps/place/Chapel+of+Bones+of+Faro/@37.0203664,-7.9348142,17z/data=!3m1!4b1!4m6!3m5!1s0xd0552c7cd244a21:0x2d1825d403dad972!8m2!3d37.0203664!4d-7.9348142!16s%2Fg%2F11c1pkgrx2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Ria Formosa",
+      "name": "Arco da Vila",
       "cat": "see",
-      "match": "ria formosa",
-      "lat": 37.068526,
-      "lon": -7.715513
+      "match": "arco da vila",
+      "lat": 37.014678,
+      "lon": -7.934843,
+      "href": "https://www.google.com/maps/place/Arco+da+Vila/@37.0146777,-7.9348433,17z/data=!3m1!4b1!4m6!3m5!1s0xd0552c48ff280d5:0x369a3718e686b2b3!8m2!3d37.0146777!4d-7.9348433!16s%2Fg%2F121c55db?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "name": "Ria Formosa Natural Park",
+      "name": "Sé de Faro",
       "cat": "see",
-      "match": "ria formosa natural pa",
-      "lat": 37.068526,
-      "lon": -7.715513
+      "match": "sé de faro",
+      "lat": 37.01335,
+      "lon": -7.934747,
+      "href": "https://www.google.com/maps/place/Faro+Cathedral/@37.0133496,-7.934747,17z/data=!3m1!4b1!4m6!3m5!1s0xd0552c0ffa9e91d:0xf88e6cc5102c37c5!8m2!3d37.0133496!4d-7.934747!16s%2Fm%2F07n65jw?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Casa da Madalena Backpackers",
+      "cat": "stay",
+      "match": "casa da madalena backpackers",
+      "lat": 37.017565,
+      "lon": -7.936817,
+      "href": "https://www.google.com/maps/place/Casa+da+Madalena+Backpackers/@37.0175646,-7.9368169,17z/data=!4m9!3m8!1s0xd0552c765af3801:0x39854d4cb7cc0a11!5m2!4m1!1i2!8m2!3d37.0175646!4d-7.9368169!16s%2Fg%2F11c6034wld?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "sea_bg": true,
-  "center": {
-    "lat": 37.044474,
-    "lon": -7.825124
+  "day_trips": [
+    {
+      "name": "Estoi Palace",
+      "time": "Half Day",
+      "match": "estoi palace",
+      "href": "https://www.google.com/maps/place/Pousada+Pal%C3%A1cio+Estoi+-+Faro/@37.096661,-7.895583,17z/data=!4m9!3m8!1s0xd1aac40474cebc5:0xf032838597b2c404!5m2!4m1!1i2!8m2!3d37.096661!4d-7.895583!16s%2Fg%2F1236yqwm?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ilha Deserta",
+      "time": "Half Day",
+      "match": "ilha deserta",
+      "href": "https://www.google.com/maps/place/Barreta+Island/@36.9699113,-7.9238611,15z/data=!3m1!4b1!4m6!3m5!1s0xd055249b5523dfb:0x241969e732d0f695!8m2!3d36.9699118!4d-7.9238611!16zL20vMDNweDAy?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      -0.13850552,
+      0.69636126,
+      2257059.5828
+    ],
+    "mobile": [
+      -0.13850552,
+      0.6963619,
+      3775095.1889
+    ]
   }
 }

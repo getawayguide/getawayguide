@@ -16,10 +16,10 @@
     "pad": 1.08
   },
   "mobile": {
-    "pad": 1.2,
+    "pad": 2.1,
     "init_w": 0.95,
-    "init_x": 0.5,
-    "init_y": 0.5
+    "init_x": 0.775,
+    "init_y": 0.225
   },
   "pois": [
     {

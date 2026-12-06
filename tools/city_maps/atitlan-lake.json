@@ -14,10 +14,10 @@
     "pad": 1.02
   },
   "mobile": {
-    "pad": 1.3,
+    "pad": 2.275,
     "init_w": 1.0,
     "init_x": 0.5,
-    "init_y": 0.62
+    "init_y": 0.325
   },
   "pois": [
     {

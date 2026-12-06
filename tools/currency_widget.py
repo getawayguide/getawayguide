@@ -93,6 +93,7 @@ COUNTRIES = {
     "sweden":          ("SEK", "Krona", "se"),
     "switzerland":     ("CHF", "Swiss franc", "ch"),
     "tanzania":        ("TZS", "Shilling", "tz"),
+    "tunisia":         ("TND", "Dinar", "tn"),      # a closed currency: dinars can't leave the country
     "turkiye":         ("TRY", "Lira", "tr"),
 }
 NODEC = {"JPY", "KRW", "HUF", "IDR", "CLP", "COP", "TZS", "VND", "ISK"}

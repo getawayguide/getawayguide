@@ -5,41 +5,84 @@
   "osm": ".tmp/phi-phi_osm.json",
   "article": "Drafts/Field Notes/thailand/field-notes.html",
   "embed": {
-    "pre": " or over at Long Beach for a calmer night and a short boat into the action</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"other\""
+    "pre": "<!-- city map: phi-phi -->\n",
+    "post": "<!-- /city map: phi-phi -->"
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
+  "sea_bg": true,
   "desktop": {
-    "pad": 1.3
+    "pad": 1.4
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
+    "pad": 1.3,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
-  "pois": [
+  "district_labels": [
     {
-      "name": "Maya Bay",
-      "cat": "see",
-      "match": "maya bay",
-      "lat": 7.676625,
-      "lon": 98.766117
-    },
-    {
-      "name": "Stones Bar",
-      "cat": "eat",
-      "match": "stones bar",
-      "lat": 7.742712,
-      "lon": 98.77384
+      "text": "TONSAI VILLAGE",
+      "lat": 7.74,
+      "lon": 98.7745
     }
   ],
-  "sea_bg": true,
-  "center": {
-    "lat": 7.709668,
-    "lon": 98.769979
+  "pois": [
+    {
+      "name": "Monkey Beach",
+      "cat": "see",
+      "lat": 7.7432321,
+      "lon": 98.7616051,
+      "href": "https://www.google.com/maps/place/Monkey+Beach/@7.732324,98.7656775,15z/data=!4m10!1m2!2m1!1sMonkey+Beach+Koh+Phi+Phi!3m6!1s0x3051ded97c7c24ad:0x3da4082ed3ceb021!8m2!3d7.7432321!4d98.7616051!15sChhNb25rZXkgQmVhY2ggS29oIFBoaSBQaGmSAQxwdWJsaWNfYmVhY2jgAQA!16s%2Fg%2F11bxf5psp3?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Phi Phi Viewpoint",
+      "cat": "see",
+      "lat": 7.7424967,
+      "lon": 98.7769263,
+      "href": "https://www.google.com/maps/place/Phi+phi+Viewpoint+1/@7.7532182,98.7762349,15z/data=!4m10!1m2!2m1!1sPhi+Phi+Viewpoint!3m6!1s0x3051dee39172eebb:0x119c4f257b1864d4!8m2!3d7.7424967!4d98.7769263!15sChFQaGkgUGhpIFZpZXdwb2ludFoTIhFwaGkgcGhpIHZpZXdwb2ludJIBC3NjZW5pY19zcG904AEA!16s%2Fg%2F11g6bf706n?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Loh Dalum Beach",
+      "cat": "see",
+      "lat": 7.740278,
+      "lon": 98.7703457,
+      "href": "https://www.google.com/maps/place/Loh+Dalum+Beach/@7.7402779,98.7703457,15z/data=!3m1!4b1!4m6!3m5!1s0x3051dee079ce15e1:0x166d77e3f0b2268f!8m2!3d7.740278!4d98.7703457!16s%2Fg%2F11cn8p98_j?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Tonsai Pier",
+      "cat": "see",
+      "lat": 7.7378009,
+      "lon": 98.7705482,
+      "href": "https://www.google.com/maps/place/Ao+Ton+Sai+Pier/@7.7386607,98.7699264,15z/data=!4m10!1m2!2m1!1sTonsai+Pier+Phi+Phi+Don!3m6!1s0x3051df1ffc707e2f:0x68dfa658be415e53!8m2!3d7.7378009!4d98.7705482!15sChdUb25zYWkgUGllciBQaGkgUGhpIERvbpIBEnRvdXJpc3RfYXR0cmFjdGlvbuABAA!16s%2Fg%2F1q64b39r9?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Stones Bar & Dorm",
+      "cat": "stay",
+      "lat": 7.7426391,
+      "lon": 98.773643,
+      "href": "https://www.google.com/maps/place/Stones+Bar/@7.7426391,98.773643,17z/data=!3m1!4b1!4m6!3m5!1s0x3051dee13ad566b7:0x7b43faa28d36808b!8m2!3d7.7426391!4d98.773643!16s%2Fg%2F11bxg8nl3b?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "day_trips": [
+    {
+      "name": "Maya Bay Longtail Tour",
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Maya+Bay/@7.70771,98.7686298,14z/data=!4m10!1m2!2m1!1sMaya+Bay+Koh+Phi+Phi!3m6!1s0x304e20be94f73363:0x85a4f5bb85cf994f!8m2!3d7.6781764!4d98.7656716!15sChRNYXlhIEJheSBLb2ggUGhpIFBoaVoWIhRtYXlhIGJheSBrb2ggcGhpIHBoaZIBA2JheeABAA!16s%2Fg%2F120z_tjv?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      1.72384889,
+      0.13554955,
+      2142733.821
+    ],
+    "mobile": [
+      1.72384889,
+      0.13552299,
+      1624653.6426
+    ]
   }
 }

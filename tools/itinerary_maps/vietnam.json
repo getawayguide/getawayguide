@@ -35,45 +35,34 @@
     },
     {
       "n": 3,
-      "name": "Hoi An",
-      "lat": 15.8801,
-      "lon": 108.338,
-      "days": "2–3 days",
+      "name": "Da Nang & Hoi An",
+      "lat": 15.97,
+      "lon": 108.27,
+      "days": "3–4 days",
       "anchor": "start",
       "dx": 14,
-      "dy": 4,
-      "href": "#hoi-an"
-    },
-    {
-      "n": 4,
-      "name": "Da Nang",
-      "lat": 16.0544,
-      "lon": 108.2022,
-      "days": "1–2 days",
-      "anchor": "end",
-      "dx": -14,
       "dy": 4,
       "href": "#da-nang"
     },
     {
-      "n": 5,
+      "n": 4,
       "name": "Ho Chi Minh City",
       "lat": 10.8231,
       "lon": 106.6297,
       "days": "2–3 days",
       "anchor": "end",
       "dx": -14,
-      "dy": 4,
+      "dy": -22,
       "href": "#saigon"
     },
     {
-      "n": 6,
+      "n": 5,
       "name": "Mui Ne",
       "lat": 10.933,
       "lon": 108.287,
       "days": "1–2 days",
       "anchor": "start",
-      "dx": 14,
+      "dx": 26,
       "dy": 4,
       "href": "#mui-ne"
     }
@@ -88,8 +77,8 @@
       "name": "Sapa"
     },
     {
-      "anchor": "start",
-      "dx": 8,
+      "anchor": "end",
+      "dx": -8,
       "dy": 4,
       "lat": 16.4637,
       "lon": 107.5909,
@@ -104,9 +93,9 @@
       "name": "Da Lat"
     },
     {
-      "anchor": "start",
-      "dx": 8,
-      "dy": 4,
+      "anchor": "end",
+      "dx": -8,
+      "dy": 14,
       "lat": 10.2899,
       "lon": 103.984,
       "name": "Phu Quoc"
@@ -125,29 +114,26 @@
     {
       "a": 0,
       "b": 1,
-      "label": "Bus · 2.5 hr"
+      "label": "Bus · 2.5 hr",
+      "chip_side": -1
     },
     {
       "a": 1,
       "b": 2,
-      "label": "Flight · 1.5 hr",
+      "label": "Flight · 1.25 hr",
       "dash": true
     },
     {
       "a": 2,
       "b": 3,
-      "label": "Drive · 45 min"
-    },
-    {
-      "a": 3,
-      "b": 4,
       "label": "Flight · 1.5 hr",
       "dash": true
     },
     {
-      "a": 4,
-      "b": 5,
-      "label": "Bus · 4 hr"
+      "a": 3,
+      "b": 4,
+      "label": "Van · 2–3 hr",
+      "chip_dx": -10
     }
   ]
 }

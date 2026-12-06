@@ -5,55 +5,148 @@
   "osm": ".tmp/cinque-terre_osm.json",
   "article": "Drafts/Field Notes/italy/field-notes.html",
   "embed": {
-    "pre": " one. Book well ahead in summer, as beds are limited and prices climb fast</li>\n    </ul>\n",
-    "post": "  </div>\n  <div class=\"fn-section\" id=\"milan\""
+    "pre": " day-trip the other 3. Monterosso is the comfortable, beachy choice; Riomaggiore is the more atmospheric, village-y one. Book well ahead in summer, as beds are limited and prices climb fast</li>\n    </ul>\n",
+    "post": "  </div>\n  <div class=\"fn-section\" id=\"other\""
   },
   "hint": [
     "Touch to explore",
     "Double-tap to open in Google Maps"
   ],
   "desktop": {
-    "pad": 1.3
+    "pad": 1.4
   },
   "mobile": {
     "pad": 1.2,
-    "init_w": 0.82,
+    "init_w": 0.86,
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "sea_bg": true,
   "pois": [
     {
       "name": "Riomaggiore",
       "cat": "see",
       "match": "riomaggiore",
-      "lat": 44.098975,
-      "lon": 9.73867
+      "lat": 44.1001801,
+      "lon": 9.7376008,
+      "href": "https://www.google.com/maps/place/Riomaggiore,+SP,+Italy/@44.0995112,9.7397716,16z/data=!3m1!4b1!4m6!3m5!1s0x12d4fa8971ac8b07:0x119e0fb487f86580!8m2!3d44.1001801!4d9.7376008!16zL20vMDNwaHJj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -1.6,
+        -7.0
+      ],
+      "shift_mobile": [
+        -4.2,
+        -12.7
+      ]
     },
     {
       "name": "Manarola",
       "cat": "see",
       "match": "manarola",
-      "lat": 44.106326,
-      "lon": 9.727481
-    },
-    {
-      "name": "Vernazza",
-      "cat": "see",
-      "match": "vernazza",
-      "lat": 44.134941,
-      "lon": 9.682776
+      "lat": 44.1068427,
+      "lon": 9.7284876,
+      "href": "https://www.google.com/maps/place/Manarola,+SP,+Italy/@44.1083925,9.7304819,16z/data=!3m1!4b1!4m6!3m5!1s0x12d4fa9b3f42ac93:0x2b61928ec00d2b1a!8m2!3d44.1068427!4d9.7284876!16zL20vMDZiOHlu?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        0.6,
+        0.2
+      ],
+      "shift_mobile": [
+        3.8,
+        1.3
+      ]
     },
     {
       "name": "Corniglia",
       "cat": "see",
       "match": "corniglia",
-      "lat": 44.119961,
-      "lon": 9.708687
+      "lat": 44.1198619,
+      "lon": 9.7100307,
+      "href": "https://www.google.com/maps/place/Corniglia,+SP,+Italy/@44.120514,9.7100737,17z/data=!3m1!4b1!4m6!3m5!1s0x12d4f00e56731fa9:0x71091f7f3077a043!8m2!3d44.1198619!4d9.7100307!16zL20vMDc3NDY0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Volastra",
+      "cat": "see",
+      "match": "volastra",
+      "lat": 44.1155136,
+      "lon": 9.7298863,
+      "href": "https://www.google.com/maps/place/19017+Volastra,+SP,+Italy/@44.1154472,9.7300434,17z/data=!3m1!4b1!4m6!3m5!1s0x12d4fa98b8b2f0bf:0xa285337ff0ce7457!8m2!3d44.1155136!4d9.7298863!16zL20vMDk5ZnZ3?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Vernazza",
+      "cat": "see",
+      "match": "vernazza",
+      "lat": 44.1353502,
+      "lon": 9.6827957,
+      "href": "https://www.google.com/maps/place/Vernazza,+Province+of+La+Spezia,+Italy/@44.1355138,9.6834913,17z/data=!3m1!4b1!4m6!3m5!1s0x12d4f02be5dd145f:0x775cfff3f41b7b2a!8m2!3d44.1353502!4d9.6827957!16zL20vMDc4OHZt?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Monterosso",
+      "cat": "see",
+      "match": "monterosso",
+      "lat": 44.1451854,
+      "lon": 9.6463794,
+      "href": "https://www.google.com/maps/place/19016+Monterosso+al+Mare,+SP,+Italy/@44.1474581,9.6487381,16z/data=!3m1!4b1!4m6!3m5!1s0x12d4ee1b7eca3573:0x3c02e4311a909756!8m2!3d44.1451854!4d9.6463794!16zL20vMDc2MW1m?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Veciu Muin",
+      "cat": "eat",
+      "match": "veciu muin",
+      "lat": 44.1000095,
+      "lon": 9.7396783,
+      "href": "https://www.google.com/maps/place/Veciu+Muin/@44.1000095,9.7396783,17z/data=!3m1!4b1!4m6!3m5!1s0x12d4fa896124996d:0xf32c471aec49828c!8m2!3d44.1000095!4d9.7396783!16s%2Fg%2F11c5339gzv?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.9,
+        -0.3
+      ],
+      "shift_mobile": [
+        6.9,
+        -0.1
+      ]
+    },
+    {
+      "name": "Nessun Dorma",
+      "cat": "eat",
+      "match": "nessun dorma",
+      "lat": 44.1074731,
+      "lon": 9.7259872,
+      "href": "https://www.google.com/maps/place/Nessun+Dorma/@44.1074731,9.7259872,17z/data=!3m1!4b1!4m6!3m5!1s0x12d4fa9d2a0c8e57:0xfcf16b6b8e1b1e28!8m2!3d44.1074731!4d9.7259872!16s%2Fg%2F11b7hhk9wf?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.9,
+        -0.3
+      ],
+      "shift_mobile": [
+        -5.5,
+        -1.9
+      ]
+    },
+    {
+      "name": "Mar Mar",
+      "cat": "stay",
+      "match": "mar mar",
+      "lat": 44.0993234,
+      "lon": 9.7378145,
+      "href": "https://www.google.com/maps/place/Mar-Mar/@44.0993234,9.7378145,17z/data=!4m9!3m8!1s0x12d4fa896657e1b7:0x8c452d8527ceb717!5m2!4m1!1i2!8m2!3d44.0993234!4d9.7378145!16s%2Fg%2F1tf4_8tk?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -0.0,
+        10.9
+      ],
+      "shift_mobile": [
+        -1.9,
+        19.5
+      ]
     }
   ],
-  "sea_bg": true,
-  "center": {
-    "lat": 44.116958,
-    "lon": 9.710723
+  "district_labels": [],
+  "proj_lock": {
+    "desktop": [
+      0.16917527,
+      0.859925,
+      267883.2019
+    ],
+    "mobile": [
+      0.16917527,
+      0.85994908,
+      266794.6073
+    ]
   }
 }

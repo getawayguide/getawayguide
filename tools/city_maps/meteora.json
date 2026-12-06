@@ -16,10 +16,10 @@
     "pad": 1.3
   },
   "mobile": {
-    "pad": 1.2,
-    "init_w": 0.82,
-    "init_x": 0.5,
-    "init_y": 0.5
+    "pad": 2.1,
+    "init_w": 0.775,
+    "init_x": 0.3,
+    "init_y": 0.025
   },
   "center": {
     "lat": 39.7165,
@@ -29,12 +29,20 @@
     {
       "text": "KALAMBAKA",
       "lat": 39.706,
-      "lon": 21.6295
+      "lon": 21.6295,
+      "mobile": {
+        "lat": 39.70477,
+        "lon": 21.62948
+      }
     },
     {
       "text": "KASTRAKI",
       "lat": 39.7168,
-      "lon": 21.6178
+      "lon": 21.6178,
+      "mobile": {
+        "lat": 39.71482,
+        "lon": 21.61782
+      }
     }
   ],
   "pois": [

@@ -1,6 +1,6 @@
 {
  "slug": "stockholm-routes",
- "page": "Drafts/Full Articles/sweden/stockholm.html",
+ "page": "Drafts/Upcoming/sweden/stockholm.html",
  "outline_file": "tools/itinerary_maps/geo/stockholm-routes-main.json",
  "smooth": false,
  "pin_scale": 1.15,
@@ -62,7 +62,7 @@
    "anchor": "end",
    "dx": -12,
    "dy": -8,
-   "href": "../../Upcoming/finland/helsinki.html"
+   "href": "../finland/helsinki.html"
   }
  ],
  "airports": [

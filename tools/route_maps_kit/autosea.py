@@ -6,7 +6,7 @@ import json, sys, os, math, heapq
 import numpy as np
 from scipy import ndimage
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = r"C:\Users\kevin\Projects\Travel Blog"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the repo (tools/route_maps_kit/ -> ..)
 cfgp = sys.argv[1]; sys.argv = [sys.argv[0], cfgp, sys.argv[2]] + sys.argv[3:]
 isos = sys.argv[2]
 sys.argv_saved = list(sys.argv)

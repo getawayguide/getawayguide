@@ -284,7 +284,10 @@ for path, r in pages():
             # Libertad". Word count cannot tell those from prose; the markup can. Tags may
             # also sit between the bold close and the dash (Belgium wraps the dash itself
             # in a <span>), so the tail allows them.
-            if not prose_rules.em_dash_is_separator(ln[block:m.start()]):
+            # paragraph=False: the push gate keeps the rule it had. The tightened paragraph rule (2026-11-25, O8: plain
+            # words before a dash in a <p> are a sentence) flags four live dashes, and the editor's marks and
+            # prose_check.py show them; the gate waits until Kevin has decided them, so a push isn't held up meanwhile.
+            if not prose_rules.em_dash_is_separator(ln[block:m.start()], paragraph=False):
                 add("em-dash", r, i, strip_tags(ln[max(0, m.start()-35):m.start()+30]).strip())
                 break
 

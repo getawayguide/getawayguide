@@ -205,8 +205,10 @@ def apply(slug, dry=False, force=False, keep=False, replace_tile=None):
     import publish_country as pcm
     gf = ROOT / "_content" / "full_guides.json"
     guides = pcm.load_full_guides(gf)
+    new_guide = None
     if not any(g[3] == "%s/index.html" % slug for g in guides):
-        guides.append((name, iso2, cont, "%s/index.html" % slug))
+        new_guide = (name, iso2, cont, "%s/index.html" % slug)
+        guides.append(new_guide)
         guides.sort(key=lambda g: g[0].lower())
         log.append("_content/full_guides.json: FULL_GUIDES += %s" % name)
         if not dry:
@@ -233,7 +235,7 @@ def apply(slug, dry=False, force=False, keep=False, replace_tile=None):
         log.append("nav regenerated on the %d pages that carry it" % p["nav_pages"])
     if keep:                                          # the field notes stay a live page: links to them stay
         log.append("field notes kept live: other links and %s left as they are" % p["page"])
-        return log + _finish(dry, p["page"])
+        return log + _finish(dry, p["page"], dest=d2, guide=new_guide)
     # 4. every other link
     rx = link_re(slug)
     moved = 0
@@ -252,7 +254,7 @@ def apply(slug, dry=False, force=False, keep=False, replace_tile=None):
     # 5. the page goes to the archive; its address becomes a 301 in _redirects (2026-10-24, not a stub any more)
     import site_archive
     log += site_archive.retire(p["page"], "%s/index.html" % slug, dry)
-    return log + _finish(dry, p["page"])
+    return log + _finish(dry, p["page"], dest=d2, guide=new_guide)
 
 
 def _tile_re(slug):
@@ -399,8 +401,20 @@ def search_thumbs(dry=False):
     return log
 
 
-def draft_navs(dry=False):
-    """every draft's nav rebuilt from the launched menu, nav block only (tools/update_draft_nav.py)"""
+def draft_navs(dry=False, dest=None):
+    """every draft's nav rebuilt from the launched menu, nav block only (tools/update_draft_nav.py). A dry run is given
+    the destinations page as the launch would leave it (`dest`) and counts in this process, where FULL_GUIDES already
+    holds the new guide (_finish): the tool's own --dry-run reads the files on disk, which a dry run has not changed, so
+    it said "0 draft pages" before a launch that then rewrote 202 (stress test 2026-11-15)."""
+    if dry and dest is not None:
+        try:
+            import draft_paths as dp
+            import update_draft_nav as udn
+            pages = [str(p) for p in dp.draft_pages("*")]
+            changed, skipped = udn.refresh(pages, udn.parse_countries(dest), dry=True, say=lambda *_a: None)
+            return ["draft navs: nav would change on %d draft page(s); %d unchanged or without a menu" % (changed, skipped)]
+        except Exception as e:
+            return ["WARN: draft navs not counted (%s) - the launch runs tools/update_draft_nav.py" % e]
     try:
         r = subprocess.run([sys.executable, str(TOOLS / "update_draft_nav.py")] + (["--dry-run"] if dry else []), cwd=ROOT,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
@@ -413,7 +427,29 @@ def draft_navs(dry=False):
     return ["draft navs: " + (out[-1].strip() if out else "-")]
 
 
-def _finish(dry, page=None):
+def _finish(dry, page=None, dest=None, guide=None):
+    """the steps after the country is wired in. In a dry run nothing has been written, so the steps that read
+    publish_country.FULL_GUIDES and destinations.html from disk (the posts page's Guides section, the "N and counting"
+    count, the drafts' menus) would describe the site as it is, not as the launch leaves it: the dry run said "Guides
+    section already up to date, 59 and counting (unchanged), nav would change on 0 draft pages" and the launch then
+    added 3 cards, counted 62 and rewrote 202 menus (stress test 2026-11-15). So a dry run puts the new guide into
+    FULL_GUIDES in memory for the length of these steps, and hands the changed destinations page to the nav count."""
+    # only once the country page is there: before it is published the later steps have no page to read cards from
+    if not (dry and guide and (ROOT / guide[3]).is_file()):
+        return _finish_steps(dry, page, dest if dry else None)
+    import publish_country as pc
+    added = guide[3] not in [g[3] for g in pc.FULL_GUIDES]
+    if added:
+        pc.FULL_GUIDES.append(guide)
+        pc.FULL_GUIDES.sort(key=lambda g: g[0].lower())      # the order the real step 2 writes
+    try:
+        return _finish_steps(dry, page, dest)
+    finally:
+        if added:
+            pc.FULL_GUIDES.remove(guide)
+
+
+def _finish_steps(dry, page=None, dest=None):
     log = []
     # 5c. the country folder holds live pages only: a stub or stray file goes to Drafts/.Archive (tools/site_archive.py;
     #     Kevin, 2026-10-24: "remove any files that are not online anymore ... Add this to the launch process")
@@ -484,7 +520,7 @@ def _finish(dry, page=None):
     log += search_thumbs(dry)
     # 7c. the drafts' nav: the launch changed the menu (a new guide, its green dot), so every draft's copy is stale. Only
     #     the nav block is rewritten, byte-safe, so a draft with uncommitted work is safe to touch (tools/update_draft_nav.py)
-    log += draft_navs(dry)
+    log += draft_navs(dry, dest)
     # 8. Cloudflare Web Analytics beacon in the head of every live page, the new guide pages included
     #    (idempotent; a no-op while CF_ANALYTICS_TOKEN is missing from .env)
     log.append("ran analytics_snippet.py --apply")
