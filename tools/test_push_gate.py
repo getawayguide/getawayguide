@@ -18,6 +18,9 @@ local stand-in for the Worker's prints. Every case below PASSED the old guard (l
   G8  token shapes (a GitHub token that was never in a .env) refused; a merge whose second parent added and removed a draft
   G9  no false alarm: a clean launch (pages, a random binary photo, a 2 MB page) passes, in values and in prints mode, quickly
   G10 the CLI: --no-worker exit codes; --make-prints; the Worker's prints fetched with the key in a header only
+  G11 SHAPE_ALLOW (2026-12-06, launch test 2 B1): a listed public value passes only in its listed blob; the same value in
+      any other blob, or another value of the shape beside it, is refused; the real entry matches the real blob of
+      tools/youtube_transcript.py (when this repo's history has it) and nothing else
 """
 import json
 import os
@@ -305,6 +308,48 @@ try:
     ok("G10b the Worker's prints: fetched from /health?blogsync=push_prints with the gate key as a Bearer header, then used",
        got == prints and seen.get("path") == "/health?blogsync=push_prints" and seen.get("auth") == "Bearer gate-key-TESTONLY-0123456789"
        and has(z, "secret prints") and z["secrets"] == "prints", [seen, z])
+
+    # ---- G11 the public-value allow list: exact value, exact blob
+    import hashlib
+    fake = "AI" + "za" + "SyTESTONLY" + "0123456789abcdefghijklmnopq"[:25]       # a made-up value of the Google key shape
+    other = "AI" + "za" + "SyOTHERONE" + "0123456789abcdefghijklmnopq"[:25]
+    assert len(fake) == 39 and len(other) == 39
+    body = "KEY = '%s'\n" % fake
+    r, b = new_repo()
+    w(r, "tools/yt.py", body)
+    c(r)
+    blob = g(r, "rev-parse", "HEAD:tools/yt.py")
+    saved = dict(push_gate.SHAPE_ALLOW)
+    try:
+        push_gate.SHAPE_ALLOW.clear()
+        x0 = run(r, b)
+        push_gate.SHAPE_ALLOW[hashlib.sha256(fake.encode()).hexdigest()] = frozenset({blob})
+        x1 = run(r, b)
+        w(r, "tools/yt_copy.py", "# a copy\n" + body)                  # the same value, another blob
+        c(r)
+        x2 = run(r, b)
+        r2, b2 = new_repo()
+        w(r2, "tools/yt.py", body + "K2 = '%s'\n" % other)                 # the allowed value beside another one
+        c(r2)
+        both = g(r2, "rev-parse", "HEAD:tools/yt.py")
+        push_gate.SHAPE_ALLOW[hashlib.sha256(fake.encode()).hexdigest()] = frozenset({blob, both})
+        x3 = run(r2, b2)
+    finally:
+        push_gate.SHAPE_ALLOW.clear()
+        push_gate.SHAPE_ALLOW.update(saved)
+    ok("G11 an allowed public value passes only in its listed blob; elsewhere, or beside another key, it is refused",
+       has(x0, "a Google API key") and not x1["problems"] and has(x2, "a Google API key") and has(x3, "a Google API key"), [x0, x1, x2, x3])
+    REAL = "07fdb31a3ff0a6bc5871f80d45c87b9fdf8a7be6"
+    here = os.path.dirname(HERE)
+    rr = subprocess.run(["git", "-C", here, "cat-file", "blob", REAL], capture_output=True, creationflags=NOWIN)
+    if rr.returncode == 0:
+        flat = rr.stdout.translate(None, push_gate.NONPRINT)
+        ok("G11b the real entry: youtube_transcript.py's blob %s passes, the same bytes as any other blob are refused" % REAL[:8],
+           push_gate.shapes_in(flat, REAL) == set() and push_gate.shapes_in(flat, "0" * 40) == {"a Google API key"}
+           and list(push_gate.SHAPE_ALLOW.values()) == [frozenset({REAL})])
+    else:
+        ok("G11b the real entry lists only blob %s (this clone's history does not have it)" % REAL[:8],
+           list(push_gate.SHAPE_ALLOW.values()) == [frozenset({REAL})])
 finally:
     if "--keep" not in sys.argv:
         shutil.rmtree(ROOT, ignore_errors=True)

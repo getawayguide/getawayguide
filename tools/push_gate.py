@@ -65,6 +65,16 @@ TOKEN_SHAPES = [
     (re.compile(rb"xox[abposr]-[0-9]{6,}-[A-Za-z0-9-]{10,}"), "a Slack token"),
     (re.compile(rb"-----BEGIN (RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----"), "a private key"),
 ]
+# token-shaped values that are public and not secrets, each allowed ONLY in the exact blobs listed (never a shape-wide
+# exemption: the same value in any other blob, or any other value of the shape in these blobs, is still refused). Keyed by
+# the SHA-256 of the value, so this file never holds it.
+#   2026-12-06 (launch test 2, B1): YouTube's public InnerTube web key, which ships in the source of every youtube.com page
+#   and has been on the public main since 2086d55d (tools/youtube_transcript.py). 05274a39 changed that file elsewhere, so
+#   the file's new blob carried the key into the range and refused every push; the tool now reads the key from the page.
+#   Blob 07fdb31a is that one version of the file. tools/test_push_gate.py G11 checks the entry against the real blob.
+SHAPE_ALLOW = {
+    "31043aae8be22df7c8159c11f0b029a8a0da56817f00ea996a37cc48db57482c": frozenset({"07fdb31a3ff0a6bc5871f80d45c87b9fdf8a7be6"}),
+}
 SHA = re.compile(r"^[0-9a-f]{40}$")
 # the token shapes' literal starts: a fast find() before any regex (a launch brings gigabytes of photos)
 SHAPE_STARTS = [b"ghp_", b"gho_", b"ghu_", b"ghs_", b"ghr_", b"github_pat_", b"sk-ant-", b"AKIA", b"AIza", b"xox", b"-----BEGIN"]
@@ -253,11 +263,17 @@ class Scanner:
         return False
 
 
-def shapes_in(flat):
+def shape_allowed(value, oid):
+    """is this token-shaped value one of SHAPE_ALLOW's public values, in a blob it is allowed in?"""
+    blobs = SHAPE_ALLOW.get(hashlib.sha256(value).hexdigest())
+    return bool(blobs and oid and oid in blobs)
+
+
+def shapes_in(flat, oid=None):
     found = set()
     if any(st in flat for st in SHAPE_STARTS):
         for rx, what in TOKEN_SHAPES:
-            if rx.search(flat):
+            if any(not shape_allowed(m.group(), oid) for m in rx.finditer(flat)):
                 found.add(what)
     return found
 
@@ -316,7 +332,7 @@ def scan(repo, base, sha, allow_protected=False, secrets="load", worker=None):
     hit = False
     for oid, data in read_objects(repo, ids):
         flat = data.translate(None, NONPRINT)
-        shapes |= shapes_in(flat)
+        shapes |= shapes_in(flat, oid)
         if sc and not hit and sc.hit(data, flat):
             hit = True
     for what in sorted(shapes):

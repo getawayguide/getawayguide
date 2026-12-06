@@ -58,9 +58,12 @@ import urllib.request
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
 
-# The public InnerTube key. It is not a secret -- it ships in the page source
-# of every youtube.com URL -- so it does not belong in .env.
-INNERTUBE_KEY = "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"
+# The InnerTube key is read from the watch page at run time (its ytcfg carries
+# "INNERTUBE_API_KEY"), never written here: it is public, but it has the shape of
+# a Google API key, and the push guards (tools/push_gate.py, the Worker's mover)
+# refuse that shape anywhere in the site repo. Launch test 2, 2026-12-06 (B1).
+# Without a key from the page, the player endpoint is called without one.
+YTCFG_KEY = re.compile(r'"INNERTUBE_API_KEY"\s*:\s*"([A-Za-z0-9_-]{20,64})"')
 
 # Order matters, and it is not the obvious one -- see the module docstring.
 CLIENTS = {
@@ -203,10 +206,19 @@ def candidates(vid, errs):
     -- anonymous timedtext now wants a proof-of-origin token the page would
     normally mint in JS. The mobile-app clients are exempt and still serve, so
     they go first and the caller keeps asking until bytes actually arrive."""
+    page, page_err = None, None
+    try:
+        page = get(f"https://www.youtube.com/watch?v={vid}&hl=en")
+    except Exception as e:                           # noqa: BLE001 - the clients may still answer
+        page_err = e
+    m = YTCFG_KEY.search(page or "")
+    player = "https://www.youtube.com/youtubei/v1/player"
+    if m:
+        player += "?key=" + m.group(1)
     for name, c in CLIENTS.items():
         try:
             txt = get(
-                f"https://www.youtube.com/youtubei/v1/player?key={INNERTUBE_KEY}",
+                player,
                 data={"context": c["context"], "videoId": vid,
                       "contentCheckOk": True, "racyCheckOk": True},
                 headers={"User-Agent": c["ua"]},
@@ -223,7 +235,9 @@ def candidates(vid, errs):
     # Last resort: it carries the richest metadata and works when every
     # client is age-gated, even though its caption URL usually will not serve.
     try:
-        html = get(f"https://www.youtube.com/watch?v={vid}&hl=en")
+        if page is None:
+            raise page_err or RuntimeError("no watch page")
+        html = page
         m = re.search(r"ytInitialPlayerResponse\s*=\s*(\{.+?\})\s*;\s*(?:var|</script>)",
                       html, re.S)
         if not m:
