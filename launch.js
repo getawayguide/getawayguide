@@ -202,6 +202,16 @@
     if (!r.ok && r.status !== 400) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
     return r.json();
   }
+  // a launch transaction's state (worker/blog_launch.mjs), polled until it is on work or put back
+  async function followTxn(job) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 25 * 60 * 1000) {
+      await new Promise(res => setTimeout(res, 2500));
+      let j; try { j = await api('/api/launch/txn/' + encodeURIComponent(job)); } catch (e) { continue; }
+      if (j && j.done) return { ok: !!j.landed, pages: [], log: j.landed ? 'Done on work: it goes live with your next push.' : 'Nothing changed: ' + (j.error || 'the launch was put back') + '.' };
+    }
+    return { ok: false, log: 'Still running in the cloud; its state shows in the jobs list.' };
+  }
   function toast(msg, ms) {
     let t = $('.ln-toast'); if (!t) { t = document.createElement('div'); t.className = 'ln-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, ms || 4000);
@@ -699,6 +709,11 @@
     L.busy[id] = true; render();
     let out;
     try { out = await api('/api/launch/fix', body); } catch (e) { out = { ok: false, log: 'The photo server did not answer.' }; }
+    // the cloud editor (BLOG_LAUNCH, 2026-12-06): the archive and search fixes are a launch transaction; follow its job to the end
+    if (out && out.job && out.launch) {
+      toast('Running in the cloud: it lands on work as one commit, or nothing changes.', 6000);
+      out = await followTxn(out.job);
+    }
     L.busy[id] = false;
     toast((out.log || (out.ok ? 'Done.' : 'That did not work.')) + (out.ok && out.pages && out.pages.length ? '\nIf one of these is open in the editor, reopen it to see the change.' : ''), 7000);
     // re-run what the fix touches

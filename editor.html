@@ -2387,6 +2387,18 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
   const PUB = { cuba: ['Cuba', 'cu', 'americas'], france: ['France', 'fr', 'europe'], italy: ['Italy', 'it', 'europe'], japan: ['Japan', 'jp', 'asia'],
                 morocco: ['Morocco', 'ma', 'africa'], 'new-zealand': ['New Zealand', 'nz', 'oceania'], nicaragua: ['Nicaragua', 'ni', 'americas'],
                 portugal: ['Portugal', 'pt', 'europe'], spain: ['Spain', 'es', 'europe'], thailand: ['Thailand', 'th', 'asia'], vietnam: ['Vietnam', 'vn', 'asia'] };
+  // a launch transaction in the cloud editor (worker/blog_launch.mjs): its state until it is on work, or put back
+  async function followLaunch(job, show) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 25 * 60 * 1000) {
+      await new Promise(res => setTimeout(res, 2500));
+      let j; try { j = await (await fetch(API + '/api/launch/txn/' + encodeURIComponent(job), { cache: 'no-store' })).json(); } catch (e) { continue; }
+      if (j && j.log && show) show(j.log);
+      if (j && j.done) return { ok: !!j.landed, log: (j.log || '') + (j.error ? '\n\n' + (j.landed ? '' : 'Nothing changed: ') + j.error : '') };
+    }
+    return { ok: false, log: 'The launch is still running in the cloud; its state shows in the jobs list.' };
+  }
+  window.followLaunch = followLaunch;
   function publishDialog(slug) {
     const [nm, iso, cont] = PUB[slug] || [slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), '', ''];
     let d = document.getElementById('pub-modal'); if (d) d.remove();
@@ -2403,8 +2415,11 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       let r; try { r = await (await fetch(API + '/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug, dry, name: d.querySelector('#pub-name').value, iso2: d.querySelector('#pub-iso').value, continent: d.querySelector('#pub-cont').value }) })).json(); }
       catch (e) { st.textContent = 'The photo server is not answering.'; return; }
-      d.querySelector('#pub-log').textContent = r.log || '';
-      st.textContent = r.ok ? (dry ? 'Dry run clean. Publish when ready.' : 'Published. Review, then say push.') : 'Stopped: see the log.';
+      // the cloud editor (BLOG_LAUNCH, 2026-12-06): a publish is one launch transaction; the answer is its job, followed to its end
+      const cloud = !dry && !!(r && r.job && r.launch);
+      if (cloud) { st.textContent = 'Publishing in the cloud…'; r = await followLaunch(r.job, t => { d.querySelector('#pub-log').textContent = t; }); }
+      d.querySelector('#pub-log').textContent = r.log || r.error || '';
+      st.textContent = r.ok ? (dry ? 'Dry run clean. Publish when ready.' : cloud ? 'Published on work: it goes live with your next push.' : 'Published. Review, then say push.') : 'Stopped: see the log.';
       d.querySelector('#pub-go').disabled = !(r.ok && dry);
       if (r.ok && !dry) { AP.rows = []; openArticles(); }
     };
