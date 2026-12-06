@@ -1,0 +1,336 @@
+{
+ "_about": "Draft itinerary carousel for New Zealand (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/new-zealand.json. Photo ids are .tmp/ig/new-zealand/manifest.json's. After seeding, the Social tab's store (.tmp/ig/new-zealand/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "New Zealand",
+ "slug": "new-zealand",
+ "map": {
+  "config": "new-zealand-itinerary",
+  "afs": 1.6,
+  "override": {
+   "stops": [
+    {
+     "n": 1,
+     "name": "Auckland & Coromandel",
+     "days": "Days 1–3",
+     "lat": -36.85,
+     "lon": 175.1,
+     "anchor": "end",
+     "dx": -16,
+     "dy": -4,
+     "href": "auckland.html"
+    },
+    {
+     "n": 2,
+     "name": "Waitomo & Rotorua",
+     "days": "Days 4–7",
+     "lat": -38.14,
+     "lon": 176.25,
+     "anchor": "start",
+     "dx": 16,
+     "dy": -8,
+     "href": "rotorua.html"
+    },
+    {
+     "n": 3,
+     "name": "Taupo",
+     "days": "Days 8–10",
+     "lat": -38.69,
+     "lon": 176.07,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 14,
+     "href": "taupo.html"
+    },
+    {
+     "n": 4,
+     "name": "Wellington",
+     "days": "Days 11–12",
+     "lat": -41.2865,
+     "lon": 174.7762,
+     "anchor": "start",
+     "dx": 16,
+     "dy": 4,
+     "href": "wellington.html"
+    },
+    {
+     "n": 5,
+     "name": "Abel Tasman",
+     "days": "Days 13–14",
+     "lat": -41.058,
+     "lon": 173.017,
+     "anchor": "end",
+     "dx": -16,
+     "dy": -4,
+     "href": "abel-tasman.html"
+    },
+    {
+     "n": 6,
+     "name": "Franz Josef",
+     "days": "Days 15–17",
+     "lat": -43.388,
+     "lon": 170.182,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 4,
+     "href": "franz-josef.html"
+    },
+    {
+     "n": 7,
+     "name": "Queenstown",
+     "days": "Days 18–21",
+     "lat": -45.0312,
+     "lon": 168.6626,
+     "anchor": "start",
+     "dx": 16,
+     "dy": 10,
+     "href": "queenstown.html"
+    }
+   ],
+   "legs": [
+    {
+     "a": 0,
+     "b": 1,
+     "label": ""
+    },
+    {
+     "a": 1,
+     "b": 2,
+     "label": ""
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "label": ""
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "label": ""
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "label": ""
+    },
+    {
+     "a": 5,
+     "b": 6,
+     "label": ""
+    }
+   ],
+   "dots": [],
+   "country_width": 1000,
+   "crop_bounds": [
+    162.0,
+    -48.5,
+    183.0,
+    -33.5
+   ]
+  }
+ },
+ "plan": {
+  "title": "21 Days in|*New Zealand*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "coromandel-img_6199",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 21-day route",
+   "title": "Auckland to *Queenstown*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–3",
+    "name": "Auckland & Coromandel",
+    "list": "Auckland & Coromandel",
+    "sub": "Sunset on Mount Eden, then a kayak to Cathedral Cove",
+    "caption": "Auckland and the Coromandel (sunset on Mount Eden, Waiheke wine and a kayak to Cathedral Cove)",
+    "photos": [
+     {
+      "id": "auckland-img_6037",
+      "crop": null
+     },
+     {
+      "id": "auckland-img_6066",
+      "crop": null
+     },
+     {
+      "id": "coromandel-img_6223-1",
+      "crop": null
+     },
+     {
+      "id": "coromandel-img_6190",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 4–7",
+    "name": "Waitomo & Rotorua",
+    "list": "Waitomo & Rotorua",
+    "sub": "Glowworm caves, Hobbiton and the Kaituna rapids",
+    "caption": "Waitomo and Rotorua (the glowworm caves, Hobbiton and rafting the Kaituna)",
+    "photos": [
+     {
+      "id": "waitomo-img_6313",
+      "crop": null
+     },
+     {
+      "id": "hobbiton-img_6409",
+      "crop": null
+     },
+     {
+      "id": "rotorua-dsc_4229",
+      "crop": null
+     },
+     {
+      "id": "rotorua-img_6664",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 8–10",
+    "name": "Taupo",
+    "sub": "Huka Falls and the Tongariro Alpine Crossing",
+    "caption": "Taupo (geysers, Huka Falls and the Tongariro Alpine Crossing)",
+    "photos": [
+     {
+      "id": "tongariro-img_7002",
+      "crop": null
+     },
+     {
+      "id": "tongariro-img_6870",
+      "crop": null
+     },
+     {
+      "id": "taupo-img_6710",
+      "crop": null
+     },
+     {
+      "id": "taupo-img_7147",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 11–12",
+    "name": "Wellington",
+    "sub": "Taranaki Falls, Te Papa and the cable car",
+    "caption": "Wellington (Taranaki Falls, Te Papa and the cable car)",
+    "photos": [
+     {
+      "id": "wellington-img_7462",
+      "crop": null
+     },
+     {
+      "id": "wellington-img_7517",
+      "crop": null
+     },
+     {
+      "id": "tongariro-img_7387",
+      "crop": null
+     },
+     {
+      "id": "wellington-img_7485",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 13–14",
+    "name": "Abel Tasman",
+    "sub": "A water taxi out and the Coast Track home",
+    "caption": "Abel Tasman (a water taxi out and the Coast Track home)",
+    "photos": [
+     {
+      "id": "abel-tasman-img_7611",
+      "crop": null
+     },
+     {
+      "id": "abel-tasman-img_7720",
+      "crop": null
+     },
+     {
+      "id": "wellington-img_7552",
+      "crop": null
+     },
+     {
+      "id": "abel-tasman-img_7570",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 15–17",
+    "name": "Franz Josef",
+    "sub": "A glacier heli-hike and the West Coast",
+    "caption": "Franz Josef (the glacier heli-hike and the West Coast)",
+    "photos": [
+     {
+      "id": "franz-josef-img_7990",
+      "crop": null
+     },
+     {
+      "id": "franz-josef-img_7961",
+      "crop": null
+     },
+     {
+      "id": "franz-josef-img_8016",
+      "crop": null
+     },
+     {
+      "id": "west-coast-img_7903",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 18–21",
+    "name": "Queenstown",
+    "sub": "Milford Sound and the Routeburn Track",
+    "caption": "Queenstown (Milford Sound and the Routeburn Track)",
+    "photos": [
+     {
+      "id": "milford-sound-img_8517",
+      "crop": null
+     },
+     {
+      "id": "milford-sound-img_8426",
+      "crop": null
+     },
+     {
+      "id": "routeburn-track-img_8784",
+      "crop": null
+     },
+     {
+      "id": "queenstown-img_8867",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 21-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "abel-tasman-img_7646",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "New Zealand was supposed to be the add-on. I'd just spent six weeks in Australia and booked 24 days across the Tasman mostly because it was close. By the time I flew out of Queenstown, it was my favorite country in the world.\n\nThe scenery changes almost every day. I walked over an active volcano past jade-colored crater lakes on the Tongariro Alpine Crossing, hands down the best hike I've ever done, rafted over a 7-meter waterfall on the Kaituna, landed on the Franz Josef Glacier by helicopter and cruised Milford Sound under a sky without a single cloud.\n\nThe catch is the cost, and the weather, which can cancel the two best days with a few hours' notice. This 21-day route from Auckland to Queenstown keeps a spare day for exactly that.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "New Zealand itinerary · 3 weeks in New Zealand · Tongariro Alpine Crossing · Franz Josef · Milford Sound · Queenstown · New Zealand travel guide",
+   "hashtags": "#newzealand #nztravel #tongariro #franzjosef #milfordsound #queenstown #rotorua #purenewzealand #travelitinerary"
+  }
+ },
+ "pins": []
+}

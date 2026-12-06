@@ -1,0 +1,98 @@
+{
+  "airport": null,
+  "dots": [],
+  "iso3": "IND",
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Flight · 1.5 hr",
+      "dash": true,
+      "chip_off": 0,
+      "chip_dx": 40,
+      "chip_dy": -30
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "label": "Sleeper bus · 10 hr",
+      "chip_off": 0,
+      "chip_dx": -10,
+      "chip_dy": 46
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "label": "Train · 4.5 hr",
+      "chip_off": 0,
+      "chip_dx": -70,
+      "chip_dy": 44
+    },
+    {
+      "a": 3,
+      "b": 0,
+      "label": "Flight · 1 hr",
+      "dash": true,
+      "chip_off": 0,
+      "chip_dx": -60,
+      "chip_dy": -26
+    }
+  ],
+  "margins": {
+    "b": 130,
+    "l": 240,
+    "r": 240,
+    "t": 130
+  },
+  "simplify": 200,
+  "slug": "india-itinerary",
+  "smooth": true,
+  "stops": [
+    {
+      "anchor": "middle",
+      "days": "Days 1–2",
+      "dx": 0,
+      "dy": -46,
+      "lat": 28.6139,
+      "lon": 77.209,
+      "n": 1,
+      "name": "Delhi",
+      "href": "delhi.html"
+    },
+    {
+      "anchor": "start",
+      "days": "Days 3–5",
+      "dx": 16,
+      "dy": 4,
+      "lat": 25.3176,
+      "lon": 82.9739,
+      "n": 2,
+      "name": "Varanasi",
+      "href": "varanasi.html"
+    },
+    {
+      "anchor": "middle",
+      "days": "Days 6–7",
+      "dx": 0,
+      "dy": 28,
+      "lat": 27.1767,
+      "lon": 78.0081,
+      "n": 3,
+      "name": "Agra",
+      "href": "agra.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Days 8–10",
+      "dx": -16,
+      "dy": 4,
+      "lat": 26.9124,
+      "lon": 75.7873,
+      "n": 4,
+      "name": "Jaipur",
+      "href": "jaipur.html"
+    }
+  ],
+  "page": "Drafts/Upcoming/india/india-itinerary.html",
+  "focus_span": 300
+}

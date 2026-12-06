@@ -1,0 +1,178 @@
+{
+ "_about": "Draft itinerary carousel for Indonesia (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/indonesia.json. Photo ids are .tmp/ig/indonesia/manifest.json's. After seeding, the Social tab's store (.tmp/ig/indonesia/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Indonesia",
+ "slug": "indonesia",
+ "map": {
+  "config": "indonesia-itinerary",
+  "afs": 1.0,
+  "override": {
+   "stops": {
+    "4": {
+     "anchor": "start",
+     "dx": 14,
+     "dy": 22
+    }
+   }
+  }
+ },
+ "plan": {
+  "title": "7 Days in|*Bali*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "uluwatu-img_9113",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 7-day route",
+   "title": "Canggu to *Lempuyang*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2, 6–7",
+    "name": "Canggu & Seminyak",
+    "list": "Canggu & Seminyak",
+    "sub": "Private pools, Potato Head and sunsets on the beach",
+    "caption": "Canggu and Seminyak (cafes, Potato Head and Finns)",
+    "photos": [
+     {
+      "id": "canggu-img_8897",
+      "crop": null
+     },
+     {
+      "id": "canggu-img_8900",
+      "crop": null
+     },
+     {
+      "id": "canggu-img_8901",
+      "crop": null
+     },
+     {
+      "id": "canggu-img_9886",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 3",
+    "name": "Uluwatu & the South",
+    "list": "Uluwatu & the South",
+    "sub": "Uluwatu Temple on its cliff, GWK and golden hour",
+    "caption": "Uluwatu and the South (Uluwatu Temple, GWK and the south viewpoint)",
+    "photos": [
+     {
+      "id": "uluwatu-img_9147",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-img_9094",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-img_8963",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-img_9117",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 4–6",
+    "name": "Ubud",
+    "sub": "Tanah Lot, then the Sacred Monkey Forest",
+    "caption": "Ubud (Tanah Lot and the Monkey Forest)",
+    "photos": [
+     {
+      "id": "canggu-img_9190",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9305",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9254",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9372",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 5",
+    "name": "Ulun Danu Beratan",
+    "list": "Ulun Danu Beratan",
+    "sub": "The 11-tiered shrine on the lake and the Jatiluwih terraces",
+    "caption": "North Bali (Ulun Danu Beratan, the twin lakes and Jatiluwih)",
+    "photos": [
+     {
+      "id": "north-bali-img_9426",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9468",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9402",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9544",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 6",
+    "name": "Lempuyang & Tirta Gangga",
+    "list": "Lempuyang & Tirta Gangga",
+    "sub": "The Gates of Heaven and the koi ponds",
+    "caption": "East Bali (Lempuyang and Tirta Gangga)",
+    "photos": [
+     {
+      "id": "ubud-img_8507",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_8481",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9858",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9865",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 7-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "uluwatu-img_9085",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Before I went, I knew Bali the way everyone does: infinity pools, beach clubs and digital nomads typing away by the pool. That Bali is real. What surprised me was everything around it.\n\nIn one week, I watched the sun set behind a temple on a 70-meter sea cliff at Uluwatu, walked through a rainforest full of monkeys in Ubud, steered a speedboat across a mountain lake and swam behind a waterfall in the jungle. Ubud ended up being my favorite corner of the island. This is the route in the order I traveled it: Canggu and Seminyak, the south, Ubud and two long driver days out to a lake temple and the Gates of Heaven.\n\nThe catch: it's very touristy, and I went in the wet season, so it poured almost every day.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Bali itinerary · 7 days in Bali · Canggu · Seminyak · Ubud · Uluwatu · Bali travel guide · Indonesia travel",
+   "hashtags": "#bali #balitravel #indonesia #ubud #uluwatu #canggu #seminyak #travelitinerary"
+  }
+ },
+ "pins": []
+}

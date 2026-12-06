@@ -1,0 +1,120 @@
+{
+  "airport": {
+    "anchor": "start",
+    "dx": 12,
+    "dy": -6,
+    "lat": 30.1219,
+    "lon": 31.4056,
+    "name": "CAI Airport"
+  },
+  "country_width": 560,
+  "dots": [
+    {
+      "anchor": "start",
+      "dx": 12,
+      "dy": 4,
+      "lat": 24.9781,
+      "lon": 32.873,
+      "name": "Edfu"
+    },
+    {
+      "anchor": "start",
+      "dx": 12,
+      "dy": 4,
+      "lat": 24.4772,
+      "lon": 32.9458,
+      "name": "Kom Ombo"
+    }
+  ],
+  "iso3": "EGY",
+  "legs": [
+    {
+      "a": "air",
+      "b": 0,
+      "dash": true,
+      "label": ""
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "dash": true,
+      "label": "Flight · 1 hr",
+      "chip_off": 0,
+      "chip_side": 0,
+      "chip_dx": -6.2,
+      "chip_dy": -13.8
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "bold": true,
+      "chip_off": 0,
+      "dash": true,
+      "label": "Nile cruise · 3 nights",
+      "chip_side": 0,
+      "chip_dx": -72.7,
+      "chip_dy": -1.9
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "label": "3 hr drive"
+    }
+  ],
+  "margins": {
+    "b": 120,
+    "l": 270,
+    "r": 210,
+    "t": 120
+  },
+  "simplify": 170,
+  "slug": "egypt-itinerary",
+  "smooth": true,
+  "stops": [
+    {
+      "anchor": "end",
+      "days": "Days 1–3",
+      "dx": -16,
+      "dy": 4,
+      "lat": 30.0444,
+      "lon": 31.2357,
+      "n": 1,
+      "name": "Cairo & Giza",
+      "href": "cairo-giza.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Days 4–5",
+      "dx": -16,
+      "dy": 4,
+      "lat": 25.6872,
+      "lon": 32.6396,
+      "n": 2,
+      "name": "Luxor",
+      "href": "luxor.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Days 7–10",
+      "dx": -16,
+      "dy": 4,
+      "lat": 24.0889,
+      "lon": 32.8998,
+      "n": 3,
+      "name": "Aswan",
+      "href": "aswan.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Day 7",
+      "dx": -16,
+      "dy": -14,
+      "lat": 22.3372,
+      "lon": 31.6258,
+      "n": 4,
+      "name": "Abu Simbel",
+      "href": "aswan.html#abu-simbel"
+    }
+  ],
+  "page": "Drafts/Upcoming/egypt/egypt-itinerary.html"
+}

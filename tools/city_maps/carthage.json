@@ -1,0 +1,97 @@
+{
+  "slug": "carthage",
+  "kicker": "Tunisia",
+  "city": "Carthage & Sidi Bou Said",
+  "osm": ".tmp/carthage_osm.json",
+  "article": "Drafts/Upcoming/tunisia/tunis.html",
+  "embed": {
+    "pre": "  <!-- city map: carthage -->\n",
+    "post": "  <!-- /city map: carthage -->\n"
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.35
+  },
+  "mobile": {
+    "pad": 1.55,
+    "init_w": 0.86,
+    "init_x": 0.5,
+    "init_y": 0.5
+  },
+  "sea": {
+    "side": "east"
+  },
+  "pois": [
+    {
+      "name": "Sidi Bou Said TGM station",
+      "lat": 36.87054,
+      "lon": 10.342072,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Station+TGM+%22SIDI+BOU+SAID%22/@36.8705403,10.3420722,17z/data=!3m1!4b1!4m6!3m5!1s0x12e2b4991027535b:0x51a3b0b41458b5e0!8m2!3d36.8705403!4d10.3420722!16s%2Fg%2F1tggkw7c?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Sidi Bou Said Mosque",
+      "lat": 36.871287,
+      "lon": 10.348204,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Sidi+Bou+Said+Mosque/@35.3763815,10.5072485,8z/data=!4m10!1m2!2m1!1sMosque+of+Sidi+Bou+Said!3m6!1s0x12e2b49e725a5261:0x16aa193aca784f21!8m2!3d36.8712871!4d10.3482035!15sChdNb3NxdWUgb2YgU2lkaSBCb3UgU2FpZFoZIhdtb3NxdWUgb2Ygc2lkaSBib3Ugc2FpZJIBBm1vc3F1ZZoBI0NoWkRTVWhOTUc5blMwVkpRMEZuU1VSYUxYQmxORXBuRUFF4AEA-gEECHEQLw!16s%2Fg%2F11gbkw7ct8?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Café des Délices",
+      "cat": "see",
+      "lat": 36.870043,
+      "lon": 10.351377,
+      "href": "https://www.google.com/maps/place/Caf%C3%A9+des+D%C3%A9lices+(Caf%C3%A9+Sidi+Chabaane)/@36.8700429,10.3513774,17z/data=!3m1!4b1!4m6!3m5!1s0x12e2b48541cb95bb:0xd98785b30ca8aacc!8m2!3d36.8700429!4d10.3513774!16s%2Fg%2F11g98xtrsw?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Café des Nattes",
+      "lat": 36.871116,
+      "lon": 10.3482,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Caf%C3%A9+des+Nattes,+Site+arch%C3%A9ologique+de+Carthage+2026,+Tunisia/@36.8711155,10.3481996,17z/data=!3m1!4b1!4m6!3m5!1s0x12e2b49e6da686ab:0xbeba12b4a8e2f3c!8m2!3d36.8711155!4d10.3481996!16s%2Fg%2F12hkzkjw6?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Carthage Hannibal TGM stop",
+      "lat": 36.853423,
+      "lon": 10.328942,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Carthage+Hannibal/@36.853423,10.3289416,17z/data=!3m1!4b1!4m6!3m5!1s0x12e2b4b66b3f8ab5:0xa7443cd4d6f69221!8m2!3d36.853423!4d10.3289416!16s%2Fg%2F1tjzmtkt?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Antonine Baths",
+      "cat": "see",
+      "lat": 36.85423,
+      "lon": 10.33497,
+      "href": "https://www.google.com/maps/place/Baths+of+Antoninus/@36.8542301,10.3349701,17z/data=!3m1!4b1!4m6!3m5!1s0x12e2b4b0df7dacd9:0x21a753cd8ef53c2b!8m2!3d36.8542301!4d10.3349701!16s%2Fg%2F121pw5fw?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Roman Theater",
+      "lat": 36.857778,
+      "lon": 10.329444,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Ancient+Theatre+of+Carthage/@36.8577778,10.3294444,17z/data=!3m1!4b1!4m6!3m5!1s0x12e2b4b789197e9b:0x56e48ee3934c4e72!8m2!3d36.8577778!4d10.3294444!16s%2Fg%2F120l2j1b?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Park of the Roman Villas",
+      "lat": 36.857081,
+      "lon": 10.331174,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Odeon+Roman+Villas+District/@36.8570813,10.3311741,17z/data=!3m1!4b1!4m6!3m5!1s0x12e2b56947221dbb:0xbc85152961c176ca!8m2!3d36.8570813!4d10.3311741!16s%2Fg%2F11s63x0q9h?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "district_labels": [
+    {
+      "text": "CARTHAGE",
+      "lat": 36.8545,
+      "lon": 10.3185
+    },
+    {
+      "text": "SIDI BOU SAID",
+      "lat": 36.8655,
+      "lon": 10.3455
+    }
+  ]
+}

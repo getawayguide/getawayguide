@@ -1,0 +1,66 @@
+{
+  "slug": "varadero",
+  "kicker": "Cuba",
+  "city": "Varadero",
+  "osm": ".tmp/varadero_osm.json",
+  "article": "Drafts/Field Notes/cuba/field-notes.html",
+  "embed": {
+    "pre": "a short walk from the beach</li>\n    </ul>\n",
+    "post": "  </div>\n  <div class=\"fn-section\" id=\"other\""
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.7
+  },
+  "mobile": {
+    "pad": 1.5,
+    "init_w": 1.0,
+    "init_x": 0.5,
+    "init_y": 0.5
+  },
+  "sea_bg": true,
+  "center": {
+    "lat": 23.157,
+    "lon": -81.2448
+  },
+  "district_labels": [
+    {
+      "text": "VARADERO TOWN",
+      "lat": 23.1512,
+      "lon": -81.2493
+    }
+  ],
+  "pois": [
+    {
+      "name": "Varadero Beach",
+      "cat": "see",
+      "match": "varadero beach",
+      "lat": 23.1588,
+      "lon": -81.244
+    },
+    {
+      "name": "Parque Josone",
+      "cat": "see",
+      "match": "parque josone",
+      "lat": 23.1528653,
+      "lon": -81.2513456
+    },
+    {
+      "name": "Las Morlas",
+      "cat": "stay",
+      "match": "las morlas",
+      "lat": 23.1603291,
+      "lon": -81.2386314
+    }
+  ],
+  "day_trips": [
+    {
+      "name": "Catamaran to Cayo Blanco",
+      "match": "cayo blanco",
+      "time": "Full Day"
+    }
+  ]
+}

@@ -1,0 +1,335 @@
+{
+ "_about": "Draft top10 carousel for Albania Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/albania-top-10.json. Photo ids are .tmp/ig/albania-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/albania-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Albania Top 10",
+ "slug": "albania-top-10",
+ "map": {
+  "config": "albania-itinerary",
+  "afs": 2.2,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Tirana",
+     "lat": 41.3275,
+     "lon": 19.8189,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Himarë",
+     "lat": 40.1017,
+     "lon": 19.745,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Valbona & Theth",
+     "lat": 42.456,
+     "lon": 19.901,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    }
+   ],
+   "dots": [
+    {
+     "name": "Shkodër",
+     "lat": 42.0685,
+     "lon": 19.5127,
+     "anchor": "end",
+     "dx": -13,
+     "dy": 4
+    }
+   ],
+   "crop_bounds": [
+    17.6,
+    37.6,
+    21.6,
+    42.9
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Albania*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "valbona-theth-img_6288",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Albania's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Valbona to Theth",
+    "sub": "About 15 km over the Accursed Mountains, 5 to 6 hours",
+    "photos": [
+     {
+      "id": "valbona-theth-img_4472",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6389",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_4421",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6313",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "The Blue Eye of Theth",
+    "list": "The Blue Eye",
+    "sub": "A bright blue pool under a small waterfall, 3 hours each way",
+    "photos": [
+     {
+      "id": "valbona-theth-img_6466",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_1510",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_1503",
+      "crop": {
+       "cx": 0.55,
+       "cy": 0.2,
+       "w": 0.6,
+       "rot": 0
+      }
+     },
+     {
+      "id": "valbona-theth-img_3968",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Filikuri Beach",
+    "sub": "A 30-minute walk south of Himarë to a cove with clear water",
+    "photos": [
+     {
+      "id": "himare-img_5815",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5838",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5823",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5789",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Grama Bay by Boat",
+    "list": "Grama Bay by boat",
+    "sub": "A full-day boat tour of coves and sea caves from Himarë",
+    "photos": [
+     {
+      "id": "himare-img_6129",
+      "crop": null
+     },
+     {
+      "id": "himare-img_6096",
+      "crop": null
+     },
+     {
+      "id": "himare-img_6009",
+      "crop": null
+     },
+     {
+      "id": "himare-img_6104",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "The Koman Ferry",
+    "sub": "A 3-hour ferry up a deep canyon to Fierzë",
+    "photos": [
+     {
+      "id": "valbona-theth-img_6224",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6232",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6238",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6252",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Aquarium Beach",
+    "sub": "About 11 km of beaches on foot, from Spile to Jale",
+    "photos": [
+     {
+      "id": "himare-img_5900",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5906",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5940",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5868",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Bunk'Art 2",
+    "sub": "A Cold War nuclear bunker a block from Skanderbeg Square",
+    "photos": [
+     {
+      "id": "tirana-img_5651",
+      "crop": null
+     },
+     {
+      "id": "tirana-img_5660",
+      "crop": null
+     },
+     {
+      "id": "tirana-img_5668",
+      "crop": null
+     },
+     {
+      "id": "tirana-img_5693",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Grunas Waterfall",
+    "sub": "An hour's walk from Theth to a tall waterfall and a cold pool",
+    "photos": [
+     {
+      "id": "valbona-theth-img_6410",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6407",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6424",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6310",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Old Town Himarë",
+    "sub": "The original castle village, 45 minutes up from Livadi Beach",
+    "photos": [
+     {
+      "id": "himare-img_5966",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5989",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5963",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5971",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Albanian Food",
+    "list": "Albanian food",
+    "sub": "Gyros, moussaka and cold Korça on the Riviera",
+    "photos": [
+     {
+      "id": "shkoder-img_6208",
+      "crop": null
+     },
+     {
+      "id": "himare-img_6004",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5744",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5970",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "himare-img_5755",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Before I went, all I really knew about Albania was its old reputation as a closed-off, slightly dangerous corner of Europe. It ended up being the biggest surprise of my summer in the Balkans.\n\nThese are the 10 things I'd plan a trip around, ranked by how badly I'd want to do each one again. Number one is the hike from Valbona to Theth, about 15 km over the Accursed Mountains with a giant Albanian flag waiting at the pass. Number three is a cove you reach by climbing down a cliff on a rope (I did it in flip-flops, so learn from me and wear real shoes).\n\nAll ten fit into 10 days, and a bakery breakfast still costs less than $2.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Albania · Albania bucket list · Valbona to Theth · Blue Eye of Theth · Filikuri Beach · Himarë · Koman ferry · Albania travel guide",
+   "hashtags": "#albania #albaniatravel #theth #valbona #himare #albanianriviera #bucketlist"
+  }
+ },
+ "pins": []
+}

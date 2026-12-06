@@ -1,0 +1,95 @@
+{
+  "airport": null,
+  "country_width": 560,
+  "dots": [],
+  "iso3": "BRA",
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": ""
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "label": ""
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "label": ""
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "dash": true,
+      "label": ""
+    }
+  ],
+  "margins": {
+    "b": 130,
+    "l": 240,
+    "r": 240,
+    "t": 130
+  },
+  "simplify": 110,
+  "slug": "brazil-itinerary",
+  "smooth": true,
+  "stops": [
+    {
+      "anchor": "start",
+      "days": "Days 1–4",
+      "dx": 16,
+      "dy": -6,
+      "lat": -22.9068,
+      "lon": -43.1729,
+      "n": 1,
+      "name": "Rio de Janeiro",
+      "href": "rio-de-janeiro.html"
+    },
+    {
+      "anchor": "start",
+      "days": "Days 5–6",
+      "dx": 0.3,
+      "dy": 28.7,
+      "lat": -23.14,
+      "lon": -44.17,
+      "n": 2,
+      "name": "Ilha Grande",
+      "href": "ilha-grande.html"
+    },
+    {
+      "anchor": "start",
+      "days": "Days 7–9",
+      "dx": -8,
+      "dy": -62,
+      "lat": -23.45,
+      "lon": -44.7131,
+      "n": 3,
+      "name": "Paraty",
+      "href": "paraty.html"
+    },
+    {
+      "anchor": "middle",
+      "days": "Days 10–11",
+      "dx": -72,
+      "dy": -35.5,
+      "lat": -23.5505,
+      "lon": -46.6333,
+      "n": 4,
+      "name": "São Paulo",
+      "href": "sao-paulo.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Days 12–14",
+      "dx": -14,
+      "dy": 14,
+      "lat": -25.6953,
+      "lon": -54.4367,
+      "n": 5,
+      "name": "Iguazu Falls",
+      "href": "iguazu-falls.html"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+"""Where things live, in one place, for every OS (Blog Cloud Plan, 2026-11-30).
+
+The tools used to name their folders inline: ~/Backup, ~/OneDrive/..., the Claude memory folder,
+the repo's own absolute path. That works on the XPS and nowhere else. Every location is
+here now, each one overridable by an environment variable, and each DEFAULT is exactly the path
+the XPS uses today, so nothing changes on Windows unless a variable is set.
+
+    ROOT        the repo (this file's parent's parent; never hard-coded)
+    HOME        the user's home folder
+    BACKUP      the photo albums, ~/Backup                         BLOG_BACKUP_DIR
+    META        the editor suite's logs and state, BACKUP/_meta    BLOG_META_DIR
+    ONEDRIVE    the OneDrive folder                                BLOG_ONEDRIVE_DIR
+    PROJECTS    the folder that holds the repo and its siblings    BLOG_PROJECTS_DIR
+    JOURNALS    the Travel Journals HTML, first that exists        BLOG_JOURNALS (os.pathsep-separated list)
+    PICTURES    ~/Pictures                                         BLOG_PICTURES_DIR
+    CLAUDE_MEMORY  Claude Code's memory folder for this repo       BLOG_CLAUDE_MEMORY
+                (a Claude cloud session has none: it falls back to CLAUDE_RULES)
+    CLAUDE_RULES   the drafts repo's copy of the writing and review notes,   BLOG_CLAUDE_RULES
+                Drafts/_state/claude (kept current by tools/sync_shadow_reviewer.py; memory_file(name)
+                picks whichever folder has the note)
+    VIDEO_DIR   where album videos live once moved off the PC      BLOG_VIDEO_DIR
+                (the external backup drive's copy of ~/Backup, same <Album>/<sub>/<file> layout;
+                 tools/video_store.py reads it, tools/move_videos.py fills it; None = no drive)
+
+On macOS OneDrive syncs to ~/Library/CloudStorage/OneDrive-<account>; that is used when it exists
+and ~/OneDrive does not. Nothing here creates a folder or touches the network: importing it is free.
+"""
+import os
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+IS_WIN = sys.platform == "win32"
+IS_MAC = sys.platform == "darwin"
+
+ROOT = Path(__file__).resolve().parent.parent
+HOME = Path.home()
+
+
+def _env_path(name, default):
+    v = os.environ.get(name)
+    return Path(v).expanduser() if v else Path(default)
+
+
+def _onedrive_default():
+    plain = HOME / "OneDrive"
+    if IS_WIN or plain.exists():
+        return plain                        # the XPS: ~/OneDrive, as every tool had it
+    cs = HOME / "Library" / "CloudStorage"
+    if IS_MAC and cs.is_dir():
+        hits = sorted(p for p in cs.iterdir() if p.name.startswith("OneDrive"))
+        if hits:
+            return hits[0]
+    return plain
+
+
+BACKUP = _env_path("BLOG_BACKUP_DIR", HOME / "Backup")
+META = _env_path("BLOG_META_DIR", BACKUP / "_meta")
+ONEDRIVE = _env_path("BLOG_ONEDRIVE_DIR", _onedrive_default())
+PROJECTS = _env_path("BLOG_PROJECTS_DIR", ROOT.parent)
+PICTURES = _env_path("BLOG_PICTURES_DIR", HOME / "Pictures")
+# Videos are not needed by the site, so they live on the external backup drive (Kevin, 2026-11-30: "videos should
+# just be on the drive since we don't need them for the website"). The XPS's drive is D:, its robocopy backup of
+# ~/Backup is D:\Projects\Photo Library. Set BLOG_VIDEO_DIR to point elsewhere, or to "" for no drive at all.
+_vd = os.environ.get("BLOG_VIDEO_DIR")
+VIDEO_DIR = (Path(_vd).expanduser() if _vd else None) if _vd is not None else (
+    Path(r"D:\Projects\Photo Library") if IS_WIN else None)
+
+_j = os.environ.get("BLOG_JOURNALS")
+JOURNALS = ([Path(p).expanduser() for p in _j.split(os.pathsep) if p] if _j else
+            [PROJECTS / "Travel Journals" / "Travel Journals.html",
+             ONEDRIVE / "Documents" / "Travel Journals" / "Travel Journals.html"])
+
+
+def claude_project_slug(root=ROOT):
+    """Claude Code names a project's folder under ~/.claude/projects after its path, every character that
+    is not a letter or digit turned into '-': C:\\Users\\<you>\\Projects\\Travel Blog -> C--Users-<you>-Projects-Travel-Blog,
+    /Users/<you>/Projects/Travel Blog -> -Users-<you>-Projects-Travel-Blog."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(root))
+
+
+def win_slug(root=ROOT):
+    """the slug as Claude Code writes it on Windows: the drive letter in lower case, whatever case the path carries"""
+    s = claude_project_slug(root)
+    return s[0].lower() + s[1:] if len(s) > 1 and s[1] == "-" else s
+
+
+CLAUDE_RULES = _env_path("BLOG_CLAUDE_RULES", ROOT / "Drafts" / "_state" / "claude")
+
+
+def _claude_memory_default():
+    base = HOME / ".claude" / "projects"
+    # this checkout's own folder, by the exact name Claude Code gives it (on Windows the lower-case drive letter)
+    own = base / (win_slug() if IS_WIN else claude_project_slug()) / "memory"
+    if own.is_dir():
+        return own
+    mine = base / claude_project_slug() / "memory"
+    if mine.is_dir():
+        return mine
+    if base.is_dir():                       # a case or drive-letter mismatch: match the slug ignoring case
+        want = claude_project_slug().lower()
+        for p in base.iterdir():
+            if p.name.lower() == want and (p / "memory").is_dir():
+                return p / "memory"
+    # another checkout on the same machine (a test clone, a scratch copy) reads the main checkout's notes:
+    # the repo's usual home, ~/Projects/Travel Blog
+    main = HOME / "Projects" / "Travel Blog"
+    home_mem = base / (win_slug(main) if IS_WIN else claude_project_slug(main)) / "memory"
+    if home_mem.is_dir():
+        return home_mem
+    # a Claude cloud session has no memory folder: the drafts repo's copy of the writing and review notes
+    if CLAUDE_RULES.is_dir():
+        return CLAUDE_RULES
+    return own if IS_WIN else mine
+
+
+CLAUDE_MEMORY = _env_path("BLOG_CLAUDE_MEMORY", _claude_memory_default())
+
+
+def memory_file(name):
+    """a memory note by file name: the memory folder's copy, else the drafts repo's copy (Drafts/_state/claude, what a
+    Claude cloud session has), else the memory folder's path (missing; the caller says so)"""
+    for d in (CLAUDE_MEMORY, CLAUDE_RULES):
+        if (d / name).is_file():
+            return d / name
+    return CLAUDE_MEMORY / name
+
+
+def nfc(s):
+    """NFC form of a name. macOS hands back decomposed (NFD) names for files made by Finder or Photos ("Tu\u0308rkiye"),
+    while the pages, git and Linux use the composed form ("T\u00fcrkiye"); compare names in this form."""
+    return unicodedata.normalize("NFC", s) if isinstance(s, str) else s
+
+
+if __name__ == "__main__":
+    for k in ("ROOT", "HOME", "BACKUP", "META", "ONEDRIVE", "PROJECTS", "PICTURES", "CLAUDE_MEMORY", "CLAUDE_RULES", "VIDEO_DIR"):
+        print("%-14s %s" % (k, globals()[k]))
+    print("%-14s %s" % ("JOURNALS", os.pathsep.join(str(p) for p in JOURNALS)))

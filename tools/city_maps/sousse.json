@@ -1,0 +1,132 @@
+{
+  "slug": "sousse",
+  "kicker": "Tunisia",
+  "city": "Sousse",
+  "osm": ".tmp/sousse_osm.json",
+  "article": "Drafts/Upcoming/tunisia/sousse.html",
+  "embed": {
+    "pre": "  <!-- city map: sousse -->\n",
+    "post": "  <!-- /city map: sousse -->\n"
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.35
+  },
+  "mobile": {
+    "pad": 1.55,
+    "init_w": 0.85,
+    "init_x": 0.275,
+    "init_y": 0.5
+  },
+  "sea": {
+    "side": "east"
+  },
+  "pois": [
+    {
+      "name": "Main louage station",
+      "lat": 35.8094,
+      "lon": 10.637076,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Station+Louage+de+Sousse/@35.8219635,10.6135458,14z/data=!4m10!1m2!2m1!1sGare+routi%C3%A8re+louage+Sousse!3m6!1s0x1302754178e08ef1:0x3a6f15c2a77b86c7!8m2!3d35.8093997!4d10.6370762!15sChxHYXJlIHJvdXRpw6hyZSBsb3VhZ2UgU291c3NlWh4iHGdhcmUgcm91dGnDqHJlIGxvdWFnZSBzb3Vzc2WSAQ90cmFuc2l0X3N0YXRpb26aAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMnhvVkZnd1JsTmhNakZDVFVoR2NWb3dlR1pWVkdoMlUxVlZlRTVHUlJBQuABAPoBBAgAECM!16s%2Fg%2F1tfsv_12?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Dar Al Ribat",
+      "lat": 35.827252,
+      "lon": 10.639032,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Dar+Al+Ribat/@35.8272517,10.6390321,17z/data=!3m1!4b1!4m6!3m5!1s0x1302758443f7240f:0x60a9e635b75dd512!8m2!3d35.8272517!4d10.6390321!16s%2Fg%2F11hczd_hmw?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ribat of Sousse",
+      "cat": "see",
+      "lat": 35.827671,
+      "lon": 10.638795,
+      "href": "https://www.google.com/maps/place/Ribat+of+Sousse/@35.827671,10.6387949,17z/data=!3m1!4b1!4m6!3m5!1s0x1302757385419a35:0xf5ddacf8299a19c0!8m2!3d35.827671!4d10.6387949!16s%2Fg%2F121rcp8l?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "El-Kobba Museum",
+      "lat": 35.825094,
+      "lon": 10.63819,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/El-Kobba+Museum/@35.8250945,10.6381903,17z/data=!3m1!4b1!4m6!3m5!1s0x1302757248cfed87:0xdb7f8d0a89b92547!8m2!3d35.8250945!4d10.6381903!16s%2Fg%2F11f3n38bw7?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Archaeological Museum",
+      "cat": "see",
+      "lat": 35.823011,
+      "lon": 10.635313,
+      "href": "https://www.google.com/maps/place/Sousse+Archaeological+Museum/@35.8230114,10.6353131,17z/data=!3m1!4b1!4m6!3m5!1s0x1302756e14a29b43:0x95725ebc8992d29f!8m2!3d35.8230114!4d10.6353131!16s%2Fm%2F05b05cn?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Riadh Palms beach",
+      "lat": 35.840866,
+      "lon": 10.629247,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Riadh+Palms+Resort+%26+Spa/@35.8408657,10.6292466,17z/data=!4m9!3m8!1s0x13027584c6ffd8b9:0xeeb2b770842bea13!5m2!4m1!1i2!8m2!3d35.8408657!4d10.6292466!16s%2Fg%2F1tj70tlw?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Boujaafar Beach",
+      "cat": "see",
+      "lat": 35.83593,
+      "lon": 10.638132,
+      "href": "https://www.google.com/maps/place/Bou+Jaafar+Beach/@35.837146,10.6366056,16z/data=!3m1!4b1!4m6!3m5!1s0x1302759e8296e7bf:0xaa8240ab865564b5!8m2!3d35.8359302!4d10.6381321!16s%2Fg%2F1tf20ps2?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "By GTA",
+      "lat": 35.832718,
+      "lon": 10.630488,
+      "cat": "eat",
+      "href": "https://www.google.com/maps/place/%D8%B4%D9%86%D8%A7%D8%A8+by+gta%E2%80%AD/@35.8210284,10.6335212,15z/data=!4m10!1m2!2m1!1sBy+GTA,+Sousse,+Tunisia!3m6!1s0x1302750075fbc4cf:0xbf491e0910541623!8m2!3d35.8327178!4d10.6304884!15sChdCeSBHVEEsIFNvdXNzZSwgVHVuaXNpYZIBCnJlc3RhdXJhbnTgAQA!16s%2Fg%2F11yj_9mspj?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Café de Rome",
+      "lat": 35.832068,
+      "lon": 10.631002,
+      "cat": "eat",
+      "href": "https://www.google.com/maps/place/Caf%C3%A9+de+Rome/@35.8320684,10.6310025,17z/data=!3m1!4b1!4m6!3m5!1s0x13027577873950bb:0x7e4f96033dc867ac!8m2!3d35.8320684!4d10.6310025!16s%2Fg%2F11r9lpbnz?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Nomads Hostel Sousse",
+      "cat": "stay",
+      "lat": 35.832346,
+      "lon": 10.628356,
+      "href": "https://www.google.com/maps/place/Nomads+Hostel+Sousse/@35.8323457,10.6283562,17z/data=!4m9!3m8!1s0x1302750043e2fb77:0xaae488076f511ff!5m2!4m1!1i2!8m2!3d35.8323457!4d10.6283562!16s%2Fg%2F11yz75v6rb?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "district_labels": [
+    {
+      "text": "MEDINA",
+      "lat": 35.82595,
+      "lon": 10.63358,
+      "mobile": {
+        "lat": 35.82597,
+        "lon": 10.63347
+      }
+    }
+  ],
+  "day_trips": [
+    {
+      "name": "Monastir",
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Monastir,+Tunisia/@35.7542719,10.8104396,13z/data=!3m1!4b1!4m6!3m5!1s0x130212b61d744f59:0xf284743e1d3e40ef!8m2!3d35.7642515!4d10.8112885!16zL20vMDJfcHds?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Takrouna",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Takrouna,+Tunisia/@36.1485837,10.3410021,15z/data=!3m1!4b1!4m6!3m5!1s0x12fd9e0fa5bb8d41:0xde2d32e0602a308!8m2!3d36.1517408!4d10.3427724!16s%2Fg%2F12240_10?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Kairouan",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Great+Mosque+of+Kairouan/@35.6810764,10.1042297,17z/data=!3m1!4b1!4m6!3m5!1s0x12fdc53f682397e3:0x89210e086723ba1e!8m2!3d35.6810764!4d10.1042297!16zL20vMGYyNmZz?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "El Jem",
+      "time": "Half to Full Day",
+      "href": "https://www.google.com/maps/place/El+Jem+Amphitheatre/@35.2964181,10.7069747,17z/data=!3m1!4b1!4m6!3m5!1s0x1301fc9cdf4f5df5:0xf56c08802fb823a8!8m2!3d35.2964181!4d10.7069747!16s%2Fg%2F120rrdck?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+ "_about": "Draft itinerary carousel for Philippines (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/philippines.json. Photo ids are .tmp/ig/philippines/manifest.json's. After seeding, the Social tab's store (.tmp/ig/philippines/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Philippines",
+ "slug": "philippines",
+ "map": {
+  "config": "philippines-itinerary",
+  "afs": 1.7,
+  "override": {
+   "country_width": 1100,
+   "crop_bounds": [
+    117.0,
+    7.0,
+    127.6,
+    16.6
+   ],
+   "stops": {
+    "2": {
+     "dx": -36
+    }
+   }
+  }
+ },
+ "plan": {
+  "title": "16 Days in|*the Philippines*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "coron-img_0014",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 16-day route",
+   "title": "Coron to *Manila*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2",
+    "name": "Coron",
+    "sub": "Mount Tapyas, Kayangan Lake and a day of island hopping",
+    "caption": "Coron (Mount Tapyas and a day of island hopping to the lagoons)",
+    "photos": [
+     {
+      "id": "coron-img_9950",
+      "crop": null
+     },
+     {
+      "id": "coron-img_0023",
+      "crop": null
+     },
+     {
+      "id": "coron-img_0048",
+      "crop": null
+     },
+     {
+      "id": "coron-img_0006",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 3–7",
+    "name": "El Nido",
+    "sub": "A 3-day boat trip from Coron, then Big Lagoon, the zipline and Nacpan Beach",
+    "caption": "El Nido (the 3-day boat expedition from Coron, Tour A, the zipline and Nacpan Beach)",
+    "photos": [
+     {
+      "id": "coron-to-el-nido-img_0135",
+      "crop": null
+     },
+     {
+      "id": "coron-to-el-nido-gptempdownload-15",
+      "crop": null
+     },
+     {
+      "id": "el-nido-gptempdownload-17",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0499",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 8–10",
+    "name": "Port Barton",
+    "sub": "Two slow days on the beach before the long way to Siargao",
+    "caption": "Port Barton (two slow beach days before the long trip to Siargao)",
+    "photos": [
+     {
+      "id": "port-barton-img_0624",
+      "crop": null
+     },
+     {
+      "id": "port-barton-img_0731",
+      "crop": null
+     },
+     {
+      "id": "port-barton-img_0723",
+      "crop": null
+     },
+     {
+      "id": "port-barton-img_0736",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 11–14",
+    "name": "Siargao",
+    "sub": "Cloud 9, Sohoton Cove and the wake park",
+    "caption": "Siargao (Cloud 9, Sohoton Cove and the wake park)",
+    "photos": [
+     {
+      "id": "siargao-img_0792",
+      "crop": null
+     },
+     {
+      "id": "siargao-img_0905",
+      "crop": null
+     },
+     {
+      "id": "siargao-img_0800",
+      "crop": null
+     },
+     {
+      "id": "siargao-img_0804",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 15–16",
+    "name": "Manila",
+    "sub": "Intramuros, Fort Santiago and Rizal Park",
+    "caption": "Manila (Intramuros, Fort Santiago and Rizal Park)",
+    "photos": [
+     {
+      "id": "manila-img_1040",
+      "crop": null
+     },
+     {
+      "id": "manila-img_0966",
+      "crop": null
+     },
+     {
+      "id": "manila-img_1133",
+      "crop": null
+     },
+     {
+      "id": "manila-img_1078",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 16-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "coron-to-el-nido-gptempdownload-6",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Everyone pictures the same Philippines postcard: a wooden boat in green water under gray cliffs in El Nido. It's real, and it was only the start.\n\nOver 17 days I floated over a Japanese ship sunk in World War II, snorkeled the most colorful reef of my life in Coron, spent three days sailing to El Nido on a small boat and sleeping in beach huts, slowed down in Port Barton and swam through a cove of jellyfish that can't sting off Siargao. This route is that trip in order, trimmed to 16 days because I lost one to a canceled flight.\n\nThe honest catch: almost nothing runs on time. Flights leave late and boats wait on the Coast Guard, so leave some slack in the plan.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Philippines itinerary · 2 weeks in the Philippines · Coron · El Nido · Port Barton · Siargao · Palawan · Philippines travel guide",
+   "hashtags": "#philippines #philippinestravel #palawan #coron #elnido #portbarton #siargao #travelitinerary"
+  }
+ },
+ "pins": []
+}

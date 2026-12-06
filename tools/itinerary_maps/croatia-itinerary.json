@@ -1,0 +1,70 @@
+{
+  "iso3": "HRV",
+  "slug": "croatia-itinerary",
+  "country_width": 520,
+  "margins": {
+    "l": 240,
+    "r": 240,
+    "t": 130,
+    "b": 130
+  },
+  "simplify": 3000,
+  "smooth": false,
+  "area_keep": 0.0005,
+  "stops": [
+    {
+      "n": 1,
+      "name": "Split",
+      "lat": 43.5081,
+      "lon": 16.4402,
+      "days": "Days 1–3",
+      "anchor": "end",
+      "dx": -14,
+      "dy": -22,
+      "href": "split.html"
+    },
+    {
+      "n": 2,
+      "name": "Hvar",
+      "lat": 43.1729,
+      "lon": 16.4412,
+      "days": "Days 4–5",
+      "anchor": "end",
+      "dx": -16,
+      "dy": 26,
+      "href": "hvar.html"
+    },
+    {
+      "n": 3,
+      "name": "Dubrovnik",
+      "lat": 42.6507,
+      "lon": 18.0944,
+      "days": "Days 6–7",
+      "anchor": "start",
+      "dx": 14,
+      "dy": 4,
+      "href": "dubrovnik.html"
+    }
+  ],
+  "dots": [],
+  "airport": null,
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Ferry · 1 hr",
+      "chip_side": 1,
+      "chip_off": 14,
+      "chip_dx": 70
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "label": "Ferry · 3.5 hr"
+    }
+  ],
+  "page": "Drafts/Upcoming/croatia/croatia-itinerary.html",
+  "pages": [
+    "Drafts/Upcoming/croatia/croatia-itinerary.html"
+  ]
+}

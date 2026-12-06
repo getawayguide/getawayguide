@@ -1,0 +1,174 @@
+{
+ "_about": "Draft itinerary carousel for Serbia Belgrade (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/serbia-belgrade.json. Photo ids are .tmp/ig/serbia-belgrade/manifest.json's. After seeding, the Social tab's store (.tmp/ig/serbia-belgrade/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Serbia Belgrade",
+ "slug": "serbia-belgrade",
+ "map": {
+  "config": "serbia",
+  "afs": 1.4,
+  "override": {
+   "stops": [
+    {
+     "n": 1,
+     "name": "Belgrade",
+     "lat": 44.7866,
+     "lon": 20.4489,
+     "anchor": "start",
+     "dx": 16,
+     "dy": 6,
+     "no_number": true
+    }
+   ],
+   "dots": [
+    {
+     "anchor": "start",
+     "dx": 12,
+     "dy": 4,
+     "lat": 45.2671,
+     "lon": 19.8335,
+     "name": "Novi Sad"
+    }
+   ]
+  }
+ },
+ "plan": {
+  "title": "24 Hours in|*Belgrade*",
+  "kicker": "A one-day loop on foot",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "belgrade-img_6744",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where it is",
+   "title": "Belgrade, *Serbia*"
+  },
+  "stops": [
+   {
+    "days": "Stop 1",
+    "name": "Kneza Mihaila",
+    "list": "Republic Square",
+    "sub": "Prince Michael on his horse, then the walking street before 7 AM",
+    "caption": "Republic Square and Kneza Mihaila, the main walking street",
+    "photos": [
+     {
+      "id": "belgrade-img_6680-2",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6687-2",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6700-2",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6697",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Stop 2",
+    "name": "Kosančićev Venac",
+    "list": "Kosančićev Venac",
+    "sub": "The oldest neighborhood, a tiny corner café and an old Triumph",
+    "caption": "Kosančićev Venac, the oldest neighborhood in Belgrade",
+    "photos": [
+     {
+      "id": "belgrade-img_6706-2",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6707",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6699",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6705",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Stop 3",
+    "name": "Saint Sava",
+    "list": "Hotel Moskva & Saint Sava",
+    "sub": "Past Hotel Moskva and Parliament to the gold mosaics of Saint Sava",
+    "caption": "Hotel Moskva, Parliament and the Church of Saint Sava",
+    "photos": [
+     {
+      "id": "belgrade-img_6715-2",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6719-2",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6731",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6738",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Stop 4",
+    "name": "Belgrade Fortress",
+    "list": "Belgrade Fortress",
+    "sub": "Missile launchers in the moat and the Sava meeting the Danube",
+    "caption": "Belgrade Fortress and Kalemegdan, where the Sava meets the Danube",
+    "photos": [
+     {
+      "id": "belgrade-img_6765-2",
+      "crop": {
+       "cx": 0.4,
+       "cy": 0.5,
+       "w": 0.72,
+       "rot": 0
+      }
+     },
+     {
+      "id": "belgrade-img_6796",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6772-2",
+      "crop": null
+     },
+     {
+      "id": "belgrade-img_6769",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full guide, with the transport, prices and a local friend's picks for food and bars.",
+   "photo": {
+    "id": "belgrade-img_6780",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I almost skipped Serbia. In July 2025 it was in the middle of the biggest protest movement in its history, and I assumed that meant it wasn't safe. I'm glad I went: I walked around alone from before 7 AM and never once felt uneasy.\n\nMy time in Belgrade was short, so this is the one-day loop I walked: Republic Square, Kneza Mihaila, the old streets of Kosančićev Venac, past Hotel Moskva and Parliament to the Church of Saint Sava, then up to Belgrade Fortress, where the Sava meets the Danube. The inside of Saint Sava, covered floor to ceiling in gold mosaics, is one of the most impressive churches I've ever been in.\n\nGive the city 3 to 5 days if you can. The food and bar picks in my guide come from a friend who lives there.",
+   "cta": "Comment GUIDE and I'll send you the full guide, with the transport, prices and a local friend's picks for food and bars.",
+   "days": "",
+   "keywords": "24 hours in Belgrade · Belgrade itinerary · One day in Belgrade · Church of Saint Sava · Belgrade Fortress · Serbia travel guide",
+   "hashtags": "#belgrade #serbia #beograd #serbiatravel #balkans #kalemegdan #travelitinerary"
+  }
+ },
+ "pins": []
+}

@@ -1,0 +1,188 @@
+{
+ "_about": "Draft itinerary carousel for Bosnia (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/bosnia.json. Photo ids are .tmp/ig/bosnia/manifest.json's. After seeding, the Social tab's store (.tmp/ig/bosnia/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Bosnia",
+ "slug": "bosnia",
+ "map": {
+  "config": "bosnia",
+  "afs": 1.5,
+  "override": {
+   "stops": [
+    {
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "lat": 43.8563,
+     "lon": 18.4131,
+     "n": 1,
+     "name": "Sarajevo",
+     "href": "#sarajevo",
+     "days": "Days 1–2 & 4"
+    },
+    {
+     "n": 2,
+     "name": "Jajce & Travnik",
+     "lat": 44.3417,
+     "lon": 17.2711,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "days": "Day 3"
+    },
+    {
+     "n": 3,
+     "name": "Mostar",
+     "lat": 43.3438,
+     "lon": 17.8078,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "days": "Day 5"
+    }
+   ],
+   "dots": [
+    {
+     "anchor": "start",
+     "dx": 11,
+     "dy": 4,
+     "lat": 43.2578,
+     "lon": 17.8853,
+     "name": "Blagaj"
+    },
+    {
+     "anchor": "start",
+     "dx": 7.6,
+     "dy": 14,
+     "lat": 43.13,
+     "lon": 17.74,
+     "name": "Počitelj"
+    },
+    {
+     "anchor": "start",
+     "dx": 11,
+     "dy": 4,
+     "lat": 43.6519,
+     "lon": 17.9619,
+     "name": "Konjic"
+    },
+    {
+     "anchor": "start",
+     "dx": 11,
+     "dy": 4,
+     "lat": 44.2264,
+     "lon": 17.6656,
+     "name": "Travnik"
+    }
+   ]
+  }
+ },
+ "plan": {
+  "title": "6 Days in|*Bosnia*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "mostar-img_7549",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 6-day route",
+   "title": "Sarajevo and *beyond*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2 & 4",
+    "name": "Sarajevo",
+    "sub": "City Hall, the old bobsled track on Trebević and burek from the sač",
+    "caption": "Sarajevo (Baščaršija, the war museums, the old Olympic bobsled track on Trebević and burek)",
+    "photos": [
+     {
+      "id": "sarajevo-img_7279",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_7212",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6853",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_7264",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 3",
+    "name": "Jajce & Travnik",
+    "list": "Jajce & Travnik",
+    "sub": "Watermills, the Pliva Waterfall and Travnik's painted mosque",
+    "caption": "Jajce and Travnik (watermills, the Pliva Waterfall, the catacombs and a painted mosque)",
+    "photos": [
+     {
+      "id": "jajce-img_7015",
+      "crop": null
+     },
+     {
+      "id": "jajce-img_7057",
+      "crop": null
+     },
+     {
+      "id": "travnik-img_7103",
+      "crop": null
+     },
+     {
+      "id": "travnik-img_7081",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 5",
+    "name": "Mostar & Herzegovina",
+    "list": "Mostar & Herzegovina",
+    "sub": "Blagaj, Počitelj and the Kravica waterfall on one long day",
+    "caption": "Mostar and Herzegovina (the Old Bridge, Blagaj, Počitelj and the Kravica waterfall)",
+    "photos": [
+     {
+      "id": "blagaj-img_7441",
+      "crop": null
+     },
+     {
+      "id": "pocitelj-img_7450",
+      "crop": null
+     },
+     {
+      "id": "kravica-img_7470",
+      "crop": null
+     },
+     {
+      "id": "neretva-canyon-img_7357",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 6-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "mostar-img_7523",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Plenty of travelers only see Bosnia on a day trip to Mostar from Dubrovnik. I spent five nights in Sarajevo, and it became one of my favorite cities anywhere.\n\nYou don't even have to change hotels. In one afternoon in Sarajevo you can drink coffee in an Ottoman bazaar, stand on the corner where World War I started and ride a cable car up to a graffiti-covered Olympic bobsled track. Two long day trips cover the rest: Jajce's waterfall and Travnik's painted mosque to the north, then Blagaj, Počitelj, Kravica and Mostar's Old Bridge to the south.\n\nThe war of the 1990s is still on the buildings, and Bosnians will talk about it openly. The food is the best in the Balkans, and a full meal often comes to about $5.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Bosnia itinerary · 6 days in Bosnia · Sarajevo · Mostar · Jajce · Travnik · Bosnia and Herzegovina travel guide",
+   "hashtags": "#bosnia #bosniaandherzegovina #sarajevo #mostar #jajce #travnik #balkans #travelitinerary"
+  }
+ },
+ "pins": []
+}

@@ -1,0 +1,339 @@
+{
+ "_about": "Draft top10 carousel for Egypt Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/egypt-top-10.json. Photo ids are .tmp/ig/egypt-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/egypt-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Egypt Top 10",
+ "slug": "egypt-top-10",
+ "map": {
+  "config": "egypt-itinerary",
+  "afs": 1.3,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Giza",
+     "lat": 29.9792,
+     "lon": 31.1342,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Luxor",
+     "lat": 25.6872,
+     "lon": 32.6396,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Abu Simbel",
+     "lat": 22.3372,
+     "lon": 31.6258,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 4,
+     "no_number": true
+    }
+   ],
+   "dots": [
+    {
+     "name": "Saqqara",
+     "lat": 29.8713,
+     "lon": 31.2165,
+     "anchor": "start",
+     "dx": 12,
+     "dy": 4
+    },
+    {
+     "name": "Kom Ombo",
+     "lat": 24.4521,
+     "lon": 32.9284,
+     "anchor": "start",
+     "dx": 12,
+     "dy": 4
+    }
+   ],
+   "crop_bounds": [
+    24.6,
+    17.2,
+    36.9,
+    31.7
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Egypt*",
+  "kicker": "From my week in Egypt",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "giza-img_8872-copy-copy",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Egypt's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "The Great Pyramid",
+    "list": "The Great Pyramid",
+    "sub": "Go inside, up the Grand Gallery to the King's Chamber",
+    "photos": [
+     {
+      "id": "giza-img_8733",
+      "crop": null
+     },
+     {
+      "id": "giza-img_8675",
+      "crop": null
+     },
+     {
+      "id": "giza-img_8741",
+      "crop": null
+     },
+     {
+      "id": "giza-img_8670",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "A Nile Cruise",
+    "list": "A Nile cruise",
+    "sub": "Three nights sailing from Luxor to Aswan",
+    "photos": [
+     {
+      "id": "nile-cruise-img_9444",
+      "crop": null
+     },
+     {
+      "id": "nile-cruise-img_9180",
+      "crop": null
+     },
+     {
+      "id": "nile-cruise-img_9347",
+      "crop": null
+     },
+     {
+      "id": "nile-cruise-img_9356",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Abu Simbel",
+    "sub": "Ramesses II's temples on the shore of Lake Nasser",
+    "photos": [
+     {
+      "id": "abu-simbel-img_9684",
+      "crop": null
+     },
+     {
+      "id": "abu-simbel-img_9683",
+      "crop": null
+     },
+     {
+      "id": "abu-simbel-img_9635",
+      "crop": null
+     },
+     {
+      "id": "abu-simbel-img_9697",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "A Luxor Balloon",
+    "list": "A Luxor balloon",
+    "sub": "Floating over the West Bank at sunrise",
+    "photos": [
+     {
+      "id": "luxor-img_9212",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9204",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9222",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9248-copy",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "A Camel at Giza",
+    "list": "A camel at Giza",
+    "sub": "Riding out to the viewpoint behind the pyramids",
+    "photos": [
+     {
+      "id": "giza-img_8799",
+      "crop": null
+     },
+     {
+      "id": "giza-img_8806",
+      "crop": null
+     },
+     {
+      "id": "giza-img_8796",
+      "crop": null
+     },
+     {
+      "id": "giza-img_8789",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Luxor Temple",
+    "sub": "Pharaohs, Romans and a mosque built on top",
+    "photos": [
+     {
+      "id": "luxor-img_9134",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9159",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9148",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9127",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Kom Ombo",
+    "sub": "The temple by the river at sunset",
+    "photos": [
+     {
+      "id": "kom-ombo-img_9475",
+      "crop": null
+     },
+     {
+      "id": "kom-ombo-img_9473",
+      "crop": null
+     },
+     {
+      "id": "kom-ombo-img_9537",
+      "crop": null
+     },
+     {
+      "id": "kom-ombo-img_9461",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Karnak",
+    "sub": "Walking the forest of columns in the Hypostyle Hall",
+    "photos": [
+     {
+      "id": "luxor-img_9077",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9108",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9101",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9094",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Valley of the Kings",
+    "sub": "Painted tombs still bright after 3,000 years",
+    "photos": [
+     {
+      "id": "luxor-img_9311",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9298",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9309",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9314",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Saqqara & Memphis",
+    "sub": "The Step Pyramid and the fallen colossus of Ramesses II",
+    "photos": [
+     {
+      "id": "saqqara-img_8902",
+      "crop": null
+     },
+     {
+      "id": "memphis-img_8909",
+      "crop": null
+     },
+     {
+      "id": "saqqara-img_8882",
+      "crop": null
+     },
+     {
+      "id": "memphis-img_8923",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "luxor-img_9231-copy",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I've walked through ruins all over the world, and nothing comes close to the scale of what the ancient Egyptians left along the Nile.\n\nThese are the 10 things I'd build an Egypt trip around, ranked from the one I'd fly back for. Number one is climbing inside the Great Pyramid, through a tunnel treasure hunters smashed into its side in the 800s. The best part is that all ten sit along the classic route down the river, so you don't have to choose between them.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Egypt · Egypt bucket list · Great Pyramid · Nile cruise · Abu Simbel · Luxor · Egypt travel guide",
+   "hashtags": "#egypt #egypttravel #pyramidsofgiza #nilecruise #abusimbel #luxor #bucketlist"
+  }
+ },
+ "pins": []
+}

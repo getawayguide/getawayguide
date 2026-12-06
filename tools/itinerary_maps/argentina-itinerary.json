@@ -1,0 +1,89 @@
+{
+  "iso3": "ARG",
+  "slug": "argentina-itinerary",
+  "country_width": 300,
+  "margins": {
+    "l": 240,
+    "r": 240,
+    "t": 120,
+    "b": 120
+  },
+  "simplify": 150,
+  "smooth": true,
+  "stops": [
+    {
+      "n": 1,
+      "name": "El Calafate",
+      "lat": -50.3379,
+      "lon": -72.2648,
+      "days": "Days 1–2",
+      "anchor": "start",
+      "dx": 14,
+      "dy": 4,
+      "href": "el-calafate.html"
+    },
+    {
+      "n": 2,
+      "name": "El Chaltén",
+      "lat": -49.3314,
+      "lon": -72.8863,
+      "days": "Days 3–4",
+      "anchor": "end",
+      "dx": -14,
+      "dy": 4,
+      "href": "el-chalten.html"
+    },
+    {
+      "n": 3,
+      "name": "Iguazu Falls",
+      "lat": -25.6953,
+      "lon": -54.4367,
+      "days": "Days 5–7",
+      "anchor": "end",
+      "dx": -14,
+      "dy": 4,
+      "href": "iguazu-falls.html"
+    },
+    {
+      "n": 4,
+      "name": "Buenos Aires",
+      "lat": -34.6037,
+      "lon": -58.3816,
+      "days": "Days 8–10",
+      "anchor": "start",
+      "dx": 16,
+      "dy": 26,
+      "href": "buenos-aires.html"
+    }
+  ],
+  "dots": [],
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Bus · 3 hr",
+      "chip_off": 0,
+      "chip_dx": -45,
+      "chip_dy": -48
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "label": "Flight · 3 hr",
+      "dash": true
+    },
+    {
+      "a": 3,
+      "b": 2,
+      "label": "Flight · 2 hr",
+      "dash": true,
+      "chip_dx": 40
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "label": "",
+      "dash": true
+    }
+  ]
+}

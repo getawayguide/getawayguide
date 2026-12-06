@@ -30,9 +30,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import redline  # noqa: E402
+import paths    # noqa: E402  the memory folder is named after the repo path, so it differs per machine
 
-GUIDE = Path.home() / ".claude/projects/c--Users-kevin-Projects-Travel-Blog/memory/user_writing_style.md"
-PATTERNS = Path.home() / ".claude/projects/c--Users-kevin-Projects-Travel-Blog/memory/feedback_draft_from_review_patterns.md"
+# his voice and review notes: the memory folder, or in a Claude cloud session the drafts repo's copy (Drafts/_state/claude)
+GUIDE = paths.memory_file("user_writing_style.md")
+PATTERNS = paths.memory_file("feedback_draft_from_review_patterns.md")
 
 
 def article_for(key):

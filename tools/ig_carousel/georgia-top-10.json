@@ -1,0 +1,368 @@
+{
+ "_about": "Draft top10 carousel for Georgia Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/georgia-top-10.json. Photo ids are .tmp/ig/georgia-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/georgia-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Georgia Top 10",
+ "slug": "georgia-top-10",
+ "map": {
+  "config": "georgia-itinerary",
+  "afs": 1.8,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Mestia",
+     "lat": 43.0458,
+     "lon": 42.7288,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Ushguli",
+     "lat": 42.9168,
+     "lon": 43.0136,
+     "anchor": "start",
+     "dx": 12,
+     "dy": -6,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Kazbegi",
+     "lat": 42.6579,
+     "lon": 44.6417,
+     "anchor": "start",
+     "dx": 12,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Tbilisi",
+     "lat": 41.7151,
+     "lon": 44.8271,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 18,
+     "no_number": true
+    }
+   ],
+   "dots": [
+    {
+     "name": "Kakheti",
+     "lat": 41.6169,
+     "lon": 45.9186,
+     "anchor": "middle",
+     "dx": 0,
+     "dy": 20
+    },
+    {
+     "name": "Chiatura",
+     "lat": 42.29,
+     "lon": 43.2833,
+     "anchor": "end",
+     "dx": -10,
+     "dy": -8
+    },
+    {
+     "name": "Gori",
+     "lat": 41.9847,
+     "lon": 44.1086,
+     "anchor": "middle",
+     "dx": 0,
+     "dy": -12
+    },
+    {
+     "name": "Mtskheta",
+     "lat": 41.8458,
+     "lon": 44.7178,
+     "anchor": "middle",
+     "dx": -4,
+     "dy": -14
+    }
+   ],
+   "crop_bounds": [
+    39.9,
+    37.0,
+    47.0,
+    43.9
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Georgia*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "svaneti-img_5056",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Georgia's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Ushguli's Towers",
+    "list": "Towers of Ushguli",
+    "sub": "Five tiny tower villages at 2,100 meters, under Shkhara",
+    "photos": [
+     {
+      "id": "svaneti-img_5077",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5127",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5058",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5166",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "A Svan Tower",
+    "list": "A Svan tower in Mestia",
+    "sub": "Climb the Khergiani house tower in Mestia",
+    "photos": [
+     {
+      "id": "svaneti-img_4768",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_4782",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5022",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5027",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Gergeti Trinity",
+    "list": "Gergeti Trinity Church",
+    "sub": "The church on its hill, up in the clouds",
+    "photos": [
+     {
+      "id": "kazbegi-img_4312",
+      "crop": null
+     },
+     {
+      "id": "kazbegi-img_4280",
+      "crop": null
+     },
+     {
+      "id": "kazbegi-img_4264",
+      "crop": null
+     },
+     {
+      "id": "kazbegi-img_4295",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Georgian Food",
+    "list": "Khinkali, khachapuri & kubdari",
+    "sub": "Khinkali, khachapuri and kubdari",
+    "photos": [
+     {
+      "id": "tbilisi-img_4415",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_4917",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_5395",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4499",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Old Tbilisi",
+    "sub": "Gabriadze's clock tower, Metekhi Church and the Peace Bridge",
+    "photos": [
+     {
+      "id": "tbilisi-img_4501",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_3886",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_3897",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_3928",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "The Chronicles",
+    "list": "Chronicles of Georgia",
+    "sub": "Giant pillars of Georgian history above the city",
+    "photos": [
+     {
+      "id": "tbilisi-img_4023",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4076",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4121",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4093",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Kakheti Wine",
+    "list": "Qvevri wine in Kakheti",
+    "sub": "Qvevri wine at a family winery",
+    "photos": [
+     {
+      "id": "kakheti-img_4494",
+      "crop": null
+     },
+     {
+      "id": "kakheti-img_4493",
+      "crop": null
+     },
+     {
+      "id": "kakheti-img_4496",
+      "crop": null
+     },
+     {
+      "id": "kakheti-img_4483",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Chiatura Cable Cars",
+    "sub": "Soviet cable cars over the rooftops of Chiatura",
+    "photos": [
+     {
+      "id": "mtskheta-gori-img_5287",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5248",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5274",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5306",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Soviet Mosaics",
+    "list": "Tbilisi's Soviet mosaics",
+    "sub": "Mosaics and reliefs on Soviet buildings",
+    "photos": [
+     {
+      "id": "tbilisi-img_4522",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4634",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4511",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4649",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Mtskheta & Gori",
+    "sub": "Svetitskhoveli Cathedral and Stalin's hometown",
+    "photos": [
+     {
+      "id": "mtskheta-gori-img_5362",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5361",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5363",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5345",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "svaneti-img_4987",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I only had 8 days in Georgia, and it's still one of the most underrated countries I've traveled.\n\nThese are the 10 things I'd plan a trip around, ranked by what I'd most want to do again. The top two are in Svaneti, the highlight of my whole trip: the tower villages of Ushguli under Shkhara, Georgia's highest mountain, and the roof of a medieval Svan tower in Mestia. The rest are in Tbilisi or a day trip from it, from a church in the clouds a few minutes from the Russian border to a Soviet cable car up to an abandoned mine.\n\nAlso on the list: khinkali, soup dumplings so big that a plate of 5 is plenty.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Georgia · Georgia bucket list · Ushguli · Mestia · Gergeti Trinity Church · Tbilisi · Kakheti wine · Georgia travel guide",
+   "hashtags": "#georgia #georgiatravel #svaneti #ushguli #tbilisi #kazbegi #bucketlist"
+  }
+ },
+ "pins": []
+}

@@ -1,0 +1,118 @@
+{
+ "_about": "Draft itinerary carousel for Croatia (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/croatia.json. Photo ids are .tmp/ig/croatia/manifest.json's. After seeding, the Social tab's store (.tmp/ig/croatia/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Croatia",
+ "slug": "croatia",
+ "map": {
+  "config": "croatia-itinerary",
+  "afs": 1.4,
+  "override": {}
+ },
+ "plan": {
+  "title": "7 Days in|*Croatia*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "dubrovnik-img_2911",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 1-week route",
+   "title": "Split to *Dubrovnik*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–3",
+    "name": "Split",
+    "sub": "Diocletian's Palace, Klis Fortress, Marjan Hill and the Blue Lagoon by boat",
+    "caption": "Split (Diocletian's Palace, Klis Fortress, sunset on Marjan Hill and a boat to the Blue Lagoon and Trogir)",
+    "photos": [
+     {
+      "id": "split-img_3047",
+      "crop": null
+     },
+     {
+      "id": "klis-img_3012",
+      "crop": null
+     },
+     {
+      "id": "trogir-img_6908",
+      "crop": null
+     },
+     {
+      "id": "split-img_6901",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 4–5",
+    "name": "Hvar",
+    "sub": "A catamaran from Split, sunset from the fortress and the Pakleni Islands",
+    "caption": "Hvar (a catamaran from Split, sunset from the fortress and the Pakleni Islands)",
+    "photos": [
+     {
+      "id": "hvar-img_6845",
+      "crop": null
+     },
+     {
+      "id": "hvar-img_6790",
+      "crop": null
+     },
+     {
+      "id": "hvar-img_6822",
+      "crop": null
+     },
+     {
+      "id": "hvar-img_6796",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 6–7",
+    "name": "Dubrovnik",
+    "sub": "The City Walls, the Buža bars, Lokrum and a night at Revelin",
+    "caption": "Dubrovnik (the City Walls, the Buža bars, Lokrum and a night at Revelin)",
+    "photos": [
+     {
+      "id": "dubrovnik-img_2922",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_2902",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_3094",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_3130",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 1-week itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "dubrovnik-img_2938",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Croatia is where I got hooked on the Balkans. I liked it so much that three months after flying out of Dubrovnik, I was landing in Split again.\n\nThis week is those two trips stitched together in a tidier order: 3 days in Split for Diocletian's Palace, Klis Fortress and the Blue Lagoon boat day, 2 on Hvar for the best sunset I saw in Croatia, then 2 in Dubrovnik. Walking the City Walls was the best thing I did in the whole country, and I skipped a flight I'd already paid for to spend one more afternoon cliff jumping in Split.\n\nThe catch: it's no secret, and the coast costs a lot more than its neighbors. Go early, stay out late and keep a spare day for the weather (rain took my island day on Hvar).",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Croatia itinerary · 1 week in Croatia · Split · Hvar · Dubrovnik · Dalmatian coast · Blue Lagoon Croatia · Croatia travel guide",
+   "hashtags": "#croatia #croatiatravel #split #hvar #dubrovnik #dalmatia #adriatic #balkans #travelitinerary"
+  }
+ },
+ "pins": []
+}

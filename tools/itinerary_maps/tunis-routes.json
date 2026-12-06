@@ -1,0 +1,325 @@
+{
+  "slug": "tunis-routes",
+  "page": "Drafts/Upcoming/tunisia/tunis.html",
+  "iso3": "TUN",
+  "hub_detail": "full",
+  "area_keep": 2e-05,
+  "country_width": 380,
+  "pin_scale": 1.15,
+  "margins": {
+    "l": 240,
+    "r": 240,
+    "t": 130,
+    "b": 130
+  },
+  "crop_bounds": [
+    7.2,
+    33.3,
+    13.8,
+    38.55
+  ],
+  "layers": [
+    {
+      "file": "tools/itinerary_maps/geo/tunis-routes-neighbors.json",
+      "fill": "#EFF0EB",
+      "stroke": "#D5DAD3",
+      "under": true,
+      "width": 0.9
+    },
+    {
+      "file": "tools/itinerary_maps/geo/tunis-routes-route.json",
+      "fill": "#E6EAE3",
+      "stroke": "#9DB0A5",
+      "under": true,
+      "width": 1.1
+    }
+  ],
+  "country_labels": [
+    {
+      "name": "Tunisia",
+      "lat": 35.05,
+      "lon": 9.35,
+      "color": "#4F6358",
+      "size": 13,
+      "weight": 700,
+      "ls": 2.5
+    },
+    {
+      "name": "Algeria",
+      "lat": 35.4,
+      "lon": 7.75,
+      "color": "#4F6358",
+      "size": 13,
+      "weight": 700,
+      "ls": 2.5
+    },
+    {
+      "name": "Sicily",
+      "lat": 37.62,
+      "lon": 13.25,
+      "color": "#4F6358",
+      "size": 13,
+      "weight": 700,
+      "ls": 2.5
+    }
+  ],
+  "water_labels": [
+    {
+      "name": "Mediterranean Sea",
+      "lat": 36.35,
+      "lon": 12.3,
+      "size": 9
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "name": "Tunis",
+      "lat": 36.8065,
+      "lon": 10.1815,
+      "no_number": true,
+      "marker": "star",
+      "anchor": "start",
+      "dx": 20,
+      "dy": 26
+    },
+    {
+      "n": 2,
+      "name": "Sousse",
+      "lat": 35.8256,
+      "lon": 10.6084,
+      "no_number": true,
+      "days": "2 hr by louage",
+      "days2": "or train",
+      "anchor": "start",
+      "dx": 14,
+      "dy": 4,
+      "href": "sousse.html"
+    },
+    {
+      "n": 3,
+      "name": "Djerba",
+      "lat": 33.82,
+      "lon": 10.86,
+      "no_number": true,
+      "days": "1 hr flight",
+      "anchor": "start",
+      "dx": 14,
+      "dy": 4,
+      "href": "djerba.html"
+    },
+    {
+      "n": 4,
+      "name": "Palermo",
+      "lat": 38.138,
+      "lon": 13.372,
+      "no_number": true,
+      "days": "12 hr ferry",
+      "anchor": "end",
+      "dx": -14,
+      "dy": -46
+    },
+    {
+      "n": 5,
+      "name": "Annaba",
+      "lat": 36.9,
+      "lon": 7.7667,
+      "no_number": true,
+      "days": "9.5 hr by train",
+      "days2": "or bus",
+      "anchor": "start",
+      "dx": 14,
+      "dy": -46
+    }
+  ],
+  "dots": [
+    {
+      "name": "From Marseille · about 1 day",
+      "lat": 38.3,
+      "lon": 7.3,
+      "icon": "ferry",
+      "anchor": "start",
+      "dx": 15,
+      "dy": 4
+    },
+    {
+      "name": "From Genoa · about 1 day",
+      "lat": 38.74,
+      "lon": 9.9,
+      "icon": "ferry",
+      "anchor": "start",
+      "dx": 15,
+      "dy": 4
+    }
+  ],
+  "legs": [
+    {
+      "a": 1,
+      "b": 0,
+      "label": "",
+      "color": "#2D6B50"
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "label": "",
+      "color": "#2D6B50",
+      "dash": true
+    },
+    {
+      "a": 4,
+      "b": 0,
+      "label": "",
+      "color": "#2D6B50",
+      "via": [
+        [
+          36.3,
+          7.95
+        ],
+        [
+          36.48,
+          8.6
+        ],
+        [
+          36.72,
+          9.2
+        ],
+        [
+          36.68,
+          9.62
+        ]
+      ]
+    },
+    {
+      "a": 3,
+      "b": 0,
+      "label": "",
+      "color": "#5E93A3",
+      "via": [
+        [
+          38.29,
+          13.38
+        ],
+        [
+          38.32,
+          12.75
+        ],
+        [
+          38.12,
+          12.0
+        ],
+        [
+          37.55,
+          11.0
+        ],
+        [
+          37.24,
+          10.47
+        ],
+        [
+          37.2,
+          10.465
+        ],
+        [
+          37.0,
+          10.44
+        ],
+        [
+          36.88,
+          10.4
+        ],
+        [
+          36.815,
+          10.31
+        ]
+      ]
+    },
+    {
+      "a": "dot:From Marseille · about 1 day",
+      "b": 0,
+      "label": "",
+      "color": "#5E93A3",
+      "via": [
+        [
+          38.02,
+          8.2
+        ],
+        [
+          37.7,
+          9.3
+        ],
+        [
+          37.24,
+          10.47
+        ],
+        [
+          37.2,
+          10.465
+        ],
+        [
+          37.0,
+          10.44
+        ],
+        [
+          36.88,
+          10.4
+        ],
+        [
+          36.815,
+          10.31
+        ]
+      ]
+    },
+    {
+      "a": "dot:From Genoa · about 1 day",
+      "b": 0,
+      "label": "",
+      "color": "#5E93A3",
+      "via": [
+        [
+          38.0,
+          10.2
+        ],
+        [
+          37.24,
+          10.47
+        ],
+        [
+          37.2,
+          10.465
+        ],
+        [
+          37.0,
+          10.44
+        ],
+        [
+          36.88,
+          10.4
+        ],
+        [
+          36.815,
+          10.31
+        ]
+      ]
+    }
+  ],
+  "legend": {
+    "pos": "bl",
+    "scale": 0.9,
+    "items": [
+      {
+        "label": "Train, louage or bus",
+        "color": "#2D6B50"
+      },
+      {
+        "label": "Flight",
+        "color": "#2D6B50",
+        "dash": true
+      },
+      {
+        "label": "Ferry",
+        "color": "#5E93A3"
+      }
+    ]
+  }
+}

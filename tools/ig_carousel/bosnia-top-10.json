@@ -1,0 +1,356 @@
+{
+ "_about": "Draft top10 carousel for Bosnia Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/bosnia-top-10.json. Photo ids are .tmp/ig/bosnia-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/bosnia-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Bosnia Top 10",
+ "slug": "bosnia-top-10",
+ "map": {
+  "config": "bosnia",
+  "afs": 1.4,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "lat": 43.8563,
+     "lon": 18.4131,
+     "n": 1,
+     "name": "Sarajevo",
+     "no_number": true,
+     "href": "#sarajevo"
+    },
+    {
+     "n": 2,
+     "name": "Jajce",
+     "lat": 44.3417,
+     "lon": 17.2711,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Travnik",
+     "lat": 44.2264,
+     "lon": 17.6656,
+     "anchor": "start",
+     "dx": 14,
+     "dy": -4,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Mostar",
+     "lat": 43.3438,
+     "lon": 17.8078,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    }
+   ],
+   "dots": [
+    {
+     "anchor": "start",
+     "dx": 11,
+     "dy": 4,
+     "lat": 43.2578,
+     "lon": 17.8853,
+     "name": "Blagaj"
+    },
+    {
+     "anchor": "start",
+     "dx": 7.6,
+     "dy": 14,
+     "lat": 43.13,
+     "lon": 17.74,
+     "name": "Počitelj"
+    },
+    {
+     "anchor": "start",
+     "dx": 11,
+     "dy": 4,
+     "lat": 43.6519,
+     "lon": 17.9619,
+     "name": "Konjic"
+    }
+   ],
+   "crop_bounds": [
+    15.2,
+    41.0,
+    19.8,
+    45.4
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Bosnia*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "sarajevo-img_7264",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Bosnia's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "The Bobsled Track",
+    "sub": "Walking the graffiti-covered Olympic track on Trebević",
+    "photos": [
+     {
+      "id": "sarajevo-img_7212",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_7197",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_7199",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_7191",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "War Museums",
+    "sub": "Sarajevo's museums of the siege and the genocide",
+    "photos": [
+     {
+      "id": "sarajevo-img_6905",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6921",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6892",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6894",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Baščaršija",
+    "sub": "The old bazaar, its alleys and its coffee",
+    "photos": [
+     {
+      "id": "sarajevo-img_6865",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6995",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6909",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6890",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Jajce",
+    "sub": "A waterfall in the middle of town, with watermills nearby",
+    "photos": [
+     {
+      "id": "jajce-img_7057",
+      "crop": null
+     },
+     {
+      "id": "jajce-img_7015",
+      "crop": null
+     },
+     {
+      "id": "jajce-img_7073",
+      "crop": null
+     },
+     {
+      "id": "jajce-img_7068",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Stari Most",
+    "sub": "Mostar's old bridge over the Neretva",
+    "photos": [
+     {
+      "id": "mostar-img_7549",
+      "crop": null
+     },
+     {
+      "id": "mostar-img_7520",
+      "crop": null
+     },
+     {
+      "id": "mostar-img_7560",
+      "crop": null
+     },
+     {
+      "id": "mostar-img_7522",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Blagaj",
+    "sub": "The dervish house at the foot of the cliff",
+    "photos": [
+     {
+      "id": "blagaj-img_7441",
+      "crop": null
+     },
+     {
+      "id": "blagaj-img_7396",
+      "crop": null
+     },
+     {
+      "id": "blagaj-img_7420",
+      "crop": null
+     },
+     {
+      "id": "blagaj-img_7413",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Travnik's Painted Mosque",
+    "list": "Travnik's Painted Mosque",
+    "sub": "Flower-painted walls and a checkerboard ceiling",
+    "photos": [
+     {
+      "id": "travnik-img_7103",
+      "crop": null
+     },
+     {
+      "id": "travnik-img_7105",
+      "crop": null
+     },
+     {
+      "id": "travnik-img_7096",
+      "crop": null
+     },
+     {
+      "id": "travnik-img_7109",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Yellow Fortress",
+    "sub": "Sunset over Sarajevo's red roofs",
+    "photos": [
+     {
+      "id": "sarajevo-img_6978",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_7295",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6976",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6968",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Kravica & Počitelj",
+    "sub": "A swim under the falls, then a stone village on the river",
+    "photos": [
+     {
+      "id": "kravica-img_7511",
+      "crop": null
+     },
+     {
+      "id": "kravica-img_7497",
+      "crop": null
+     },
+     {
+      "id": "pocitelj-img_7450",
+      "crop": null
+     },
+     {
+      "id": "pocitelj-img_7464",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Burek, Ćevapi & Coffee",
+    "list": "Bosnian Food & Coffee",
+    "sub": "Bosnia's essentials, eaten at a table in Sarajevo",
+    "photos": [
+     {
+      "id": "sarajevo-img_6821",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_6853",
+      "crop": null
+     },
+     {
+      "id": "sarajevo-img_7562",
+      "crop": null
+     },
+     {
+      "id": "mostar-img_7554",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "mostar-img_7523",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Number one on my Bosnia list is a walk down an Olympic bobsled track that became a front line less than a decade after the 1984 Games.\n\nFew countries in Europe are as underrated. These are the 10 things I'd plan a Bosnia trip around, ranked by what I'd most want to repeat, not by what's most famous. Half are in Sarajevo, from the war museums to sunset at the Yellow Fortress, and the rest sit on two day trips: Jajce and Travnik to the north, and Mostar, Blagaj, Kravica and Počitelj to the south.\n\nSo 5 to 6 days covers all of it, and it's one of the best-value weeks you'll find in Europe.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Bosnia · Bosnia bucket list · Sarajevo · Olympic bobsled track · Mostar · Jajce · Bosnia travel guide",
+   "hashtags": "#bosnia #bosniaandherzegovina #sarajevo #mostar #jajce #balkans #bucketlist"
+  }
+ },
+ "pins": []
+}

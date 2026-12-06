@@ -1,0 +1,348 @@
+{
+ "slug": "canggu-routes",
+ "page": "Drafts/Upcoming/indonesia/canggu-seminyak.html",
+ "outline_file": "tools/itinerary_maps/geo/ubud-routes-main.json",
+ "smooth": false,
+ "pin_scale": 1.15,
+ "country_width": 1522.7,
+ "margins": {
+  "l": 240,
+  "r": 240,
+  "t": 130,
+  "b": 130
+ },
+ "crop_bounds": [
+  114.95,
+  -8.88,
+  115.45,
+  -8.45
+ ],
+ "layers": [],
+ "stops": [
+  {
+   "name": "Canggu",
+   "lat": -8.6399,
+   "lon": 115.1436,
+   "no_number": true,
+   "marker": "star",
+   "anchor": "end",
+   "dx": -14,
+   "dy": 4
+  },
+  {
+   "name": "Seminyak",
+   "lat": -8.6899,
+   "lon": 115.1668,
+   "no_number": true,
+   "marker": "star",
+   "anchor": "end",
+   "dx": -14,
+   "dy": 6
+  },
+  {
+   "name": "Ubud",
+   "lat": -8.517,
+   "lon": 115.2551,
+   "no_number": true,
+   "anchor": "start",
+   "dx": 14,
+   "dy": -6,
+   "href": "ubud.html"
+  },
+  {
+   "name": "Uluwatu",
+   "lat": -8.8294,
+   "lon": 115.0843,
+   "no_number": true,
+   "anchor": "end",
+   "dx": -14,
+   "dy": 6,
+   "href": "uluwatu-south-bali.html"
+  }
+ ],
+ "dots": [
+  {
+   "name": "Tanah Lot",
+   "lat": -8.6212,
+   "lon": 115.0868,
+   "anchor": "end",
+   "dx": -10,
+   "dy": 4,
+   "href": "#tanah-lot"
+  },
+  {
+   "name": "Denpasar",
+   "lat": -8.6653,
+   "lon": 115.2176,
+   "anchor": "start",
+   "dx": 10,
+   "dy": 4
+  },
+  {
+   "name": "From Sydney",
+   "lat": -8.8,
+   "lon": 115.4,
+   "anchor": "end",
+   "dx": -4,
+   "dy": 16
+  }
+ ],
+ "airports": [
+  {
+   "name": "DPS Airport",
+   "lat": -8.7465,
+   "lon": 115.1674,
+   "anchor": "end",
+   "dx": -12,
+   "dy": 24,
+   "icon_dx": -14,
+   "icon_dy": 6
+  }
+ ],
+ "legs": [
+  {
+   "a": "air",
+   "b": 1,
+   "label": "",
+   "via": [
+    [
+     -8.72222,
+     115.17548
+    ]
+   ]
+  },
+  {
+   "a": 1,
+   "b": 0,
+   "label": "",
+   "via": [
+    [
+     -8.66867,
+     115.16459
+    ],
+    [
+     -8.65165,
+     115.16818
+    ],
+    [
+     -8.64626,
+     115.17171
+    ],
+    [
+     -8.6451,
+     115.15867
+    ],
+    [
+     -8.63597,
+     115.14585
+    ]
+   ]
+  },
+  {
+   "a": 0,
+   "b": "dot:Tanah Lot",
+   "label": "",
+   "via": [
+    [
+     -8.62225,
+     115.11993
+    ],
+    [
+     -8.61093,
+     115.11368
+    ],
+    [
+     -8.60419,
+     115.10431
+    ]
+   ]
+  },
+  {
+   "a": "dot:Tanah Lot",
+   "b": 2,
+   "label": "",
+   "via": [
+    [
+     -8.60419,
+     115.10431
+    ],
+    [
+     -8.59394,
+     115.10942
+    ],
+    [
+     -8.59347,
+     115.12043
+    ],
+    [
+     -8.57336,
+     115.14032
+    ],
+    [
+     -8.55469,
+     115.1402
+    ],
+    [
+     -8.5616,
+     115.1581
+    ],
+    [
+     -8.56162,
+     115.1716
+    ],
+    [
+     -8.5439,
+     115.17012
+    ],
+    [
+     -8.54905,
+     115.18978
+    ],
+    [
+     -8.53831,
+     115.19514
+    ],
+    [
+     -8.54305,
+     115.21413
+    ],
+    [
+     -8.55072,
+     115.22626
+    ],
+    [
+     -8.54563,
+     115.25891
+    ],
+    [
+     -8.53302,
+     115.26394
+    ],
+    [
+     -8.51789,
+     115.26344
+    ]
+   ]
+  },
+  {
+   "a": "air",
+   "b": 3,
+   "label": "",
+   "via": [
+    [
+     -8.78154,
+     115.17878
+    ],
+    [
+     -8.78638,
+     115.16981
+    ],
+    [
+     -8.81468,
+     115.15677
+    ],
+    [
+     -8.82172,
+     115.1441
+    ],
+    [
+     -8.82906,
+     115.13739
+    ],
+    [
+     -8.83072,
+     115.12673
+    ],
+    [
+     -8.83643,
+     115.11941
+    ],
+    [
+     -8.83662,
+     115.10323
+    ],
+    [
+     -8.83392,
+     115.09585
+    ],
+    [
+     -8.82855,
+     115.09201
+    ]
+   ]
+  },
+  {
+   "a": "air",
+   "b": "dot:From Sydney",
+   "label": "",
+   "color": "#7C9488",
+   "dash": true,
+   "bow": 0.08
+  }
+ ],
+ "legend": {
+  "pos": "bl",
+  "scale": 0.9,
+  "items": [
+   {
+    "label": "Grab or car"
+   },
+   {
+    "label": "Flight",
+    "color": "#7C9488",
+    "dash": true
+   }
+  ]
+ },
+ "country_labels": [
+  {
+   "name": "Bali",
+   "lat": -8.47,
+   "lon": 115.1,
+   "size": 12,
+   "weight": 700,
+   "ls": 3,
+   "color": "#4F6358"
+  }
+ ],
+ "water_labels": [
+  {
+   "name": "Indian Ocean",
+   "lat": -8.76,
+   "lon": 115.02,
+   "size": 10
+  }
+ ],
+ "mobile": {
+  "country_width": 1050,
+  "crop_bounds": [
+   115.03,
+   -8.86,
+   115.36,
+   -8.49
+  ],
+  "dots": {
+   "2": {
+    "anchor": "end",
+    "dx": -2,
+    "dy": 26
+   }
+  },
+  "legend": {
+   "pos": "tl",
+   "scale": 0.8,
+   "items": [
+    {
+     "label": "Grab or car"
+    },
+    {
+     "label": "Flight",
+     "color": "#7C9488",
+     "dash": true
+    }
+   ]
+  },
+  "country_labels": [],
+  "water_labels": []
+ }
+}

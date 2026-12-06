@@ -1,0 +1,142 @@
+{
+ "_about": "Draft itinerary carousel for Mexico (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/mexico.json. Photo ids are .tmp/ig/mexico/manifest.json's. After seeding, the Social tab's store (.tmp/ig/mexico/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Mexico",
+ "slug": "mexico",
+ "map": {
+  "config": "mexico-itinerary",
+  "afs": 1.5,
+  "override": {}
+ },
+ "plan": {
+  "title": "14 Days in|*Mexico*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "mexico-city-img_2347",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 14-day route",
+   "title": "Mexico City to *the coast*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–4",
+    "name": "Mexico City",
+    "sub": "The Zócalo, lucha libre, Teotihuacán by balloon and Frida's neighborhood",
+    "caption": "Mexico City (the Zócalo, a night of lucha libre, Teotihuacán by balloon, Xochimilco and Coyoacán)",
+    "photos": [
+     {
+      "id": "mexico-city-img_2182",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2376",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2237",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2286",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 5–7",
+    "name": "Puebla",
+    "sub": "Painted streets, tunnels, a fort and a church on a pyramid in Cholula",
+    "caption": "Puebla (the old town, tunnels, Loreto Fort and a bike day trip to Cholula)",
+    "photos": [
+     {
+      "id": "puebla-img_2797",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2627",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2512",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2599",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 8–11",
+    "name": "Oaxaca",
+    "sub": "Santo Domingo, a cactus garden, Monte Albán and Hierve el Agua",
+    "caption": "Oaxaca (Santo Domingo, the cactus garden, a food tour, Monte Albán and Hierve el Agua)",
+    "photos": [
+     {
+      "id": "oaxaca-img_2835",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_2898",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_3069",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_2852",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 12–14",
+    "name": "Puerto Escondido",
+    "sub": "Beach days in La Punta and a baby turtle release at sunset",
+    "caption": "Puerto Escondido (beach days and the baby turtle release)",
+    "photos": [
+     {
+      "id": "puerto-escondido-img_3194",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3243",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3204",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3207",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 14-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "oaxaca-img_3084",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I'd been to Mexico twice before this trip and barely made it past the hotel pool. Two weeks of riding buses through the middle of the country showed me how little I knew.\n\nI floated over the pyramids of Teotihuacán at sunrise, biked between tiled churches to the one sitting on top of Cholula's pyramid, ate my way across Oaxaca behind a local guide, swam at the edge of a waterfall made of stone and named a baby sea turtle before it crawled off toward the Pacific. I don't think one meal let me down the whole way.\n\nThis is the route I took, in the same order: Mexico City, Puebla, Oaxaca and the surf town of Puerto Escondido. Safety is the first thing everyone asks about, so the guide has exactly what I'd watch out for.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Mexico itinerary · 2 weeks in Mexico · Mexico City · Puebla · Oaxaca · Puerto Escondido · Teotihuacán · Mexico travel guide",
+   "hashtags": "#mexico #mexicocity #puebla #oaxaca #puertoescondido #teotihuacan #mexicotravel #travelitinerary"
+  }
+ },
+ "pins": []
+}

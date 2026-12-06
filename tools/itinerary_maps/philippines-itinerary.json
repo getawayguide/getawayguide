@@ -1,0 +1,149 @@
+{
+  "airport": {
+    "anchor": "end",
+    "dx": -12,
+    "dy": 3,
+    "lat": 15.186,
+    "lon": 120.56,
+    "name": "Clark Airport"
+  },
+  "area_keep": 0.002,
+  "country_width": 560,
+  "dots": [
+    {
+      "anchor": "end",
+      "dx": -8,
+      "dy": 20,
+      "lat": 9.742,
+      "lon": 118.759,
+      "name": "Puerto Princesa"
+    },
+    {
+      "anchor": "start",
+      "dx": 6,
+      "dy": -10,
+      "lat": 10.307,
+      "lon": 123.979,
+      "name": "Cebu"
+    }
+  ],
+  "iso3": "PHL",
+  "legs": [
+    {
+      "a": "air",
+      "b": 0,
+      "dash": true,
+      "label": "Flight · 1 hr",
+      "chip_dx": -10,
+      "chip_dy": 0
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Boat · 3 days",
+      "chip_dx": -30,
+      "chip_dy": -4
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "label": "Van · 5 hr",
+      "chip_dx": 95,
+      "chip_dy": -4
+    },
+    {
+      "a": 2,
+      "b": "dot:Puerto Princesa",
+      "label": "Bus · 4 hr",
+      "chip_dx": 78,
+      "chip_dy": -2
+    },
+    {
+      "a": "dot:Puerto Princesa",
+      "b": "dot:Cebu",
+      "dash": true,
+      "label": "Flight · 1.5 hr"
+    },
+    {
+      "a": "dot:Cebu",
+      "b": 3,
+      "dash": true,
+      "label": "Flight · 1 hr"
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "dash": true,
+      "label": "Flights via Cebu",
+      "chip_dx": 30,
+      "chip_dy": -10
+    }
+  ],
+  "margins": {
+    "b": 130,
+    "l": 240,
+    "r": 240,
+    "t": 130
+  },
+  "simplify": 5,
+  "slug": "philippines-itinerary",
+  "smooth": false,
+  "stops": [
+    {
+      "anchor": "start",
+      "days": "Days 1–2",
+      "dx": 14,
+      "dy": -6,
+      "lat": 11.998,
+      "lon": 120.205,
+      "n": 1,
+      "name": "Coron",
+      "href": "coron.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Days 3–7",
+      "dx": -14,
+      "dy": -18,
+      "lat": 11.195,
+      "lon": 119.401,
+      "n": 2,
+      "name": "El Nido",
+      "href": "el-nido.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Days 8–10",
+      "dx": -14,
+      "dy": 0,
+      "lat": 10.405,
+      "lon": 119.166,
+      "n": 3,
+      "name": "Port Barton",
+      "href": "port-barton.html"
+    },
+    {
+      "anchor": "start",
+      "days": "Days 11–14",
+      "dx": 16,
+      "dy": -12,
+      "lat": 9.786,
+      "lon": 126.156,
+      "n": 4,
+      "name": "Siargao",
+      "href": "siargao.html"
+    },
+    {
+      "anchor": "start",
+      "days": "Days 15–16",
+      "dx": 14,
+      "dy": -14,
+      "lat": 14.5995,
+      "lon": 120.9842,
+      "n": 5,
+      "name": "Manila",
+      "href": "manila.html"
+    }
+  ],
+  "page": "Drafts/Upcoming/philippines/philippines-itinerary.html"
+}

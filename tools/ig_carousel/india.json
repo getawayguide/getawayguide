@@ -1,0 +1,141 @@
+{
+ "_about": "Draft itinerary carousel for India (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/india.json. Photo ids are .tmp/ig/india/manifest.json's. After seeding, the Social tab's store (.tmp/ig/india/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "India",
+ "slug": "india",
+ "map": {
+  "config": "india-itinerary",
+  "afs": 1.3
+ },
+ "plan": {
+  "title": "10 Days in|*India*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "jaipur-img_2663",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 10-day route",
+   "title": "Delhi to *Jaipur*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2",
+    "name": "Delhi",
+    "sub": "Akshardham, Humayun's Tomb, India Gate and the Red Fort",
+    "caption": "Delhi (Akshardham, Humayun's Tomb, India Gate, the Red Fort and Chandni Chowk)",
+    "photos": [
+     {
+      "id": "delhi-img_1630",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1743",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1599",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1914",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 3–5",
+    "name": "Varanasi",
+    "sub": "The ghats by boat, the old city's lanes and a lassi",
+    "caption": "Varanasi (the ghats, Manikarnika, the Ganga Aarti and Sarnath)",
+    "photos": [
+     {
+      "id": "varanasi-img_2119",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_1988",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_2057",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_2301",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 6–7",
+    "name": "Agra",
+    "sub": "The Taj Mahal and Agra Fort",
+    "caption": "Agra (the Taj Mahal and Agra Fort)",
+    "photos": [
+     {
+      "id": "agra-img_2471",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2389",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2529",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2576",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 8–10",
+    "name": "Jaipur",
+    "sub": "The Hawa Mahal, Jantar Mantar and the forts above the city",
+    "caption": "Jaipur (the Pink City, Amber, Jaigarh and Nahargarh)",
+    "photos": [
+     {
+      "id": "jaipur-img_2795",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_2883",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_3168",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_3568",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 10-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "agra-img_2451",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "By the time I got to India, I'd been on the road for most of a year and thought I was unshakable. A taxi driver trailing me through the airport fixed that in about ten minutes.\n\nIt's the most overwhelming country I've ever traveled and one of the most unforgettable: cows lying in the traffic, a holy city where the cremation fires never go out and a Taj Mahal that somehow beats the postcards. This route is the Golden Triangle of Delhi, Agra and Jaipur, plus Varanasi on the Ganges, which every traveler I met told me not to skip. They were right.\n\nTo be honest, India isn't for everyone, and the touts are relentless. I did this loop in 7 days and it was a sprint, so this is the 10-day version. It's also the cheapest country I've ever been to.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "India itinerary · 10 days in India · Golden Triangle · Delhi · Varanasi · Agra · Taj Mahal · Jaipur",
+   "hashtags": "#india #indiatravel #delhi #varanasi #agra #tajmahal #jaipur #goldentriangle #travelitinerary"
+  }
+ },
+ "pins": []
+}

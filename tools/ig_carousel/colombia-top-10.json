@@ -1,0 +1,334 @@
+{
+ "_about": "Draft top10 carousel for Colombia Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/colombia-top-10.json. Photo ids are .tmp/ig/colombia-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/colombia-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Colombia Top 10",
+ "slug": "colombia-top-10",
+ "map": {
+  "config": "colombia-itinerary",
+  "afs": 1.6,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Medellín",
+     "lat": 6.2442,
+     "lon": -75.5812,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Cartagena",
+     "lat": 10.391,
+     "lon": -75.4794,
+     "anchor": "end",
+     "dx": -40,
+     "dy": -14,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "San Bernardo Islands",
+     "lat": 9.78,
+     "lon": -75.85,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Santa Marta & Tayrona",
+     "lat": 11.2408,
+     "lon": -74.199,
+     "anchor": "start",
+     "dx": 14,
+     "dy": -13.7,
+     "no_number": true
+    }
+   ],
+   "dots": [],
+   "crop_bounds": [
+    -77.3,
+    1.0,
+    -72.6,
+    11.9
+   ],
+   "country_width": 2600
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Colombia*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "cartagena-img_6573",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Colombia's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Pablo Escobar Tour",
+    "sub": "Ordinary places with unhinged stories, from La Catedral to his headstone",
+    "photos": [
+     {
+      "id": "medellin-img_5688",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_5687",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_5671",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_5720",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Piedra del Peñol",
+    "sub": "A boat ride across the reservoir, then 740 steps up the rock",
+    "photos": [
+     {
+      "id": "guatape-img_5937",
+      "crop": null
+     },
+     {
+      "id": "guatape-img_6055",
+      "crop": null
+     },
+     {
+      "id": "guatape-img_5984",
+      "crop": null
+     },
+     {
+      "id": "guatape-img_5765",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Casa en el Agua",
+    "sub": "A house on stilts in the turquoise shallows of the San Bernardo Islands",
+    "photos": [
+     {
+      "id": "san-bernardo-islands-img_6853",
+      "crop": null
+     },
+     {
+      "id": "san-bernardo-islands-img_6803",
+      "crop": null
+     },
+     {
+      "id": "san-bernardo-islands-img_6773",
+      "crop": null
+     },
+     {
+      "id": "san-bernardo-islands-img_6762",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Cabo San Juan",
+    "list": "Cabo San Juan hammocks",
+    "sub": "A hammock in the hut on the rocks, for about $15",
+    "photos": [
+     {
+      "id": "tayrona-img_7051",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_7045",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_7069",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_6999",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Ultras at a Match",
+    "list": "Fútbol in Medellín",
+    "sub": "The ultras section, where the atmosphere alone is worth the ticket",
+    "photos": [
+     {
+      "id": "medellin-img_6188",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6199",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6119",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6227",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "The Valley",
+    "list": "The Valley hostel",
+    "sub": "A jungle hostel reached by a local bus and a wobbly footbridge",
+    "photos": [
+     {
+      "id": "tayrona-img_6898",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_7105",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_6892",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_6887",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Cartagena's Walls",
+    "sub": "Wide enough to walk, with the sea on one side and church towers on the other",
+    "photos": [
+     {
+      "id": "cartagena-img_6703",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6429",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6417",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6390",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Getsemaní",
+    "sub": "Street carts, shrimp rice and the steps of Plaza de la Trinidad at night",
+    "photos": [
+     {
+      "id": "cartagena-img_6650",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6640",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6690",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6618",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Comuna 13 & Botero",
+    "list": "Comuna 13 & Botero",
+    "sub": "Murals on the hillside, then 23 round bronzes on Plaza Botero",
+    "photos": [
+     {
+      "id": "medellin-img_6162",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6144",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6231",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6244",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Fried Everything",
+    "list": "Mondongo, arepas & more",
+    "sub": "Mondongo, arepas, mote de queso and shrimp rice with patacones",
+    "photos": [
+     {
+      "id": "medellin-img_5739",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6466",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6102",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6601",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "tayrona-img_6978",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "The thing I'd most want to do again in Colombia isn't a beach. It's a half-day van tour of Pablo Escobar's Medellín, told from the side of the people who paid for his war.\n\nThese are the 10 things I'd plan a Colombia trip around, ranked by what I'd repeat, not by what's famous. Four are in and around Medellín, including the 740 steps of Piedra del Peñol and a fútbol match that ended with riot police clearing the stands. The rest are on the Caribbean coast: Cartagena's walls at sunset, a hostel standing alone in the sea and a hammock over the waves in Tayrona. Two weeks covers all of it.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Colombia · Colombia bucket list · Medellín · Piedra del Peñol · Cartagena · Tayrona · Colombia travel guide",
+   "hashtags": "#colombia #colombiatravel #medellin #guatape #cartagena #tayrona #bucketlist"
+  }
+ },
+ "pins": []
+}

@@ -1,0 +1,325 @@
+{
+ "_about": "Draft top10 carousel for Indonesia Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/indonesia-top-10.json. Photo ids are .tmp/ig/indonesia-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/indonesia-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Indonesia Top 10",
+ "slug": "indonesia-top-10",
+ "map": {
+  "config": "indonesia-itinerary",
+  "afs": 1.8,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Canggu & Seminyak",
+     "lat": -8.66,
+     "lon": 115.15,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 10,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Uluwatu & GWK",
+     "lat": -8.8291,
+     "lon": 115.0849,
+     "anchor": "end",
+     "dx": -14,
+     "dy": -4,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Ubud",
+     "lat": -8.5069,
+     "lon": 115.2625,
+     "anchor": "start",
+     "dx": 16,
+     "dy": 10,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Ulun Danu Beratan",
+     "lat": -8.2752,
+     "lon": 115.167,
+     "anchor": "start",
+     "dx": 16,
+     "dy": -12,
+     "no_number": true
+    },
+    {
+     "n": 5,
+     "name": "Tirta Gangga",
+     "lat": -8.39,
+     "lon": 115.59,
+     "anchor": "end",
+     "dx": -16,
+     "dy": -12,
+     "no_number": true
+    }
+   ],
+   "dots": [
+    {
+     "name": "Jatiluwih",
+     "lat": -8.3683,
+     "lon": 115.1309,
+     "anchor": "end",
+     "dx": -10,
+     "dy": 4
+    }
+   ],
+   "crop_bounds": [
+    114.3,
+    -9.8,
+    115.9,
+    -8.0
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Bali*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "uluwatu-img_9094",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Bali's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Uluwatu Sunset",
+    "list": "Uluwatu sunset",
+    "sub": "The temple on its cliff at golden hour",
+    "photos": [
+     {
+      "id": "uluwatu-img_9147",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-6a11b942-b3d3-48fa-b697-e31b2f720b54",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-img_9113",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-img_9117",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "The Monkey Forest",
+    "list": "Ubud Monkey Forest",
+    "sub": "Macaques, moss and carved stone in Ubud",
+    "photos": [
+     {
+      "id": "ubud-img_9305",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9276",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9312",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9254",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Savaya",
+    "list": "Savaya on the cliffs",
+    "sub": "Dancing on the cliffs",
+    "slide": false,
+    "photos": []
+   },
+   {
+    "days": "No. 4",
+    "name": "Ulun Danu Beratan",
+    "list": "Ulun Danu Beratan",
+    "sub": "The 11-tiered shrine standing in Lake Beratan",
+    "photos": [
+     {
+      "id": "north-bali-img_9426",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9468",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9402",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_7957",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Jatiluwih Terraces",
+    "list": "Jatiluwih rice terraces",
+    "sub": "Flooded paddies under the clouds",
+    "photos": [
+     {
+      "id": "ubud-img_9481",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9536",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9556",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9542",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Potato Head",
+    "list": "Potato Head sunset",
+    "sub": "Sunset on the beach in Seminyak",
+    "slide": false,
+    "photos": []
+   },
+   {
+    "days": "No. 7",
+    "name": "Tirta Gangga",
+    "list": "Tirta Gangga koi ponds",
+    "sub": "Koi ponds, stepping stones and a tiered fountain",
+    "photos": [
+     {
+      "id": "north-bali-img_9858",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9865",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9874",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9869",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "GWK",
+    "list": "GWK statue",
+    "sub": "The giant Garuda Wisnu Kencana statue",
+    "photos": [
+     {
+      "id": "uluwatu-img_9020",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-img_8960",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-img_8964",
+      "crop": null
+     },
+     {
+      "id": "uluwatu-img_8965",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Leke Leke",
+    "list": "Leke Leke Waterfall",
+    "sub": "Swim behind the waterfall",
+    "photos": [
+     {
+      "id": "ubud-f2eaf1b0-3ab3-4d6e-b3bc-fbc8f0b4ab5c",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9585",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9581",
+      "crop": null
+     },
+     {
+      "id": "north-bali-img_9576",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Balinese Food",
+    "list": "Nasi goreng, sate & rendang",
+    "sub": "Nasi goreng, soto ayam and beef rendang",
+    "photos": [
+     {
+      "id": "north-bali-img_9739",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9621",
+      "crop": null
+     },
+     {
+      "id": "ubud-img_9622",
+      "crop": null
+     },
+     {
+      "id": "canggu-img_9886",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "uluwatu-img_9085",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Bali gets sold as one long beach club. The beach clubs really are as good as everyone says, but the best things I did on the island had very little to do with the coast I landed on.\n\nThese are the 10 things I'd plan a Bali trip around, ranked by what I'd most want to do again. Number one is sunset at Uluwatu Temple on the edge of a sea cliff, where the monkeys steal sunglasses and trade them back for snacks. Two famous ones didn't make the cut: Tanah Lot is mostly hidden by trees, and the Gates of Heaven at Lempuyang is a 2-hour photo line.\n\nAll ten fit into a week.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Bali · Bali bucket list · Uluwatu Temple · Ubud Monkey Forest · Ulun Danu Beratan · Savaya · Bali travel guide",
+   "hashtags": "#bali #balitravel #indonesia #uluwatu #ubud #bucketlist"
+  }
+ },
+ "pins": []
+}

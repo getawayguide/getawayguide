@@ -1,0 +1,229 @@
+{
+ "_about": "Draft itinerary carousel for Peru (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/peru.json. Photo ids are .tmp/ig/peru/manifest.json's. After seeding, the Social tab's store (.tmp/ig/peru/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Peru",
+ "slug": "peru",
+ "map": {
+  "config": "peru-itinerary",
+  "afs": 1.9,
+  "override": {
+   "stops": {
+    "1": {
+     "days": "Days 5–7",
+     "dy": 52
+    }
+   },
+   "dots": [
+    {
+     "anchor": "end",
+     "dx": -14,
+     "dy": 40,
+     "lat": -13.1631,
+     "lon": -72.545,
+     "name": "Machu Picchu",
+     "href": "machu-picchu-inca-jungle-trek.html"
+    },
+    {
+     "anchor": "start",
+     "dx": 16,
+     "dy": 24,
+     "lat": -13.2583,
+     "lon": -72.2643,
+     "name": "Sacred Valley",
+     "href": "sacred-valley.html"
+    }
+   ],
+   "crop_bounds": [
+    -78.0,
+    -15.2,
+    -68.4,
+    -9.6
+   ],
+   "country_width": 700,
+   "legs": [
+    {
+     "a": 2,
+     "b": 0,
+     "label": "Flight · 1.5 hr",
+     "dash": true,
+     "chip_off": 0,
+     "chip_dx": 0,
+     "chip_dy": -18
+    },
+    {
+     "a": 0,
+     "b": 1,
+     "label": "Night bus · 10 hr",
+     "chip_off": 0,
+     "chip_dx": 150,
+     "chip_dy": 10
+    },
+    {
+     "a": 1,
+     "b": 2,
+     "label": "Flight · 1.5 hr",
+     "dash": true,
+     "chip_off": 0,
+     "chip_dx": -60,
+     "chip_dy": 60
+    }
+   ]
+  }
+ },
+ "plan": {
+  "title": "14 Days in|*Peru*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "machu-picchu-img_9853",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 14-day route",
+   "title": "The Amazon to *Lima*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–4",
+    "name": "Puerto Maldonado",
+    "sub": "The macaw clay lick, a canopy walk, piranha fishing and Lake Sandoval",
+    "caption": "Puerto Maldonado (the macaw clay lick, a canopy walk, Lake Sandoval and piranha fishing)",
+    "photos": [
+     {
+      "id": "puerto-maldonado-img_8868",
+      "crop": null
+     },
+     {
+      "id": "puerto-maldonado-img_9084",
+      "crop": null
+     },
+     {
+      "id": "puerto-maldonado-img_8810",
+      "crop": null
+     },
+     {
+      "id": "puerto-maldonado-img_8855",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 5–7",
+    "name": "Cusco",
+    "sub": "A free walking tour, the hilltop ruins and Rainbow Mountain",
+    "caption": "Cusco (a free walking tour, San Blas, Saqsaywaman and Rainbow Mountain)",
+    "photos": [
+     {
+      "id": "cusco-img_9201",
+      "crop": null
+     },
+     {
+      "id": "cusco-img_9186",
+      "crop": null
+     },
+     {
+      "id": "rainbow-mountain-img_9453",
+      "crop": null
+     },
+     {
+      "id": "cusco-img_9180",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 8–11",
+    "name": "Inca Jungle & Machu Picchu",
+    "list": "Inca Jungle & Machu Picchu",
+    "sub": "Biking, rafting and ziplines, then Machu Picchu",
+    "caption": "The Inca Jungle Trek and Machu Picchu (downhill biking, rafting, ziplines and the walk to Aguas Calientes)",
+    "photos": [
+     {
+      "id": "machu-picchu-img_9847",
+      "crop": null
+     },
+     {
+      "id": "machu-picchu-img_9967",
+      "crop": null
+     },
+     {
+      "id": "inca-jungle-trek-img_9704",
+      "crop": null
+     },
+     {
+      "id": "inca-jungle-trek-img_9755",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 12",
+    "name": "Sacred Valley",
+    "sub": "Ollantaytambo, the salt pans and Moray with a private driver",
+    "caption": "The Sacred Valley (Ollantaytambo, Moray and the salt pans by private driver)",
+    "photos": [
+     {
+      "id": "sacred-valley-img_0114",
+      "crop": null
+     },
+     {
+      "id": "sacred-valley-img_0216",
+      "crop": null
+     },
+     {
+      "id": "sacred-valley-img_0193",
+      "crop": null
+     },
+     {
+      "id": "sacred-valley-img_0264",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 13–14",
+    "name": "Lima",
+    "sub": "The clifftops to Barranco, then sea lions at the Palomino Islands",
+    "caption": "Lima (Miraflores, the clifftops to Barranco and sea lions at the Palomino Islands)",
+    "photos": [
+     {
+      "id": "lima-img_0431",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0432",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0449",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0523",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 14-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "machu-picchu-img_9809",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Peru was the last country of a full year on the road, and it ended up as my favorite in South America.\n\nThis route runs from the Amazon to the Andes to the Pacific. I fed plantains to monkeys near Puerto Maldonado, took a night bus up to Cusco, climbed to 5,200 meters for Rainbow Mountain, biked, rafted and ziplined most of the way to Machu Picchu and jumped into the sea off Lima among a few thousand sea lions. Starting in the jungle has a bonus: the bus climbs all night, so you adjust to the altitude a little at a time instead of all at once.\n\nThe catch is that altitude. Cusco sits at about 3,400 meters, and your first flight of stairs will let you know.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Peru itinerary · 2 weeks in Peru · Cusco · Machu Picchu · Inca Jungle Trek · Rainbow Mountain · Amazon · Peru travel guide",
+   "hashtags": "#peru #perutravel #cusco #machupicchu #rainbowmountain #amazon #lima #travelitinerary"
+  }
+ },
+ "pins": []
+}

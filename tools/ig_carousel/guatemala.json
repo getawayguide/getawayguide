@@ -1,0 +1,142 @@
+{
+ "_about": "Draft itinerary carousel for Guatemala (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/guatemala.json. Photo ids are .tmp/ig/guatemala/manifest.json's. After seeding, the Social tab's store (.tmp/ig/guatemala/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Guatemala",
+ "slug": "guatemala",
+ "map": {
+  "config": "guatemala-itinerary",
+  "afs": 1.3,
+  "override": {}
+ },
+ "plan": {
+  "title": "10 Days in|*Guatemala*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "acatenango-img_8558",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 10-day route",
+   "title": "Antigua to *the Pacific*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–4",
+    "name": "Antigua",
+    "sub": "The arch, the cathedral ruins, Cerro de la Cruz and a bowl of pepián",
+    "caption": "Antigua (the arch, the cathedral ruins, Cerro de la Cruz and a day trip to the Sumpango kites or Chichicastenango)",
+    "photos": [
+     {
+      "id": "antigua-img_8255",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8355",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8293",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8175",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 5–6",
+    "name": "Acatenango",
+    "sub": "Camp above the clouds and watch Fuego erupt, then sunrise on the rim",
+    "caption": "Acatenango (an overnight climb to watch Fuego erupt, with sunrise on the crater rim)",
+    "photos": [
+     {
+      "id": "acatenango-img_8430",
+      "crop": null
+     },
+     {
+      "id": "acatenango-img_8424",
+      "crop": null
+     },
+     {
+      "id": "acatenango-img_8516",
+      "crop": null
+     },
+     {
+      "id": "acatenango-img_8545",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 6–9",
+    "name": "Lake Atitlán",
+    "sub": "Lanchas, Indian Nose at sunrise, San Marcos and San Juan's murals",
+    "caption": "Lake Atitlán (San Pedro, Indian Nose at sunrise, a swim in San Marcos and San Juan's murals)",
+    "photos": [
+     {
+      "id": "lake-atitlan-img_8852",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8696",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8839",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8848",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 9–10",
+    "name": "El Paredón",
+    "sub": "Black-sand beach, a surf village and turtle hatchlings at dawn",
+    "caption": "El Paredón (the black-sand beach and turtles at dawn)",
+    "photos": [
+     {
+      "id": "el-paredon-img_8949",
+      "crop": null
+     },
+     {
+      "id": "el-paredon-img_8911",
+      "crop": null
+     },
+     {
+      "id": "el-paredon-img_8879",
+      "crop": null
+     },
+     {
+      "id": "el-paredon-img_8914",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 10-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "antigua-img_8304",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I flew into Guatemala on Halloween with no big expectations. By the end of the first week, it was one of my favorite countries in Latin America.\n\nThe highlight was a night on Acatenango, camped above the clouds while Volcán de Fuego threw lava into the dark every 15 minutes or so. Around it: Antigua's cobblestones and roofless churches, giant kites in Sumpango on the Day of the Dead, wooden boats between the Mayan villages of Lake Atitlán, and baby turtles racing into the Pacific at dawn in El Paredón. This is my 17 days squeezed into the 10 most people have.\n\nThe catch is that it's slow. It looks tiny on a map, but my 1.5-hour shuttle from the airport took over 2, so don't cram your days.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Guatemala itinerary · 10 days in Guatemala · Antigua · Acatenango · Lake Atitlán · El Paredón · Guatemala travel guide",
+   "hashtags": "#guatemala #antiguaguatemala #acatenango #lakeatitlan #elparedon #volcanfuego #centralamerica #travelitinerary"
+  }
+ },
+ "pins": []
+}

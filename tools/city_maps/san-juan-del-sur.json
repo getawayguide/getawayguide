@@ -1,0 +1,101 @@
+{
+  "slug": "san-juan-del-sur",
+  "kicker": "Nicaragua",
+  "city": "San Juan del Sur",
+  "osm": ".tmp/san-juan-del-sur_osm.json",
+  "article": "Drafts/Upcoming/nicaragua/field-notes.html",
+  "embed": {
+    "pre": "nday Funday at the pool with a table of Brits who never stopped joking</li>\n    </ul>\n",
+    "post": "  </div>\n  <div class=\"fn-section\" id=\"ometepe\""
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.3
+  },
+  "mobile": {
+    "pad": 1.5,
+    "init_w": 1.0,
+    "init_x": 0.5,
+    "init_y": 0.56
+  },
+  "district_labels": [
+    {
+      "text": "DOWNTOWN",
+      "lat": 11.2553,
+      "lon": -85.8735,
+      "mobile": {
+        "lat": 11.25516,
+        "lon": -85.87392
+      }
+    }
+  ],
+  "pois": [
+    {
+      "name": "Hostel Pachamama (Sunday Funday)",
+      "cat": "see",
+      "match": "hostel pachamama",
+      "lat": 11.2557409,
+      "lon": -85.872357,
+      "href": "https://www.google.com/maps/place/Hostel+Pachamama/@11.2557409,-85.872357,17z/data=!3m1!4b1!4m9!3m8!1s0x8f75b4430ffb1f9f:0x70ca89c70ab715c4!5m2!4m1!1i2!8m2!3d11.2557409!4d-85.872357!16s%2Fg%2F12hqv70fq"
+    },
+    {
+      "name": "Jesus statue lookout",
+      "cat": "see",
+      "match": "jesus statue lookout",
+      "lat": 11.2619448,
+      "lon": -85.8817665,
+      "href": "https://www.google.com/maps/place/Cristo+de+La+Misericordia/@11.2619448,-85.8817665,17z/data=!3m1!4b1!4m6!3m5!1s0x8f75b488882f5991:0x9bb76500d15cc2c9!8m2!3d11.2619448!4d-85.8817665!16s%2Fm%2F0h7qz0c?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Dale Pues",
+      "cat": "eat",
+      "match": "dale pues",
+      "lat": 11.2549875,
+      "lon": -85.8701235,
+      "href": "https://www.google.com/maps/place/Dale+Pues/@11.2549875,-85.8701235,17z/data=!3m1!4b1!4m6!3m5!1s0x8f75b44253e9147d:0x864ed78b0feb0117!8m2!3d11.2549875!4d-85.8701235!16s%2Fg%2F11c5stcggz"
+    },
+    {
+      "name": "Hijo de Pita",
+      "cat": "eat",
+      "match": "hijo de pita",
+      "lat": 11.2525602,
+      "lon": -85.87122,
+      "href": "https://www.google.com/maps/place/Hijo+de+Pita/@11.2525602,-85.87122,17z/data=!3m1!4b1!4m6!3m5!1s0x8f75b558ac390b55:0x56799c9a9168175f!8m2!3d11.2525602!4d-85.87122!16s%2Fg%2F11ss3g77y6"
+    },
+    {
+      "name": "Wrap and Roll",
+      "cat": "eat",
+      "match": "wrap and roll",
+      "lat": 11.2541716,
+      "lon": -85.8695645,
+      "href": "https://www.google.com/maps/place/Wrap+N'+Roll/@11.2541716,-85.8695645,17z/data=!3m1!4b1!4m6!3m5!1s0x8f75b4422e89be65:0xf997fb28ca6225d8!8m2!3d11.2541716!4d-85.8695645!16s%2Fg%2F11c2l9c7jy?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "The Hip",
+      "cat": "eat",
+      "match": "the hip",
+      "lat": 11.253904,
+      "lon": -85.8713648,
+      "href": "https://www.google.com/maps/place/The+Hip+San+Juan+del+Sur/@11.253904,-85.8713648,17z/data=!3m1!4b1!4m6!3m5!1s0x8f75b56e6a823237:0xf4abf4717442a8a2!8m2!3d11.253904!4d-85.8713648!16s%2Fg%2F11rnbrv79q?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Surf Town Hostel",
+      "cat": "stay",
+      "match": "surf town hostel",
+      "lat": 11.2515696,
+      "lon": -85.8692172,
+      "href": "https://www.google.com/maps/place/Surf+Town+Hostel/@11.2515696,-85.8692172,17z/data=!4m9!3m8!1s0x8f75b5fed00f2457:0xc16793fda5803db9!5m2!4m1!1i2!8m2!3d11.2515696!4d-85.8692172!16s%2Fg%2F11fr3jz66s?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "day_trips": [
+    {
+      "name": "Playa Maderas",
+      "match": "playa maderas",
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Playa+Maderas,+Nicaragua/@11.2910043,-85.8999417,17z/data=!3m1!4b1!4m6!3m5!1s0x8f75b517f62a2b29:0x823db8002cd29816!8m2!3d11.2910043!4d-85.8999417!16s%2Fg%2F11h54zz0d0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ]
+}

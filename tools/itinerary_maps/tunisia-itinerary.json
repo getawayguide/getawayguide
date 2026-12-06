@@ -1,0 +1,332 @@
+{
+  "slug": "tunisia-itinerary",
+  "page": "Drafts/Upcoming/tunisia/tunisia-itinerary.html",
+  "iso3": "TUN",
+  "country_width": 330,
+  "smooth": false,
+  "simplify": 3000,
+  "area_keep": 0.002,
+  "margins": {
+    "t": 120,
+    "b": 120,
+    "l": 260,
+    "r": 230
+  },
+  "airport": null,
+  "stops": [
+    {
+      "n": 1,
+      "name": "Tunis",
+      "days": "Days 1–4, 12",
+      "lat": 36.799,
+      "lon": 10.17,
+      "anchor": "end",
+      "dx": -16,
+      "dy": 4,
+      "href": "#day-1"
+    },
+    {
+      "n": 2,
+      "name": "Sousse",
+      "days": "Days 5–8",
+      "lat": 35.8256,
+      "lon": 10.6411,
+      "anchor": "start",
+      "dx": 14,
+      "dy": -14,
+      "href": "#day-5"
+    },
+    {
+      "n": 3,
+      "name": "Tozeur",
+      "days": "Day 9",
+      "lat": 33.9197,
+      "lon": 8.1335,
+      "anchor": "end",
+      "dx": -12,
+      "dy": 20,
+      "href": "#day-9"
+    },
+    {
+      "n": 4,
+      "name": "Douz",
+      "days": "Day 10",
+      "lat": 33.457,
+      "lon": 9.0207,
+      "anchor": "middle",
+      "dx": 0,
+      "dy": 20,
+      "href": "#day-10"
+    },
+    {
+      "n": 5,
+      "name": "Djerba",
+      "days": "Optional · +3 days",
+      "lat": 33.8754,
+      "lon": 10.8575,
+      "no_number": true,
+      "anchor": "start",
+      "dx": 14,
+      "dy": 10,
+      "href": "#djerba-add-on"
+    }
+  ],
+  "dots": [
+    {
+      "name": "Bizerte",
+      "lat": 37.2744,
+      "lon": 9.8739,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 4
+    },
+    {
+      "name": "Sidi Bou Said",
+      "lat": 36.8687,
+      "lon": 10.3417,
+      "anchor": "start",
+      "dx": 10,
+      "dy": 0
+    },
+    {
+      "name": "Dougga (not visited)",
+      "lat": 36.4237,
+      "lon": 9.2189,
+      "anchor": "end",
+      "dx": -10,
+      "dy": -6
+    },
+    {
+      "name": "Takrouna",
+      "lat": 36.1747,
+      "lon": 10.34,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 14
+    },
+    {
+      "name": "Monastir",
+      "lat": 35.7643,
+      "lon": 10.8113,
+      "anchor": "start",
+      "dx": 13,
+      "dy": 17
+    },
+    {
+      "name": "Kairouan",
+      "lat": 35.6781,
+      "lon": 10.0963,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 4
+    },
+    {
+      "name": "El Jem",
+      "lat": 35.2964,
+      "lon": 10.7068,
+      "anchor": "end",
+      "dx": -8,
+      "dy": 4
+    },
+    {
+      "name": "Sfax",
+      "lat": 34.7406,
+      "lon": 10.7603,
+      "anchor": "start",
+      "dx": 10,
+      "dy": 4
+    },
+    {
+      "name": "Chebika",
+      "lat": 34.3197,
+      "lon": 7.9339,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 4
+    },
+    {
+      "name": "Mos Espa",
+      "lat": 33.9941,
+      "lon": 7.8475,
+      "anchor": "end",
+      "dx": -8,
+      "dy": -2
+    },
+    {
+      "name": "Chott el Djerid",
+      "lat": 33.78,
+      "lon": 8.55,
+      "anchor": "start",
+      "dx": 8,
+      "dy": -6
+    },
+    {
+      "name": "Matmata",
+      "lat": 33.5446,
+      "lon": 9.9686,
+      "anchor": "middle",
+      "dx": 0,
+      "dy": 17
+    }
+  ],
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Train or louage · 2.5 hr",
+      "chip_side": 0,
+      "via": [
+        [
+          36.25,
+          10.43
+        ],
+        [
+          36.0,
+          10.45
+        ]
+      ],
+      "chip_off": 0,
+      "chip_dx": -89,
+      "chip_dy": 5
+    },
+    {
+      "a": 1,
+      "b": "dot:Kairouan",
+      "label": ""
+    },
+    {
+      "a": "dot:Kairouan",
+      "b": 2,
+      "label": "3-day desert tour",
+      "bold": true
+    },
+    {
+      "a": 2,
+      "b": "dot:Chebika",
+      "label": ""
+    },
+    {
+      "a": "dot:Chebika",
+      "b": "dot:Mos Espa",
+      "label": ""
+    },
+    {
+      "a": "dot:Mos Espa",
+      "b": 2,
+      "label": ""
+    },
+    {
+      "a": 2,
+      "b": "dot:Chott el Djerid",
+      "label": ""
+    },
+    {
+      "a": "dot:Chott el Djerid",
+      "b": 3,
+      "label": ""
+    },
+    {
+      "a": 3,
+      "b": "dot:Matmata",
+      "label": ""
+    },
+    {
+      "a": "dot:Matmata",
+      "b": "dot:El Jem",
+      "label": "",
+      "via": [
+        [
+          33.95,
+          9.83
+        ],
+        [
+          34.45,
+          9.95
+        ],
+        [
+          34.9,
+          10.42
+        ]
+      ]
+    },
+    {
+      "a": "dot:El Jem",
+      "b": 1,
+      "label": ""
+    },
+    {
+      "a": 0,
+      "b": 4,
+      "dash": true,
+      "label": "Flight · 1 hr",
+      "via": [
+        [
+          36.45,
+          11.4
+        ],
+        [
+          35.6,
+          12.0
+        ],
+        [
+          34.6,
+          11.9
+        ]
+      ],
+      "chip_off": 0,
+      "chip_side": 0,
+      "chip_dx": 100,
+      "chip_dy": 0
+    },
+    {
+      "a": 4,
+      "b": "dot:Sfax",
+      "dash": true,
+      "label": "Louage · 9 hr",
+      "via": [
+        [
+          33.69,
+          10.72
+        ],
+        [
+          33.58,
+          10.45
+        ],
+        [
+          33.75,
+          10.2
+        ],
+        [
+          33.95,
+          10.02
+        ],
+        [
+          34.3,
+          10.02
+        ],
+        [
+          34.6,
+          10.5
+        ]
+      ]
+    },
+    {
+      "a": "dot:Sfax",
+      "b": 1,
+      "dash": true,
+      "label": "",
+      "via": [
+        [
+          35.3,
+          10.95
+        ]
+      ]
+    }
+  ],
+  "crop_bounds": [
+    7.45,
+    32.95,
+    12.3,
+    37.4
+  ]
+}

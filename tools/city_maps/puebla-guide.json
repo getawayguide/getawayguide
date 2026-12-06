@@ -1,0 +1,226 @@
+{
+ "slug": "puebla-guide",
+ "kicker": "Mexico",
+ "city": "Puebla",
+ "osm": ".tmp/puebla-guide_osm.json",
+ "article": "Drafts/Upcoming/mexico/puebla.html",
+ "embed": {
+  "pre": "<!-- city map: puebla-guide -->",
+  "post": "<!-- /city map: puebla-guide -->"
+ },
+ "hint": [
+  "Touch to explore",
+  "Double-tap to open in Google Maps"
+ ],
+ "desktop": {
+  "pad": 1.25
+ },
+ "mobile": {
+  "pad": 1.35,
+  "init_w": 0.86,
+  "init_x": 0.5,
+  "init_y": 0.5
+ },
+ "center": {
+  "lat": 19.0485,
+  "lon": -98.1905
+ },
+ "roads": "major",
+ "day_trips": [
+  {
+   "name": "Cholula",
+   "time": "Full Day",
+   "href": "#cholula"
+  }
+ ],
+ "district_labels": [
+  {
+   "text": "CENTRO HISTÓRICO",
+   "lat": 19.0403,
+   "lon": -98.2003,
+   "mobile": {
+    "lat": 19.0398,
+    "lon": -98.1965
+   }
+  },
+  {
+   "text": "ANALCO",
+   "lat": 19.0386,
+   "lon": -98.1915,
+   "mobile": {
+    "lat": 19.0372,
+    "lon": -98.189
+   }
+  },
+  {
+   "text": "XANENETLA",
+   "lat": 19.0575,
+   "lon": -98.1915,
+   "mobile": {
+    "lat": 19.0556,
+    "lon": -98.1918
+   }
+  }
+ ],
+ "pois": [
+  {
+   "name": "Zócalo de Puebla",
+   "cat": "see",
+   "lat": 19.043685,
+   "lon": -98.198103,
+   "href": "https://www.google.com/maps/place/Z%C3%B3calo+de+Puebla/@19.0433411,-98.2002084,16z/data=!4m15!1m8!3m7!1s0x85cfc0bd5ebc7a3b:0x48a6461de494ad95!2sPuebla,+Mexico!3b1!8m2!3d19.0414398!4d-98.2062727!16zL20vMDE4M3pf!3m5!1s0x85cfc0e79802f289:0x7a4c1293b30a34d6!8m2!3d19.0436846!4d-98.1981031!16s%2Fg%2F11h2g24fs8?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
+   "shift": [
+    -2,
+    -6
+   ],
+   "shift_mobile": [
+    -3,
+    -10
+   ]
+  },
+  {
+   "name": "Puebla Cathedral",
+   "cat": "see",
+   "lat": 19.0428904,
+   "lon": -98.1983291,
+   "href": "https://www.google.com/maps/place/Catedral+de+Puebla/@19.0428904,-98.1983291,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc6280aa50887:0x5b21261581c701c5!8m2!3d19.0428904!4d-98.1983291!16zL20vMGRnNzQ1?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
+   "shift": [
+    20,
+    -4
+   ],
+   "shift_mobile": [
+    32,
+    -6
+   ]
+  },
+  {
+   "name": "Ex-Convento de San Francisco",
+   "cat": "see",
+   "lat": 19.0449233,
+   "lon": -98.1894467,
+   "href": "https://www.google.com/maps/place/Ex-convento+de+San+Francisco+de+Puebla/@19.0067593,-98.1866963,13z/data=!4m10!1m2!2m1!1sEx+Convento+de+San+Francisco+Puebla!3m6!1s0x85cfc6bf20c8748d:0x15772a534ef8e783!8m2!3d19.0449233!4d-98.1894467!15sCiNFeCBDb252ZW50byBkZSBTYW4gRnJhbmNpc2NvIFB1ZWJsYVolIiNleCBjb252ZW50byBkZSBzYW4gZnJhbmNpc2NvIHB1ZWJsYZIBD2NhdGhvbGljX2NodXJjaOABAA!16s%2Fg%2F1224zkdb?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Teatro Principal",
+   "cat": "see",
+   "lat": 19.0446205,
+   "lon": -98.1923828,
+   "href": "https://www.google.com/maps/place/Teatro+Principal/@19.0446205,-98.1923828,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc0e5b4dfcadb:0x8b567d61be5e8bf6!8m2!3d19.0446205!4d-98.1923828!16s%2Fg%2F11b7hjm01m?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Capilla del Rosario",
+   "cat": "see",
+   "lat": 19.0465235,
+   "lon": -98.1983087,
+   "href": "https://www.google.com/maps/place/Chapel+of+the+Rosary,+St.+Dominic%E2%80%99s+Temple/@19.046301,-98.1984447,17z/data=!4m6!3m5!1s0x85cfc0e739288d8b:0x11cad2f8a2c13b7f!8m2!3d19.0465235!4d-98.1983087!16s%2Fg%2F120x6v76?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Pasaje Histórico 5 de Mayo",
+   "cat": "see",
+   "lat": 19.0524923,
+   "lon": -98.1911646,
+   "href": "https://www.google.com/maps/place/Pasaje+Hist%C3%B3rico+5+de+Mayo/@19.0538837,-98.1898185,18z/data=!4m10!1m2!2m1!1sPasaje+Historico+5+de+Mayo+Puebla!3m6!1s0x85cfc0e262d57f09:0x9ad7866e84d95f57!8m2!3d19.0524923!4d-98.1911646!15sCiFQYXNhamUgSGlzdG9yaWNvIDUgZGUgTWF5byBQdWVibGFaIyIhcGFzYWplIGhpc3RvcmljbyA1IGRlIG1heW8gcHVlYmxhkgEGbXVzZXVt4AEA!16s%2Fg%2F11c6db7jnp?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Loreto Fort",
+   "cat": "see",
+   "lat": 19.0578473,
+   "lon": -98.1870911,
+   "href": "https://www.google.com/maps/place/Loreto+Fort+Museum/@19.0578473,-98.189666,17z/data=!4m10!1m2!2m1!1sFuerte+de+Loreto+Puebla!3m6!1s0x85cfc10203be6b35:0x13cfced5c277fb0d!8m2!3d19.0578473!4d-98.1870911!15sChdGdWVydGUgZGUgTG9yZXRvIFB1ZWJsYVoZIhdmdWVydGUgZGUgbG9yZXRvIHB1ZWJsYZIBBm11c2V1bZoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQyMXdVazE2Umxsa00wNHpZekF3TkZsc1VuZFhSRkpQVmpGU2RGUllZeEFC4AEA-gEECAAQRQ!16s%2Fg%2F11byttv79b?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Fort of Guadalupe",
+   "cat": "see",
+   "lat": 19.0525414,
+   "lon": -98.1798773,
+   "href": "https://www.google.com/maps/place/Guadalupe+Fort+Museum/@19.0525414,-98.1798773,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc102f9e05833:0xa50f076c0a8fd5a8!8m2!3d19.0525414!4d-98.1798773!16s%2Fg%2F1thlzskm?hl=en&entry=ttu&g_ep=EgoyMDI2MTExMC4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Casa de los Hermanos Serdán",
+   "cat": "see",
+   "lat": 19.0459557,
+   "lon": -98.1951981,
+   "href": "https://www.google.com/maps/place/Museo+Regional+De+La+Revoluci%C3%B3n+Mexicana+Casa+De+Los+Hermanos+Serd%C3%A1n/@19.0459557,-98.1951981,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc0e694c26897:0xa1cc807e72956810!8m2!3d19.0459557!4d-98.1951981!16s%2Fg%2F1yp37dwtk?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Biblioteca Palafoxiana",
+   "cat": "see",
+   "lat": 19.0422385,
+   "lon": -98.1987439,
+   "href": "https://www.google.com/maps/place/Biblioteca+Palafoxiana/@19.0422385,-98.1987439,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc0e7f1758343:0x9ad725ad37964034!8m2!3d19.0422385!4d-98.1987439!16s%2Fm%2F0jk_rqv?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+   "shift": [
+    -5,
+    2
+   ],
+   "shift_mobile": [
+    -8,
+    3
+   ]
+  },
+  {
+   "name": "Fonda Típica La Poblana",
+   "cat": "eat",
+   "lat": 19.043516,
+   "lon": -98.1927903,
+   "href": "https://www.google.com/maps/place/Fonda+T%C3%ADpica+La+Poblana/@19.043516,-98.1953652,17z/data=!4m6!3m5!1s0x85cfc0e5c6ce1dc3:0x4130bad55f8c5e25!8m2!3d19.043516!4d-98.1927903!16s%2Fg%2F11bbrpf0nv?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Taquería El Gran Zamora",
+   "cat": "eat",
+   "lat": 19.0435,
+   "lon": -98.19533,
+   "href": "https://www.google.com/maps/place/19.04350,-98.19533"
+  },
+  {
+   "name": "Comal",
+   "cat": "eat",
+   "lat": 19.0432843,
+   "lon": -98.199384,
+   "href": "https://www.google.com/maps/place/Comal/@19.0432843,-98.199384,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc0e789eff76d:0x28f2e25eee593072!8m2!3d19.0432843!4d-98.199384!16s%2Fg%2F11f__t3nqh?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+   "shift": [
+    -6,
+    -2
+   ],
+   "shift_mobile": [
+    -10,
+    -3
+   ]
+  },
+  {
+   "name": "Cemitas Las Américas",
+   "cat": "eat",
+   "lat": 19.048472,
+   "lon": -98.1943069,
+   "href": "https://www.google.com/maps/place/Cemitas+Americas/@19.0475788,-98.1978546,17z/data=!4m6!3m5!1s0x85cfc0e15a12b007:0xe400054b68b7b899!8m2!3d19.048472!4d-98.1943069!16s%2Fg%2F1q5gjdrqf?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Azul Canela",
+   "cat": "eat",
+   "lat": 19.0415626,
+   "lon": -98.1951037,
+   "href": "https://www.google.com/maps/place/Azul+Canela/@19.0415626,-98.1951037,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc1f50db65bc3:0x754fb727dbbb6017!8m2!3d19.0415626!4d-98.1951037!16s%2Fg%2F11rbtv0gvq?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Puebla La Churrería",
+   "cat": "eat",
+   "lat": 19.0421898,
+   "lon": -98.1979138,
+   "href": "https://www.google.com/maps/place/Puebla+La+Churrer%C3%ADa/@19.0421898,-98.1979138,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc1a414cbc03f:0x16ddea2348b9a5e2!8m2!3d19.0421898!4d-98.1979138!16s%2Fg%2F11gsbjcq8j?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
+   "shift": [
+    5,
+    10
+   ],
+   "shift_mobile": [
+    8,
+    16
+   ]
+  },
+  {
+   "name": "Casa Pepe Hostel Boutique",
+   "cat": "stay",
+   "lat": 19.0407399,
+   "lon": -98.1943454,
+   "href": "https://www.google.com/maps/place/Casa+Pepe+Hostel+Boutique+Puebla/@19.0407399,-98.1943454,17z/data=!4m9!3m8!1s0x85cfc0e8b2db8e53:0xd57c6d7a3ea07163!5m2!4m1!1i2!8m2!3d19.0407399!4d-98.1943454!16s%2Fg%2F12hm1jpr8?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D"
+  }
+ ]
+}

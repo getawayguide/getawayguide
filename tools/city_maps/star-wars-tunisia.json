@@ -1,0 +1,249 @@
+{
+  "slug": "star-wars-tunisia",
+  "kicker": "Tunisia",
+  "city": "Star Wars Sites",
+  "osm": ".tmp/tunisia_plan/swmap/star-wars-tunisia_osm.json",
+  "article": "Drafts/Upcoming/tunisia/star-wars-tunisia.html",
+  "embed": {
+    "pre": "between Djerba and Tataouine</li>\n    </ul>\n    ",
+    "post": "<h2 class=\"article-h2\" id=\"visited\">"
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps",
+    "Green: visited · gray: not visited"
+  ],
+  "desktop": {
+    "pad": 1.12
+  },
+  "mobile": {
+    "pad": 1.12,
+    "init_w": 0.89,
+    "init_x": 0.5,
+    "init_y": 0.5
+  },
+  "sea_bg": true,
+  "roads": "major",
+  "groups": [
+    {
+      "key": "seen",
+      "label": "SITES I VISITED",
+      "color": "#245A43"
+    },
+    {
+      "key": "missed",
+      "label": "NOT VISITED",
+      "color": "#A9AFAA"
+    }
+  ],
+  "pois": [
+    {
+      "name": "Ksar Hadada",
+      "group": "seen",
+      "lat": 33.1024539,
+      "lon": 10.3133067,
+      "href": "https://www.google.com/maps/place/Ksar+Hadada,+Tunisia/@33.1001336,10.314467,15z/data=!3m1!4b1!4m6!3m5!1s0x1254c3d7dcf223ef:0x73b831610bba934f!8m2!3d33.1024539!4d10.3133067!16zL20vMGI0azlr?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ong Jemel",
+      "group": "seen",
+      "lat": 34.0161407,
+      "lon": 7.9123195,
+      "href": "https://www.google.com/maps/place/Ong+Jmal/@34.0161407,7.9123195,17z/data=!3m1!4b1!4m6!3m5!1s0x1257f1097021af3b:0xf944da2e28e67491!8m2!3d34.0161407!4d7.9123195!16s%2Fg%2F11bc8cx5fc?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        5,
+        -2
+      ],
+      "shift_mobile": [
+        12,
+        -4
+      ]
+    },
+    {
+      "name": "Mos Espa",
+      "group": "seen",
+      "lat": 33.9941716,
+      "lon": 7.8428328,
+      "href": "https://www.google.com/maps/place/Star+Wars:+Mos+Espa/@33.9941716,7.8428328,17z/data=!3m1!4b1!4m6!3m5!1s0x1257f69daf12dbe9:0xa1a55593e3a898cf!8m2!3d33.9941716!4d7.8428328!16s%2Fg%2F1wsvqbd1?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -5,
+        2
+      ],
+      "shift_mobile": [
+        -11,
+        4
+      ]
+    },
+    {
+      "name": "Hotel Sidi Driss",
+      "group": "seen",
+      "lat": 33.5427508,
+      "lon": 9.967335,
+      "href": "https://www.google.com/maps/place/Sidi+Idriss+Hotel+-+%E2%B4%B0%E2%B5%99%E2%B4%BB%E2%B5%8F%E2%B5%99%E2%B5%93+%E2%B5%99%E2%B5%89%E2%B4%B7%E2%B5%89+%E2%B4%B7%E2%B5%94%E2%B5%89%E2%B5%99/@33.5427508,9.967335,17z/data=!3m1!4b1!4m9!3m8!1s0x12550642431f5dbd:0x702587df1fcc9b7b!5m2!4m1!1i2!8m2!3d33.5427508!4d9.967335!16s%2Fm%2F0hhl3tj?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Lars homestead dome",
+      "group": "missed",
+      "lat": 33.8428512,
+      "lon": 7.7790455,
+      "href": "https://www.google.com/maps/place/Lars+Homestead+%7C+Chott+el-Djerid/@33.8428512,7.7790455,17z/data=!3m1!4b1!4m6!3m5!1s0x12582098c8a60369:0x24ff1ecdd3ba3cc4!8m2!3d33.8428512!4d7.7790455!16s%2Fg%2F12ht2d5jg?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        5,
+        3
+      ],
+      "shift_mobile": [
+        12,
+        6
+      ]
+    },
+    {
+      "name": "Dune Sea (Gour Beni Mzab)",
+      "group": "missed",
+      "lat": 33.8612569,
+      "lon": 7.7441426,
+      "href": "https://www.google.com/maps/place/Gour+Beni+Mzab+(dune+range)/@33.8696532,7.8092907,13z/data=!4m10!1m2!2m1!1sGrand+Dune,+Nefta!3m6!1s0x125821213714243b:0xf9cfd4dfcf156464!8m2!3d33.8612569!4d7.7441426!15sChFHcmFuZCBEdW5lLCBOZWZ0YZIBC2hpa2luZ19hcmVh4AEA!16s%2Fg%2F11rjbz5r9l?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -5,
+        -2
+      ],
+      "shift_mobile": [
+        -12,
+        -4
+      ]
+    },
+    {
+      "name": "Star Wars Canyon (Sidi Bouhlel)",
+      "group": "missed",
+      "lat": 34.0362974,
+      "lon": 8.2805534,
+      "href": "https://www.google.com/maps/place/Star+Wars+Canyon+%7C+Sidi+Bouhlel+Canyon+%7C+Maguer+Gorge/@33.9689229,8.2035502,10z/data=!4m10!1m2!2m1!1sStar+Wars+Canyon,+Sidi+Bouhlel,+Tozeur!3m6!1s0x1257c53beec1679f:0x2ae3b6bba64ee470!8m2!3d34.0362974!4d8.2805534!15sCiZTdGFyIFdhcnMgQ2FueW9uLCBTaWRpIEJvdWhsZWwsIFRvemV1cpIBEnRvdXJpc3RfYXR0cmFjdGlvbuABAA!16s%2Fg%2F11f358tcdt?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Mos Eisley cantina, Ajim",
+      "group": "missed",
+      "lat": 33.723991,
+      "lon": 10.7500117,
+      "href": "https://www.google.com/maps/place/Mos+Eisley+Cantina/@33.723991,10.7500117,17z/data=!3m1!4b1!4m6!3m5!1s0x13aab759d01634d5:0xccff4d15ae2380ae!8m2!3d33.723991!4d10.7500117!16s%2Fg%2F11s457gh60?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        5,
+        3
+      ],
+      "shift_mobile": [
+        13,
+        8
+      ]
+    },
+    {
+      "name": "Obi-Wan's house",
+      "group": "missed",
+      "lat": 33.7408614,
+      "lon": 10.7349538,
+      "href": "https://www.google.com/maps/place/Ben+Kenobi's+House/@33.7408614,10.7349538,17z/data=!3m1!4b1!4m6!3m5!1s0x13aab74e965bd339:0x547bf24a6e9886ef!8m2!3d33.7408614!4d10.7349538!16s%2Fg%2F11t0n9r2s7?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -5,
+        -2
+      ],
+      "shift_mobile": [
+        -13,
+        0
+      ]
+    },
+    {
+      "name": "Sidi Jemour Mosque (Tosche Station)",
+      "group": "missed",
+      "lat": 33.8314959,
+      "lon": 10.7479619,
+      "href": "https://www.google.com/maps/place/Sidi+Jemour+Mosque/@33.8314959,10.7479619,17z/data=!3m1!4b1!4m6!3m5!1s0x13aab1b14665a4a3:0x92c7136b9c408358!8m2!3d33.8314959!4d10.7479619!16s%2Fg%2F1hm32rrzz?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        4,
+        -10
+      ]
+    },
+    {
+      "name": "Ksar Ommarsia",
+      "group": "missed",
+      "lat": 33.3474046,
+      "lon": 10.4916428,
+      "href": "https://www.google.com/maps/place/Ksars+of+Medenine/@33.3474046,10.4916428,17z/data=!3m1!4b1!4m6!3m5!1s0x1254d6296b2b1015:0x6c79f76447f7a33f!8m2!3d33.3474046!4d10.4916428!16s%2Fg%2F11sskr7xtq?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "district_labels": [
+    {
+      "text": "DJERBA",
+      "lat": 33.8,
+      "lon": 11.0,
+      "fixed": true,
+      "mobile": {
+        "lat": 33.54705,
+        "lon": 10.98
+      }
+    },
+    {
+      "text": "TATAOUINE",
+      "lat": 32.93,
+      "lon": 10.45,
+      "fixed": true
+    },
+    {
+      "text": "MEDENINE",
+      "lat": 33.29,
+      "lon": 10.49,
+      "fixed": true,
+      "mobile": false
+    },
+    {
+      "text": "MATMATA",
+      "lat": 33.49,
+      "lon": 9.967,
+      "fixed": true,
+      "mobile": {
+        "lat": 33.40803,
+        "lon": 9.967
+      }
+    },
+    {
+      "text": "DOUZ",
+      "lat": 33.44,
+      "lon": 9.025,
+      "fixed": true
+    },
+    {
+      "text": "TOZEUR",
+      "lat": 33.885,
+      "lon": 8.15,
+      "fixed": true,
+      "mobile": {
+        "lat": 33.9,
+        "lon": 8.42
+      }
+    },
+    {
+      "text": "NEFTA",
+      "lat": 33.76625,
+      "lon": 7.92,
+      "fixed": true,
+      "mobile": false
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      0.16526523,
+      0.6206352,
+      11459.1559
+    ],
+    "mobile": [
+      0.16409586,
+      0.62261298,
+      8594.3669
+    ]
+  },
+  "extra_css": "\n.citymap-fig:has(.cmbase[src*=\"city-maps/star-wars-tunisia\"]) .citymap.desk .cmkey{top:auto;right:auto;bottom:15px;left:15px}\n",
+  "water_labels": [
+    {
+      "text": "Chott el Djerid",
+      "lat": 33.76,
+      "lon": 8.6,
+      "size": 12
+    }
+  ]
+}

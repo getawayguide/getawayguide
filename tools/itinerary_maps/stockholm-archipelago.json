@@ -1,0 +1,262 @@
+{
+ "slug": "stockholm-archipelago",
+ "page": "Drafts/Upcoming/sweden/stockholm.html",
+ "outline_file": "tools/itinerary_maps/geo/stockholm-archipelago-land.json",
+ "smooth": false,
+ "pin_scale": 1.1,
+ "country_width": 1000,
+ "margins": {
+  "l": 240,
+  "r": 240,
+  "t": 130,
+  "b": 130
+ },
+ "crop_bounds": [
+  18.03,
+  59.235,
+  18.97,
+  59.47
+ ],
+ "stops": [
+  {
+   "name": "Stockholm",
+   "lat": 59.3297,
+   "lon": 18.076,
+   "no_number": true,
+   "marker": "star",
+   "anchor": "start",
+   "dx": -4,
+   "dy": -30,
+   "days": "Strömkajen"
+  },
+  {
+   "name": "Vaxholm",
+   "lat": 59.4025,
+   "lon": 18.351,
+   "no_number": true,
+   "anchor": "end",
+   "dx": -14,
+   "dy": -2,
+   "days": "about 1 hr"
+  },
+  {
+   "name": "Grinda",
+   "lat": 59.4093,
+   "lon": 18.5635,
+   "no_number": true,
+   "anchor": "middle",
+   "dx": 0,
+   "dy": -50,
+   "days": "1.5–2 hr"
+  },
+  {
+   "name": "Sandhamn",
+   "lat": 59.288,
+   "lon": 18.9112,
+   "no_number": true,
+   "anchor": "end",
+   "dx": -14,
+   "dy": 22,
+   "days": "2.5 hr +"
+  }
+ ],
+ "legs": [
+  {
+   "a": 0,
+   "b": 1,
+   "label": "",
+   "color": "#3F6F86",
+   "via": [
+    [
+     59.319,
+     18.0972
+    ],
+    [
+     59.319,
+     18.1596
+    ],
+    [
+     59.3322,
+     18.2004
+    ],
+    [
+     59.3786,
+     18.2932
+    ],
+    [
+     59.379,
+     18.3292
+    ],
+    [
+     59.3874,
+     18.3396
+    ]
+   ]
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "label": "",
+   "color": "#3F6F86",
+   "via": [
+    [
+     59.4162,
+     18.3564
+    ],
+    [
+     59.4234,
+     18.3676
+    ],
+    [
+     59.4274,
+     18.4148
+    ],
+    [
+     59.4214,
+     18.4964
+    ],
+    [
+     59.4122,
+     18.5276
+    ],
+    [
+     59.405,
+     18.5556
+    ]
+   ]
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "label": "",
+   "color": "#3F6F86",
+   "via": [
+    [
+     59.4014,
+     18.5868
+    ],
+    [
+     59.3954,
+     18.5988
+    ],
+    [
+     59.3918,
+     18.6132
+    ],
+    [
+     59.3886,
+     18.6444
+    ],
+    [
+     59.3826,
+     18.6564
+    ],
+    [
+     59.3766,
+     18.706
+    ],
+    [
+     59.3698,
+     18.7196
+    ],
+    [
+     59.3546,
+     18.7412
+    ],
+    [
+     59.3114,
+     18.822
+    ],
+    [
+     59.305,
+     18.8484
+    ],
+    [
+     59.2994,
+     18.8756
+    ]
+   ]
+  }
+ ],
+ "legend": {
+  "pos": "bl",
+  "scale": 0.9,
+  "items": [
+   {
+    "label": "Waxholmsbolaget ferry",
+    "color": "#3F6F86"
+   }
+  ]
+ },
+ "water_labels": [
+  {
+   "name": "Baltic Sea",
+   "lat": 59.25,
+   "lon": 18.8,
+   "size": 10
+  }
+ ],
+ "country_labels": [
+  {
+   "name": "Värmdö",
+   "lat": 59.3,
+   "lon": 18.5,
+   "size": 9,
+   "weight": 600,
+   "ls": 2.5,
+   "color": "#7C9488"
+  },
+  {
+   "name": "Lidingö",
+   "lat": 59.365,
+   "lon": 18.17,
+   "size": 9,
+   "weight": 600,
+   "ls": 2.5,
+   "color": "#7C9488"
+  }
+ ],
+ "mobile": {
+  "country_width": 500,
+  "crop_bounds": [
+   18.04,
+   59.25,
+   18.96,
+   59.45
+  ],
+  "stops": {
+   "0": {
+    "anchor": "start",
+    "dx": -6,
+    "dy": 22
+   },
+   "1": {
+    "anchor": "end",
+    "dx": -12,
+    "dy": -6
+   },
+   "2": {
+    "anchor": "middle",
+    "dx": 0,
+    "dy": -46
+   },
+   "3": {
+    "anchor": "end",
+    "dx": -10,
+    "dy": 20
+   }
+  },
+  "legend": {
+   "pos": "bl",
+   "scale": 0.8,
+   "items": [
+    {
+     "label": "Waxholmsbolaget ferry",
+     "color": "#3F6F86"
+    }
+   ]
+  },
+  "country_labels": [],
+  "water_labels": []
+ }
+}

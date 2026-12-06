@@ -1,0 +1,335 @@
+{
+ "_about": "Draft itinerary carousel for Australia (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/australia.json. Photo ids are .tmp/ig/australia/manifest.json's. After seeding, the Social tab's store (.tmp/ig/australia/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Australia",
+ "slug": "australia",
+ "map": {
+  "config": "australia-itinerary",
+  "afs": 1.7,
+  "override": {
+   "country_width": 1500,
+   "crop_bounds": [
+    136.0,
+    -44.5,
+    160.0,
+    -14.5
+   ],
+   "stops": [
+    {
+     "anchor": "start",
+     "days": "Days 1–4",
+     "dx": 16,
+     "dy": -4,
+     "lat": -16.9186,
+     "lon": 145.7781,
+     "n": 1,
+     "name": "Cairns",
+     "href": "cairns.html"
+    },
+    {
+     "anchor": "start",
+     "days": "Days 5–9",
+     "dx": 16,
+     "dy": -4,
+     "lat": -20.2686,
+     "lon": 148.7186,
+     "n": 2,
+     "name": "Airlie Beach",
+     "href": "whitsundays.html"
+    },
+    {
+     "anchor": "end",
+     "days": "Days 10–15",
+     "dx": -16,
+     "dy": -8,
+     "lat": -25.8,
+     "lon": 153.1,
+     "n": 3,
+     "name": "Noosa & K'gari",
+     "href": "noosa.html"
+    },
+    {
+     "anchor": "start",
+     "days": "Days 16–17",
+     "dx": 26,
+     "dy": -10,
+     "lat": -27.4698,
+     "lon": 153.0251,
+     "n": 4,
+     "name": "Brisbane",
+     "href": "brisbane.html"
+    },
+    {
+     "anchor": "end",
+     "days": "Days 18–22",
+     "dx": -18,
+     "dy": 16,
+     "lat": -28.3,
+     "lon": 153.5,
+     "n": 5,
+     "name": "Gold Coast & Byron Bay",
+     "href": "byron-bay.html"
+    },
+    {
+     "anchor": "start",
+     "days": "Days 23–26",
+     "dx": 16,
+     "dy": 4,
+     "lat": -33.8688,
+     "lon": 151.2093,
+     "n": 6,
+     "name": "Sydney",
+     "href": "sydney.html"
+    },
+    {
+     "anchor": "end",
+     "days": "Days 27–30",
+     "dx": -16,
+     "dy": 6,
+     "lat": -37.8136,
+     "lon": 144.9631,
+     "n": 7,
+     "name": "Melbourne",
+     "href": "melbourne.html"
+    }
+   ],
+   "legs": [
+    {
+     "a": 0,
+     "b": 1,
+     "label": ""
+    },
+    {
+     "a": 1,
+     "b": 2,
+     "label": ""
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "label": ""
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "label": ""
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "label": ""
+    },
+    {
+     "a": 5,
+     "b": 6,
+     "label": ""
+    }
+   ]
+  }
+ },
+ "plan": {
+  "title": "30 Days in|*Australia*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "great-ocean-road-img_5859",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 30-day route",
+   "title": "Cairns to *Melbourne*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–4",
+    "name": "Cairns",
+    "sub": "Fitzroy Island, a flight over the reef and the Daintree",
+    "caption": "Cairns (Fitzroy Island, a flight over the Great Barrier Reef and the Daintree Rainforest)",
+    "photos": [
+     {
+      "id": "cairns-img_3591",
+      "crop": null
+     },
+     {
+      "id": "cairns-img_3522",
+      "crop": null
+     },
+     {
+      "id": "cairns-c95eeff0-3a9e-4efc-b3fd-1dd83852a30c",
+      "crop": null
+     },
+     {
+      "id": "cairns-img_3703",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 5–9",
+    "name": "Airlie Beach",
+    "sub": "Sailing the Whitsundays and Whitehaven Beach",
+    "caption": "Airlie Beach (sailing the Whitsundays and waking up at Whitehaven Beach)",
+    "photos": [
+     {
+      "id": "whitsundays-img_3970",
+      "crop": null
+     },
+     {
+      "id": "whitsundays-img_1482",
+      "crop": null
+     },
+     {
+      "id": "whitsundays-gptempdownload-3",
+      "crop": null
+     },
+     {
+      "id": "airlie-beach-img_3799",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 10–15",
+    "name": "Noosa & K'gari",
+    "list": "Noosa & K'gari",
+    "sub": "The coastal walk, then a 4WD crossing of the sand island",
+    "caption": "Noosa and K'gari (the national park coastal walk, then a 4WD crossing of the island)",
+    "photos": [
+     {
+      "id": "noosa-img_4224-copy",
+      "crop": null
+     },
+     {
+      "id": "noosa-img_4196",
+      "crop": null
+     },
+     {
+      "id": "kgari-img_4316-copy",
+      "crop": null
+     },
+     {
+      "id": "kgari-20231215_190843_c3a665",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 16–17",
+    "name": "Brisbane",
+    "sub": "South Bank and the kangaroos at Lone Pine",
+    "caption": "Brisbane (South Bank and the kangaroos and koalas at Lone Pine)",
+    "photos": [
+     {
+      "id": "brisbane-img_4543",
+      "crop": null
+     },
+     {
+      "id": "brisbane-img_5461",
+      "crop": null
+     },
+     {
+      "id": "brisbane-img_5390",
+      "crop": null
+     },
+     {
+      "id": "brisbane-img_5451",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 18–22",
+    "name": "Gold Coast & Byron Bay",
+    "list": "Gold Coast & Byron Bay",
+    "sub": "Surfers Paradise, Burleigh Heads and a lighthouse sunrise",
+    "caption": "The Gold Coast and Byron Bay (Surfers Paradise, Burleigh Heads, beaches, markets and a lighthouse sunrise)",
+    "photos": [
+     {
+      "id": "gold-coast-img_4764",
+      "crop": null
+     },
+     {
+      "id": "gold-coast-img_4630",
+      "crop": null
+     },
+     {
+      "id": "byron-bay-img_4868",
+      "crop": null
+     },
+     {
+      "id": "byron-bay-img_4901",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 23–26",
+    "name": "Sydney",
+    "sub": "The harbor, the Coogee to Bondi walk and Taronga Zoo",
+    "caption": "Sydney (the harbor, the Coogee to Bondi walk and Taronga Zoo)",
+    "photos": [
+     {
+      "id": "sydney-img_4977",
+      "crop": null
+     },
+     {
+      "id": "sydney-img_4961",
+      "crop": null
+     },
+     {
+      "id": "sydney-img_5127",
+      "crop": null
+     },
+     {
+      "id": "sydney-img_5228",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 27–30",
+    "name": "Melbourne",
+    "sub": "The bathing boxes, the Great Ocean Road and a night at the MCG",
+    "caption": "Melbourne (the market, the Brighton bathing boxes and the Great Ocean Road)",
+    "photos": [
+     {
+      "id": "melbourne-img_5726",
+      "crop": null
+     },
+     {
+      "id": "great-ocean-road-img_5848",
+      "crop": null
+     },
+     {
+      "id": "melbourne-img_5571",
+      "crop": null
+     },
+     {
+      "id": "melbourne-img_5644",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 30-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "whitsundays-img_3877",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Before I landed in Australia, every piece of advice was a warning: crocodiles, box jellyfish, spiders in the shower. Nobody mentioned how much fun the east coast would be.\n\nI spent 6 weeks working my way down from Cairns to Melbourne, and it was the most social stretch of my whole year of travel. Two nights sailing the Whitsundays was the best thing I did, with a 5:30 AM run to Whitehaven Beach so our boat had the sand to itself. I also drove a Land Cruiser down K'gari's beach highway, fed kangaroos by hand outside Brisbane and walked the cliffs from Coogee to Bondi.\n\nThe catch is the size and the cost: tours eat most of the budget and bus rides eat whole days. This is the 30-day version I'd follow, north to south, the way nearly everyone does it.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Australia itinerary · 1 month in Australia · Australia east coast · Whitsundays · K'gari · Sydney · Melbourne · Australia travel guide",
+   "hashtags": "#australia #australiatravel #eastcoastaustralia #whitsundays #kgari #cairns #sydney #melbourne #travelitinerary"
+  }
+ },
+ "pins": []
+}

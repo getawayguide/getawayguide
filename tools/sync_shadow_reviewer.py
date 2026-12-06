@@ -1,58 +1,258 @@
-"""Keep the cloud copy of Shadow's reviewer files current (cloud editor phase 6, 2026-12-04).
+"""Keep the cloud's copies of Shadow's reviewer files, Claude's writing rules and the queue notes current
+(cloud editor phase 6, 2026-12-04; rules and queue notes added 2026-12-06).
 
-Shadow's brief, model and rules live in .tmp/kevin_reviewer/ on the XPS, where the after-article step refreshes them.
-The cloud routine ("Shadow pass", claude.ai/code) reads a copy in the private drafts repo, Drafts/_state/shadow/reviewer/.
-This copies any file that changed and commits it to the drafts repo (drafts-remote-sync pushes it). Idempotent; prints
-one line. Run from the hourly away-queue tick, or by hand after a Shadow refresh.
+A Claude cloud session (the "Blog drafts" routines) has no laptop: no .tmp/, no ~/.claude memory. It reads copies in the
+private drafts repo instead, and Drafts/cloud/link_state.sh links them back to the laptop paths in its checkout:
+
+    laptop (master)                                   drafts repo copy                       direction
+    .tmp/kevin_reviewer/ (brief, model, rules,        _state/shadow/reviewer/                both ways
+      corpus.jsonl, scorecard, sources/, ...)
+    workflows/writing_standard.md, .tmp/nm_standard.md _state/claude/                        both ways
+    .tmp/review_hub.md, .tmp/queue_details.md         _state/queue/                          both ways
+    tools/ files private to Kevin (PRIVATE_TOOLS)     cloud/tools/                           both ways
+    the memory notes on writing, style and review     _state/claude/ (+ README.md index)     laptop -> drafts only
+      (MEMORY_NOTES below; e-mail addresses blanked)
+
+Both ways means a three-way compare against what the last run copied (.tmp/state_mirror_base.json): a file changed on one
+side only is copied to the other; changed on both, the laptop's wins and the drafts version is kept in
+.tmp/state_mirror_conflicts/ (except generated files, which are rebuilt anyway). Nothing is ever deleted on either side.
+The memory folder is never written: a cloud edit to a note's copy stays in the drafts repo until the note changes here.
+
+Commits the drafts repo (explicit paths, author getawayguide); drafts-remote-sync pushes it. Idempotent; prints one line
+per part. Run from the hourly away-queue tick (runbook 3f), or by hand after a Shadow refresh.
 
     python tools/sync_shadow_reviewer.py [--dry-run]
 """
-import filecmp
+import datetime
+import hashlib
+import json
+import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import paths  # noqa: E402
+
 SRC = ROOT / ".tmp" / "kevin_reviewer"
 DRAFTS = ROOT / "Drafts"
 DST = DRAFTS / "_state" / "shadow" / "reviewer"
-FILES = ["brief.md", "model.md", "writer_rules.md", "rubric_v2.md", "shadow_lessons.md", "after_article.md"]
+BASE_FILE = ROOT / ".tmp" / "state_mirror_base.json"
+CONFLICTS = ROOT / ".tmp" / "state_mirror_conflicts"
+
+# Shadow's reviewer folder: what the brief (Step 0 to Output) and its tools read
+FILES = ["brief.md", "model.md", "writer_rules.md", "rubric_v2.md", "shadow_lessons.md", "after_article.md",
+         "corpus.jsonl", "last_refresh.json", "scorecard.md", "scores.md", "comparison.md", "comment_sections.json",
+         "finished_state.json", "program.md", "loop.md", "backtest/split.json"]
+REVIEWER_DIRS = ["rules", "sources"]
+# rebuilt by a tool from other files: on a two-sided change the laptop's copy wins with no conflict copy kept
+GENERATED = re.compile(r"^(?:corpus\.jsonl|scorecard\.md|shadow_lessons\.md|comment_sections\.json|sources/.*)$")
+
+# The memory notes a cloud session needs to write and review in his voice (Kevin 2026-12-06: "Yes, copy them").
+# Writing, style, review rounds, article conventions, links, and the agent rules that keep his details out of requests.
+# NOT copied: notes about devices, accounts, his life, job applications, the laptop's housekeeping.
+MEMORY_NOTES = [
+    "user_writing_style.md", "feedback_writing_standard.md", "feedback_draft_from_review_patterns.md",
+    "feedback_review_workflow.md", "feedback_rewrite_shadow_order.md", "feedback_first_drafts_long.md",
+    "feedback_lookup_dont_ask.md", "feedback_keep_map_pins.md", "feedback_draft_gmaps_links.md",
+    "feedback_field_notes_location_links.md", "feedback_field_notes_fuller_sentences.md",
+    "feedback_field_notes_title_format.md", "feedback_fuego_hike_leave.md", "feedback_city_intro_layout.md",
+    "feedback_new_article_workflow.md", "feedback_one_article_rhythm.md", "feedback_no_bold_first_link.md",
+    "feedback_country_index_pages.md", "feedback_itinerary_map_protocol.md", "feedback_publish_field_notes_protocol.md",
+    "feedback_queue_item_text.md", "feedback_explain_tests_plainly.md", "feedback_agents_no_email_in_requests.md",
+    "feedback_article_pipeline_models.md", "feedback_image_files.md", "feedback_commit_with_pathspec.md",
+    "project_kevin_reviewer.md", "reference_comparison_table_format.md",
+]
+PRIVATE_TOOLS = ["jobs.json", "offline_backup_task.xml", "country_plans/tunisia.json"]
+# laptop path -> drafts repo path (relative to Drafts/), both ways
+PAIRS = [
+    (ROOT / "workflows" / "writing_standard.md", "_state/claude/writing_standard.md"),
+    (ROOT / ".tmp" / "nm_standard.md", "_state/claude/nm_standard.md"),
+    (ROOT / ".tmp" / "review_hub.md", "_state/queue/review_hub.md"),
+    (ROOT / ".tmp" / "queue_details.md", "_state/queue/queue_details.md"),
+    # Kevin's private tool files (2026-12-06 scan: they name personal jobs, accounts or trip details), kept out of the
+    # site repo by .git/info/exclude; a cloud session gets them linked into its checkout's tools/ (cloud/link_state.sh)
+] + [(ROOT / "tools" / r, "cloud/tools/" + r) for r in PRIVATE_TOOLS]
+EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|icloud|me|mac|outlook|hotmail|live|yahoo|proton(?:mail)?)\.(?:com|me)\b",
+                   re.I)
 
 
-def wanted():
-    out = [SRC / f for f in FILES if (SRC / f).is_file()]
-    out += sorted(SRC.glob("*.py"))
-    rules = SRC / "rules"
-    if rules.is_dir():
-        out += sorted(p for p in rules.rglob("*") if p.is_file())
-    return out
+def _h(b):
+    """content hash, line ends ignored (git on Windows checks the drafts repo out with CRLF)"""
+    return hashlib.sha256(b.replace(b"\r\n", b"\n")).hexdigest() if b is not None else None
+
+
+def _read(p):
+    try:
+        return p.read_bytes() if p.is_file() else None
+    except OSError:
+        return None
+
+
+def reviewer_pairs(src=SRC, drafts=DRAFTS):
+    """(laptop path, drafts rel) for every reviewer file on either side"""
+    dst = drafts / "_state" / "shadow" / "reviewer"
+    rels = set()
+    for root in (src, dst):
+        for f in FILES:
+            if (root / f).is_file():
+                rels.add(f)
+        if root.is_dir():
+            rels.update(p.name for p in root.glob("*.py"))
+        for d in REVIEWER_DIRS:
+            if (root / d).is_dir():
+                rels.update(p.relative_to(root).as_posix() for p in (root / d).rglob("*")
+                            if p.is_file() and "__pycache__" not in p.parts and not p.name.startswith("_err"))
+    return [(src / r, "_state/shadow/reviewer/" + r) for r in sorted(rels)]
+
+
+def redact(b):
+    return EMAIL.sub(b"[his e-mail address]", b)
+
+
+def memory_index(notes):
+    """README.md for _state/claude: one line per note, from its front matter"""
+    lines = ["# Claude's rules for cloud sessions (copied from the laptop; do not edit here)", "",
+             "Written by `tools/sync_shadow_reviewer.py` from Kevin's Claude memory notes on writing, style and review, plus the",
+             "two writing standards. Read `user_writing_style.md`, `feedback_writing_standard.md` and `writing_standard.md` before",
+             "writing anything in his voice, and `feedback_review_workflow.md` before answering margin comments or building a round.",
+             "The Travel Blog `CLAUDE.md` (American spelling, no em dashes in paragraph prose, the image rules) still applies.", ""]
+    for name, b in notes:
+        m = re.search(rb"(?m)^description:\s*(.+)$", b)
+        d = m.group(1).decode("utf-8", "replace").strip().strip('"') if m else ""
+        lines.append("- `%s`: %s" % (name, d[:220]))
+    lines += ["- `writing_standard.md`: the writing standard (workflows/writing_standard.md), learned from his finished guides",
+              "- `nm_standard.md`: the article standard he is converging on (skeleton, transport, photos, intro, links)", ""]
+    return "\n".join(lines).encode("utf-8")
+
+
+def sync(drafts=DRAFTS, src=SRC, memory=None, pairs=None, base_file=BASE_FILE, conflicts=CONFLICTS, dry=False,
+         memory_notes=None):
+    """-> (changed drafts rels, report lines). Copies files; never commits."""
+    memory = Path(memory) if memory is not None else paths.CLAUDE_MEMORY
+    pairs = PAIRS if pairs is None else pairs
+    try:
+        base = json.loads(base_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        base = {}
+    new_base = dict(base)
+    changed, report = [], {"shadow reviewer": [], "claude rules": [], "queue notes": [], "private tools": []}
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
+
+    def part(rel):
+        return ("shadow reviewer" if rel.startswith("_state/shadow/") else "queue notes" if rel.startswith("_state/queue/")
+                else "private tools" if rel.startswith("cloud/tools/") else "claude rules")
+
+    def put(path, b):
+        if not dry:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b)
+
+    # both ways: the reviewer folder, the two standards, the two queue notes
+    for lap, rel in reviewer_pairs(src, drafts) + [(p, r) for p, r in pairs]:
+        L, D = _read(lap), _read(drafts / rel)
+        hl, hd, hb = _h(L), _h(D), base.get(rel)
+        if L is None and D is None:
+            continue
+        if hl == hd:
+            new_base[rel] = hl
+            continue
+        pre = "_state/shadow/reviewer/"
+        gen = rel.startswith(pre) and bool(GENERATED.match(rel[len(pre):]))
+        if L is not None and (D is None or hd == hb or hb is None):
+            if EMAIL.search(L):
+                report[part(rel)].append("SKIPPED %s (it holds an e-mail address)" % rel)
+                continue
+            if D is not None and hb is None and not gen:       # first run: keep the drafts version it replaces
+                put(conflicts / (rel + "." + stamp), D)
+            put(drafts / rel, L)
+            changed.append(rel)
+            report[part(rel)].append(rel)
+            new_base[rel] = hl
+        elif D is not None and ((L is None and hb is None) or (L is not None and hl == hb)):
+            if EMAIL.search(D):
+                report[part(rel)].append("SKIPPED %s <- drafts (it holds an e-mail address)" % rel)
+                continue
+            put(lap, D)                                        # a cloud session's change comes home
+            report[part(rel)].append("%s <- drafts" % rel)
+            new_base[rel] = hd
+        elif L is None:
+            continue                                           # removed on the laptop: never resurrected, never deleted
+        else:                                                  # both changed: the laptop wins, the cloud's is kept
+            if not gen:
+                put(conflicts / (rel + "." + stamp), D)
+            put(drafts / rel, L)
+            changed.append(rel)
+            report[part(rel)].append("%s (both changed: laptop kept%s)" % (rel, "" if gen else
+                                     ", drafts copy in .tmp/state_mirror_conflicts"))
+            new_base[rel] = hl
+
+    # one way: the memory notes, addresses blanked, plus their index
+    notes = []
+    for name in (memory_notes if memory_notes is not None else MEMORY_NOTES):
+        b = _read(memory / name)
+        if b is None:
+            continue
+        b = redact(b)
+        notes.append((name, b))
+        rel = "_state/claude/" + name
+        D = _read(drafts / rel)
+        if _h(D) == _h(b):
+            new_base[rel] = _h(b)
+            continue
+        if D is not None and base.get(rel) == _h(b):
+            continue                                           # only the cloud copy changed: leave it
+        put(drafts / rel, b)
+        changed.append(rel)
+        report["claude rules"].append(rel)
+        new_base[rel] = _h(b)
+    if notes:
+        idx, rel = memory_index(notes), "_state/claude/README.md"
+        if _h(_read(drafts / rel)) != _h(idx):
+            put(drafts / rel, idx)
+            changed.append(rel)
+            report["claude rules"].append(rel)
+
+    if not dry:
+        base_file.parent.mkdir(parents=True, exist_ok=True)
+        base_file.write_text(json.dumps(new_base, indent=1, sort_keys=True), encoding="utf-8")
+    lines = []
+    for name, items in report.items():
+        if not items:
+            lines.append("%s: cloud copy current" % name)
+        else:
+            shown = ", ".join(i.replace("_state/shadow/reviewer/", "").replace("_state/claude/", "")
+                              .replace("_state/queue/", "").replace("cloud/tools/", "") for i in items[:12])
+            more = " (+%d more)" % (len(items) - 12) if len(items) > 12 else ""
+            lines.append("%s: %s %s%s" % (name, "would update" if dry else "updated", shown, more))
+    return changed, lines
+
+
+def commit(changed, drafts=DRAFTS):
+    if not changed:
+        return 0
+    git = ["git", "-C", str(drafts), "-c", "user.name=getawayguide", "-c", "user.email=noreply@getawayguide.io"]
+    subprocess.run(git + ["add", "--"] + changed, check=True)
+    if subprocess.run(git + ["diff", "--cached", "--quiet", "--"] + changed).returncode == 0:
+        return 0                                               # the same content once git normalized it: nothing to commit
+    names = sorted({c.split("/")[1] for c in changed})
+    msg = "Cloud copies refreshed (%s): %s" % (", ".join(names), ", ".join(c.split("/")[-1] for c in changed[:8]))
+    return subprocess.run(git + ["commit", "-q", "-m", msg, "--"] + changed).returncode
 
 
 def main(argv):
     dry = "--dry-run" in argv
-    changed = []
-    for src in wanted():
-        rel = src.relative_to(SRC)
-        dst = DST / rel
-        if dst.is_file() and filecmp.cmp(src, dst, shallow=False):
-            continue
-        changed.append(str(rel).replace("\\", "/"))
-        if not dry:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-    if not changed:
-        print("shadow reviewer: cloud copy current")
+    if not (DRAFTS / "_state").is_dir():
+        print("shadow reviewer: no Drafts/_state here; nothing to do")
         return 0
-    if dry:
-        print("shadow reviewer: would update " + ", ".join(changed))
-        return 0
-    git = ["git", "-C", str(DRAFTS), "-c", "user.name=getawayguide", "-c", "user.email=noreply@getawayguide.io"]
-    subprocess.run(git + ["add", "--", "_state/shadow/reviewer"], check=True)
-    msg = "Shadow reviewer files refreshed for the cloud routine: " + ", ".join(changed[:8])
-    r = subprocess.run(git + ["commit", "-q", "-m", msg, "--", "_state/shadow/reviewer"])
-    print("shadow reviewer: updated " + ", ".join(changed) + ("" if r.returncode == 0 else " (commit failed)"))
-    return r.returncode
+    changed, lines = sync(dry=dry)
+    rc = 0 if dry else commit(changed)
+    for line in lines:
+        print(line + ("" if rc == 0 else " (commit failed)"))
+    return rc
 
 
 if __name__ == "__main__":

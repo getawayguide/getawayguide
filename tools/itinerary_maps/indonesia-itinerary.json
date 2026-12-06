@@ -1,0 +1,146 @@
+{
+  "airport": null,
+  "area_keep": 2e-05,
+  "country_width": 640,
+  "dots": [
+    {
+      "anchor": "end",
+      "dx": -10,
+      "dy": -16,
+      "lat": -8.6212,
+      "lon": 115.0868,
+      "name": "Tanah Lot"
+    },
+    {
+      "anchor": "end",
+      "dx": -11,
+      "dy": 4,
+      "lat": -8.3683,
+      "lon": 115.1309,
+      "name": "Jatiluwih"
+    }
+  ],
+  "iso3": "IDN",
+  "keep_containing": [
+    -8.4,
+    115.15
+  ],
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Car · 1.5 hr",
+      "chip_off": 0,
+      "chip_dx": 34,
+      "chip_dy": 4
+    },
+    {
+      "a": 0,
+      "b": "dot:Tanah Lot",
+      "label": ""
+    },
+    {
+      "a": "dot:Tanah Lot",
+      "b": 2,
+      "label": "Car · 1.5 hr",
+      "chip_off": 0
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "label": "Car · 2 hr",
+      "chip_off": 0
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "label": "Car · 2.5 hr",
+      "chip_off": 0
+    },
+    {
+      "a": 4,
+      "b": 0,
+      "label": "Car · 3.5 hr",
+      "chip_off": 0,
+      "via": [
+        [
+          -8.6,
+          115.43
+        ],
+        [
+          -8.655,
+          115.31
+        ]
+      ],
+      "chip_dx": 40,
+      "chip_dy": 36
+    }
+  ],
+  "margins": {
+    "b": 130,
+    "l": 240,
+    "r": 240,
+    "t": 130
+  },
+  "page": "Drafts/Upcoming/indonesia/indonesia-itinerary.html",
+  "simplify": 3000,
+  "slug": "indonesia-itinerary",
+  "smooth": false,
+  "stops": [
+    {
+      "n": 1,
+      "name": "Canggu &|Seminyak",
+      "lat": -8.66,
+      "lon": 115.15,
+      "days": "Days 1–2, 6–7",
+      "anchor": "end",
+      "dx": -16,
+      "dy": 10,
+      "href": "canggu-seminyak.html"
+    },
+    {
+      "n": 2,
+      "name": "Uluwatu &|the South",
+      "lat": -8.8291,
+      "lon": 115.0849,
+      "days": "Day 3",
+      "anchor": "end",
+      "dx": -14,
+      "dy": -4,
+      "href": "uluwatu-south-bali.html"
+    },
+    {
+      "n": 3,
+      "name": "Ubud",
+      "lat": -8.5069,
+      "lon": 115.2625,
+      "days": "Days 4–6",
+      "anchor": "start",
+      "dx": 16,
+      "dy": 10,
+      "href": "ubud.html"
+    },
+    {
+      "n": 4,
+      "name": "Ulun Danu|Beratan",
+      "lat": -8.2752,
+      "lon": 115.167,
+      "days": "Day 5",
+      "anchor": "start",
+      "dx": 16,
+      "dy": -26,
+      "href": "north-bali-day-trip.html#ulun-danu"
+    },
+    {
+      "n": 5,
+      "name": "Lempuyang &|Tirta Gangga",
+      "lat": -8.39,
+      "lon": 115.59,
+      "days": "Day 6",
+      "anchor": "end",
+      "dx": -16,
+      "dy": -26,
+      "href": "north-bali-day-trip.html#lempuyang"
+    }
+  ]
+}

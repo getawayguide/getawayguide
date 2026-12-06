@@ -1,0 +1,335 @@
+{
+ "_about": "Draft top10 carousel for Philippines Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/philippines-top-10.json. Photo ids are .tmp/ig/philippines-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/philippines-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Philippines Top 10",
+ "slug": "philippines-top-10",
+ "map": {
+  "config": "philippines-itinerary",
+  "afs": 2.6,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "dots": [],
+   "stops": [
+    {
+     "anchor": "start",
+     "dx": 14,
+     "dy": -6,
+     "lat": 11.998,
+     "lon": 120.205,
+     "n": 1,
+     "name": "Coron",
+     "href": "coron.html",
+     "no_number": true
+    },
+    {
+     "anchor": "end",
+     "dx": -14,
+     "dy": -18,
+     "lat": 11.195,
+     "lon": 119.401,
+     "n": 2,
+     "name": "El Nido",
+     "href": "el-nido.html",
+     "no_number": true
+    },
+    {
+     "anchor": "end",
+     "dx": -14,
+     "dy": 0,
+     "lat": 10.405,
+     "lon": 119.166,
+     "n": 3,
+     "name": "Port Barton",
+     "href": "port-barton.html",
+     "no_number": true
+    },
+    {
+     "anchor": "start",
+     "dx": 16,
+     "dy": -12,
+     "lat": 9.786,
+     "lon": 126.156,
+     "n": 4,
+     "name": "Siargao",
+     "href": "siargao.html",
+     "no_number": true
+    }
+   ],
+   "country_width": 1100,
+   "crop_bounds": [
+    117.0,
+    6.5,
+    127.6,
+    16.6
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *the Philippines*",
+  "kicker": "From my 17 days there",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "coron-img_0020",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "The Philippines' *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Coron to El Nido",
+    "sub": "Three days on a small boat, sleeping on empty beaches",
+    "photos": [
+     {
+      "id": "coron-to-el-nido-img_0261",
+      "crop": null
+     },
+     {
+      "id": "coron-to-el-nido-img_0135",
+      "crop": null
+     },
+     {
+      "id": "coron-to-el-nido-img_0152",
+      "crop": null
+     },
+     {
+      "id": "coron-to-el-nido-img_0320",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Coral Garden",
+    "sub": "Snorkeling over the reef off Coron",
+    "photos": [
+     {
+      "id": "coron-img_9976",
+      "crop": null
+     },
+     {
+      "id": "coron-img_6020",
+      "crop": null
+     },
+     {
+      "id": "coron-img_0031",
+      "crop": null
+     },
+     {
+      "id": "coron-img_6024",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Twin Lagoon & Kayangan",
+    "list": "Twin Lagoon & Kayangan",
+    "sub": "Limestone cliffs and clear water around Coron",
+    "photos": [
+     {
+      "id": "coron-img_0044",
+      "crop": null
+     },
+     {
+      "id": "coron-img_0006",
+      "crop": null
+     },
+     {
+      "id": "coron-img_0023",
+      "crop": null
+     },
+     {
+      "id": "coron-img_0002",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Sohoton Cove",
+    "sub": "Swimming with stingless jellyfish in Siargao's lagoons",
+    "photos": [
+     {
+      "id": "siargao-img_0840",
+      "crop": null
+     },
+     {
+      "id": "siargao-img_0905",
+      "crop": null
+     },
+     {
+      "id": "siargao-img_0836",
+      "crop": null
+     },
+     {
+      "id": "siargao-gptempdownload-1",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Big Lagoon",
+    "sub": "Kayaking between the limestone walls on Tour A",
+    "photos": [
+     {
+      "id": "el-nido-gptempdownload-17",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0528",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0543",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0579",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "El Nido Zipline",
+    "sub": "Flying across the bay in El Nido",
+    "photos": [
+     {
+      "id": "el-nido-img_0512",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0394",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0399",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0549",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Nacpan Sunset",
+    "sub": "A long beach and a sky that turns orange",
+    "photos": [
+     {
+      "id": "el-nido-img_0499",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0496",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0587",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0490",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Port Barton",
+    "sub": "Walking to quiet beaches through the jungle",
+    "photos": [
+     {
+      "id": "port-barton-img_0624",
+      "crop": null
+     },
+     {
+      "id": "port-barton-img_0723",
+      "crop": null
+     },
+     {
+      "id": "port-barton-img_0731",
+      "crop": null
+     },
+     {
+      "id": "port-barton-img_0618",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Wakeboarding",
+    "sub": "Learning to wakeboard in Siargao",
+    "photos": [
+     {
+      "id": "siargao-img_0931",
+      "crop": null
+     },
+     {
+      "id": "siargao-img_0792",
+      "crop": null
+     },
+     {
+      "id": "siargao-img_0804",
+      "crop": null
+     },
+     {
+      "id": "siargao-img_0800",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Adobo, Sisig & Inasal",
+    "list": "Adobo, Sisig & Inasal",
+    "sub": "The Filipino plates I ate for 17 days",
+    "photos": [
+     {
+      "id": "coron-img_9965",
+      "crop": null
+     },
+     {
+      "id": "el-nido-img_0613",
+      "crop": null
+     },
+     {
+      "id": "port-barton-img_0736",
+      "crop": null
+     },
+     {
+      "id": "port-barton-img_0636",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "coron-to-el-nido-gptempdownload-6",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Nearly every day I loved in the Philippines was spent in, on or under the water.\n\nThese are the 10 things I'd plan a trip around, ranked by what I'd most want to do again. Number one took three days: sailing from Coron to El Nido on a small outrigger and sleeping in huts on islands with nobody else on them. Number two was Coral Garden, a reef I'd put above the Great Barrier Reef for color, on a $20 day tour. Most of the list is in northern Palawan, and the rest is on Siargao.\n\nOnce you've landed, it's cheap. The real money goes on boats, and the boats are the whole point.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in the Philippines · Philippines bucket list · Coron to El Nido · Coral Garden · Sohoton Cove · Palawan · Philippines travel guide",
+   "hashtags": "#philippines #philippinestravel #palawan #coron #elnido #siargao #bucketlist"
+  }
+ },
+ "pins": []
+}

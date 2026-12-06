@@ -1,0 +1,332 @@
+{
+ "_about": "Draft top10 carousel for Chile Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/chile-top-10.json. Photo ids are .tmp/ig/chile-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/chile-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Chile Top 10",
+ "slug": "chile-top-10",
+ "map": {
+  "config": "chile-itinerary",
+  "afs": 1.8,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Punta Arenas",
+     "lat": -53.1638,
+     "lon": -70.9171,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Puerto Natales",
+     "lat": -51.7236,
+     "lon": -72.5069,
+     "anchor": "start",
+     "dx": 16,
+     "dy": -12,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Torres del Paine",
+     "lat": -50.9423,
+     "lon": -73.4068,
+     "anchor": "end",
+     "dx": -25.4,
+     "dy": -15.8,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Santiago",
+     "lat": -33.4489,
+     "lon": -70.6693,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    }
+   ],
+   "dots": [],
+   "crop_bounds": [
+    -76,
+    -62.2,
+    -66,
+    -32.9
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Chile*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "torres-del-paine-img_4499",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Chile's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Las Torres",
+    "list": "The base of Las Torres",
+    "sub": "Up to the turquoise lake under the three granite towers",
+    "photos": [
+     {
+      "id": "torres-del-paine-img_4085",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_4083",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_4088",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_4039",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Patagonian Sunrise",
+    "list": "A Patagonian sunrise",
+    "sub": "The sun doesn't rise until close to 8 AM in March",
+    "photos": [
+     {
+      "id": "torres-del-paine-img_6215",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_4473",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_6195",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_6199",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Grey Glacier",
+    "sub": "A lookout past Refugio Grey with only the icebergs for company",
+    "photos": [
+     {
+      "id": "torres-del-paine-img_6121",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_4382",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_6135",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_4350",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "French Valley",
+    "sub": "Hanging glaciers and snowy peaks at the head of the valley",
+    "photos": [
+     {
+      "id": "torres-del-paine-img_4564",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_6365",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_6355",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_5904",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "King Penguins",
+    "sub": "A ferry across the Strait of Magellan to Tierra del Fuego",
+    "photos": [
+     {
+      "id": "tierra-del-fuego-img_3923",
+      "crop": null
+     },
+     {
+      "id": "tierra-del-fuego-img_3915",
+      "crop": null
+     },
+     {
+      "id": "tierra-del-fuego-img_3911",
+      "crop": null
+     },
+     {
+      "id": "tierra-del-fuego-img_3921",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Puerto Natales Sunset",
+    "list": "Puerto Natales sunset",
+    "sub": "Pink clouds over Last Hope Sound beside the old pier",
+    "photos": [
+     {
+      "id": "puerto-natales-img_4962",
+      "crop": null
+     },
+     {
+      "id": "puerto-natales-img_4976",
+      "crop": null
+     },
+     {
+      "id": "puerto-natales-img_4971",
+      "crop": null
+     },
+     {
+      "id": "puerto-natales-img_4982",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Patagonian Steak",
+    "sub": "Sirloin, brisket and a calafate sour",
+    "photos": [
+     {
+      "id": "tierra-del-fuego-img_3856",
+      "crop": null
+     },
+     {
+      "id": "punta-arenas-img_3826",
+      "crop": null
+     },
+     {
+      "id": "puerto-natales-img_3988",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_6452",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "The End of the World",
+    "list": "Punta Arenas",
+    "sub": "The Strait of Magellan, bronze sailors and an Italian-style cemetery",
+    "photos": [
+     {
+      "id": "punta-arenas-img_3834",
+      "crop": null
+     },
+     {
+      "id": "punta-arenas-img_3830",
+      "crop": null
+     },
+     {
+      "id": "punta-arenas-img_3839",
+      "crop": null
+     },
+     {
+      "id": "punta-arenas-img_3848",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Cerro Santa Lucía",
+    "sub": "A fountain to Neptune and a cannon fired at noon since 1824",
+    "photos": [
+     {
+      "id": "santiago-img_5562",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5573",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5548",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5534",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Historic Santiago",
+    "sub": "Paseo Bandera's rainbow pavement, the cathedral and La Moneda",
+    "photos": [
+     {
+      "id": "santiago-img_5467",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5515",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5420",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5453",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "torres-del-paine-img_6288",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I flew into Chile expecting a cold, pricey detour on the way to the rest of South America. The far south turned out to be some of the most dramatic country I've ever seen.\n\nThese are the 10 things I'd plan a Chile trip around, ranked by what I'd most want to do again. The W Trek in Torres del Paine fills the top four: the granite towers half lost in a snowstorm, a sunrise that doesn't come until close to 8 AM, and a Grey Glacier lookout with nobody at it but us and the icebergs. Then come king penguins on Tierra del Fuego, a steak with a calafate sour and two stops in Santiago. The catch is that none of it is cheap.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Chile · Chile bucket list · Torres del Paine · W Trek · King penguins · Patagonia · Chile travel guide",
+   "hashtags": "#chile #patagonia #torresdelpaine #wtrek #kingpenguins #puntaarenas #bucketlist"
+  }
+ },
+ "pins": []
+}

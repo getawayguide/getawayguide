@@ -1,0 +1,249 @@
+{
+ "_about": "Draft itinerary carousel for Türkiye Route (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/turkiye-route.json. Photo ids are .tmp/ig/turkiye-route/manifest.json's. After seeding, the Social tab's store (.tmp/ig/turkiye-route/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Türkiye Route",
+ "slug": "turkiye-route",
+ "map": {
+  "config": "turkiye",
+  "afs": 1.0,
+  "override": {
+   "country_width": 3000,
+   "airport": null,
+   "crop_bounds": [
+    28.3,
+    35.7,
+    31.3,
+    37.5
+   ],
+   "stops": [
+    {
+     "n": 1,
+     "name": "Antalya",
+     "days": "Days 1–2",
+     "lat": 36.8969,
+     "lon": 30.7133,
+     "anchor": "end",
+     "dx": -14,
+     "dy": -10
+    },
+    {
+     "n": 2,
+     "name": "Demre",
+     "days": "Days 3–6",
+     "lat": 36.212,
+     "lon": 29.942,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 16
+    },
+    {
+     "n": 3,
+     "name": "Fethiye & Ölüdeniz",
+     "days": "Days 7–9",
+     "lat": 36.6567,
+     "lon": 29.1247,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4
+    }
+   ],
+   "legs": [
+    {
+     "a": 0,
+     "b": 1,
+     "label": "Minibus · 3 hr",
+     "chip_off": 0,
+     "chip_side": 0,
+     "chip_dx": 0,
+     "chip_dy": 0
+    },
+    {
+     "a": 1,
+     "b": 2,
+     "label": "Gulet · 4 days",
+     "chip_off": 0,
+     "chip_side": 0,
+     "chip_dx": 0,
+     "chip_dy": 0,
+     "via": [
+      [
+       36.1555,
+       29.91655
+      ],
+      [
+       36.105,
+       29.76
+      ],
+      [
+       36.115,
+       29.66
+      ],
+      [
+       36.16,
+       29.595
+      ],
+      [
+       36.172,
+       29.56
+      ],
+      [
+       36.15,
+       29.47
+      ],
+      [
+       36.205,
+       29.3
+      ],
+      [
+       36.33,
+       29.12
+      ],
+      [
+       36.47,
+       29.07
+      ],
+      [
+       36.536,
+       29.045
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "plan": {
+  "title": "9 Days on the|*Turquoise Coast*",
+  "kicker": "Antalya to Fethiye, partly by boat",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "antalya-img_2442",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 9-day route",
+   "title": "Antalya to *Fethiye*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2",
+    "name": "Antalya",
+    "list": "Antalya",
+    "sub": "Kaleiçi's Ottoman lanes and both ends of Düden Falls",
+    "caption": "Antalya (Kaleiçi Old Town, Düden Falls and sunset at Hıdırlık Tower)",
+    "photos": [
+     {
+      "id": "antalya-img_4837",
+      "crop": null
+     },
+     {
+      "id": "antalya-img_1670-2",
+      "crop": null
+     },
+     {
+      "id": "antalya-img_1565",
+      "crop": null
+     },
+     {
+      "id": "antalya-img_1904",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 3–6",
+    "name": "The Blue Cruise",
+    "list": "The Blue Cruise",
+    "sub": "Four days on a gulet past Kekova, Simena and Kaş",
+    "caption": "The Blue Cruise (4 days on a gulet from Demre past Kekova, Simena Castle and Kaş)",
+    "photos": [
+     {
+      "id": "blue-cruise-img_2069",
+      "crop": null
+     },
+     {
+      "id": "blue-cruise-img_1983",
+      "crop": null
+     },
+     {
+      "id": "blue-cruise-img_2003",
+      "crop": null
+     },
+     {
+      "id": "blue-cruise-img_1997",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 7–9",
+    "name": "Ölüdeniz",
+    "list": "Ölüdeniz",
+    "sub": "Paragliding over the Blue Lagoon, then the view from above",
+    "caption": "Ölüdeniz (paragliding over the Blue Lagoon and the Montana viewpoint)",
+    "photos": [
+     {
+      "id": "fethiye-oludeniz-img_2449-3",
+      "crop": null
+     },
+     {
+      "id": "fethiye-oludeniz-img_2442-3",
+      "crop": null
+     },
+     {
+      "id": "fethiye-oludeniz-img_2453-3",
+      "crop": null
+     },
+     {
+      "id": "fethiye-oludeniz-img_2463",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 7–9",
+    "name": "The Lycian Way",
+    "list": "Fethiye & the Lycian Way",
+    "sub": "Rock tombs above Fethiye and the ghost town of Kayaköy",
+    "caption": "Fethiye and the Lycian Way (Telmessos, the promenade and Kayaköy)",
+    "photos": [
+     {
+      "id": "fethiye-oludeniz-img_2304",
+      "crop": null
+     },
+     {
+      "id": "fethiye-oludeniz-img_2124",
+      "crop": null
+     },
+     {
+      "id": "fethiye-oludeniz-img_2140",
+      "crop": null
+     },
+     {
+      "id": "fethiye-oludeniz-img_2493",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you all three guides, with the buses, prices and links for every stop.",
+   "photo": {
+    "id": "antalya-img_1665-2",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Everyone on my boat was Australian except for me. That was the Blue Cruise: 4 days on a wooden gulet with 12 Aussies, sailing Türkiye's Turquoise Coast for just under $500.\n\nThis route covers the stretch of coast between Antalya and Fethiye: two days in Antalya's Ottoman old town and at Düden Falls, the boat from Demre past the sunken city at Kekova and the town of Kaş, then Ölüdeniz and Fethiye. Paragliding over the Blue Lagoon was one of the most incredible things I did in Türkiye, and I enjoyed it more than skydiving.\n\nAn honest note: go between June and September. I went in mid-May, and the weather cost us Butterfly Valley and the Blue Lagoon stop on the boat.",
+   "cta": "Comment GUIDE and I'll send you all three guides, with the buses, prices and links for every stop.",
+   "days": "",
+   "keywords": "Turquoise Coast itinerary · Turkish Riviera · Antalya · Blue Cruise · Kaş · Ölüdeniz · Fethiye · Türkiye travel guide",
+   "hashtags": "#turkiye #turkey #turquoisecoast #antalya #oludeniz #fethiye #bluecruise #travelitinerary"
+  }
+ },
+ "pins": []
+}

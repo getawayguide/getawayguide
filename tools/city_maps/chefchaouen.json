@@ -1,0 +1,86 @@
+{
+  "slug": "chefchaouen",
+  "kicker": "Morocco",
+  "city": "Chefchaouen",
+  "osm": ".tmp/chefchaouen_osm.json",
+  "article": "Drafts/Field Notes/morocco/field-notes.html",
+  "embed": {
+    "pre": "es before the tour buses arrive and see the town lit up at night</li>\n    </ul>\n",
+    "post": "  </div>\n  <div class=\"fn-section\" id=\"sahara\""
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.3
+  },
+  "mobile": {
+    "pad": 1.2,
+    "init_w": 0.86,
+    "init_x": 0.5,
+    "init_y": 0.5
+  },
+  "district_labels": [
+    {
+      "text": "MEDINA",
+      "lat": 35.17,
+      "lon": -5.26
+    }
+  ],
+  "pois": [
+    {
+      "name": "Plaza Uta el-Hammam",
+      "cat": "see",
+      "match": "plaza uta el-hammam",
+      "lat": 35.168782,
+      "lon": -5.262223,
+      "href": "https://www.google.com/maps/place/Plaza+Uta+el+Hamman/@35.1687825,-5.2622234,17z/data=!3m1!4b1!4m6!3m5!1s0xd0b2768030035cb:0xccdbb13f4b5259bd!8m2!3d35.1687825!4d-5.2622234!16s%2Fg%2F11hzmm_3f3?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        -1.1,
+        -1.5
+      ]
+    },
+    {
+      "name": "Kasbah",
+      "cat": "see",
+      "match": "kasbah",
+      "lat": 35.168525,
+      "lon": -5.261995,
+      "href": "https://www.google.com/maps/place/Kasbah+Chefchaouen/@35.1685246,-5.2619952,17z/data=!3m1!4b1!4m6!3m5!1s0xd0b266713f8207b:0x2d27475cf66f0bf5!8m2!3d35.1685246!4d-5.2619952!16s%2Fg%2F1vqtj0wg?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+      "shift_mobile": [
+        1.5,
+        2.1
+      ]
+    },
+    {
+      "name": "Ras el-Maa waterfall",
+      "cat": "see",
+      "match": "ras el-maa",
+      "lat": 35.171028,
+      "lon": -5.256389,
+      "href": "https://www.google.com/maps/place/Ras+El+Ma/@35.2008177,-5.2053329,13z/data=!4m10!1m2!2m1!1sRas+el-Maa+waterfall+Chefchaouen!3m6!1s0xd0b2668ea1ff65b:0x798a26564e766a2b!8m2!3d35.1710282!4d-5.2563894!15sCiBSYXMgZWwtTWFhIHdhdGVyZmFsbCBDaGVmY2hhb3VlbloiIiByYXMgZWwgbWFhIHdhdGVyZmFsbCBjaGVmY2hhb3VlbpIBDXdhdGVyaW5nX2hvbGWaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMnRrU2s1VlpGVlBTRnBKVXpGa1VHUkhWa2RQUjFKWVlVZDBXRmRyUlJBQuABAPoBBAhiECg!16s%2Fg%2F11h09lpl2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Spanish Mosque",
+      "cat": "see",
+      "match": "spanish mosque",
+      "lat": 35.165613,
+      "lon": -5.255583,
+      "href": "https://www.google.com/maps/place/Bouzafer+Mosque/@35.1656126,-5.2555827,17z/data=!3m1!4b1!4m6!3m5!1s0xd0b268a1887630f:0x3f76548eb9703d4c!8m2!3d35.1656126!4d-5.2555827!16s%2Fg%2F1hdzhm7ry?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      -0.09177681,
+      0.65643022,
+      3001788.3492
+    ],
+    "mobile": [
+      -0.09178517,
+      0.65643209,
+      3748741.4742
+    ]
+  },
+  "alleys": true
+}

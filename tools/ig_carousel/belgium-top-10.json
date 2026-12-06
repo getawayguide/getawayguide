@@ -1,0 +1,336 @@
+{
+ "_about": "Draft top10 carousel for Belgium Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/belgium-top-10.json. Photo ids are .tmp/ig/belgium-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/belgium-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Belgium Top 10",
+ "slug": "belgium-top-10",
+ "map": {
+  "config": "belgium-itinerary",
+  "afs": 1.3,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "dots": [],
+   "stops": [
+    {
+     "n": 1,
+     "name": "Brussels",
+     "lat": 50.8503,
+     "lon": 4.3517,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 10,
+     "href": "brussels.html",
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Tomorrowland",
+     "lat": 51.0897,
+     "lon": 4.3714,
+     "anchor": "start",
+     "dx": 14,
+     "dy": -24,
+     "href": "tomorrowland.html",
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Ghent",
+     "lat": 51.0543,
+     "lon": 3.7174,
+     "anchor": "end",
+     "dx": -14.9,
+     "dy": 14,
+     "href": "ghent.html",
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Bruges",
+     "lat": 51.2093,
+     "lon": 3.2247,
+     "anchor": "end",
+     "dx": -16.6,
+     "dy": -10.5,
+     "href": "bruges.html",
+     "no_number": true
+    }
+   ],
+   "country_width": 1000,
+   "crop_bounds": [
+    2.3,
+    48.8,
+    6.5,
+    51.5
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Belgium*",
+  "kicker": "From my 8 days there",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "bruges-img_4628",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Belgium's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Tomorrowland",
+    "sub": "Camping at the festival, with stages like fairy-tale castles",
+    "photos": [
+     {
+      "id": "tomorrowland-img_0217",
+      "crop": null
+     },
+     {
+      "id": "tomorrowland-img_4306",
+      "crop": null
+     },
+     {
+      "id": "tomorrowland-img_0074",
+      "crop": null
+     },
+     {
+      "id": "tomorrowland-img_0211",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Bruges Belfry",
+    "sub": "Climbing the tower above the market square",
+    "photos": [
+     {
+      "id": "bruges-img_4679",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4675",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4647",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4681",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Ghent's Three Towers",
+    "list": "Ghent's Three Towers",
+    "sub": "The belfry, St. Bavo's and St. Nicholas' in one view",
+    "photos": [
+     {
+      "id": "ghent-img_4504",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4507",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4503",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4581",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "The Grand-Place",
+    "sub": "Brussels' gilded square, packed with guildhalls",
+    "photos": [
+     {
+      "id": "brussels-img_4135",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4083",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4084",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4088",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Manneken Pis",
+    "sub": "Hunting down Brussels' tiny fountain statues",
+    "photos": [
+     {
+      "id": "brussels-img_4106",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4096",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4111",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4092",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Gravensteen Castle",
+    "sub": "Ghent's medieval castle, moat and all",
+    "photos": [
+     {
+      "id": "ghent-img_4617",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4553",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4574",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4576",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Holy Blood & Madonna",
+    "list": "Holy Blood & the Madonna",
+    "sub": "Bruges' basilica and Michelangelo's marble Madonna",
+    "photos": [
+     {
+      "id": "bruges-img_4644",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4641-copy",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4693",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4684",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "The Windmills",
+    "sub": "Walking out to Bruges' windmills past the swans",
+    "photos": [
+     {
+      "id": "bruges-img_4665",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4694",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4695",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4696",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Belgian Beer",
+    "sub": "A Kwak in its wooden stand and a flight of ten",
+    "photos": [
+     {
+      "id": "bruges-img_4659",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4119",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4134",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4682",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Waffles & Stoofvlees",
+    "list": "Waffles, Fries & Stoofvlees",
+    "sub": "Waffles, fries and the beef stew Belgians love",
+    "photos": [
+     {
+      "id": "brussels-img_4104",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4118",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4567",
+      "crop": null
+     },
+     {
+      "id": "tomorrowland-img_4336",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "bruges-img_4657",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Belgium is the country I almost skipped past. I came for one weekend at Tomorrowland and assumed the rest would be a square and a waffle on the way somewhere else.\n\nThese are the 10 things I'd build a Belgium trip around, ranked by what I'd go back for first. Number one is still camping at Tomorrowland, the best weekend of my summer. Right behind it are two belfries: 366 steps up the leaning tower in Bruges, and the one in Ghent, my favorite city, where you walk down past the giant drum that plays its bells.\n\nThe best part is how close it all is. Every stop is within about an hour of Brussels by train, so you never need a car.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Belgium · Belgium bucket list · Tomorrowland · Bruges Belfry · Ghent · Brussels Grand-Place · Belgium travel guide",
+   "hashtags": "#belgium #tomorrowland #bruges #ghent #brussels #belgiumtravel #belgianbeer #bucketlist"
+  }
+ },
+ "pins": []
+}

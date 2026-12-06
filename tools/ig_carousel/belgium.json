@@ -1,0 +1,150 @@
+{
+ "_about": "Draft itinerary carousel for Belgium (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/belgium.json. Photo ids are .tmp/ig/belgium/manifest.json's. After seeding, the Social tab's store (.tmp/ig/belgium/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Belgium",
+ "slug": "belgium",
+ "map": {
+  "config": "belgium-itinerary",
+  "afs": 1.3,
+  "override": {
+   "country_width": 1000,
+   "crop_bounds": [
+    2.3,
+    49.5,
+    6.5,
+    51.5
+   ]
+  }
+ },
+ "plan": {
+  "title": "8 Days in|*Belgium*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "bruges-img_4628",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 8-day route",
+   "title": "Brussels to *Bruges*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2",
+    "name": "Brussels",
+    "sub": "The Grand-Place, Manneken Pis and a Tintin mural",
+    "caption": "Brussels (the Grand-Place, Manneken Pis and the Tintin murals)",
+    "photos": [
+     {
+      "id": "brussels-img_4135",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4106",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4092",
+      "crop": null
+     },
+     {
+      "id": "brussels-img_4102",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 2–5",
+    "name": "Tomorrowland",
+    "sub": "Three days of stages, tents and fireworks",
+    "caption": "Tomorrowland (three days of stages)",
+    "photos": [
+     {
+      "id": "tomorrowland-img_4306",
+      "crop": null
+     },
+     {
+      "id": "tomorrowland-img_0217",
+      "crop": null
+     },
+     {
+      "id": "tomorrowland-img_0211",
+      "crop": null
+     },
+     {
+      "id": "tomorrowland-img_0074",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 6–7",
+    "name": "Ghent",
+    "sub": "The three towers, Gravensteen Castle and a canal boat",
+    "caption": "Ghent (the three towers, a canal boat and Gravensteen Castle)",
+    "photos": [
+     {
+      "id": "ghent-img_4617",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4524",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4542",
+      "crop": null
+     },
+     {
+      "id": "ghent-img_4569",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 7–8",
+    "name": "Bruges",
+    "sub": "The windmills, the Belfry and Michelangelo's Madonna",
+    "caption": "Bruges (the windmills, the Belfry and Michelangelo's Madonna)",
+    "photos": [
+     {
+      "id": "bruges-img_4698",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4665",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4679",
+      "crop": null
+     },
+     {
+      "id": "bruges-img_4675",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 8-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "bruges-img_4657",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I came to Belgium for exactly one thing, a Tomorrowland ticket. The plan was one famous square, one waffle and on to the next country. It ended up being one of the countries that surprised me most in Europe.\n\nThe festival was the high point of my whole summer: four nights camping in DreamVille and three days of stages built like movie sets, with fireworks over the Main Stage every night. Around it sit three medieval cities, each less than an hour apart by train. Brussels has the gilded Grand-Place and a peeing statue with about 1,000 outfits, Ghent became my favorite city in the country, and Bruges is the postcard, with canals, a leaning belfry and a real Michelangelo.\n\nFair warning: Bruges is packed with day-trippers by late morning, and it rains in every season. Sleep in the canal towns and pack a rain jacket.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Belgium itinerary · 8 days in Belgium · Tomorrowland · Brussels · Ghent · Bruges · Belgium travel guide",
+   "hashtags": "#belgium #tomorrowland #brussels #ghent #bruges #belgiumtravel #europetravel #travelitinerary"
+  }
+ },
+ "pins": []
+}

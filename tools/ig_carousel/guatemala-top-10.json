@@ -1,0 +1,344 @@
+{
+ "_about": "Draft top10 carousel for Guatemala Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/guatemala-top-10.json. Photo ids are .tmp/ig/guatemala-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/guatemala-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Guatemala Top 10",
+ "slug": "guatemala-top-10",
+ "map": {
+  "config": "guatemala-itinerary",
+  "afs": 2.1,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Antigua",
+     "lat": 14.5586,
+     "lon": -90.7295,
+     "anchor": "start",
+     "dx": 14,
+     "dy": -6,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Acatenango",
+     "lat": 14.5006,
+     "lon": -90.8763,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 18,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Lake Atitlán",
+     "lat": 14.7412,
+     "lon": -91.156,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 14,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "El Paredón",
+     "lat": 13.9297,
+     "lon": -90.9797,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 5,
+     "name": "Chichicastenango",
+     "lat": 14.943,
+     "lon": -91.1104,
+     "anchor": "end",
+     "dx": -14,
+     "dy": -4,
+     "no_number": true
+    }
+   ],
+   "dots": [],
+   "crop_bounds": [
+    -92.4,
+    11.6,
+    -88.0,
+    17.9
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Guatemala*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "lake-atitlan-img_8713",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Guatemala's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Fuego from Acatenango",
+    "list": "Fuego from Acatenango",
+    "sub": "Camp on a 3,976-meter volcano and watch lava through the night",
+    "photos": [
+     {
+      "id": "acatenango-img_8516",
+      "crop": null
+     },
+     {
+      "id": "acatenango-img_8424",
+      "crop": null
+     },
+     {
+      "id": "acatenango-img_8517",
+      "crop": null
+     },
+     {
+      "id": "acatenango-img_8509",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "A Lancha on Atitlán",
+    "list": "A lancha on Lake Atitlán",
+    "sub": "Crossing the crater lake by boat under three volcanoes",
+    "photos": [
+     {
+      "id": "lake-atitlan-img_8655",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8831",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8708",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8666",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Antigua's Ruins & Arch",
+    "list": "Antigua's ruins and arch",
+    "sub": "Volcán de Agua under the Santa Catalina arch and a dome open to the sky",
+    "photos": [
+     {
+      "id": "antigua-img_8255",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8355",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8224",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8183",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Sumpango's Giant Kites",
+    "list": "Sumpango's giant kites",
+    "sub": "Every November 1, kites the size of houses over the cemetery",
+    "photos": [
+     {
+      "id": "sumpango-img_8060",
+      "crop": null
+     },
+     {
+      "id": "sumpango-img_8084",
+      "crop": null
+     },
+     {
+      "id": "sumpango-img_8070",
+      "crop": null
+     },
+     {
+      "id": "sumpango-img_8045",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Chichicastenango Market",
+    "list": "Chichicastenango market",
+    "sub": "Flower sellers on the temple steps and a huge highland market",
+    "photos": [
+     {
+      "id": "chichicastenango-img_8127",
+      "crop": null
+     },
+     {
+      "id": "chichicastenango-img_8098",
+      "crop": null
+     },
+     {
+      "id": "chichicastenango-img_8107",
+      "crop": null
+     },
+     {
+      "id": "chichicastenango-img_8122",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Indian Nose",
+    "sub": "An easy sunrise hike over the lake, under 2 miles round trip",
+    "photos": [
+     {
+      "id": "lake-atitlan-img_8684",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8689",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8683",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8882",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "San Marcos",
+    "sub": "The lake's spiritual village, with clear water for jumping in",
+    "photos": [
+     {
+      "id": "lake-atitlan-img_8707",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8715",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8718",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8735",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "El Paredón",
+    "sub": "A surf village on the Pacific with no plaza and no downtown",
+    "photos": [
+     {
+      "id": "el-paredon-img_8914",
+      "crop": null
+     },
+     {
+      "id": "el-paredon-img_8879",
+      "crop": null
+     },
+     {
+      "id": "el-paredon-img_8911",
+      "crop": null
+     },
+     {
+      "id": "el-paredon-img_8949",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "San Juan Mirador",
+    "sub": "A painted deck high above the lake, ten minutes from San Pedro",
+    "photos": [
+     {
+      "id": "lake-atitlan-img_8848",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8862",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8835",
+      "crop": null
+     },
+     {
+      "id": "lake-atitlan-img_8839",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Pepián & Tortillas",
+    "list": "Pepián and tortillas",
+    "sub": "Guatemalan food is a nice surprise, from stews to fresh tortillas",
+    "photos": [
+     {
+      "id": "antigua-img_8175",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8316",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8965",
+      "crop": null
+     },
+     {
+      "id": "antigua-img_8336",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full top 10, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "antigua-img_8304",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Guatemala caught me off guard. I flew in with no big plans, and two weeks later I had a list of ten things I'd tell anyone to build a trip around.\n\nNumber one is the overnight hike up Acatenango, a 3,976-meter volcano, to a camp facing Fuego, which has barely paused since 2002. The climb up is brutal, and the cheap cabin was a shed with 16 of us on two wooden planks, so pay for the VIP one. The rest of the list is lancha rides across Lake Atitlán, Antigua's ruins, kites three stories tall on the Day of the Dead and a surf village with a Star Wars restaurant. Nearly all of it sits within a few hours of Antigua.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Guatemala · Guatemala bucket list · Acatenango · Lake Atitlán · Antigua Guatemala · Guatemala travel guide",
+   "hashtags": "#guatemala #acatenango #volcanfuego #lakeatitlan #antiguaguatemala #sumpango #bucketlist"
+  }
+ },
+ "pins": []
+}

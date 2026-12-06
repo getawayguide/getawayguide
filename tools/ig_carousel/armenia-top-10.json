@@ -1,0 +1,330 @@
+{
+ "_about": "Draft top10 carousel for Armenia Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/armenia-top-10.json. Photo ids are .tmp/ig/armenia-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/armenia-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Armenia Top 10",
+ "slug": "armenia-top-10",
+ "map": {
+  "config": "armenia",
+  "afs": 1.3,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Yerevan",
+     "lat": 40.1792,
+     "lon": 44.4991,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 10,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Gyumri",
+     "lat": 40.7929,
+     "lon": 43.8465,
+     "anchor": "start",
+     "dx": 14,
+     "dy": -14,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Lake Sevan",
+     "lat": 40.5639,
+     "lon": 45.011,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Garni & Geghard",
+     "lat": 40.1407,
+     "lon": 44.8178,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 5,
+     "name": "Khor Virap",
+     "lat": 39.8784,
+     "lon": 44.5761,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 6,
+     "name": "Orgov Observatory",
+     "lat": 40.3509,
+     "lon": 44.2418,
+     "anchor": "end",
+     "dx": -16,
+     "dy": -8,
+     "no_number": true
+    }
+   ],
+   "dots": []
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Armenia*",
+  "kicker": "From my week in Armenia",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "sevan-img_0380",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Armenia's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Orgov Observatory",
+    "list": "Orgov Observatory",
+    "sub": "An abandoned Soviet radio telescope you can climb",
+    "photos": [
+     {
+      "id": "orgov-observatory-img_0470",
+      "crop": null
+     },
+     {
+      "id": "orgov-observatory-img_0531-2-2",
+      "crop": null
+     },
+     {
+      "id": "orgov-observatory-img_0584",
+      "crop": null
+     },
+     {
+      "id": "orgov-observatory-img_0527-2",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "The Cascade",
+    "list": "The Cascade",
+    "sub": "572 steps of open-air art, with Ararat at the top",
+    "photos": [
+     {
+      "id": "yerevan-img_0246-5-2",
+      "crop": null
+     },
+     {
+      "id": "yerevan-img_0124-3",
+      "crop": null
+     },
+     {
+      "id": "yerevan-img_0088-2",
+      "crop": null
+     },
+     {
+      "id": "yerevan-01dd66ef96cf1cb41a35ebfb845beea612e10e6c31-3",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Garni Temple",
+    "list": "Garni & Symphony of Stones",
+    "sub": "A temple from 77 AD above a gorge of basalt columns",
+    "photos": [
+     {
+      "id": "monastery-day-trip-img_0994-2",
+      "crop": null
+     },
+     {
+      "id": "monastery-day-trip-img_0935",
+      "crop": null
+     },
+     {
+      "id": "monastery-day-trip-img_0933-2",
+      "crop": null
+     },
+     {
+      "id": "monastery-day-trip-img_1008",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Khor Virap & Geghard",
+    "list": "Khor Virap & Geghard",
+    "sub": "Ararat behind Khor Virap, and Geghard cut into the rock",
+    "photos": [
+     {
+      "id": "monastery-day-trip-img_0800",
+      "crop": null
+     },
+     {
+      "id": "monastery-day-trip-img_0786-3",
+      "crop": null
+     },
+     {
+      "id": "yerevan-img_0877",
+      "crop": {
+       "cx": 0.35,
+       "cy": 0.45,
+       "w": 0.7,
+       "rot": 0
+      }
+     },
+     {
+      "id": "monastery-day-trip-img_0879",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "A Yerevan Walking Tour",
+    "list": "A Yerevan walking tour",
+    "sub": "Free, tip-based and run by locals who know the history",
+    "photos": [
+     {
+      "id": "yerevan-img_0198",
+      "crop": {
+       "cx": 0.6,
+       "cy": 0.4,
+       "w": 0.75,
+       "rot": 0
+      }
+     },
+     {
+      "id": "yerevan-img_0204-3",
+      "crop": null
+     },
+     {
+      "id": "yerevan-img_0018-2",
+      "crop": null
+     },
+     {
+      "id": "yerevan-img_0597-2-2",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Gyumri's Churches",
+    "list": "Gyumri's churches",
+    "sub": "Black stone, white blossoms and domes felled by the 1988 quake",
+    "photos": [
+     {
+      "id": "gyumri-img_1114",
+      "crop": null
+     },
+     {
+      "id": "gyumri-img_1144",
+      "crop": null
+     },
+     {
+      "id": "gyumri-img_1190-2",
+      "crop": null
+     },
+     {
+      "id": "gyumri-img_1211",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Armenian Food",
+    "list": "Armenian food",
+    "sub": "Lahmajun, crispy manti and samples at GUM Market",
+    "photos": [
+     {
+      "id": "yerevan-img_0712-2",
+      "crop": null
+     },
+     {
+      "id": "yerevan-img_0770-3",
+      "crop": null
+     },
+     {
+      "id": "gyumri-img_1167",
+      "crop": null
+     },
+     {
+      "id": "orgov-observatory-img_0383-2",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "The Genocide Museum",
+    "list": "The Genocide Museum",
+    "sub": "Free, heavy and the key to understanding the country",
+    "slide": false,
+    "photos": []
+   },
+   {
+    "days": "No. 9",
+    "name": "Soviet Relics",
+    "list": "Soviet relics",
+    "sub": "A parked airliner, Mother Armenia and the Black Wall",
+    "photos": [
+     {
+      "id": "orgov-observatory-img_0296",
+      "crop": null
+     },
+     {
+      "id": "yerevan-img_0730-2",
+      "crop": null
+     },
+     {
+      "id": "yerevan-img_1042-2",
+      "crop": null
+     },
+     {
+      "id": "orgov-observatory-img_0275-2",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Sevanavank Monastery",
+    "list": "Sevanavank",
+    "sub": "A monastery on a peninsula over the blue of Lake Sevan",
+    "slide": false,
+    "photos": []
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "orgov-observatory-img_0395-2",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I didn't stand in a single line in Armenia. Not at the 4th-century monasteries, not at a Greco-Roman temple from 77 AD, and definitely not at the abandoned Soviet radio telescope, where there were maybe five other people on the whole site.\n\nThese are the 10 things I'd build an Armenia trip around, from my week there. Number one is Orgov Observatory: the guards at the gate charged us a small fee and waved us in, and we climbed the second satellite tower and played with the original control consoles. Further down the list: 572 steps of open-air art at the Cascade, and lavash baked in an underground oven.\n\nArmenia is compact, so you can base yourself in Yerevan and reach almost everything on a day tour for $15 to $30.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Armenia · Armenia bucket list · Orgov Observatory · Yerevan Cascade · Garni Temple · Geghard · Armenia travel guide",
+   "hashtags": "#armenia #armeniatravel #yerevan #gyumri #lakesevan #caucasus #bucketlist"
+  }
+ },
+ "pins": []
+}

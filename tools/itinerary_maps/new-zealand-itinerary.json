@@ -1,0 +1,194 @@
+{
+ "airport": null,
+ "area_keep": 0.002,
+ "country_width": 330,
+ "dots": [
+  {
+   "anchor": "end",
+   "dx": -10,
+   "dy": 4,
+   "lat": -39.1333,
+   "lon": 175.65,
+   "name": "Tongariro Crossing",
+   "href": "taupo.html#tongariro-crossing"
+  },
+  {
+   "anchor": "end",
+   "dx": -10,
+   "dy": 4,
+   "lat": -42.1137,
+   "lon": 171.327,
+   "name": "Pancake Rocks",
+   "href": "franz-josef.html#pancake-rocks"
+  },
+  {
+   "anchor": "end",
+   "dx": -10,
+   "dy": 4,
+   "lat": -44.6717,
+   "lon": 167.9256,
+   "name": "Milford Sound",
+   "href": "queenstown.html#milford-sound"
+  }
+ ],
+ "iso3": "NZL",
+ "legs": [
+  {
+   "a": 0,
+   "b": 1,
+   "label": ""
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "label": ""
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "label": ""
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "label": ""
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "label": ""
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "label": "Ferry + Bus",
+   "dash": true,
+   "chip_off": 0,
+   "chip_side": 0,
+   "chip_dx": -10,
+   "chip_dy": 13
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "label": ""
+  },
+  {
+   "a": 7,
+   "b": 8,
+   "label": ""
+  }
+ ],
+ "margins": {
+  "b": 130,
+  "l": 240,
+  "r": 240,
+  "t": 130
+ },
+ "page": "Drafts/Upcoming/new-zealand/new-zealand-itinerary.html",
+ "simplify": 3000,
+ "slug": "new-zealand-itinerary",
+ "smooth": false,
+ "stops": [
+  {
+   "n": 1,
+   "name": "Auckland",
+   "days": "Days 1–2",
+   "lat": -36.8485,
+   "lon": 174.7633,
+   "anchor": "end",
+   "dx": -14,
+   "dy": -4,
+   "href": "auckland.html"
+  },
+  {
+   "n": 2,
+   "name": "Hot Water Beach",
+   "days": "Day 3",
+   "lat": -36.889,
+   "lon": 175.824,
+   "anchor": "start",
+   "dx": 14,
+   "dy": -4,
+   "href": "coromandel.html"
+  },
+  {
+   "n": 3,
+   "name": "Waitomo",
+   "days": "Day 4",
+   "lat": -38.261,
+   "lon": 175.104,
+   "anchor": "end",
+   "dx": -14,
+   "dy": 4,
+   "href": "waitomo.html"
+  },
+  {
+   "n": 4,
+   "name": "Rotorua",
+   "days": "Days 5–7",
+   "lat": -38.1368,
+   "lon": 176.2497,
+   "anchor": "start",
+   "dx": 24,
+   "dy": 10,
+   "href": "rotorua.html"
+  },
+  {
+   "n": 5,
+   "name": "Taupo",
+   "days": "Days 8–10",
+   "lat": -38.6857,
+   "lon": 176.0702,
+   "anchor": "start",
+   "dx": 18,
+   "dy": 22,
+   "href": "taupo.html"
+  },
+  {
+   "n": 6,
+   "name": "Wellington",
+   "days": "Days 11–12",
+   "lat": -41.2865,
+   "lon": 174.7762,
+   "anchor": "start",
+   "dx": 18,
+   "dy": 20,
+   "href": "wellington.html"
+  },
+  {
+   "n": 7,
+   "name": "Abel Tasman",
+   "days": "Days 13–14",
+   "lat": -41.058,
+   "lon": 173.017,
+   "anchor": "end",
+   "dx": -16,
+   "dy": -14,
+   "href": "abel-tasman.html"
+  },
+  {
+   "n": 8,
+   "name": "Franz Josef",
+   "days": "Days 15–17",
+   "lat": -43.388,
+   "lon": 170.182,
+   "anchor": "end",
+   "dx": -14,
+   "dy": 0,
+   "href": "franz-josef.html"
+  },
+  {
+   "n": 9,
+   "name": "Queenstown",
+   "days": "Days 18–21",
+   "lat": -45.0312,
+   "lon": 168.6626,
+   "anchor": "start",
+   "dx": 14,
+   "dy": 4,
+   "href": "queenstown.html"
+  }
+ ],
+ "outline_file": "tools/itinerary_maps/geo/new-zealand-main.json"
+}

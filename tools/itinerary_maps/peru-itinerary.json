@@ -1,0 +1,98 @@
+{
+  "airport": null,
+  "country_width": 380,
+  "dots": [
+    {
+      "anchor": "end",
+      "dx": -10,
+      "dy": 22,
+      "lat": -13.1631,
+      "lon": -72.545,
+      "name": "Machu Picchu",
+      "href": "machu-picchu-inca-jungle-trek.html"
+    },
+    {
+      "anchor": "start",
+      "dx": 30,
+      "dy": 12,
+      "lat": -13.2583,
+      "lon": -72.2643,
+      "name": "Sacred Valley",
+      "href": "sacred-valley.html"
+    }
+  ],
+  "iso3": "PER",
+  "legs": [
+    {
+      "a": 2,
+      "b": 0,
+      "label": "Flight · 1.5 hr",
+      "dash": true,
+      "chip_off": 0,
+      "chip_dx": 0,
+      "chip_dy": -18
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Night bus · 10 hr",
+      "chip_off": 0,
+      "chip_dx": 60,
+      "chip_dy": 35
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "label": "Flight · 1.5 hr",
+      "dash": true,
+      "chip_off": 0,
+      "chip_dx": -60,
+      "chip_dy": 60
+    }
+  ],
+  "margins": {
+    "b": 130,
+    "l": 240,
+    "r": 240,
+    "t": 130
+  },
+  "simplify": 5,
+  "slug": "peru-itinerary",
+  "smooth": false,
+  "stops": [
+    {
+      "anchor": "start",
+      "days": "Days 1–4",
+      "dx": 14,
+      "dy": -13,
+      "lat": -12.5933,
+      "lon": -69.1891,
+      "n": 1,
+      "name": "Puerto Maldonado",
+      "href": "puerto-maldonado-amazon.html"
+    },
+    {
+      "anchor": "middle",
+      "days": "Days 5–12",
+      "dx": 0,
+      "dy": 28,
+      "lat": -13.5319,
+      "lon": -71.9675,
+      "n": 2,
+      "name": "Cusco",
+      "href": "cusco.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Days 13–14",
+      "dx": -17,
+      "dy": -13,
+      "lat": -12.0464,
+      "lon": -77.0428,
+      "n": 3,
+      "name": "Lima",
+      "href": "lima.html"
+    }
+  ],
+  "page": "Drafts/Upcoming/peru/peru-itinerary.html"
+}

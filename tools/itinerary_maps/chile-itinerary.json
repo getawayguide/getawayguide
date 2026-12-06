@@ -1,0 +1,90 @@
+{
+  "airport": null,
+  "area_keep": 0.02,
+  "country_width": 300,
+  "dots": [],
+  "focus": true,
+  "iso3": "CHL",
+  "legs": [
+    {
+      "a": 3,
+      "b": 0,
+      "dash": true,
+      "label": "Flight · 3.5 hr"
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Bus · 3 hr",
+      "chip_off": 0,
+      "chip_side": 0,
+      "chip_dx": -40,
+      "chip_dy": 5.6
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "label": "Van · 2 hr",
+      "chip_off": 0,
+      "chip_side": 0,
+      "chip_dx": -47.5,
+      "chip_dy": 6.2
+    }
+  ],
+  "margins": {
+    "b": 130,
+    "l": 240,
+    "r": 240,
+    "t": 130
+  },
+  "simplify": 14,
+  "slug": "chile-itinerary",
+  "smooth": true,
+  "stops": [
+    {
+      "anchor": "start",
+      "days": "Days 1–2",
+      "dx": 14,
+      "dy": 4,
+      "lat": -53.1638,
+      "lon": -70.9171,
+      "n": 1,
+      "name": "Punta Arenas",
+      "href": "punta-arenas.html"
+    },
+    {
+      "anchor": "start",
+      "days": "Days 3 & 7",
+      "dx": 38.4,
+      "dy": -31.2,
+      "lat": -51.7236,
+      "lon": -72.5069,
+      "n": 2,
+      "name": "Puerto Natales",
+      "href": "puerto-natales.html"
+    },
+    {
+      "anchor": "end",
+      "days": "Days 4–6",
+      "dx": -25.4,
+      "dy": -15.8,
+      "lat": -50.9423,
+      "lon": -73.4068,
+      "n": 3,
+      "name": "Torres del Paine",
+      "href": "torres-del-paine-w-trek.html"
+    },
+    {
+      "anchor": "start",
+      "days": "Days 8–10",
+      "dx": 14,
+      "dy": 4,
+      "lat": -33.4489,
+      "lon": -70.6693,
+      "n": 4,
+      "name": "Santiago",
+      "href": "santiago.html"
+    }
+  ],
+  "page": "Drafts/Upcoming/chile/chile-itinerary.html"
+}

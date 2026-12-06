@@ -1,0 +1,182 @@
+{
+  "slug": "tunis",
+  "kicker": "Tunisia",
+  "city": "Tunis",
+  "osm": ".tmp/tunis_osm.json",
+  "article": "Drafts/Upcoming/tunisia/tunis.html",
+  "embed": {
+    "pre": "  <!-- city map: tunis -->\n",
+    "post": "  <!-- /city map: tunis -->\n"
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.35
+  },
+  "mobile": {
+    "pad": 1.55,
+    "init_w": 0.86,
+    "init_x": 0.5,
+    "init_y": 0.5
+  },
+  "pois": [
+    {
+      "name": "Tunis Marine (TGM)",
+      "cat": "see",
+      "lat": 36.800715,
+      "lon": 10.191654,
+      "href": "https://www.google.com/maps/place/Tunis+Marine/@36.8007146,10.191654,17z/data=!4m10!1m2!2m1!1sTunis+Marine+station!3m6!1s0x12fd3469f3dd74a1:0x3b9060014b2310c2!8m2!3d36.8007146!4d10.191654!15sChRUdW5pcyBNYXJpbmUgc3RhdGlvbpIBF2xvZ2ljYWxfdHJhbnNpdF9zdGF0aW9u4AEA!16s%2Fm%2F0134d2hg?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bab Saadoun louage station",
+      "lat": 36.810239,
+      "lon": 10.154252,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Bab+Saadoun+Louage+Station/@36.8102387,10.1542516,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd339a3d4928eb:0xe96a0455ed18beaf!8m2!3d36.8102387!4d10.1542516!16s%2Fg%2F11c1s1vt3p?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bardo National Museum",
+      "cat": "see",
+      "lat": 36.809355,
+      "lon": 10.134209,
+      "href": "https://www.google.com/maps/place/Bardo+National+Museum/@36.8093547,10.1342091,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd3339886d4765:0x15530be2e4a95a67!8m2!3d36.8093547!4d10.1342091!16s%2Fm%2F047prs0?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bab Jazira",
+      "lat": 36.790262,
+      "lon": 10.176629,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Bab+El+Jazira,+Tunis,+Tunisia/@36.7907062,10.1761176,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd340eb38d6fe3:0x7f3dad6ac8369fc9!8m2!3d36.7902625!4d10.1766289!16s%2Fg%2F1tg_08_z?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Municipal Theatre",
+      "lat": 36.799187,
+      "lon": 10.180815,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Municipal+Theatre/@36.799187,10.1808146,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd3472654e0e43:0x18e84c54c754f772!8m2!3d36.799187!4d10.1808146!16s%2Fm%2F0vpm0rm?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Cathedral of St. Vincent de Paul",
+      "cat": "see",
+      "lat": 36.800257,
+      "lon": 10.178891,
+      "href": "https://www.google.com/maps/place/Saint+Vincent+de+Paul+Cathedral/@36.8002573,10.178891,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd347235be4ebb:0xa392329cf0e582f0!8m2!3d36.8002573!4d10.178891!16zL20vMDhucmd2?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Zitouna Mosque",
+      "cat": "see",
+      "lat": 36.797022,
+      "lon": 10.17137,
+      "href": "https://www.google.com/maps/place/Zitouna+Mosque/@36.7970222,10.1713704,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd34754f0de50d:0xd6055eb2c24a4f31!8m2!3d36.7970222!4d10.1713704!16s%2Fm%2F05f50wj?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Souk el Attarine",
+      "cat": "see",
+      "lat": 36.797815,
+      "lon": 10.17226,
+      "href": "https://www.google.com/maps/place/Souk+El+Attarine/@36.7978149,10.1722598,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd34753cfe61ff:0xec665a41a13acf22!8m2!3d36.7978149!4d10.1722598!16s%2Fg%2F121p6sdl?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Souk ech Chaouachia",
+      "cat": "see",
+      "lat": 36.797499,
+      "lon": 10.1698,
+      "href": "https://www.google.com/maps/place/Grand+Souk+des+Chechias/@36.7970655,10.1701845,17z/data=!4m10!1m2!2m1!1sSouk+Ech+Chaouachia,+Tunis!3m6!1s0x12fd338aa18487f1:0xd44c076cfd8ae96d!8m2!3d36.7974991!4d10.1698004!15sChpTb3VrIEVjaCBDaGFvdWFjaGlhLCBUdW5pc5IBCmhhbmRpY3JhZnTgAQA!16s%2Fg%2F11c1s02jn1?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Marché Central",
+      "cat": "see",
+      "lat": 36.79742,
+      "lon": 10.177391,
+      "href": "https://www.google.com/maps/place/Central+Market+of+Tunis/@36.7974196,10.1773913,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd34734104bd2b:0xce28e2cf961aebbc!8m2!3d36.7974196!4d10.1773913!16s%2Fg%2F124xv_3_n?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Café du Souk",
+      "lat": 36.796595,
+      "lon": 10.17038,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Souk+Cafe/@36.8007136,10.1693938,16z/data=!4m10!1m2!2m1!1sCaf%C3%A9+du+Souk,+Medina,+Tunis!3m6!1s0x12fd340aaa59d577:0xaf8d9fca024145c8!8m2!3d36.7965948!4d10.1703801!15sChxDYWbDqSBkdSBTb3VrLCBNZWRpbmEsIFR1bmlzWhwiGmNhZsOpIGR1IHNvdWsgbWVkaW5hIHR1bmlzkgELY29mZmVlX3Nob3CaASNDaFpEU1VoTk1HOW5TMFZKUTBGblNVUldNblZoZUVkQkVBReABAPoBBAgAEDo!16s%2Fg%2F11cs18f1sk?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Café Panorama",
+      "lat": 36.796909,
+      "lon": 10.170494,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Cafe+Panorama/@36.7969095,10.170494,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd33d60da944dd:0x939255465bedb6cd!8m2!3d36.7969095!4d10.170494!16s%2Fg%2F11g6981d7b?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Kasbah Square",
+      "lat": 36.797702,
+      "lon": 10.166748,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Kasbah+Square/@36.7977022,10.1667476,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd338b3015aaab:0x66df677feb49f836!8m2!3d36.7977022!4d10.1667476!16s%2Fg%2F11dybdnm04?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bab Bhar",
+      "cat": "see",
+      "lat": 36.796925,
+      "lon": 10.176629,
+      "href": "https://www.google.com/maps/place/Bab+Bhar,+Tunis,+Tunisia/@36.7968864,10.1773982,16z/data=!3m1!4b1!4m6!3m5!1s0x12fd3473354e8a2d:0xe29ef57c422fbb3c!8m2!3d36.7969248!4d10.1766289!16s%2Fg%2F1tf8h97l?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Restaurant Weld Hnifa",
+      "lat": 36.79218,
+      "lon": 10.176163,
+      "cat": "eat",
+      "href": "https://www.google.com/maps/place/Restaurant+Weld+Hnifa/@36.7921796,10.1761632,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd340c0b6ba79f:0x6428b9b2e4fe44cf!8m2!3d36.7921796!4d10.1761632!16s%2Fg%2F11d_7szgfw?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Nomads Hostel Tunis",
+      "lat": 36.786479,
+      "lon": 10.171589,
+      "cat": "stay",
+      "href": "https://www.google.com/maps/place/Nomads+Hostel+Tunisia/@36.7864789,10.1715889,17z/data=!3m1!4b1!4m9!3m8!1s0x12fd3556d2149cd1:0xbcda9567b2548496!5m2!4m1!1i2!8m2!3d36.7864789!4d10.1715889!16s%2Fg%2F11kb3q7m44?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Airbnb near Place Ramadan Bey",
+      "lat": 36.799681,
+      "lon": 10.169035,
+      "cat": "stay",
+      "href": "https://www.google.com/maps/place/Ramadan+Bey+Square/@36.7996366,10.1689076,17z/data=!4m10!1m2!2m1!1sPlace+Romdhane+Bey,+Tunis!3m6!1s0x12fd33002bbb4677:0x3442d224a56ee401!8m2!3d36.7996811!4d10.1690345!15sChlQbGFjZSBSb21kaGFuZSBCZXksIFR1bmlzkgESdG91cmlzdF9hdHRyYWN0aW9u4AEA!16s%2Fg%2F11bwc59c5f?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "district_labels": [
+    {
+      "text": "MEDINA",
+      "lat": 36.7935,
+      "lon": 10.1615,
+      "fixed": true
+    },
+    {
+      "text": "VILLE NOUVELLE",
+      "lat": 36.8072,
+      "lon": 10.1735,
+      "fixed": true
+    },
+    {
+      "text": "LE BARDO",
+      "lat": 36.81493,
+      "lon": 10.13445,
+      "fixed": true
+    }
+  ],
+  "day_trips": [
+    {
+      "name": "Carthage & Sidi Bou Said",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Archaeological+Site+of+Carthage/@36.8540616,10.332765,17z/data=!3m1!4b1!4m6!3m5!1s0x12e2b5ba6deeecbf:0x9a5d61c6a3c22afe!8m2!3d36.8540616!4d10.332765!16s%2Fg%2F11bc580kds?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bizerte",
+      "time": "Half Day",
+      "href": "https://www.google.com/maps/place/Old+Port+of+Bizerte/@37.2771433,9.875711,18z/data=!4m10!1m2!2m1!1sOld+Port,+Bizerte,+Tunisia!3m6!1s0x12e31e48ce66abbf:0xf8f36f678d51cc4d!8m2!3d37.2771396!4d9.8746004!15sChpPbGQgUG9ydCwgQml6ZXJ0ZSwgVHVuaXNpYVoaIhhvbGQgcG9ydCBiaXplcnRlIHR1bmlzaWGSAQZtYXJpbmGaASNDaFpEU1VoTk1HOW5TMFZKUTBGblRVUkJkV0V5VlV0UkVBReABAPoBBAgAEC4!16s%2Fg%2F11c56bjfx5?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Dougga (not visited)",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Dougga+Archaeological+Site/@36.4237544,9.2202434,17z/data=!4m10!1m2!2m1!1sDougga+archaeological+site!3m6!1s0x12fc82ccc187c7eb:0x3513e1848d8b6def!8m2!3d36.4229381!4d9.2193482!15sChpEb3VnZ2EgYXJjaGFlb2xvZ2ljYWwgc2l0ZVocIhpkb3VnZ2EgYXJjaGFlb2xvZ2ljYWwgc2l0ZZIBE2hpc3RvcmljYWxfbGFuZG1hcmuaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMjVHVm1SSE9VZGxhM2hXVGpCR1FrNVhjekJWVjBvMVRqQjBkR1JHUlJBQuABAPoBBAgAEEA!16zL20vMDk3bjZ0?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ]
+}

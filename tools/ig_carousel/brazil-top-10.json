@@ -1,0 +1,343 @@
+{
+ "_about": "Draft top10 carousel for Brazil Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/brazil-top-10.json. Photo ids are .tmp/ig/brazil-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/brazil-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Brazil Top 10",
+ "slug": "brazil-top-10",
+ "map": {
+  "config": "brazil-itinerary",
+  "afs": 1.3,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Rio de Janeiro",
+     "lat": -22.9068,
+     "lon": -43.1729,
+     "anchor": "start",
+     "dx": 16,
+     "dy": -6,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Ilha Grande",
+     "lat": -23.14,
+     "lon": -44.17,
+     "anchor": "start",
+     "dx": 0.3,
+     "dy": 22,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Paraty",
+     "lat": -23.45,
+     "lon": -44.7131,
+     "anchor": "start",
+     "dx": -6,
+     "dy": -52,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "São Paulo",
+     "lat": -23.5505,
+     "lon": -46.6333,
+     "anchor": "middle",
+     "dx": -72,
+     "dy": -35.5,
+     "no_number": true
+    },
+    {
+     "n": 5,
+     "name": "Iguazu Falls",
+     "lat": -25.6953,
+     "lon": -54.4367,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 14,
+     "no_number": true
+    }
+   ],
+   "dots": [],
+   "crop_bounds": [
+    -74,
+    -50,
+    -34,
+    5.3
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Brazil*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "rio-de-janeiro-img_7116",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Brazil's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Dois Irmãos",
+    "list": "Dois Irmãos via Vidigal",
+    "sub": "A steep 4-hour hike above Rocinha, Leblon and Ipanema",
+    "photos": [
+     {
+      "id": "rio-de-janeiro-img_7536",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7471",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7457",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7549",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Ilha Grande",
+    "list": "Snorkeling on Ilha Grande",
+    "sub": "Clear green water at Lagoa Verde and sea turtles to follow",
+    "photos": [
+     {
+      "id": "ilha-grande-img_7696",
+      "crop": null
+     },
+     {
+      "id": "ilha-grande-img_7717",
+      "crop": null
+     },
+     {
+      "id": "ilha-grande-gptempdownload-1",
+      "crop": null
+     },
+     {
+      "id": "ilha-grande-img_7700",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Iguazu Falls",
+    "list": "Walk into Iguazu Falls",
+    "sub": "A walkway out across the river to the Devil's Throat",
+    "photos": [
+     {
+      "id": "iguazu-falls-img_8312",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8322",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8422-1",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8343",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Sugarloaf",
+    "list": "Sugarloaf at sunset",
+    "sub": "A cable car up, with Botafogo Bay and Corcovado below",
+    "photos": [
+     {
+      "id": "rio-de-janeiro-img_7574",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7615",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7597",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7567",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Pedra do Telégrafo",
+    "sub": "The famous ledge, over empty beaches and blue-green water",
+    "photos": [
+     {
+      "id": "rio-de-janeiro-img_7251",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7219",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7271",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7220",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Christ the Redeemer",
+    "sub": "The train up Corcovado, 30 meters of statue over Rio",
+    "photos": [
+     {
+      "id": "rio-de-janeiro-img_7336",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7348",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7301",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7556",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Ipanema & Leblon",
+    "sub": "Sunset on Leblon with the Dois Irmãos boulders behind you",
+    "photos": [
+     {
+      "id": "rio-de-janeiro-img_7124",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7206",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7277",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7464",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Paraty",
+    "sub": "A UNESCO old town of cobblestones and white houses",
+    "photos": [
+     {
+      "id": "paraty-img_8065",
+      "crop": null
+     },
+     {
+      "id": "paraty-img_8070",
+      "crop": null
+     },
+     {
+      "id": "paraty-img_8021",
+      "crop": null
+     },
+     {
+      "id": "paraty-img_7976",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "São Paulo",
+    "list": "Forró in São Paulo",
+    "sub": "A night of forró after the free downtown walking tour",
+    "photos": [
+     {
+      "id": "sao-paulo-img_8203",
+      "crop": null
+     },
+     {
+      "id": "sao-paulo-img_8225",
+      "crop": null
+     },
+     {
+      "id": "sao-paulo-img_8199",
+      "crop": null
+     },
+     {
+      "id": "sao-paulo-img_8212",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Museum of Tomorrow",
+    "sub": "White ribs over the water on the Olympic Boulevard",
+    "photos": [
+     {
+      "id": "rio-de-janeiro-img_7173",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7132",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7137",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7186",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "iguazu-falls-img_8243",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I went to Brazil expecting beaches and warnings about crime. I came home with a favela hike that gave me the best view in Rio, a sea turtle all to myself on Ilha Grande and a walkway into the middle of a waterfall that seems to go on forever.\n\nThese are the 10 things I'd plan a Brazil trip around, ranked by what I'd most want to do again. Number one is Dois Irmãos, a mototaxi up through Vidigal and then a steep climb to the granite above Ipanema and Leblon. The list leans toward Rio, which is fair, and most of it is surprisingly affordable, although Rio's two big landmarks charge landmark prices.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Brazil · Brazil bucket list · Dois Irmãos · Ilha Grande · Iguazu Falls · Sugarloaf · Rio de Janeiro · Brazil travel guide",
+   "hashtags": "#brazil #riodejaneiro #doisirmaos #ilhagrande #iguazufalls #pedradotelegrafo #bucketlist"
+  }
+ },
+ "pins": []
+}

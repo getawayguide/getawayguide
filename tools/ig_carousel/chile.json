@@ -1,0 +1,149 @@
+{
+ "_about": "Draft itinerary carousel for Chile (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/chile.json. Photo ids are .tmp/ig/chile/manifest.json's. After seeding, the Social tab's store (.tmp/ig/chile/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Chile",
+ "slug": "chile",
+ "map": {
+  "config": "chile-itinerary",
+  "afs": 1.9,
+  "override": {
+   "crop_bounds": [
+    -76,
+    -54.3,
+    -66,
+    -32.9
+   ]
+  }
+ },
+ "plan": {
+  "title": "10 Days in|*Chile*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "torres-del-paine-img_6215",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 10-day route",
+   "title": "Patagonia to *Santiago*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2",
+    "name": "Punta Arenas",
+    "sub": "The Strait of Magellan and a day trip for wild king penguins",
+    "caption": "Punta Arenas (the Strait of Magellan, Tierra del Fuego, Porvenir and wild king penguins)",
+    "photos": [
+     {
+      "id": "tierra-del-fuego-img_3923",
+      "crop": null
+     },
+     {
+      "id": "punta-arenas-img_3830",
+      "crop": null
+     },
+     {
+      "id": "porvenir-img_3879",
+      "crop": null
+     },
+     {
+      "id": "punta-arenas-img_3839",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 3 & 7",
+    "name": "Puerto Natales",
+    "sub": "Gearing up for the trek, then a slow day on Last Hope Sound",
+    "caption": "Puerto Natales (gearing up for the trek and a slow recovery day)",
+    "photos": [
+     {
+      "id": "puerto-natales-img_4976",
+      "crop": null
+     },
+     {
+      "id": "puerto-natales-img_4962",
+      "crop": null
+     },
+     {
+      "id": "puerto-natales-img_4958",
+      "crop": null
+     },
+     {
+      "id": "puerto-natales-img_4949",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 4–6",
+    "name": "Torres del Paine",
+    "sub": "The W Trek: the towers, Grey Glacier and the French Valley",
+    "caption": "Torres del Paine (the W Trek: the base of the towers, Grey Glacier and the French Valley)",
+    "photos": [
+     {
+      "id": "torres-del-paine-img_4085",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_6121",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_4515",
+      "crop": null
+     },
+     {
+      "id": "torres-del-paine-img_4564",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 8–10",
+    "name": "Santiago",
+    "sub": "Plaza de Armas, La Moneda and Cerro Santa Lucía",
+    "caption": "Santiago (the Plaza de Armas, La Moneda, Cerro Santa Lucía and a day trip to Valparaíso)",
+    "photos": [
+     {
+      "id": "santiago-img_5420",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5573",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5515",
+      "crop": null
+     },
+     {
+      "id": "santiago-img_5533",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 10-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "torres-del-paine-img_4004",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Ten months into a trip around the world, I landed at the bottom of Chile with a backpack packed for beaches. Within two days, Patagonia had me buying a down jacket.\n\nIt was cold, expensive and far from everything, and it still blew me away. I saw wild king penguins on Tierra del Fuego, crossed the Strait of Magellan by ferry, then hiked the W Trek in Torres del Paine, one of the greatest hikes of my life. It snowed on my first day in the park. This 10-day route follows my trip: a week in Patagonia, then Santiago on the way home.\n\nOne thing I'd change: I did the W in 3 days, and a 4 or 5 day trek beats the rushed version.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Chile itinerary · 10 days in Chile · Patagonia · Torres del Paine · W Trek · Punta Arenas · Puerto Natales · Santiago",
+   "hashtags": "#chile #patagonia #torresdelpaine #wtrek #puntaarenas #puertonatales #santiago #travelitinerary"
+  }
+ },
+ "pins": []
+}

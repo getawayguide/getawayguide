@@ -1,0 +1,181 @@
+{
+  "slug": "djerba",
+  "kicker": "Tunisia",
+  "city": "Djerba",
+  "osm": ".tmp/djerba_osm.json",
+  "article": "Drafts/Upcoming/tunisia/djerba.html",
+  "embed": {
+    "pre": "  <!-- city map: djerba -->\n",
+    "post": "  <!-- /city map: djerba -->\n"
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.35
+  },
+  "mobile": {
+    "pad": 1.55,
+    "init_w": 0.86,
+    "init_x": 0.5,
+    "init_y": 0.5
+  },
+  "sea_bg": true,
+  "roads": "major",
+  "pois": [
+    {
+      "name": "Wostel (moped rental)",
+      "lat": 33.874785,
+      "lon": 10.872058,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Wostel+Djerba+Downtown/@33.8747846,10.8720575,17z/data=!3m1!4b1!4m9!3m8!1s0x13aaa50022402dfd:0xa5bbb77b77b6f3ae!5m2!4m1!1i2!8m2!3d33.8747846!4d10.8720575!16s%2Fg%2F11z58g4txy?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Djerba Traditional Heritage Museum",
+      "cat": "see",
+      "lat": 33.87983,
+      "lon": 10.862362,
+      "href": "https://www.google.com/maps/place/Djerba+Traditional+Heritage+Museum/@33.8798298,10.8623621,17z/data=!3m1!4b1!4m6!3m5!1s0x13aaa4ec288afa87:0x834c602e9912d782!8m2!3d33.8798298!4d10.8623621!16s%2Fg%2F1tht3mmq?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Borj el Kebir",
+      "cat": "see",
+      "lat": 33.883964,
+      "lon": 10.86069,
+      "href": "https://www.google.com/maps/place/Ghazi+Mustapha+Fortress/@33.883964,10.8606904,17z/data=!3m1!4b1!4m6!3m5!1s0x13aaa4f1dc674d2f:0x5745dc6df51925c2!8m2!3d33.883964!4d10.8606904!16s%2Fg%2F1vb9g70w?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Marina",
+      "lat": 33.886779,
+      "lon": 10.856639,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Marina+Djerba/@33.8861392,10.8558883,17z/data=!4m10!1m2!2m1!1sMarina+Houmt+Souk,+Djerba!3m6!1s0x13aaa5dffb257fbd:0x2764a49fbf7e9b6c!8m2!3d33.8867791!4d10.8566386!15sChlNYXJpbmEgSG91bXQgU291aywgRGplcmJhWhoiGG1hcmluYSBob3VtdCBzb3VrIGRqZXJiYZIBEnRvdXJpc3RfYXR0cmFjdGlvbpoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQyeHJNRk5wTVRCT2F6Rk9ZMFpzU0ZORVNrTmhSMncxVjFaS1JXSXhSUkFC4AEA-gEECAAQTA!16s%2Fg%2F11kk5bv53h?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Souk Errbaa",
+      "lat": 33.875919,
+      "lon": 10.858152,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Souk+El+Rbaa/@33.8503266,10.8667103,12z/data=!4m10!1m2!2m1!1sSouk+Errbaa,+Houmt+Souk!3m6!1s0x13aaa5c951768ee3:0xabac425b32151e4f!8m2!3d33.8759188!4d10.8581519!15sChdTb3VrIEVycmJhYSwgSG91bXQgU291a1oYIhZzb3VrIGVycmJhYSBob3VtdCBzb3VrkgEFYmF6YXKaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMnRhUldGc1FuSlRha1ozVTFoa1dXUldRbFpOZW1ReVpVUldhMkp1WXhBQuABAPoBBAgAEEQ!16s%2Fg%2F11fb0k3ysr?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "El Ghriba Synagogue",
+      "cat": "see",
+      "lat": 33.814008,
+      "lon": 10.859278,
+      "href": "https://www.google.com/maps/place/El+Ghriba+synagogue/@33.8140084,10.8592783,17z/data=!3m1!4b1!4m6!3m5!1s0x13aabb3e351a09ef:0xa98836b1aa65a531!8m2!3d33.8140084!4d10.8592783!16zL20vMDR4c2pk?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Djerbahood",
+      "cat": "see",
+      "lat": 33.821263,
+      "lon": 10.854328,
+      "href": "https://www.google.com/maps/place/Djerbahood/@33.8216834,10.8539335,17z/data=!4m10!1m2!2m1!1sDjerbahood,+Erriadh,+Djerba!3m6!1s0x13aabb0011ba856d:0x2dc5c2ad2b0b7726!8m2!3d33.8212625!4d10.8543281!15sChtEamVyYmFob29kLCBFcnJpYWRoLCBEamVyYmFaGyIZZGplcmJhaG9vZCBlcnJpYWRoIGRqZXJiYZIBEnRvdXJpc3RfYXR0cmFjdGlvbpoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQyNVdkVlpZUWtOaVZFWk9VakJrVm1Gck9VZGFTR1JzVVcxa1dtTkdSUkFC4AEA-gEECAAQOg!16s%2Fg%2F11x5y52l14?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Guellala Heritage Museum",
+      "cat": "see",
+      "lat": 33.732578,
+      "lon": 10.86562,
+      "href": "https://www.google.com/maps/place/Guellala+Museum/@33.7325783,10.8656196,17z/data=!3m1!4b1!4m6!3m5!1s0x13aab916679810eb:0x90c302af6d097ca5!8m2!3d33.7325783!4d10.8656196!16s%2Fg%2F11hbgb2596?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Obi-Wan Kenobi's house",
+      "cat": "see",
+      "lat": 33.740861,
+      "lon": 10.734954,
+      "href": "https://www.google.com/maps/place/Ben+Kenobi's+House/@33.7408697,10.734942,17z/data=!4m10!1m2!2m1!1sObi-Wan+Kenobi+house,+Ajim,+Djerba!3m6!1s0x13aab74e965bd339:0x547bf24a6e9886ef!8m2!3d33.7408614!4d10.7349538!15sCiJPYmktV2FuIEtlbm9iaSBob3VzZSwgQWppbSwgRGplcmJhWiIiIG9iaSB3YW4ga2Vub2JpIGhvdXNlIGFqaW0gZGplcmJhkgESdG91cmlzdF9hdHRyYWN0aW9umgFEQ2k5RFFVbFJRVU52WkVOb2RIbGpSamx2VDJ3NGVHTnFRbk5ZTWxKRVYwZHdVbGxWT1VsWmJYUnVVMGM1YlZVd1JSQULgAQD6AQQIABA4!16s%2Fg%2F11t0n9r2s7?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Plage de la Seguia",
+      "lat": 33.787306,
+      "lon": 11.057817,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/%D8%A7%D9%84%D8%B3%D8%A7%D9%82%D9%8A%D8%A9%E2%80%AD/@33.787305,11.0578167,15z/data=!3m1!4b1!4m6!3m5!1s0x13aa96d87a0b284b:0x1e3b689384df2f9b!8m2!3d33.7873055!4d11.0578167!16s%2Fg%2F12hmcf__l?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Sidi Mahrez beach",
+      "lat": 33.837538,
+      "lon": 11.007905,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Plage+de+Sidi+Mahrez/@33.8506676,10.9974485,14z/data=!3m1!4b1!4m6!3m5!1s0x13aa9819ac1d97e3:0xedb366ff9b7d060e!8m2!3d33.8375384!4d11.0079047!16s%2Fg%2F12hk2hf01?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Restaurant Nasim",
+      "lat": 33.85243,
+      "lon": 10.982847,
+      "cat": "eat",
+      "href": "https://www.google.com/maps/place/Restaurant+Nasime/@33.8369804,10.9902551,14z/data=!4m10!1m2!2m1!1sRestaurant+Nasim,+Djerba!3m6!1s0x13aa98085ab8cf67:0x89c0eaf615eac4f0!8m2!3d33.8524304!4d10.9828469!15sChhSZXN0YXVyYW50IE5hc2ltLCBEamVyYmFaGSIXcmVzdGF1cmFudCBuYXNpbSBkamVyYmGSAQpyZXN0YXVyYW50mgFEQ2k5RFFVbFJRVU52WkVOb2RIbGpSamx2VDJzeFEyTXhVa05qUjFrMFZGVjRkRmt6Vms5WFJrSklXVlpvYkZneFJSQULgAQD6AQQIABAs!16s%2Fg%2F11fxvmkj5v?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Fast Food Lella Beya",
+      "lat": 33.878114,
+      "lon": 10.873101,
+      "cat": "eat",
+      "href": "https://www.google.com/maps/place/Fast+Food+Lella+Beya/@33.8781141,10.8731007,17z/data=!3m1!4b1!4m6!3m5!1s0x13aaa5984fc2f813:0xc60344be73d4f247!8m2!3d33.8781141!4d10.8731007!16s%2Fg%2F11kbtntf2_?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "CoZi Coliving",
+      "cat": "stay",
+      "lat": 33.8527,
+      "lon": 10.981892,
+      "href": "https://www.google.com/maps/place/CoZi+Coliving+%26+Hostel/@33.8527,10.9818919,17z/data=!4m9!3m8!1s0x13aa9936e5a218dd:0x1c7245cea00ddd63!5m2!4m1!1i2!8m2!3d33.8527!4d10.9818919!16s%2Fg%2F11mvbhdrsq?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "CoZi Hostel @ Dar Faiza",
+      "lat": 33.882917,
+      "lon": 10.859112,
+      "cat": "stay",
+      "href": "https://www.google.com/maps/place/CoZi+Hostel+Djerba+@+Dar+Faiza/@33.8829169,10.859112,17z/data=!3m1!4b1!4m9!3m8!1s0x13aaa555ecac3aed:0xe85638d044b627dd!5m2!4m1!1i2!8m2!3d33.8829169!4d10.859112!16s%2Fg%2F11z8bw1qwr?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "district_labels": [
+    {
+      "text": "HOUMT SOUK",
+      "lat": 33.858,
+      "lon": 10.8,
+      "fixed": true
+    },
+    {
+      "text": "ERRIADH",
+      "lat": 33.8112,
+      "lon": 10.81769,
+      "mobile": {
+        "lat": 33.80089,
+        "lon": 10.83497
+      }
+    },
+    {
+      "text": "GUELLALA",
+      "lat": 33.72269,
+      "lon": 10.88032,
+      "mobile": {
+        "lat": 33.71957,
+        "lon": 10.89563
+      }
+    },
+    {
+      "text": "AJIM",
+      "lat": 33.722,
+      "lon": 10.75,
+      "mobile": {
+        "lat": 33.72777,
+        "lon": 10.76369
+      }
+    },
+    {
+      "text": "MIDOUN",
+      "lat": 33.808,
+      "lon": 10.99
+    }
+  ],
+  "day_trips": [
+    {
+      "name": "Tataouine: Ksar Hadada & Chenini",
+      "time": "Full Day",
+      "href": "https://www.google.com/maps/place/Ksar+Hadada,+Tunisia/@33.1001336,10.314467,15z/data=!3m1!4b1!4m6!3m5!1s0x1254c3d7dcf223ef:0x73b831610bba934f!8m2!3d33.1024539!4d10.3133067!16zL20vMGI0azlr?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "sea_flip": true
+}

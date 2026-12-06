@@ -1,0 +1,101 @@
+{
+ "_about": "Draft itinerary carousel for Sweden (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/sweden.json. Photo ids are .tmp/ig/sweden/manifest.json's. After seeding, the Social tab's store (.tmp/ig/sweden/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Sweden",
+ "slug": "sweden",
+ "map": {
+  "config": "sweden-itinerary",
+  "afs": 1.8,
+  "override": {
+   "crop_bounds": [
+    9.0,
+    54.6,
+    22.0,
+    61.0
+   ]
+  }
+ },
+ "plan": {
+  "title": "5 Days in|*Sweden*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "stockholm-img_5849-copy-1",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 5-day route",
+   "title": "Stockholm to *Malmö*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–3",
+    "name": "Stockholm",
+    "sub": "Gamla Stan, the Royal Palace, Djurgården's Vikings and meatballs",
+    "caption": "Stockholm (Gamla Stan, the Royal Palace, Djurgården's warship and Vikings)",
+    "photos": [
+     {
+      "id": "stockholm-img_5862-2",
+      "crop": null
+     },
+     {
+      "id": "stockholm-img_5834-2",
+      "crop": null
+     },
+     {
+      "id": "stockholm-img_5901-1",
+      "crop": null
+     },
+     {
+      "id": "stockholm-img_5882",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 4–5",
+    "name": "Malmö",
+    "sub": "Lilla Torg, the castle's aquarium and a fast train from Stockholm",
+    "caption": "Malmö (Lilla Torg, Stortorget, the Design Center and Malmö Castle)",
+    "photos": [
+     {
+      "id": "malmo-img_0919",
+      "crop": null
+     },
+     {
+      "id": "malmo-img_0927",
+      "crop": null
+     },
+     {
+      "id": "malmo-img_0928",
+      "crop": null
+     },
+     {
+      "id": "malmo-img_0918",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 5-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "stockholm-img_5777-1",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Sweden didn't impress me the first time. I spent one gray October day in Malmö, a quick hop over the bridge from Copenhagen. Two years later I landed in Stockholm expecting more of the same, and by the end of my first evening it had proved me completely wrong.\n\nStockholm is built across 14 islands, with a medieval old town of red and yellow houses, a Royal Palace that could pass for a smaller Versailles and a whole island of museums across the water. This route stitches my two visits together: 3 days in the capital, the fast train south, then 2 days in Malmö before carrying on over the bridge to Copenhagen.\n\nThe catch is the cost. It's as expensive as the rest of Scandinavia, but the best of Stockholm is free to walk.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Sweden itinerary · 5 days in Sweden · Stockholm · Malmö · Gamla Stan · Stockholm travel guide · Scandinavia travel",
+   "hashtags": "#sweden #stockholm #malmo #gamlastan #swedentravel #scandinavia #travelitinerary"
+  }
+ },
+ "pins": []
+}

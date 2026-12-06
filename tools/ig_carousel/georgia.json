@@ -1,0 +1,243 @@
+{
+ "_about": "Draft itinerary carousel for Georgia (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/georgia.json. Photo ids are .tmp/ig/georgia/manifest.json's. After seeding, the Social tab's store (.tmp/ig/georgia/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Georgia",
+ "slug": "georgia",
+ "map": {
+  "config": "georgia-itinerary",
+  "afs": 1.3,
+  "override": {
+   "stops": {
+    "0": {
+     "days": "Days 1, 4, 9–10"
+    }
+   },
+   "legs": [
+    {
+     "a": 0,
+     "b": 1,
+     "label": "Train · 4 hr",
+     "chip_off": 0,
+     "chip_side": 0,
+     "chip_dy": 14
+    },
+    {
+     "a": 1,
+     "b": 2,
+     "label": "Transfer · 6 hr",
+     "chip_off": 0,
+     "chip_side": 0
+    },
+    {
+     "a": 2,
+     "b": "dot:Ushguli · Day 6",
+     "label": "",
+     "dash": true
+    },
+    {
+     "a": 1,
+     "b": "dot:Chiatura",
+     "label": ""
+    },
+    {
+     "a": "dot:Chiatura",
+     "b": "dot:Gori",
+     "label": "",
+     "chip_off": 0,
+     "chip_side": 0,
+     "chip_dy": -14
+    },
+    {
+     "a": "dot:Gori",
+     "b": "dot:Mtskheta",
+     "label": ""
+    },
+    {
+     "a": "dot:Mtskheta",
+     "b": 0,
+     "label": ""
+    }
+   ]
+  }
+ },
+ "plan": {
+  "title": "10 Days in|*Georgia*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "svaneti-img_5174",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 10-day route",
+   "title": "Tbilisi to *Svaneti*"
+  },
+  "stops": [
+   {
+    "days": "Days 1, 4, 9–10",
+    "name": "Tbilisi",
+    "sub": "Old Town, the Chronicles of Georgia and Soviet mosaics",
+    "caption": "Tbilisi (Old Town, the Chronicles of Georgia, Soviet Tbilisi and a sunset at Tabor)",
+    "photos": [
+     {
+      "id": "tbilisi-img_4156",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4076",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_3886",
+      "crop": null
+     },
+     {
+      "id": "tbilisi-img_4415",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 2",
+    "name": "Kazbegi",
+    "sub": "Ananuri's fortress, then Gergeti Trinity Church under the peaks",
+    "caption": "Kazbegi (Ananuri, the Military Highway and Gergeti Trinity Church)",
+    "photos": [
+     {
+      "id": "kazbegi-img_4312",
+      "crop": null
+     },
+     {
+      "id": "kazbegi-img_4234",
+      "crop": null
+     },
+     {
+      "id": "kazbegi-img_4362",
+      "crop": null
+     },
+     {
+      "id": "kazbegi-img_4218",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 3",
+    "name": "Kakheti",
+    "sub": "Bodbe, Sighnaghi's walls and qvevri wine at a family winery",
+    "caption": "Kakheti (bread, Bodbe, Sighnaghi and qvevri wine)",
+    "photos": [
+     {
+      "id": "kakheti-img_4455",
+      "crop": null
+     },
+     {
+      "id": "kakheti-img_4483",
+      "crop": null
+     },
+     {
+      "id": "kakheti-img_4472",
+      "crop": null
+     },
+     {
+      "id": "kakheti-img_4457",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 5–8",
+    "name": "Mestia",
+    "sub": "Svan towers, the Enguri Dam and the trail to the glacier",
+    "caption": "Mestia (the Enguri Dam, Svan towers and the Chalaadi trail)",
+    "photos": [
+     {
+      "id": "svaneti-img_4703",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5022",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_4782",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_4968",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 6",
+    "name": "Ushguli",
+    "sub": "Wildflower hills under the towers of Chazhashi",
+    "caption": "Ushguli (five tower villages under Shkhara, Georgia's highest mountain)",
+    "photos": [
+     {
+      "id": "svaneti-img_5127",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5077",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5058",
+      "crop": null
+     },
+     {
+      "id": "svaneti-img_5166",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 9",
+    "name": "Chiatura & Gori",
+    "list": "Chiatura, Gori & Mtskheta",
+    "sub": "Soviet cable cars, Stalin's Gori and Svetitskhoveli in Mtskheta",
+    "caption": "Chiatura, Gori and Mtskheta on the way back to Tbilisi",
+    "photos": [
+     {
+      "id": "mtskheta-gori-img_5286",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5306",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5361",
+      "crop": null
+     },
+     {
+      "id": "mtskheta-gori-img_5362",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 10-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "svaneti-img_4987",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "In 8 days in Georgia, I ate my body weight in khinkali, climbed onto the roof of a medieval stone tower and rode a Soviet cable car up to an abandoned mine. It's one of the most underrated countries I've ever traveled.\n\nThe best part was Svaneti, way up in the northwest: stone towers over villages full of wildflowers, with glaciers and 5,000-meter peaks behind them. Standing on the hill above Ushguli was the high point of the whole trip. Tbilisi turned out to be one of my favorite cities anywhere, and in Kakheti the wine ferments in clay pots buried in the ground.\n\nThe catch: Georgia takes longer to cross than the map suggests, and I was running on fumes by the end. This route keeps my order but stretches it to 10 days, with the extra day in Svaneti I wish I'd had.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Georgia itinerary · 10 days in Georgia · Tbilisi · Svaneti · Mestia · Ushguli · Kazbegi · Georgia travel guide",
+   "hashtags": "#georgia #georgiatravel #tbilisi #svaneti #mestia #ushguli #kazbegi #caucasus #travelitinerary"
+  }
+ },
+ "pins": []
+}

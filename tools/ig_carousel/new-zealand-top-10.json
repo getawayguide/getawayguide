@@ -1,0 +1,366 @@
+{
+ "_about": "Draft top10 carousel for New Zealand Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/new-zealand-top-10.json. Photo ids are .tmp/ig/new-zealand-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/new-zealand-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "New Zealand Top 10",
+ "slug": "new-zealand-top-10",
+ "map": {
+  "config": "new-zealand-itinerary",
+  "afs": 2.8,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "dots": [],
+   "stops": [
+    {
+     "n": 1,
+     "name": "Auckland & Coromandel",
+     "lat": -36.85,
+     "lon": 175.1,
+     "anchor": "end",
+     "dx": -16,
+     "dy": -4,
+     "href": "auckland.html",
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Rotorua",
+     "lat": -38.14,
+     "lon": 176.25,
+     "anchor": "start",
+     "dx": 16,
+     "dy": -8,
+     "href": "rotorua.html",
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Tongariro",
+     "lat": -38.69,
+     "lon": 176.07,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 14,
+     "href": "taupo.html",
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Wellington",
+     "lat": -41.2865,
+     "lon": 174.7762,
+     "anchor": "start",
+     "dx": 16,
+     "dy": 4,
+     "href": "wellington.html",
+     "no_number": true
+    },
+    {
+     "n": 5,
+     "name": "Abel Tasman",
+     "lat": -41.058,
+     "lon": 173.017,
+     "anchor": "end",
+     "dx": -16,
+     "dy": -4,
+     "href": "abel-tasman.html",
+     "no_number": true
+    },
+    {
+     "n": 6,
+     "name": "Franz Josef",
+     "lat": -43.388,
+     "lon": 170.182,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 4,
+     "href": "franz-josef.html",
+     "no_number": true
+    },
+    {
+     "n": 7,
+     "name": "Queenstown",
+     "lat": -45.0312,
+     "lon": 168.6626,
+     "anchor": "start",
+     "dx": 16,
+     "dy": 10,
+     "href": "queenstown.html",
+     "no_number": true
+    }
+   ],
+   "country_width": 800,
+   "crop_bounds": [
+    162.0,
+    -52.0,
+    183.0,
+    -33.5
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *New Zealand*",
+  "kicker": "From my 24 days there",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "coromandel-img_6199",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "New Zealand's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Tongariro Crossing",
+    "sub": "Emerald lakes and volcanic craters on a one-day hike",
+    "photos": [
+     {
+      "id": "tongariro-img_7002",
+      "crop": null
+     },
+     {
+      "id": "tongariro-img_6943",
+      "crop": null
+     },
+     {
+      "id": "tongariro-img_6885",
+      "crop": null
+     },
+     {
+      "id": "tongariro-img_6894",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Franz Josef Glacier",
+    "sub": "A helicopter, crampons and a blue ice crevasse",
+    "photos": [
+     {
+      "id": "franz-josef-img_8004",
+      "crop": null
+     },
+     {
+      "id": "franz-josef-img_7961",
+      "crop": null
+     },
+     {
+      "id": "franz-josef-img_8016",
+      "crop": null
+     },
+     {
+      "id": "franz-josef-img_7990",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Hobbiton",
+    "sub": "Round doors, gardens and the Green Dragon",
+    "photos": [
+     {
+      "id": "hobbiton-img_6396",
+      "crop": null
+     },
+     {
+      "id": "hobbiton-img_6463",
+      "crop": null
+     },
+     {
+      "id": "hobbiton-img_6409",
+      "crop": null
+     },
+     {
+      "id": "hobbiton-img_6422",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Kaituna River",
+    "sub": "Rafting the tallest commercially rafted waterfall",
+    "photos": [
+     {
+      "id": "rotorua-dsc_4229",
+      "crop": null
+     },
+     {
+      "id": "rotorua-dsc_4279",
+      "crop": null
+     },
+     {
+      "id": "rotorua-dsc_4304",
+      "crop": null
+     },
+     {
+      "id": "rotorua-dsc_4224",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Milford Sound",
+    "sub": "Waterfalls dropping straight into the fiord",
+    "photos": [
+     {
+      "id": "milford-sound-img_8517",
+      "crop": null
+     },
+     {
+      "id": "milford-sound-img_8426",
+      "crop": null
+     },
+     {
+      "id": "milford-sound-img_8473",
+      "crop": null
+     },
+     {
+      "id": "milford-sound-img_8492",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Routeburn Track",
+    "sub": "Alpine lakes and valleys on the way to Harris Saddle",
+    "photos": [
+     {
+      "id": "routeburn-track-img_8784",
+      "crop": null
+     },
+     {
+      "id": "routeburn-track-img_8803",
+      "crop": null
+     },
+     {
+      "id": "routeburn-track-img_8817",
+      "crop": null
+     },
+     {
+      "id": "routeburn-track-img_8812",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Abel Tasman",
+    "sub": "Golden beaches and turquoise bays along the Coast Track",
+    "photos": [
+     {
+      "id": "abel-tasman-img_7646",
+      "crop": null
+     },
+     {
+      "id": "abel-tasman-img_7611",
+      "crop": null
+     },
+     {
+      "id": "abel-tasman-img_7710",
+      "crop": null
+     },
+     {
+      "id": "abel-tasman-img_7652",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Cathedral Cove",
+    "sub": "Kayaking to the arch and the sea stacks",
+    "photos": [
+     {
+      "id": "coromandel-img_6223-1",
+      "crop": null
+     },
+     {
+      "id": "coromandel-img_6190",
+      "crop": null
+     },
+     {
+      "id": "coromandel-img_6192",
+      "crop": null
+     },
+     {
+      "id": "coromandel-img_7312",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Te Papa",
+    "sub": "An afternoon at New Zealand's national museum",
+    "photos": [
+     {
+      "id": "wellington-img_7450",
+      "crop": null
+     },
+     {
+      "id": "wellington-img_7449",
+      "crop": null
+     },
+     {
+      "id": "wellington-img_7463",
+      "crop": null
+     },
+     {
+      "id": "wellington-img_7464",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "The Kiwi Bus",
+    "sub": "Stops for kea, alpine lakes and the Pancake Rocks on the way south",
+    "photos": [
+     {
+      "id": "milford-sound-img_8401",
+      "crop": null
+     },
+     {
+      "id": "west-coast-img_7859",
+      "crop": null
+     },
+     {
+      "id": "queenstown-img_8173",
+      "crop": null
+     },
+     {
+      "id": "west-coast-img_7779",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "west-coast-img_7841",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I came to New Zealand expecting a pretty add-on after six weeks in Australia. Three and a half weeks later, I'd walked across a volcano, landed on a glacier, rafted over a waterfall and sailed through a fiord, and it had become my favorite country in the world.\n\nThese are the 10 things I'd plan a trip around, ranked by how badly I'd want to do each one again. Number one is the Tongariro Alpine Crossing, 19.4 km over the volcanoes past steaming green lakes, and no hike I've done anywhere comes close. Number two, the glacier heli-hike, is one of the priciest things in the country, and I'd pay for it again tomorrow.\n\nAll 10 sit on the classic route from Auckland to Queenstown, so about three weeks covers the whole list.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in New Zealand · New Zealand bucket list · Tongariro Alpine Crossing · Franz Josef Glacier · Hobbiton · Milford Sound · New Zealand travel guide",
+   "hashtags": "#newzealand #nztravel #tongariro #franzjosef #hobbiton #milfordsound #purenewzealand #bucketlist"
+  }
+ },
+ "pins": []
+}

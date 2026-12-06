@@ -1,0 +1,133 @@
+{
+ "_about": "Draft itinerary carousel for Albania (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/albania.json. Photo ids are .tmp/ig/albania/manifest.json's. After seeding, the Social tab's store (.tmp/ig/albania/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Albania",
+ "slug": "albania",
+ "map": {
+  "config": "albania-itinerary",
+  "afs": 1.5,
+  "override": {
+   "stops": {
+    "3": {
+     "name": "Valbona & Theth"
+    }
+   }
+  }
+ },
+ "plan": {
+  "title": "10 Days in|*Albania*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "valbona-theth-img_6288",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 10-day route",
+   "title": "Tirana to *Theth*"
+  },
+  "stops": [
+   {
+    "days": "Day 1",
+    "name": "Tirana",
+    "sub": "Skanderbeg Square, the Pyramid and Bunk'Art 2",
+    "caption": "Tirana (Skanderbeg Square, the Pyramid and Bunk'Art 2)",
+    "photos": [
+     {
+      "id": "tirana-img_5639",
+      "crop": null
+     },
+     {
+      "id": "tirana-img_5647",
+      "crop": null
+     },
+     {
+      "id": "tirana-img_5683",
+      "crop": null
+     },
+     {
+      "id": "tirana-img_5627",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 2–5",
+    "name": "Himarë",
+    "sub": "Filikuri Beach, the coastal hike and a boat to Grama Bay",
+    "caption": "Himarë (Filikuri Beach, the coast to Aquarium Beach, the old town and a boat to Grama Bay)",
+    "photos": [
+     {
+      "id": "himare-img_5940",
+      "crop": null
+     },
+     {
+      "id": "himare-img_6143",
+      "crop": null
+     },
+     {
+      "id": "himare-img_5966",
+      "crop": null
+     },
+     {
+      "id": "himare-img_6018",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 6",
+    "name": "Shkodër",
+    "sub": "The Marubi photo archive and cafés on the pedestrian street, before the ferry north",
+    "caption": "Shkodër (a night before the ferry north)",
+    "slide": false,
+    "photos": []
+   },
+   {
+    "days": "Days 7–10",
+    "name": "Valbona & Theth",
+    "list": "Valbona to Theth",
+    "sub": "The Koman Ferry, the hike over the pass and a swim in the Blue Eye",
+    "caption": "Valbona and Theth (the Koman ferry, the hike over the pass, the Blue Eye)",
+    "photos": [
+     {
+      "id": "valbona-theth-img_6238",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6306",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_3968",
+      "crop": null
+     },
+     {
+      "id": "valbona-theth-img_6407",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 10-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "himare-img_6129",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Under Enver Hoxha, the rare foreigner who made it into Albania got marched to the airport barber for a haircut. I showed up knowing almost nothing about the place, and it turned into one of my favorite countries in the Balkans.\n\nThis route is very close to my own trip in the summer of 2025: a day in Tirana and its Cold War bunker museum, 4 days on the Riviera around Himarë, where I slid down a rope in flip-flops to my favorite beach in Europe, then the Koman ferry and the hike from Valbona to Theth over the Accursed Mountains. The walk to the Blue Eye of Theth the next morning was my favorite day in the whole country.\n\nThe catch: it's still rough around the edges, and my bus south ran 2 hours late. That's also why it's so cheap right now, so go before it gets as busy as Croatia.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Albania itinerary · 10 days in Albania · Albanian Riviera · Himarë · Valbona to Theth hike · Tirana · Koman ferry · Albania travel guide",
+   "hashtags": "#albania #albaniatravel #himare #albanianriviera #valbona #theth #tirana #balkans #travelitinerary"
+  }
+ },
+ "pins": []
+}

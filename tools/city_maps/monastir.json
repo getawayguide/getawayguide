@@ -1,0 +1,111 @@
+{
+  "slug": "monastir",
+  "kicker": "Tunisia",
+  "city": "Monastir",
+  "osm": ".tmp/monastir_osm.json",
+  "article": "Drafts/Upcoming/tunisia/monastir-day-trip.html",
+  "embed": {
+    "pre": "  <!-- city map: monastir -->\n",
+    "post": "  <!-- /city map: monastir -->\n"
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.35
+  },
+  "mobile": {
+    "pad": 1.55,
+    "init_w": 0.86,
+    "init_x": 0.5,
+    "init_y": 0.5
+  },
+  "pois": [
+    {
+      "name": "Medina & louage drop-off",
+      "lat": 35.774115,
+      "lon": 10.828921,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Medina,+Monastir,+Tunisia/@35.7733794,10.8283352,17z/data=!3m1!4b1!4m6!3m5!1s0x13026d33559272a1:0x27a8f6ebf252e718!8m2!3d35.774115!4d10.8289215!16s%2Fg%2F11b6_pdy06?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Monastir station (Métro du Sahel)",
+      "lat": 35.770626,
+      "lon": 10.825291,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Monastir+Train+Station/@35.7563979,10.7471188,13z/data=!4m10!1m2!2m1!1sMonastir+Sahel+Metro+station,+Tunisia!3m6!1s0x130212ca531694fb:0x927f1b1f8d3f7082!8m2!3d35.7706263!4d10.8252907!15sCiVNb25hc3RpciBTYWhlbCBNZXRybyBzdGF0aW9uLCBUdW5pc2lhkgENdHJhaW5fc3RhdGlvbuABAA!16s%2Fm%2F0131k7w1?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Ribat of Monastir",
+      "lat": 35.776211,
+      "lon": 10.833038,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Ribat+of+Monastir/@35.7762108,10.8330383,17z/data=!3m1!4b1!4m6!3m5!1s0x13026d300504381f:0x53a4bdbb4e1125ab!8m2!3d35.7762108!4d10.8330383!16s%2Fg%2F121djqp8?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bourguiba Mausoleum",
+      "lat": 35.777825,
+      "lon": 10.828382,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Mausoleum+of+Habib+Bourguiba/@35.7778246,10.8283824,17z/data=!3m1!4b1!4m6!3m5!1s0x13026d33f5a55d19:0xae6bccbb0051f6d7!8m2!3d35.7778246!4d10.8283824!16s%2Fg%2F1226g5hq?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Sidi el Mezri cemetery",
+      "lat": 35.777612,
+      "lon": 10.830422,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Sidi+Mezri+Cemetery/@35.777149,10.8306302,17z/data=!4m10!1m2!2m1!1sSidi+El+Mezri+cemetery,+Monastir,+Tunisia!3m6!1s0x13026d33b0000001:0xa5541464b352c427!8m2!3d35.7776125!4d10.8304219!15sCilTaWRpIEVsIE1lenJpIGNlbWV0ZXJ5LCBNb25hc3RpciwgVHVuaXNpYZIBCGNlbWV0ZXJ54AEA!16s%2Fg%2F11w34yh3_s?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Great Mosque of Monastir",
+      "lat": 35.775487,
+      "lon": 10.833609,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Great+Mosque+of+Monastir/@35.7754875,10.8336094,17z/data=!4m10!1m2!2m1!1sGreat+Mosque+of+Monastir,+Tunisia!3m6!1s0x13026d00665086bd:0xad772722dea8a9dd!8m2!3d35.7754875!4d10.8336094!15sCiFHcmVhdCBNb3NxdWUgb2YgTW9uYXN0aXIsIFR1bmlzaWEiA6gBAZIBBm1vc3F1ZeABAA!16s%2Fg%2F11lcm0k3cm?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Bourguiba Mosque",
+      "lat": 35.774105,
+      "lon": 10.830385,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Bourguiba+Mosque/@35.7741052,10.8303852,17z/data=!3m1!4b1!4m6!3m5!1s0x13026d3323cbfef1:0x50633ab6c39cea3e!8m2!3d35.7741052!4d10.8303852!16s%2Fg%2F122l893d?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Qaraiya Beach & corniche",
+      "lat": 35.77405,
+      "lon": 10.83565,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Qaraiya+Beach/@35.7739065,10.8374622,16z/data=!4m10!1m2!2m1!1sMonastir+corniche+beach,+Tunisia!3m6!1s0x13026d2cef540d4d:0x414a257395a651b5!8m2!3d35.7748232!4d10.8359756!15sCiBNb25hc3RpciBjb3JuaWNoZSBiZWFjaCwgVHVuaXNpYZIBBWJlYWNo4AEA!16s%2Fg%2F11hd1ktm7x?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Qaraiya Cliff",
+      "lat": 35.774573,
+      "lon": 10.837864,
+      "cat": "see",
+      "href": "https://www.google.com/maps/place/Qaraiya+Cliff/@35.7745733,10.8378637,17z/data=!3m1!4b1!4m6!3m5!1s0x13026dc2c46fb12f:0xb5b8d7365e11370e!8m2!3d35.7745733!4d10.8378637!16s%2Fg%2F11h51086l8?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "L'escalier",
+      "lat": 35.773192,
+      "lon": 10.829643,
+      "cat": "eat",
+      "href": "https://www.google.com/maps/place/L'escalier/@35.7731923,10.8296426,17z/data=!3m1!4b1!4m6!3m5!1s0x1302130034ad7303:0xe24eabb517b1e10f!8m2!3d35.7731923!4d10.8296426!16s%2Fg%2F11xh21095_?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Café Bir Alandalos",
+      "lat": 35.773815,
+      "lon": 10.830988,
+      "cat": "eat",
+      "href": "https://www.google.com/maps/place/Caf%C3%A9+Bir+Alandalos/@35.7738145,10.830988,17z/data=!3m1!4b1!4m6!3m5!1s0x13026d332824bb03:0xbe922ca6a9e026b5!8m2!3d35.7738145!4d10.830988!16s%2Fg%2F11c54fzfqm?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "district_labels": [
+    {
+      "text": "MEDINA",
+      "lat": 35.7728,
+      "lon": 10.8275
+    }
+  ],
+  "sea_bg": true
+}

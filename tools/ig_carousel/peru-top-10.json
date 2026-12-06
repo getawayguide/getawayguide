@@ -1,0 +1,324 @@
+{
+ "_about": "Draft top10 carousel for Peru Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/peru-top-10.json. Photo ids are .tmp/ig/peru-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/peru-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Peru Top 10",
+ "slug": "peru-top-10",
+ "map": {
+  "config": "peru-itinerary",
+  "afs": 1.5,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "dots": [],
+   "stops": [
+    {
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "lat": -12.5933,
+     "lon": -69.1891,
+     "n": 1,
+     "name": "Puerto Maldonado",
+     "href": "puerto-maldonado-amazon.html",
+     "no_number": true
+    },
+    {
+     "anchor": "middle",
+     "dx": 0,
+     "dy": 40,
+     "lat": -13.5319,
+     "lon": -71.9675,
+     "n": 2,
+     "name": "Cusco & Machu Picchu",
+     "href": "cusco.html",
+     "no_number": true
+    },
+    {
+     "anchor": "end",
+     "dx": -17,
+     "dy": 4,
+     "lat": -12.0464,
+     "lon": -77.0428,
+     "n": 3,
+     "name": "Lima",
+     "href": "lima.html",
+     "no_number": true
+    }
+   ],
+   "country_width": 700,
+   "crop_bounds": [
+    -78.0,
+    -17.5,
+    -68.4,
+    -9.6
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Peru*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "humantay-lake-img_0355",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Peru's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Machu Picchu",
+    "list": "Machu Picchu & Huayna Picchu",
+    "sub": "Huayna Picchu rising over the terraces, with the river far below",
+    "photos": [
+     {
+      "id": "machu-picchu-img_9868",
+      "crop": null
+     },
+     {
+      "id": "machu-picchu-img_9853",
+      "crop": null
+     },
+     {
+      "id": "machu-picchu-img_9845",
+      "crop": null
+     },
+     {
+      "id": "machu-picchu-img_0035",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Palomino Islands",
+    "sub": "Swimming with sea lions a couple of hours out from Callao",
+    "photos": [
+     {
+      "id": "lima-img_0523",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0508",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0520",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0528",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Inca Jungle Trek",
+    "sub": "Biking, rafting and ziplines on the way to Machu Picchu",
+    "photos": [
+     {
+      "id": "inca-jungle-trek-img_9669",
+      "crop": null
+     },
+     {
+      "id": "inca-jungle-trek-img_9704",
+      "crop": null
+     },
+     {
+      "id": "inca-jungle-trek-img_9748",
+      "crop": null
+     },
+     {
+      "id": "inca-jungle-trek-img_9762",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Rainbow Mountain",
+    "sub": "The striped peak and the Red Valley above Cusco",
+    "photos": [
+     {
+      "id": "rainbow-mountain-img_9453",
+      "crop": null
+     },
+     {
+      "id": "rainbow-mountain-img_9641",
+      "crop": null
+     },
+     {
+      "id": "rainbow-mountain-img_9505",
+      "crop": null
+     },
+     {
+      "id": "rainbow-mountain-img_9444",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Amazon Lodge",
+    "sub": "Four days of canopy walks, macaws and monkeys from Puerto Maldonado",
+    "photos": [
+     {
+      "id": "puerto-maldonado-img_8868",
+      "crop": null
+     },
+     {
+      "id": "puerto-maldonado-img_8810",
+      "crop": null
+     },
+     {
+      "id": "puerto-maldonado-img_9084",
+      "crop": null
+     },
+     {
+      "id": "puerto-maldonado-img_8855",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Humantay Lake",
+    "sub": "Turquoise water under a jagged ridge, a day trip from Cusco",
+    "photos": [
+     {
+      "id": "humantay-lake-img_0326",
+      "crop": null
+     },
+     {
+      "id": "humantay-lake-img_0317",
+      "crop": null
+     },
+     {
+      "id": "humantay-lake-img_0314",
+      "crop": null
+     },
+     {
+      "id": "humantay-lake-img_0922",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Sacred Valley",
+    "sub": "A private driver for Ollantaytambo, the salt pans and Moray",
+    "photos": [
+     {
+      "id": "sacred-valley-img_0114",
+      "crop": null
+     },
+     {
+      "id": "sacred-valley-img_0216",
+      "crop": null
+     },
+     {
+      "id": "sacred-valley-img_0187",
+      "crop": null
+     },
+     {
+      "id": "sacred-valley-img_0126",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Walking Cusco",
+    "sub": "San Blas, Saqsaywaman and the viewpoints",
+    "photos": [
+     {
+      "id": "cusco-img_9201",
+      "crop": null
+     },
+     {
+      "id": "cusco-img_9186",
+      "crop": null
+     },
+     {
+      "id": "cusco-img_9405",
+      "crop": null
+     },
+     {
+      "id": "cusco-img_9328",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Cuy & Ceviche",
+    "list": "Cuy, Anticuchos & Ceviche",
+    "sub": "Baked guinea pig, anticuchos and leche de tigre",
+    "photos": [
+     {
+      "id": "cusco-img_9424",
+      "crop": null
+     },
+     {
+      "id": "cusco-img_9228",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0588",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0550",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Paragliding Lima",
+    "sub": "Over the Miraflores clifftops and the Pacific",
+    "photos": [
+     {
+      "id": "lima-img_0435",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0556",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0449",
+      "crop": null
+     },
+     {
+      "id": "lima-img_0431",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "machu-picchu-img_9809",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Everyone has seen the photos of Machu Picchu, and it still looked better in person. It tops my list, hype and all.\n\nThese are the 10 things I'd build a Peru trip around, ranked by how badly I'd want to do each one again. Number two surprised me: a day out of Lima's port, swimming with a colony of sea lions that poured off the rocks to circle us. Six of the ten are in or around Cusco, two are in Lima and one is four days at a lodge in the Amazon.\n\nGive yourself a slow day or two at altitude before anything on this list that means a hike.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Peru · Peru bucket list · Machu Picchu · Huayna Picchu · Palomino Islands · Rainbow Mountain · Peru travel guide",
+   "hashtags": "#peru #perutravel #machupicchu #cusco #rainbowmountain #lima #bucketlist"
+  }
+ },
+ "pins": []
+}

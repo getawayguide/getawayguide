@@ -1,0 +1,337 @@
+{
+ "_about": "Draft top10 carousel for Switzerland Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/switzerland-top-10.json. Photo ids are .tmp/ig/switzerland-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/switzerland-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Switzerland Top 10",
+ "slug": "switzerland-top-10",
+ "map": {
+  "config": "switzerland-itinerary",
+  "afs": 1.8,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Lauterbrunnen",
+     "lat": 46.5935,
+     "lon": 7.9091,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 18,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Interlaken",
+     "lat": 46.6863,
+     "lon": 7.8632,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Bern",
+     "lat": 46.948,
+     "lon": 7.4474,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Lucerne",
+     "lat": 47.0502,
+     "lon": 8.3093,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    }
+   ],
+   "dots": [
+    {
+     "name": "Basel",
+     "lat": 47.5596,
+     "lon": 7.5886,
+     "anchor": "end",
+     "dx": -12,
+     "dy": 4
+    }
+   ],
+   "crop_bounds": [
+    5.9,
+    44.2,
+    10.6,
+    47.9
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Switzerland*",
+  "kicker": "From my week in Switzerland",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "lauterbrunnen-img_6304",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Switzerland's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Lauterbrunnen Valley",
+    "sub": "Walk past 72 waterfalls on the valley floor",
+    "photos": [
+     {
+      "id": "lauterbrunnen-img_6322",
+      "crop": null
+     },
+     {
+      "id": "lauterbrunnen-img_6295",
+      "crop": null
+     },
+     {
+      "id": "lauterbrunnen-img_6289",
+      "crop": null
+     },
+     {
+      "id": "lauterbrunnen-img_6291",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Harder Kulm",
+    "sub": "The steep climb to the Two Lakes Bridge above Interlaken",
+    "photos": [
+     {
+      "id": "interlaken-img_6185",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6200-copy",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6213",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6197",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "The Swiss Trains",
+    "sub": "Cottages, meadows and blue lakes from the window",
+    "photos": [
+     {
+      "id": "interlaken-img_6115",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6127",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6124",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6181",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Bourbaki Panorama",
+    "sub": "A 113-meter painting that wraps around the room",
+    "photos": [
+     {
+      "id": "lucerne-img_6353",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6373",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6352",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6361",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Chapel Bridge",
+    "sub": "Lucerne's flower-lined wooden bridge, built around 1360",
+    "photos": [
+     {
+      "id": "lucerne-img_6340",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6348",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6349",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6372",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Lake Lucerne",
+    "sub": "An evening cruise on the lake where Switzerland began",
+    "photos": [
+     {
+      "id": "lucerne-img_6392",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6354",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6377",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6379",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Bern's Aare",
+    "sub": "Turquoise water bending around the old town",
+    "photos": [
+     {
+      "id": "bern-img_6270",
+      "crop": null
+     },
+     {
+      "id": "bern-img_6266",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6219",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6179-copy",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Musegg Wall & Lion",
+    "sub": "Nine towers above the old town and a lion carved in rock",
+    "photos": [
+     {
+      "id": "lucerne-img_6366",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6359",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6365",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6356-copy",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "The Zytglogge",
+    "sub": "Bern's 13th-century clock tower and its moving figures",
+    "photos": [
+     {
+      "id": "bern-img_6240",
+      "crop": null
+     },
+     {
+      "id": "bern-img_6239",
+      "crop": null
+     },
+     {
+      "id": "bern-img_6253",
+      "crop": null
+     },
+     {
+      "id": "bern-img_6227",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "A Farm Fridge",
+    "sub": "Roadside snacks on the way back from the valley",
+    "photos": [
+     {
+      "id": "interlaken-img_6210-copy",
+      "crop": null
+     },
+     {
+      "id": "lauterbrunnen-img_6318-copy",
+      "crop": null
+     },
+     {
+      "id": "lauterbrunnen-img_6292-copy",
+      "crop": null
+     },
+     {
+      "id": "lauterbrunnen-img_6303",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "lauterbrunnen-img_6309",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Everyone warned me Switzerland would empty my wallet, and they were right. Nobody mentioned that most of its best moments would cost me nothing but sore legs.\n\nThese are the 10 things I'd build a first trip around, ranked by what I'd most want to do again, not by what's most famous. Number one is walking the floor of the Lauterbrunnen valley past 72 waterfalls, while wingsuiters drop off the cliffs above you. Number ten is a farm fridge by the road: you take the cheese and leave your cash in a box, and nobody checks.\n\nThree are around Interlaken, four in Lucerne, two in Bern, and one is the train ride that links them, so a single week covers all ten.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Switzerland · Switzerland bucket list · Lauterbrunnen · Harder Kulm · Lucerne · Bern · Switzerland travel guide",
+   "hashtags": "#switzerland #lauterbrunnen #interlaken #lucerne #bern #swisstravel #bucketlist"
+  }
+ },
+ "pins": []
+}

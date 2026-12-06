@@ -1,0 +1,114 @@
+{
+  "slug": "rennes",
+  "kicker": "France",
+  "city": "Rennes",
+  "osm": ".tmp/rennes_osm.json",
+  "article": "Drafts/Field Notes/france/field-notes.html",
+  "embed": {
+    "pre": "r the Mont Saint-Michel bus, but don't expect a backpacker scene</li>\n    </ul>\n",
+    "post": "  </div>\n  <div class=\"fn-section\" id=\"mont-saint-michel\""
+  },
+  "hint": [
+    "Touch to explore",
+    "Double-tap to open in Google Maps"
+  ],
+  "desktop": {
+    "pad": 1.3
+  },
+  "mobile": {
+    "pad": 1.2,
+    "init_w": 0.86,
+    "init_x": 0.5,
+    "init_y": 0.5
+  },
+  "district_labels": [
+    {
+      "text": "OLD TOWN",
+      "lat": 48.1125,
+      "lon": -1.68,
+      "mobile": {
+        "lat": 48.112217,
+        "lon": -1.680013,
+        "fixed": true
+      }
+    }
+  ],
+  "pois": [
+    {
+      "name": "Parc du Thabor",
+      "cat": "see",
+      "match": "parc du thabor",
+      "lat": 48.114384,
+      "lon": -1.669494,
+      "href": "https://www.google.com/maps/place/Parc+du+Thabor/@48.1143843,-1.6694938,17z/data=!3m1!4b1!4m6!3m5!1s0x480ede494eaa6dc9:0x9b7489c7719b7e6e!8m2!3d48.1143843!4d-1.6694938!16s%2Fg%2F1235wdtj?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Parlement de Bretagne",
+      "cat": "see",
+      "match": "parlement de bretagne",
+      "lat": 48.112691,
+      "lon": -1.677792,
+      "href": "https://www.google.com/maps/place/Cour+d%E2%80%99appel+de+Rennes/@48.1119824,-1.677832,15z/data=!4m10!1m2!2m1!1sParlement+de+Bretagne+Rennes!3m6!1s0x480ede3681e2d06b:0xcf09973360f4d459!8m2!3d48.1126911!4d-1.6777921!15sChxQYXJsZW1lbnQgZGUgQnJldGFnbmUgUmVubmVzWh4iHHBhcmxlbWVudCBkZSBicmV0YWduZSByZW5uZXOSAQpoaWdoX2NvdXJ0mgEjQ2haRFNVaE5NRzluUzBWSlEwRm5TVVJZTlZveU5rSjNFQUXgAQD6AQQIABBH!16s%2Fg%2F122vxhb2?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Rennes Cathedral",
+      "cat": "see",
+      "match": "rennes cathedral",
+      "lat": 48.111646,
+      "lon": -1.683279,
+      "href": "https://www.google.com/maps/place/Cath%C3%A9drale+Saint-Pierre+de+Rennes/@48.1116462,-1.6832789,17z/data=!3m1!4b1!4m6!3m5!1s0x480ede33c0292d45:0x938517ed2b49e106!8m2!3d48.1116462!4d-1.6832789!16zL20vMGdteTUy?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Portes Mordelaises",
+      "cat": "see",
+      "match": "portes mordelaises",
+      "lat": 48.111923,
+      "lon": -1.684716,
+      "href": "https://www.google.com/maps/place/Les+Portes+Mordelaises/@48.1119232,-1.6847157,17z/data=!3m1!4b1!4m6!3m5!1s0x480ede3211aa0b55:0x51668ed54676266f!8m2!3d48.1119232!4d-1.6847157!16s%2Fg%2F121v2cnl?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "L'Épicerie de Ginette",
+      "cat": "eat",
+      "match": "l'épicerie de ginette",
+      "lat": 48.113545,
+      "lon": -1.67726,
+      "href": "https://www.google.com/maps/place/L'Epicerie+-+Bistrot+%C3%A0+Tartines+-+Rennes/@48.1135449,-1.6772601,17z/data=!3m1!4b1!4m6!3m5!1s0x480ede3663bcd5af:0xd2a9ac80425b5bb9!8m2!3d48.1135449!4d-1.6772601!16s%2Fg%2F1x6q14kk?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Café 1802",
+      "cat": "eat",
+      "match": "café 1802",
+      "lat": 48.115691,
+      "lon": -1.678743,
+      "href": "https://www.google.com/maps/place/Caf%C3%A9+1802/@48.1156911,-1.6787429,17z/data=!3m1!4b1!4m6!3m5!1s0x480ede371965d07d:0xc8bbb18de6bc8c5f!8m2!3d48.1156911!4d-1.6787429!16s%2Fg%2F11hb37n9s2?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+      "name": "Les Chouettes Hostel",
+      "cat": "stay",
+      "match": "les chouettes hostel",
+      "lat": 48.109324,
+      "lon": -1.670928,
+      "href": "https://www.google.com/maps/place/Les+Chouettes+Hostel/@48.1093241,-1.6709277,17z/data=!4m9!3m8!1s0x480ede4b16393d49:0x2f29a4b6a2276310!5m2!4m1!1i2!8m2!3d48.1093241!4d-1.6709277!16s%2Fg%2F1x5f9rn_?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "day_trips": [
+    {
+      "name": "Mont Saint-Michel",
+      "time": "Full Day",
+      "match": "mont saint-michel",
+      "href": "https://www.google.com/maps/place/50170+Mont+Saint-Michel,+France/@48.6244628,-1.5277614,14z/data=!3m1!4b1!4m6!3m5!1s0x480ea8d67c9ceeb3:0xc5834ce47e0dc3fe!8m2!3d48.636063!4d-1.511457!16zL20vMDFwOGg2?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+    }
+  ],
+  "proj_lock": {
+    "desktop": [
+      -0.02921332,
+      0.9604119,
+      1500486.2508
+    ],
+    "mobile": [
+      -0.029271,
+      0.96041724,
+      1635241.321
+    ]
+  }
+}

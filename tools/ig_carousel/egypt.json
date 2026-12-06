@@ -1,0 +1,173 @@
+{
+ "_about": "Draft itinerary carousel for Egypt (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/egypt.json. Photo ids are .tmp/ig/egypt/manifest.json's. After seeding, the Social tab's store (.tmp/ig/egypt/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Egypt",
+ "slug": "egypt",
+ "map": {
+  "config": "egypt-itinerary",
+  "afs": 1.3,
+  "override": {
+   "stops": {
+    "2": {
+     "days": "Days 8–10"
+    }
+   }
+  }
+ },
+ "plan": {
+  "title": "10 Days in|*Egypt*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "giza-img_8786",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 10-day route",
+   "title": "Cairo to *Aswan*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–3",
+    "name": "Cairo & Giza",
+    "sub": "The pyramids, the Sphinx, a camel ride and Saqqara's Step Pyramid",
+    "caption": "Cairo & Giza (the pyramids, the Sphinx, Saqqara and Memphis)",
+    "photos": [
+     {
+      "id": "giza-img_8783",
+      "crop": null
+     },
+     {
+      "id": "giza-img_8872-copy-copy",
+      "crop": null
+     },
+     {
+      "id": "giza-img_8806",
+      "crop": null
+     },
+     {
+      "id": "saqqara-img_8902",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 4–5",
+    "name": "Luxor",
+    "sub": "Karnak, Luxor Temple, the Valley of the Kings and a sunrise balloon",
+    "caption": "Luxor (Karnak, Luxor Temple, a sunrise balloon and the Valley of the Kings)",
+    "photos": [
+     {
+      "id": "luxor-img_9101",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9159",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9204",
+      "crop": null
+     },
+     {
+      "id": "luxor-img_9311",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 6",
+    "name": "Edfu & Kom Ombo",
+    "list": "Edfu & Kom Ombo",
+    "sub": "A horse buggy to the Temple of Horus, then Kom Ombo at sunset",
+    "caption": "Edfu and Kom Ombo from the Nile cruise",
+    "photos": [
+     {
+      "id": "edfu-img_9381",
+      "crop": null
+     },
+     {
+      "id": "edfu-img_9394",
+      "crop": null
+     },
+     {
+      "id": "kom-ombo-img_9473",
+      "crop": null
+     },
+     {
+      "id": "kom-ombo-img_9537",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 7",
+    "name": "Abu Simbel",
+    "sub": "Ramesses II's temples on the shore of Lake Nasser",
+    "caption": "Abu Simbel, then on to Aswan",
+    "photos": [
+     {
+      "id": "abu-simbel-img_9684",
+      "crop": null
+     },
+     {
+      "id": "abu-simbel-img_9697",
+      "crop": null
+     },
+     {
+      "id": "abu-simbel-img_9635",
+      "crop": null
+     },
+     {
+      "id": "abu-simbel-img_9620",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 8–10",
+    "name": "Aswan",
+    "sub": "Feluccas at sunset, the crocodile museum and a slow day by the Nile",
+    "caption": "Aswan (Philae, a felucca and a slow day by the Nile)",
+    "photos": [
+     {
+      "id": "aswan-img_9717",
+      "crop": null
+     },
+     {
+      "id": "aswan-img_9721",
+      "crop": null
+     },
+     {
+      "id": "aswan-img_9750-copy-copy-copy",
+      "crop": null
+     },
+     {
+      "id": "kom-ombo-img_9576",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 10-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "luxor-img_9231-copy",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I booked Egypt for the pyramids and figured everything after Giza would be a footnote. It turned out the pyramids were only the opening act.\n\nIn one week I crawled up a robbers' tunnel into the Great Pyramid, floated over Luxor's West Bank at sunrise, sailed the Nile for three nights and stood under four 20-meter statues of Ramesses II carved out of a cliff. The cruise was the best part of the whole trip. This is the 10-day version I'd follow: Cairo and Giza, a short flight to Luxor, the cruise south to Aswan and an early run out to Abu Simbel.\n\nFair warning: it's also the hardest country I've traveled. I wrote down every scam I ran into so you can skip them.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Egypt itinerary · 10 days in Egypt · Cairo · Luxor · Aswan · Abu Simbel · Nile cruise · Egypt travel guide",
+   "hashtags": "#egypt #egypttravel #cairo #luxor #aswan #abusimbel #nilecruise #pyramids #travelitinerary"
+  }
+ },
+ "pins": []
+}

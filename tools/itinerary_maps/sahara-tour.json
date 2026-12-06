@@ -1,0 +1,292 @@
+{
+  "slug": "sahara-tour",
+  "page": "Drafts/Upcoming/tunisia/sahara-desert-tour.html",
+  "iso3": "TUN",
+  "country_width": 380,
+  "smooth": false,
+  "simplify": 3000,
+  "area_keep": 0.002,
+  "margins": {
+    "t": 120,
+    "b": 120,
+    "l": 260,
+    "r": 230
+  },
+  "stops": [
+    {
+      "n": 1,
+      "name": "Sousse",
+      "days": "day 1 · pickup",
+      "lat": 35.8245,
+      "lon": 10.6346,
+      "anchor": "start",
+      "dx": 16,
+      "dy": 4,
+      "href": "sousse.html"
+    },
+    {
+      "n": 2,
+      "name": "Kairouan",
+      "days": "day 1",
+      "lat": 35.6811,
+      "lon": 10.1042,
+      "anchor": "end",
+      "dx": -16,
+      "dy": -12,
+      "href": "#kairouan"
+    },
+    {
+      "n": 3,
+      "name": "Tozeur",
+      "days": "night 1",
+      "lat": 33.9185,
+      "lon": 8.1229,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 22,
+      "href": "#tozeur"
+    },
+    {
+      "n": 4,
+      "name": "Douz",
+      "days": "camels · night 2",
+      "lat": 33.4571,
+      "lon": 9.0249,
+      "anchor": "end",
+      "dx": -14,
+      "dy": 30,
+      "href": "#douz"
+    },
+    {
+      "n": 5,
+      "name": "Matmata",
+      "days": "day 3",
+      "lat": 33.5428,
+      "lon": 9.9673,
+      "anchor": "start",
+      "dx": 16,
+      "dy": -6,
+      "href": "#matmata"
+    },
+    {
+      "n": 6,
+      "name": "El Jem",
+      "days": "day 3",
+      "lat": 35.2964,
+      "lon": 10.707,
+      "anchor": "start",
+      "dx": 16,
+      "dy": 4,
+      "href": "#el-jem"
+    },
+    {
+      "n": 7,
+      "name": "Tunis",
+      "days": "day 3 · drop-off",
+      "lat": 36.8065,
+      "lon": 10.1815,
+      "anchor": "end",
+      "dx": -16,
+      "dy": 4,
+      "href": "tunis.html"
+    }
+  ],
+  "dots": [
+    {
+      "name": "Jilma",
+      "lat": 35.2697,
+      "lon": 9.4187,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 4,
+      "href": "#drive-south"
+    },
+    {
+      "name": "Chebika",
+      "lat": 34.3221,
+      "lon": 7.94,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 4,
+      "href": "#chebika"
+    },
+    {
+      "name": "Ong Jemel",
+      "lat": 34.0161,
+      "lon": 7.9123,
+      "anchor": "end",
+      "dx": -10,
+      "dy": -4,
+      "href": "#ong-jemel"
+    },
+    {
+      "name": "Mos Espa",
+      "lat": 33.9942,
+      "lon": 7.8428,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 12,
+      "href": "#mos-espa"
+    },
+    {
+      "name": "Camp Wad Erramal",
+      "lat": 33.3721,
+      "lon": 9.0588,
+      "anchor": "start",
+      "dx": 10,
+      "dy": 34,
+      "href": "#camp"
+    },
+    {
+      "name": "Tamezret",
+      "lat": 33.5349,
+      "lon": 9.8641,
+      "anchor": "start",
+      "dx": 4,
+      "dy": 26
+    },
+    {
+      "name": "Hammamet",
+      "lat": 36.4073,
+      "lon": 10.6225,
+      "anchor": "start",
+      "dx": 10,
+      "dy": 4
+    }
+  ],
+  "water_labels": [
+    {
+      "name": "Chott el Djerid",
+      "lat": 33.95,
+      "lon": 9.25,
+      "size": 7
+    }
+  ],
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": "",
+      "color": "#2D6B50"
+    },
+    {
+      "a": 1,
+      "b": "dot:Jilma",
+      "label": "",
+      "color": "#2D6B50"
+    },
+    {
+      "a": "dot:Jilma",
+      "b": 2,
+      "label": "",
+      "color": "#2D6B50"
+    },
+    {
+      "a": 2,
+      "b": "dot:Chebika",
+      "label": "",
+      "color": "#5E93A3",
+      "dash": true
+    },
+    {
+      "a": "dot:Chebika",
+      "b": "dot:Ong Jemel",
+      "label": "",
+      "color": "#5E93A3",
+      "dash": true
+    },
+    {
+      "a": "dot:Ong Jemel",
+      "b": "dot:Mos Espa",
+      "label": "",
+      "color": "#5E93A3",
+      "dash": true
+    },
+    {
+      "a": "dot:Mos Espa",
+      "b": 2,
+      "label": "",
+      "color": "#5E93A3",
+      "dash": true
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "label": "",
+      "color": "#5E93A3",
+      "via": [
+        [
+          33.97,
+          8.21
+        ],
+        [
+          33.8,
+          8.55
+        ],
+        [
+          33.7,
+          8.97
+        ]
+      ]
+    },
+    {
+      "a": 3,
+      "b": "dot:Camp Wad Erramal",
+      "label": "",
+      "color": "#5E93A3"
+    },
+    {
+      "a": "dot:Camp Wad Erramal",
+      "b": "dot:Tamezret",
+      "label": "",
+      "color": "#1C2821"
+    },
+    {
+      "a": "dot:Tamezret",
+      "b": 4,
+      "label": "",
+      "color": "#1C2821"
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "label": "",
+      "color": "#1C2821"
+    },
+    {
+      "a": 5,
+      "b": "dot:Hammamet",
+      "label": "",
+      "color": "#1C2821"
+    },
+    {
+      "a": "dot:Hammamet",
+      "b": 6,
+      "label": "",
+      "color": "#1C2821"
+    }
+  ],
+  "legend": {
+    "pos": "bl",
+    "scale": 0.8,
+    "items": [
+      {
+        "label": "Day 1",
+        "color": "#2D6B50"
+      },
+      {
+        "label": "Day 2 · by 4x4",
+        "color": "#5E93A3",
+        "dash": true
+      },
+      {
+        "label": "Day 2",
+        "color": "#5E93A3"
+      },
+      {
+        "label": "Day 3",
+        "color": "#1C2821"
+      }
+    ]
+  }
+}

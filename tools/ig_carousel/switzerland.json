@@ -1,0 +1,154 @@
+{
+ "_about": "Draft itinerary carousel for Switzerland (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/switzerland.json. Photo ids are .tmp/ig/switzerland/manifest.json's. After seeding, the Social tab's store (.tmp/ig/switzerland/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Switzerland",
+ "slug": "switzerland",
+ "map": {
+  "config": "switzerland-itinerary",
+  "afs": 1.5,
+  "override": {
+   "legs": {
+    "0": {
+     "label": ""
+    },
+    "1": {
+     "label": ""
+    },
+    "2": {
+     "label": ""
+    }
+   }
+  }
+ },
+ "plan": {
+  "title": "1 Week in|*Switzerland*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "lauterbrunnen-img_6318-copy",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 7-day route",
+   "title": "Basel to *Lucerne*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2",
+    "name": "Basel",
+    "sub": "The Rhine, the red town hall and the train to Interlaken",
+    "caption": "Basel (the Rhine, the red town hall and the medieval gates)",
+    "photos": [
+     {
+      "id": "basel-img_6091",
+      "crop": null
+     },
+     {
+      "id": "basel-img_6101",
+      "crop": null
+     },
+     {
+      "id": "basel-img_6097",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6115",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 2–5",
+    "name": "Interlaken",
+    "sub": "The Harder Kulm hike, the Aare and a morning in Lauterbrunnen",
+    "caption": "Interlaken (the Harder Kulm hike, the turquoise Aare and Lauterbrunnen's waterfalls)",
+    "photos": [
+     {
+      "id": "interlaken-img_6200-copy",
+      "crop": null
+     },
+     {
+      "id": "lauterbrunnen-img_6295",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6181",
+      "crop": null
+     },
+     {
+      "id": "interlaken-img_6139",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Day 4",
+    "name": "Bern",
+    "sub": "Arcaded streets, painted fountains and the Zytglogge clock",
+    "caption": "Bern (a rainy-day trip to the old town, its fountains and the Zytglogge)",
+    "photos": [
+     {
+      "id": "bern-img_6239",
+      "crop": null
+     },
+     {
+      "id": "bern-img_6240",
+      "crop": null
+     },
+     {
+      "id": "bern-img_6253",
+      "crop": null
+     },
+     {
+      "id": "bern-img_6228",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 5–7",
+    "name": "Lucerne",
+    "sub": "Chapel Bridge, the Musegg Wall and an evening lake cruise",
+    "caption": "Lucerne (Chapel Bridge, the Bourbaki Panorama, the Musegg Wall and an evening cruise)",
+    "photos": [
+     {
+      "id": "lucerne-img_6348",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6352",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6366",
+      "crop": null
+     },
+     {
+      "id": "lucerne-img_6354",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 1-week itinerary, with the trains, prices and links for every stop.",
+   "photo": {
+    "id": "interlaken-img_6330",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "I showed up in Switzerland braced to watch my bank account drain for a week. It did. What I didn't see coming was how much of the best of it cost nothing: a valley road with waterfalls pouring off the cliffs on both sides, a climb from my hostel to a platform hanging over two lakes, and unlocked farm fridges full of cheese by the road.\n\nThis is the 7-day loop I did in August: a night by the airport in Basel, 3 nights in Interlaken for Harder Kulm and Lauterbrunnen's 72 waterfalls, a rainy-day escape to Bern, then 2 nights in Lucerne for Chapel Bridge and an evening cruise on the lake. You don't need a car, and the train rides are half the sightseeing.\n\nThe catch is the price. A sit-down meal runs over $30, so I lived on groceries and Thai takeout.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the trains, prices and links for every stop.",
+   "days": "",
+   "keywords": "Switzerland itinerary · 1 week in Switzerland · Interlaken · Lauterbrunnen · Lucerne · Bern · Harder Kulm · Switzerland travel guide",
+   "hashtags": "#switzerland #interlaken #lauterbrunnen #lucerne #bern #swisstravel #swissalps #travelitinerary"
+  }
+ },
+ "pins": []
+}

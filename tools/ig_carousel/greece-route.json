@@ -1,0 +1,192 @@
+{
+ "_about": "Draft itinerary carousel for Greece Route (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/greece-route.json. Photo ids are .tmp/ig/greece-route/manifest.json's. After seeding, the Social tab's store (.tmp/ig/greece-route/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Greece Route",
+ "slug": "greece-route",
+ "map": {
+  "config": "greece",
+  "afs": 1.3,
+  "override": {
+   "stops": [
+    {
+     "n": 1,
+     "name": "Thessaloniki",
+     "days": "Days 1–2",
+     "lat": 40.6401,
+     "lon": 22.9444,
+     "anchor": "start",
+     "dx": 16,
+     "dy": -12
+    },
+    {
+     "n": 2,
+     "name": "Meteora",
+     "days": "Days 3–4",
+     "lat": 39.7217,
+     "lon": 21.6306,
+     "anchor": "end",
+     "dx": -15,
+     "dy": -12
+    }
+   ],
+   "legs": [
+    {
+     "a": 0,
+     "b": 1,
+     "label": "Bus · 3–4 hr",
+     "chip_off": 0,
+     "chip_side": 0,
+     "chip_dx": 7.1,
+     "chip_dy": -7.2
+    }
+   ],
+   "focus_span": null,
+   "crop_bounds": [
+    19.9,
+    38.7,
+    24.6,
+    41.8
+   ]
+  }
+ },
+ "plan": {
+  "title": "4 Days in|*Northern Greece*",
+  "kicker": "Thessaloniki and Meteora",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "meteora-img_3998",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 4-day route",
+   "title": "Thessaloniki to *Meteora*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–2",
+    "name": "Thessaloniki",
+    "list": "Thessaloniki",
+    "sub": "The waterfront, the White Tower and coffee on Aristotelous",
+    "caption": "Thessaloniki (the waterfront, the White Tower and Platia Aristotelous)",
+    "photos": [
+     {
+      "id": "thessaloniki-img_3804",
+      "crop": null
+     },
+     {
+      "id": "thessaloniki-img_3796",
+      "crop": {
+       "cx": 0.4,
+       "cy": 0.5,
+       "w": 0.8,
+       "rot": 0
+      }
+     },
+     {
+      "id": "thessaloniki-img_3794",
+      "crop": null
+     },
+     {
+      "id": "thessaloniki-img_3821",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 1–2",
+    "name": "Churches & Ruins",
+    "list": "Churches, ruins & markets",
+    "sub": "Gold mosaics, a Roman arch and Kapani Market",
+    "caption": "Thessaloniki's Byzantine churches, the Arch of Galerius and Kapani Market",
+    "photos": [
+     {
+      "id": "thessaloniki-img_3935",
+      "crop": null
+     },
+     {
+      "id": "thessaloniki-img_3869",
+      "crop": null
+     },
+     {
+      "id": "thessaloniki-img_3889-2",
+      "crop": null
+     },
+     {
+      "id": "thessaloniki-img_3894",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 3–4",
+    "name": "Meteora",
+    "list": "Meteora's monasteries",
+    "sub": "Six monasteries on sandstone pillars, the oldest from the 1300s",
+    "caption": "Meteora (the monasteries, with Great Meteoron and Roussanou my favorites)",
+    "photos": [
+     {
+      "id": "meteora-img_4375",
+      "crop": null
+     },
+     {
+      "id": "meteora-img_4155",
+      "crop": null
+     },
+     {
+      "id": "meteora-img_4202",
+      "crop": null
+     },
+     {
+      "id": "meteora-img_4566",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 3–4",
+    "name": "Meteora on Foot",
+    "list": "Hikes & sunsets",
+    "sub": "A 17 km loop between monasteries, then sunset from bare rock",
+    "caption": "Meteora on foot (the 17 km monastery loop, the Holy Spirit Rock and the sunset viewpoints)",
+    "photos": [
+     {
+      "id": "meteora-img_4022",
+      "crop": null
+     },
+     {
+      "id": "meteora-img_4513-2-2",
+      "crop": null
+     },
+     {
+      "id": "meteora-img_4449",
+      "crop": null
+     },
+     {
+      "id": "meteora-img_4477",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you both guides, with the buses, prices and links for every stop.",
+   "photo": {
+    "id": "meteora-img_4312",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "My first trip to Greece was the classic one: Athens and the islands. I had no idea what I was missing on the mainland.\n\nThis is the 4-day version of northern Greece. Start with 48 hours in Thessaloniki, the city where Greeks actually live, with Roman ruins sitting between 8-story apartment blocks. Then take the bus 3 to 4 hours to Meteora, where monasteries sit on top of sandstone pillars and the only way up used to be a net on a rope.\n\nFair warning: Thessaloniki won't wow you with its architecture, so set your expectations. But hiking the 17 km loop between the monasteries was hands down my favorite day in Meteora, and I didn't pass a single other hiker.",
+   "cta": "Comment GUIDE and I'll send you both guides, with the buses, prices and links for every stop.",
+   "days": "",
+   "keywords": "Northern Greece itinerary · 4 days in Greece · Thessaloniki · Meteora · Meteora monasteries · Greek mainland · Greece travel guide",
+   "hashtags": "#greece #thessaloniki #meteora #greecetravel #northerngreece #kastraki #travelitinerary"
+  }
+ },
+ "pins": []
+}

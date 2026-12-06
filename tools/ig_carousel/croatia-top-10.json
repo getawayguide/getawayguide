@@ -1,0 +1,328 @@
+{
+ "_about": "Draft top10 carousel for Croatia Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/croatia-top-10.json. Photo ids are .tmp/ig/croatia-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/croatia-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Croatia Top 10",
+ "slug": "croatia-top-10",
+ "map": {
+  "config": "croatia-itinerary",
+  "afs": 2.0,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Split",
+     "lat": 43.5081,
+     "lon": 16.4402,
+     "anchor": "end",
+     "dx": -14,
+     "dy": -8,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Hvar",
+     "lat": 43.1729,
+     "lon": 16.4412,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 20,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Dubrovnik",
+     "lat": 42.6507,
+     "lon": 18.0944,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    }
+   ],
+   "dots": [],
+   "crop_bounds": [
+    13.0,
+    40.4,
+    19.9,
+    46.7
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Croatia*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "split-img_3058",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Croatia's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "The Walls of Dubrovnik",
+    "list": "Dubrovnik's City Walls",
+    "sub": "A loop of almost 2 km with the whole old town below",
+    "photos": [
+     {
+      "id": "dubrovnik-img_2938",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_2922",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_2941",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_2910",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "The Blue Lagoon Boat",
+    "list": "The Blue Lagoon boat tour",
+    "sub": "A speedboat from Split, a glowing cove and a few hours in Trogir",
+    "photos": [
+     {
+      "id": "trogir-img_6906",
+      "crop": null
+     },
+     {
+      "id": "trogir-img_6916",
+      "crop": null
+     },
+     {
+      "id": "trogir-img_6927",
+      "crop": null
+     },
+     {
+      "id": "trogir-img_6935",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Diocletian's Palace",
+    "list": "Diocletian's Palace",
+    "sub": "A Roman emperor's retirement home with a town inside it",
+    "photos": [
+     {
+      "id": "split-img_2986",
+      "crop": null
+     },
+     {
+      "id": "split-img_2988",
+      "crop": null
+     },
+     {
+      "id": "split-img_3050",
+      "crop": null
+     },
+     {
+      "id": "split-img_6972",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "The Buža Bars",
+    "list": "The Buža bars",
+    "sub": "Tables on the cliffs above the Adriatic, through a hole in the wall",
+    "photos": [
+     {
+      "id": "dubrovnik-img_2969",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_6991",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_3094",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_2929",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Cliff Jumping & Marjan",
+    "list": "Cliff jumping and Marjan",
+    "sub": "Rock ledges 20 minutes from the old town, then the hill above Split",
+    "photos": [
+     {
+      "id": "split-img_3059",
+      "crop": null
+     },
+     {
+      "id": "split-img_6900",
+      "crop": null
+     },
+     {
+      "id": "split-img_6901",
+      "crop": null
+     },
+     {
+      "id": "split-img_6950",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Hvar Fortress",
+    "list": "Hvar Fortress at sunset",
+    "sub": "The 16th-century fortress above Hvar Town at sunset",
+    "photos": [
+     {
+      "id": "hvar-img_6818",
+      "crop": null
+     },
+     {
+      "id": "hvar-img_6844",
+      "crop": null
+     },
+     {
+      "id": "hvar-img_6822",
+      "crop": null
+     },
+     {
+      "id": "hvar-img_6816",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Lokrum Island",
+    "list": "Lokrum Island",
+    "sub": "A 15-minute boat from the Old Port to pines and peacocks",
+    "photos": [
+     {
+      "id": "dubrovnik-img_3122",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_3134",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_3124",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_3130",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Klis Fortress",
+    "list": "Klis Fortress",
+    "sub": "Gate after gate along a ridge above Split, held for 2,000 years",
+    "photos": [
+     {
+      "id": "klis-img_2994",
+      "crop": null
+     },
+     {
+      "id": "klis-img_3011",
+      "crop": null
+     },
+     {
+      "id": "klis-img_3018",
+      "crop": null
+     },
+     {
+      "id": "klis-img_3006",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Revelin",
+    "list": "Revelin",
+    "sub": "A club inside a 16th-century fortress by the Old Port",
+    "photos": [
+     {
+      "id": "dubrovnik-img_3139",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_2878",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_7001",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_3137",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Pašticada & Burek",
+    "list": "Dalmatian food",
+    "sub": "Beef stewed for hours over gnocchi, black risotto and a slice of burek",
+    "photos": [
+     {
+      "id": "hvar-img_6870",
+      "crop": null
+     },
+     {
+      "id": "hvar-img_6859",
+      "crop": null
+     },
+     {
+      "id": "split-img_3063",
+      "crop": null
+     },
+     {
+      "id": "dubrovnik-img_2946",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "split-img_6980",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Croatia was the first country I ever saw in the Balkans, and I went back for a second trip before the summer was over.\n\nThese are the 10 things I'd plan a trip around, ranked by how badly I'd want to do each one again, not by how famous they are. Number one is Dubrovnik's City Walls, an almost 2 km loop with red roofs on one side and a straight drop into the sea on the other. Further down: a club inside a 16th-century fortress, and pašticada, beef stewed for hours in red wine and prunes, which was my favorite thing I ate.\n\nEverything sits between Split, Hvar and Dubrovnik, so one week covers all ten.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Croatia · Croatia bucket list · Dubrovnik City Walls · Blue Lagoon Split · Hvar · Diocletian's Palace · Croatia travel guide",
+   "hashtags": "#croatia #croatiatravel #dubrovnik #split #hvar #adriatic #bucketlist"
+  }
+ },
+ "pins": []
+}

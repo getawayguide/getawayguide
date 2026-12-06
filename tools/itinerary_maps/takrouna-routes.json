@@ -1,0 +1,351 @@
+{
+  "slug": "takrouna-routes",
+  "page": "Drafts/Upcoming/tunisia/takrouna-day-trip.html",
+  "outline_file": "tools/itinerary_maps/geo/takrouna-routes-main.json",
+  "smooth": false,
+  "pin_scale": 1.15,
+  "country_width": 680,
+  "margins": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0
+  },
+  "crop_bounds": [
+    10.2,
+    35.775,
+    10.86,
+    36.2
+  ],
+  "layers": [
+    {
+      "file": "tools/itinerary_maps/geo/takrouna-routes-lakes.json",
+      "fill": "#A9CBD6"
+    }
+  ],
+  "stops": [
+    {
+      "n": 0,
+      "name": "Sousse",
+      "lat": 35.8323457,
+      "lon": 10.6283562,
+      "no_number": true,
+      "marker": "star",
+      "days": "Nomads Hostel",
+      "anchor": "end",
+      "dx": -14,
+      "dy": 4,
+      "href": "sousse.html"
+    },
+    {
+      "n": 1,
+      "name": "Sidi Bou Ali",
+      "lat": 35.9585345,
+      "lon": 10.4761897,
+      "no_number": true,
+      "days": "Walk 5 blocks",
+      "days2": "to the next louage",
+      "anchor": "end",
+      "dx": -14,
+      "dy": 4
+    },
+    {
+      "n": 2,
+      "name": "Enfidha",
+      "lat": 36.1339922,
+      "lon": 10.3780485,
+      "no_number": true,
+      "days": "Coffee, then the",
+      "days2": "traffic circle",
+      "anchor": "start",
+      "dx": 14,
+      "dy": 4
+    },
+    {
+      "n": 3,
+      "name": "Takrouna",
+      "lat": 36.1517408,
+      "lon": 10.3427724,
+      "no_number": true,
+      "days": "Foot of the hill",
+      "anchor": "end",
+      "dx": -14,
+      "dy": -30,
+      "href": "#the-village"
+    }
+  ],
+  "dots": [
+    {
+      "name": "Louage station",
+      "lat": 35.8093997,
+      "lon": 10.6370762,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 8
+    },
+    {
+      "name": "Hilltop village",
+      "lat": 36.1501613,
+      "lon": 10.3275119,
+      "anchor": "end",
+      "dx": -10,
+      "dy": 4,
+      "href": "#the-village"
+    }
+  ],
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Louage · 45 min",
+      "color": "#2D6B50",
+      "via": [
+        [
+          35.89214,
+          10.5694
+        ]
+      ],
+      "chip_side": -1,
+      "chip_off": 38
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "label": "Louage",
+      "color": "#2D6B50",
+      "via": [
+        [
+          36.01479,
+          10.42005
+        ]
+      ],
+      "chip_side": -1,
+      "chip_off": 40
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "label": "Hired louage · 10 min · 8 TND",
+      "color": "#2D6B50",
+      "bow": -0.12,
+      "chip_off": 0,
+      "chip_dx": 92,
+      "chip_dy": -40
+    },
+    {
+      "a": 3,
+      "b": "dot:Hilltop village",
+      "label": "",
+      "color": "#1C2821",
+      "dash": true
+    },
+    {
+      "a": 3,
+      "b": 2,
+      "label": "",
+      "color": "#7C9488",
+      "dash": true,
+      "bow": -0.12
+    },
+    {
+      "a": 2,
+      "b": "dot:Louage station",
+      "label": "One louage back",
+      "color": "#7C9488",
+      "dash": true,
+      "via": [
+        [
+          36.02,
+          10.43423
+        ],
+        [
+          35.96739,
+          10.48728
+        ],
+        [
+          35.90044,
+          10.58113
+        ]
+      ],
+      "chip_side": -1,
+      "chip_dx": -34,
+      "chip_dy": -100
+    },
+    {
+      "a": "dot:Louage station",
+      "b": 0,
+      "label": "",
+      "color": "#7C9488",
+      "dash": true
+    }
+  ],
+  "legend": {
+    "pos": "tr",
+    "scale": 0.9,
+    "items": [
+      {
+        "label": "Louages there, 3 rides",
+        "color": "#2D6B50"
+      },
+      {
+        "label": "Back: 2 louages, then a taxi",
+        "color": "#7C9488",
+        "dash": true
+      },
+      {
+        "label": "On foot",
+        "color": "#1C2821",
+        "dash": true
+      }
+    ]
+  },
+  "water_labels": [
+    {
+      "name": "Gulf of Hammamet",
+      "lat": 35.98,
+      "lon": 10.72,
+      "size": 10
+    }
+  ],
+  "mobile": {
+    "crop_bounds": [
+      10.29,
+      35.795,
+      10.66,
+      36.185
+    ],
+    "legend": {
+      "pos": "tr",
+      "scale": 0.72,
+      "items": [
+        {
+          "label": "Louages there, 3 rides",
+          "color": "#2D6B50"
+        },
+        {
+          "label": "Back: 2 louages, then a taxi",
+          "color": "#7C9488",
+          "dash": true
+        },
+        {
+          "label": "On foot",
+          "color": "#1C2821",
+          "dash": true
+        }
+      ]
+    },
+    "water_labels": [],
+    "stops": {
+      "3": {
+        "anchor": "middle",
+        "dx": 4,
+        "dy": -48
+      }
+    },
+    "dots": [
+      {
+        "name": "Louage station",
+        "lat": 35.8093997,
+        "lon": 10.6370762,
+        "anchor": "end",
+        "dx": -10,
+        "dy": 8
+      },
+      {
+        "name": "Hilltop village",
+        "lat": 36.1501613,
+        "lon": 10.3275119,
+        "anchor": "middle",
+        "dx": -18,
+        "dy": 20,
+        "href": "#the-village"
+      }
+    ],
+    "legs": [
+      {
+        "a": 0,
+        "b": 1,
+        "label": "Louage · 45 min",
+        "color": "#2D6B50",
+        "via": [
+          [
+            35.89214,
+            10.5694
+          ]
+        ],
+        "chip_side": -1,
+        "chip_off": 38
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "label": "Louage",
+        "color": "#2D6B50",
+        "via": [
+          [
+            36.01479,
+            10.42005
+          ]
+        ],
+        "chip_side": -1,
+        "chip_off": 40
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "label": "Hired louage · 10 min · 8 TND",
+        "color": "#2D6B50",
+        "bow": -0.12,
+        "chip_off": 0,
+        "chip_dx": -12,
+        "chip_dy": -84
+      },
+      {
+        "a": 3,
+        "b": "dot:Hilltop village",
+        "label": "",
+        "color": "#1C2821",
+        "dash": true
+      },
+      {
+        "a": 3,
+        "b": 2,
+        "label": "",
+        "color": "#7C9488",
+        "dash": true,
+        "bow": -0.12
+      },
+      {
+        "a": 2,
+        "b": "dot:Louage station",
+        "label": "One louage back",
+        "color": "#7C9488",
+        "dash": true,
+        "via": [
+          [
+            36.02,
+            10.43423
+          ],
+          [
+            35.96739,
+            10.48728
+          ],
+          [
+            35.90044,
+            10.58113
+          ]
+        ],
+        "chip_side": -1,
+        "chip_dx": -26,
+        "chip_dy": -100
+      },
+      {
+        "a": "dot:Louage station",
+        "b": 0,
+        "label": "",
+        "color": "#7C9488",
+        "dash": true
+      }
+    ]
+  }
+}

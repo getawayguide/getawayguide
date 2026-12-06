@@ -1,0 +1,173 @@
+{
+ "_about": "Draft itinerary carousel for Brazil (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/brazil.json. Photo ids are .tmp/ig/brazil/manifest.json's. After seeding, the Social tab's store (.tmp/ig/brazil/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Brazil",
+ "slug": "brazil",
+ "map": {
+  "config": "brazil-itinerary",
+  "afs": 1.3,
+  "override": {
+   "crop_bounds": [
+    -74,
+    -38,
+    -34,
+    5.3
+   ]
+  }
+ },
+ "plan": {
+  "title": "14 Days in|*Brazil*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "rio-de-janeiro-img_7116",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 14-day route",
+   "title": "Rio to *Iguazu Falls*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–4",
+    "name": "Rio de Janeiro",
+    "sub": "Christ the Redeemer, Sugarloaf, the Selarón Steps and Dois Irmãos",
+    "caption": "Rio de Janeiro (Christ the Redeemer, Sugarloaf at sunset, the Selarón Steps, Pedra do Telégrafo and Dois Irmãos)",
+    "photos": [
+     {
+      "id": "rio-de-janeiro-img_7574",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7336",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7434",
+      "crop": null
+     },
+     {
+      "id": "rio-de-janeiro-img_7132",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 5–6",
+    "name": "Ilha Grande",
+    "sub": "Snorkeling at Lagoa Azul and Lagoa Verde",
+    "caption": "Ilha Grande (snorkeling at Lagoa Azul and Lagoa Verde)",
+    "photos": [
+     {
+      "id": "ilha-grande-img_7711",
+      "crop": null
+     },
+     {
+      "id": "ilha-grande-img_7638",
+      "crop": null
+     },
+     {
+      "id": "ilha-grande-img_7645",
+      "crop": null
+     },
+     {
+      "id": "ilha-grande-img_7690",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 7–9",
+    "name": "Paraty",
+    "sub": "A cobblestone old town and a boat tour of the bay",
+    "caption": "Paraty (the old town, the Casa da Cultura and a boat tour of the bay)",
+    "photos": [
+     {
+      "id": "paraty-img_8073",
+      "crop": null
+     },
+     {
+      "id": "paraty-img_8021",
+      "crop": null
+     },
+     {
+      "id": "paraty-img_7976",
+      "crop": null
+     },
+     {
+      "id": "paraty-img_8101",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 10–11",
+    "name": "São Paulo",
+    "sub": "A downtown walking tour, Avenida Paulista and Beco do Batman",
+    "caption": "São Paulo (the downtown walking tour, Paulista, Beco do Batman and a night of forró)",
+    "photos": [
+     {
+      "id": "sao-paulo-img_8199",
+      "crop": null
+     },
+     {
+      "id": "sao-paulo-img_8225",
+      "crop": null
+     },
+     {
+      "id": "sao-paulo-img_8200",
+      "crop": null
+     },
+     {
+      "id": "sao-paulo-img_8207",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 12–14",
+    "name": "Iguazu Falls",
+    "sub": "The Brazilian side, then across the border for the boat into the falls",
+    "caption": "Iguazu Falls (the Brazilian side, the Argentine side and a boat into the falls)",
+    "photos": [
+     {
+      "id": "iguazu-falls-img_8243",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8325",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8437",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8285",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 14-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "rio-de-janeiro-img_7218",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Brazil was supposed to be a quick stop, squeezed between Colombia and Argentina, and almost everyone I met on the way had a warning for me about it.\n\nIn 14 days I climbed a granite peak above a favela, swam beside sea turtles on Ilha Grande, walked the cobblestones of a gold-rush port in Paraty, danced forró with locals in São Paulo and got soaked under Iguazu Falls. Rio fast became one of my favorite cities anywhere, so give it at least 4 of those days.\n\nThe warnings aren't nothing. Nothing ever happened to me and I never once felt unsafe, but people in my hostels lost phones and cards, so the guide has the rules I'd follow from the day you land.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Brazil itinerary · 2 weeks in Brazil · Rio de Janeiro · Ilha Grande · Paraty · São Paulo · Iguazu Falls · Brazil travel guide",
+   "hashtags": "#brazil #riodejaneiro #ilhagrande #paraty #saopaulo #iguazufalls #braziltravel #travelitinerary"
+  }
+ },
+ "pins": []
+}

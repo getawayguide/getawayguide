@@ -1,0 +1,43 @@
+{
+  "_doc": "Settings for tools/r2_photos.py (the R2 photo pipeline). Secrets are NOT here: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT (or R2_ACCOUNT_ID) live in .env; the account id is not kept here.",
+  "bucket": "blog-photos",
+  "account_id": "",
+
+  "cap_gb": 100000,
+  "daily_ops": 75000,
+  "monthly_ops": 900000,
+  "min_free_gb": 8,
+  "scratch_max_mb": 1024,
+  "puts_per_sec": 8,
+  "workers": 3,
+
+  "thumb_px": 400,
+  "thumb_q": 72,
+  "view_px": 2048,
+  "view_q": 80,
+  "webp_method": 2,
+
+  "first": ["tunisia"],
+  "album_countries": {
+    "Amsterdam _ Utrecht (2023)": ["netherlands"],
+    "Argentina & Paraguay (2024)": ["argentina", "paraguay"],
+    "Bali (2024)": ["indonesia"],
+    "Cologne (2023)": ["germany"],
+    "Copenhagen, Amsterdam & London (2021)": ["denmark", "netherlands", "united-kingdom"],
+    "French Riviera (2023)": ["france"],
+    "Ibiza (2023)": ["spain"],
+    "Morocco, Portugal, Spain (2018)": ["morocco", "portugal", "spain"],
+    "Munich (2023)": ["germany"],
+    "Normandy + Paris (2023)": ["france"],
+    "Patagonia (2024)": ["argentina", "chile"],
+    "Portugal + Barcelona (2023)": ["portugal", "spain"],
+    "Thailand & Vietnam (2017)": ["thailand", "vietnam"],
+    "Tomorrowland (2023)": ["belgium"],
+    "Turkey (2023)": ["turkiye"],
+    "Turkey 2.0 (2026)": ["turkiye"],
+    "Turkey IG": ["turkiye"]
+  },
+  "album_years": {
+    "Turkey IG": 2026
+  }
+}

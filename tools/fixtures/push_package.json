@@ -1,0 +1,2964 @@
+{
+ "format": 1,
+ "title": "Push package (test fixture)",
+ "source": "tools/fixtures/push_package.json",
+ "built": "2026-11-11T12:57:09",
+ "shots_dir": "shots",
+ "eyebrow": "getawayguide · ready to push · Nov 10, 2026",
+ "verdict": "Answer what's open; Claude carries out each answer and moves it to **Settled**. When nothing is open and every check is green, say **push**.",
+ "calls_intro": "Each is already in the push as described. No pick means the recommended option goes.",
+ "calls": [
+  {
+   "id": "call-1",
+   "num": 1,
+   "title": "Your Fethiye guide: the dolmuş isn't free",
+   "diff": [
+    {
+     "label": "",
+     "before": "The best part is that it is completely free",
+     "after": "The best part is that it is really cheap, under $2 a ride"
+    }
+   ],
+   "note": "A visitor pays TRY 89 (about $1.77) by card on route 3-40.",
+   "list": [],
+   "options": [
+    {
+     "id": "keep-the-new-line",
+     "label": "Keep the new line",
+     "recommended": true
+    },
+    {
+     "id": "write-your-own-line",
+     "label": "Write your own line",
+     "recommended": false
+    }
+   ],
+   "shots_id": "fethiye-dolmus",
+   "page": "turkiye/fethiye-oludeniz.html",
+   "shots": [
+    {
+     "kind": "desk",
+     "w": 1440,
+     "label": "Desktop 1440",
+     "before": {
+      "src": "shots/fethiye-dolmus-1440-before.jpg",
+      "w": 755,
+      "h": 140
+     },
+     "after": {
+      "src": "shots/fethiye-dolmus-1440-after.jpg",
+      "w": 755,
+      "h": 140
+     }
+    },
+    {
+     "kind": "phone",
+     "w": 393,
+     "label": "Phone 393",
+     "before": {
+      "src": "shots/fethiye-dolmus-393-before.jpg",
+      "w": 371,
+      "h": 346
+     },
+     "after": {
+      "src": "shots/fethiye-dolmus-393-after.jpg",
+      "w": 371,
+      "h": 346
+     }
+    }
+   ]
+  },
+  {
+   "id": "call-2",
+   "num": 2,
+   "title": "\"Tatev\" now opens the Wings of Tatev cable car page",
+   "diff": [],
+   "note": "The monastery page is gone, so the 4 links open the cable car page.",
+   "list": [],
+   "options": [
+    {
+     "id": "keep",
+     "label": "Keep",
+     "recommended": true
+    },
+    {
+     "id": "unlink-tatev-instead",
+     "label": "Unlink \"Tatev\" instead",
+     "recommended": false
+    }
+   ],
+   "shots_id": null,
+   "page": "",
+   "shots": []
+  },
+  {
+   "id": "call-3",
+   "num": 3,
+   "title": "Three dead links: two relinked, one stays unlinked",
+   "diff": [],
+   "note": "Rainbow Hostel and Bounce Surfers relinked; Tomorrowland shuttles unlinked.",
+   "list": [
+    "**Rainbow Hostel**, Lima (Peru field notes): now [rainbow-hostel.lima-hotels-pe.com](https://rainbow-hostel.lima-hotels-pe.com/en/), the link you gave.",
+    "**Bounce Surfers (Formerly Budds in Surfers)**, Gold Coast (Australia field notes): now [its Hostelworld page](https://www.hostelworld.com/hostels/p/339049/bounce-surfers/), and the Gold Coast city map says Bounce Surfers too.",
+    "**Tomorrowland's official shuttles** (Belgium field notes): still unlinked until next year's sale."
+   ],
+   "options": [
+    {
+     "id": "keep-unlinked",
+     "label": "Keep unlinked",
+     "recommended": true
+    },
+    {
+     "id": "drop-a-recommendation",
+     "label": "Drop a recommendation",
+     "recommended": false
+    },
+    {
+     "id": "relink-to-booking-com",
+     "label": "Relink to Booking.com",
+     "recommended": false
+    }
+   ],
+   "shots_id": null,
+   "page": "",
+   "shots": []
+  },
+  {
+   "id": "call-4",
+   "num": 4,
+   "title": "Sveta Baar closed in January 2024, but it's still a pin on the Tallinn map",
+   "diff": [],
+   "note": "The bullet says it closed in 2024; the map pin goes at the next map rebuild.",
+   "list": [],
+   "options": [
+    {
+     "id": "push-as-is-rebuild-the-map-next",
+     "label": "Push as is, rebuild the map next",
+     "recommended": true
+    },
+    {
+     "id": "drop-the-bullet-and-the-pin",
+     "label": "Drop the bullet and the pin",
+     "recommended": false
+    }
+   ],
+   "shots_id": "ee-sveta",
+   "page": "estonia/field-notes.html",
+   "shots": [
+    {
+     "kind": "desk",
+     "w": 1440,
+     "label": "Desktop 1440",
+     "before": {
+      "src": "shots/ee-sveta-1440-before.jpg",
+      "w": 731,
+      "h": 82
+     },
+     "after": {
+      "src": "shots/ee-sveta-1440-after.jpg",
+      "w": 731,
+      "h": 111
+     }
+    },
+    {
+     "kind": "phone",
+     "w": 393,
+     "label": "Phone 393",
+     "before": {
+      "src": "shots/ee-sveta-393-before.jpg",
+      "w": 347,
+      "h": 185
+     },
+     "after": {
+      "src": "shots/ee-sveta-393-after.jpg",
+      "w": 347,
+      "h": 249
+     }
+    }
+   ]
+  },
+  {
+   "id": "call-5",
+   "num": 5,
+   "title": "Ohrid lake tour: today's launch replaced this sentence, so nothing here goes live",
+   "diff": [],
+   "note": "Your new field notes replace this sentence, so nothing here goes live.",
+   "list": [],
+   "options": [
+    {
+     "id": "keep-the-saint-naum-page",
+     "label": "Keep the Saint Naum page",
+     "recommended": true
+    },
+    {
+     "id": "swap-in-that-tour-after-you-open-it",
+     "label": "Swap in that tour after you open it",
+     "recommended": false
+    }
+   ],
+   "shots_id": null,
+   "page": "north-macedonia/field-notes.html",
+   "shots": []
+  },
+  {
+   "id": "call-6",
+   "num": 6,
+   "title": "Two Nov 8 link swaps also reworded your sentences",
+   "diff": [
+    {
+     "label": "Kotor",
+     "before": "book the tour I did here",
+     "after": "book a similar tour here"
+    },
+    {
+     "label": "Lucerne",
+     "before": "a 1 hour sightseeing cruise on a yacht-style boat. The lake was the birthplace of the Swiss Confederation, and the audio guide covers the history of the three founding cantons.",
+     "after": "a 1 hour sightseeing cruise on a catamaran. The lake was the birthplace of the Swiss Confederation, where the three founding cantons first joined together."
+    }
+   ],
+   "note": "Both tours you took are no longer sold.",
+   "list": [],
+   "options": [
+    {
+     "id": "keep",
+     "label": "Keep",
+     "recommended": true
+    },
+    {
+     "id": "change-the-wording",
+     "label": "Change the wording",
+     "recommended": false
+    }
+   ],
+   "shots_id": null,
+   "page": "",
+   "shots": []
+  },
+  {
+   "id": "call-7",
+   "num": 7,
+   "title": "Two edits you asked for earlier",
+   "diff": [],
+   "note": "The bold opening on the Armenia itinerary, and the Top 10 intros above the contents box.",
+   "list": [
+    "**Armenia itinerary**: the opening sentence \"Armenia is a small country located in the Southern Caucasus region that has probably never crossed your mind as a travel destination.\" is now bold.",
+    "**Both Top 10s**: the two intro paragraphs moved from under the contents box to above it (screenshots under Styling)."
+   ],
+   "options": [
+    {
+     "id": "keep-both",
+     "label": "Keep both",
+     "recommended": true
+    },
+    {
+     "id": "undo-the-bold",
+     "label": "Undo the bold",
+     "recommended": false
+    },
+    {
+     "id": "undo-the-move",
+     "label": "Undo the move",
+     "recommended": false
+    }
+   ],
+   "shots_id": "arm-itin-intro",
+   "page": "armenia/armenia-itinerary.html",
+   "shots": [
+    {
+     "kind": "desk",
+     "w": 1440,
+     "label": "Desktop 1440",
+     "before": {
+      "src": "shots/arm-itin-intro-1440-before.jpg",
+      "w": 779,
+      "h": 111
+     },
+     "after": {
+      "src": "shots/arm-itin-intro-1440-after.jpg",
+      "w": 779,
+      "h": 111
+     }
+    },
+    {
+     "kind": "phone",
+     "w": 393,
+     "label": "Phone 393",
+     "before": {
+      "src": "shots/arm-itin-intro-393-before.jpg",
+      "w": 385,
+      "h": 249
+     },
+     "after": {
+      "src": "shots/arm-itin-intro-393-after.jpg",
+      "w": 385,
+      "h": 249
+     }
+    }
+   ]
+  },
+  {
+   "id": "call-8",
+   "num": 8,
+   "title": "One thing that switches on with this push",
+   "diff": [],
+   "note": "The monthly currency-rates job, which now refreshes every converter.",
+   "list": [
+    "**The monthly currency-rates job** was never pushed, so it hasn't been running on GitHub. Once pushed, it refreshes the itineraries' converter rates on the 1st of each month by committing to main."
+   ],
+   "options": [
+    {
+     "id": "push-both",
+     "label": "Push both",
+     "recommended": true
+    },
+    {
+     "id": "hold-kosovo",
+     "label": "Hold Kosovo",
+     "recommended": false
+    },
+    {
+     "id": "hold-the-rates-job",
+     "label": "Hold the rates job",
+     "recommended": false
+    }
+   ],
+   "shots_id": null,
+   "page": "",
+   "shots": []
+  },
+  {
+   "id": "call-9",
+   "num": 9,
+   "title": "North Macedonia's country page title leaves out Bitola",
+   "page": "north-macedonia/index.html",
+   "diff": [
+    {
+     "label": "Title in Google and the browser tab",
+     "before": "North Macedonia Travel Guide: Skopje, Ohrid & Krushevo (the old field notes page)",
+     "after": "North Macedonia Travel Guide: Skopje, Lake Ohrid & Krushevo (the new country page)"
+    }
+   ],
+   "note": "59 characters; Bitola didn't fit under Google's ~60.",
+   "list": [],
+   "options": [
+    {
+     "id": "keep",
+     "label": "Keep",
+     "recommended": true
+    },
+    {
+     "id": "pick-other-places",
+     "label": "Pick other places",
+     "recommended": false
+    }
+   ],
+   "shots_id": null,
+   "shots": []
+  },
+  {
+   "id": "call-10",
+   "num": 10,
+   "title": "The Armenia and El Salvador field notes changed their share pictures",
+   "page": "armenia/field-notes.html, el-salvador/field-notes.html",
+   "diff": [
+    {
+     "label": "Armenia field notes",
+     "before": "`og/armenia-field-notes.jpg`: Yerevan and Ararat, made for it Nov 1",
+     "after": "`og/armenia.jpg`: Sevanavank over Lake Sevan, the country picture (already on the site)"
+    },
+    {
+     "label": "El Salvador field notes",
+     "before": "`og/el-salvador-field-notes.jpg`: the beach and the pool, made for it Nov 1",
+     "after": "`og/el-salvador.jpg`: standing under a waterfall, the country picture, a new file (in the add list)"
+    }
+   ],
+   "note": "A tool run swapped in the country pictures; the Nov 1 ones are sharper.",
+   "list": [],
+   "options": [
+    {
+     "id": "put-back-the-nov-1-pictures",
+     "label": "Put back the Nov 1 pictures",
+     "recommended": true
+    },
+    {
+     "id": "keep-the-country-pictures",
+     "label": "Keep the country pictures",
+     "recommended": false
+    }
+   ],
+   "shots_id": null,
+   "shots": [
+    {
+     "kind": "desk",
+     "w": 600,
+     "label": "Share pictures (Armenia, then El Salvador)",
+     "before": {
+      "src": "shots/share-fn-before.jpg",
+      "w": 600,
+      "h": 644
+     },
+     "after": {
+      "src": "shots/share-fn-after.jpg",
+      "w": 600,
+      "h": 644
+     }
+    }
+   ]
+  }
+ ],
+ "calls_footnote": "Not in this push: 7 small design items from the consistency check, saved in its report for later.",
+ "summary": [
+  {
+   "group": "North Macedonia launch",
+   "notices": "Your 5th In-Depth Guide: 7 new pages, the upgraded field notes, and links to it across the site",
+   "files": "7 new pages + 1 replaced, the menu on all 63 others, about 2,140 new image files"
+  },
+  {
+   "group": "Content fixes",
+   "notices": "15 facts, 8 dead links, 4 retired tour links, one Explore More title",
+   "files": "25 pages + the Gold Coast map"
+  },
+  {
+   "group": "Added Nov 11",
+   "notices": "63 map pins restored, 2 field-notes converters, the Tetovo dome",
+   "files": "7 pages, all already in this push for other changes"
+  },
+  {
+   "group": "Held back for later",
+   "notices": "5 bus maps, Meteora's new map, Kosovo's page, the Mestia price: none go live",
+   "files": "0 pages (saved in .tmp/held_back/)"
+  },
+  {
+   "group": "Styling",
+   "notices": "Caption spacing, Top 10 hero spacing and intros, El Salvador arrows",
+   "files": "14 pages + artifact.css"
+  },
+  {
+   "group": "Photos",
+   "notices": "Lighter card photos on phones (same look, less to download)",
+   "files": "7 pages, 148 new image files"
+  },
+  {
+   "group": "Site-wide",
+   "notices": "New cursive \"g\" home-screen and Google icons, sitemap, search index and the style-sheet version tag",
+   "files": "4 icons + favicon"
+  },
+  {
+   "group": "Behind the scenes",
+   "notices": "Nothing. Editor, review tools, tests and map data",
+   "files": "about 50 files + about 300 map data files"
+  },
+  {
+   "group": "Workflows",
+   "notices": "Nothing. Monthly currency-rates job",
+   "files": "1 file"
+  }
+ ],
+ "checks": [],
+ "how_intro": "Say **push** in the session. Claude then:",
+ "push_steps": [
+  "Re-runs the checks; all must be green.",
+  "Commits everything except what's held back, and pushes to GitHub.",
+  "You publish the deploy in Netlify. Nothing is live until then."
+ ],
+ "sections": [
+  {
+   "id": "nmlaunch",
+   "title": "North Macedonia launch",
+   "intro": "Launched Nov 10, as you signed it off. New pages have after shots only.",
+   "changes": [
+    {
+     "id": "nm-country-page",
+     "title": "Country page (new)",
+     "page": "north-macedonia/index.html",
+     "url": null,
+     "note": "Leads with cards for all 7 stories. Its title is call 9.",
+     "list": [],
+     "shots_id": "nm-country-page",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/nm-country-page-1440-after.jpg",
+        "w": 1440,
+        "h": 820
+       },
+       "before_note": "Not on the live site yet"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/nm-country-page-393-after.jpg",
+        "w": 393,
+        "h": 900
+       },
+       "before_note": "Not on the live site yet"
+      }
+     ]
+    },
+    {
+     "id": "nm-itinerary",
+     "title": "North Macedonia Travel Guide with Perfect 8 Day Itinerary (new)",
+     "page": "north-macedonia/north-macedonia-itinerary.html",
+     "url": null,
+     "note": "With the route map and the denar converter.",
+     "list": [],
+     "shots_id": "nm-itinerary",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/nm-itinerary-1440-after.jpg",
+        "w": 1440,
+        "h": 820
+       },
+       "before_note": "Not on the live site yet"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/nm-itinerary-393-after.jpg",
+        "w": 393,
+        "h": 900
+       },
+       "before_note": "Not on the live site yet"
+      }
+     ]
+    },
+    {
+     "id": "nm-top-10",
+     "title": "Top 10 Things to Do in North Macedonia (new)",
+     "page": "north-macedonia/top-10-north-macedonia.html",
+     "url": null,
+     "note": "One typo fixed: \"it's\" to \"its\".",
+     "list": [],
+     "shots_id": "nm-top-10",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/nm-top-10-1440-after.jpg",
+        "w": 1440,
+        "h": 820
+       },
+       "before_note": "Not on the live site yet"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/nm-top-10-393-after.jpg",
+        "w": 393,
+        "h": 900
+       },
+       "before_note": "Not on the live site yet"
+      }
+     ]
+    },
+    {
+     "id": "nm-skopje",
+     "title": "The Ultimate Guide to Skopje, North Macedonia's Capital (new)",
+     "page": "north-macedonia/skopje.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "shots_id": "nm-skopje",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/nm-skopje-1440-after.jpg",
+        "w": 1440,
+        "h": 820
+       },
+       "before_note": "Not on the live site yet"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/nm-skopje-393-after.jpg",
+        "w": 393,
+        "h": 900
+       },
+       "before_note": "Not on the live site yet"
+      }
+     ]
+    },
+    {
+     "id": "nm-ohrid",
+     "title": "Lake Ohrid: The Hidden Gem of the Balkans (new)",
+     "page": "north-macedonia/ohrid.html",
+     "url": null,
+     "note": "Also the new Recent Dispatches card on the home page.",
+     "list": [],
+     "shots_id": "nm-ohrid",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/nm-ohrid-1440-after.jpg",
+        "w": 1440,
+        "h": 820
+       },
+       "before_note": "Not on the live site yet"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/nm-ohrid-393-after.jpg",
+        "w": 393,
+        "h": 900
+       },
+       "before_note": "Not on the live site yet"
+      }
+     ]
+    },
+    {
+     "id": "nm-bitola",
+     "title": "Bitola: City of Consuls, Roman Ruins & the Gateway to Greece (new)",
+     "page": "north-macedonia/bitola.html",
+     "url": null,
+     "note": "The Airbnb link lost its tracking tail.",
+     "list": [],
+     "shots_id": "nm-bitola",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/nm-bitola-1440-after.jpg",
+        "w": 1440,
+        "h": 820
+       },
+       "before_note": "Not on the live site yet"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/nm-bitola-393-after.jpg",
+        "w": 393,
+        "h": 900
+       },
+       "before_note": "Not on the live site yet"
+      }
+     ]
+    },
+    {
+     "id": "nm-krushevo",
+     "title": "Krushevo: North Macedonia's Picturesque Alpine Village (new)",
+     "page": "north-macedonia/krushevo.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "shots_id": "nm-krushevo",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/nm-krushevo-1440-after.jpg",
+        "w": 1440,
+        "h": 820
+       },
+       "before_note": "Not on the live site yet"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/nm-krushevo-393-after.jpg",
+        "w": 393,
+        "h": 900
+       },
+       "before_note": "Not on the live site yet"
+      }
+     ]
+    },
+    {
+     "id": "nm-field-notes",
+     "title": "Field notes: your upgraded version replaces the live page",
+     "page": "north-macedonia/field-notes.html",
+     "url": "https://getawayguide.io/north-macedonia/field-notes.html",
+     "note": "Your signed-off version, with guide cards, the converter and a Cyrillic font.",
+     "list": [],
+     "shots_id": "nm-field-notes",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/nm-field-notes-1440-before.jpg",
+        "w": 1440,
+        "h": 820
+       },
+       "after": {
+        "src": "shots/nm-field-notes-1440-after.jpg",
+        "w": 1440,
+        "h": 820
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/nm-field-notes-393-before.jpg",
+        "w": 393,
+        "h": 900
+       },
+       "after": {
+        "src": "shots/nm-field-notes-393-after.jpg",
+        "w": 393,
+        "h": 900
+       }
+      }
+     ]
+    },
+    {
+     "id": "nm-home-tile",
+     "title": "Home: North Macedonia replaces Kosovo under Explore by Destination",
+     "page": "index.html",
+     "url": "https://getawayguide.io/",
+     "note": "Opens the country page: \"7 stories\", \"Read Guide\".",
+     "list": [],
+     "shots_id": "nm-home-tile",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/nm-home-tile-1440-before.jpg",
+        "w": 1248,
+        "h": 715
+       },
+       "after": {
+        "src": "shots/nm-home-tile-1440-after.jpg",
+        "w": 1248,
+        "h": 715
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/nm-home-tile-393-before.jpg",
+        "w": 345,
+        "h": 962
+       },
+       "after": {
+        "src": "shots/nm-home-tile-393-after.jpg",
+        "w": 345,
+        "h": 962
+       }
+      }
+     ]
+    },
+    {
+     "id": "nm-home-dispatch",
+     "title": "Home: Lake Ohrid replaces the Orgov Observatory in Recent Dispatches",
+     "page": "index.html",
+     "url": "https://getawayguide.io/",
+     "note": "Same slot, the Ohrid card from the posts page.",
+     "list": [],
+     "shots_id": "nm-home-dispatch",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/nm-home-dispatch-1440-before.jpg",
+        "w": 394,
+        "h": 498
+       },
+       "after": {
+        "src": "shots/nm-home-dispatch-1440-after.jpg",
+        "w": 394,
+        "h": 498
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/nm-home-dispatch-393-before.jpg",
+        "w": 345,
+        "h": 417
+       },
+       "after": {
+        "src": "shots/nm-home-dispatch-393-after.jpg",
+        "w": 345,
+        "h": 417
+       }
+      }
+     ]
+    },
+    {
+     "id": "nm-home-count",
+     "title": "Home: \"53 and counting\" becomes \"59 and counting\"",
+     "page": "index.html",
+     "url": "https://getawayguide.io/",
+     "note": "The home page's guide count. No shot: it sits on the slideshow.",
+     "list": [],
+     "was": "...the detailed, honest travel guides that I wish I had before I went. 53 and counting.",
+     "now": "...the detailed, honest travel guides that I wish I had before I went. 59 and counting.",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "nm-destinations",
+     "title": "Destinations: North Macedonia's card gets the In-Depth Guide badge",
+     "page": "destinations.html",
+     "url": "https://getawayguide.io/destinations.html",
+     "note": "Its card says In-Depth Guide and opens the country page.",
+     "list": [],
+     "shots_id": "nm-destinations",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/nm-destinations-1440-before.jpg",
+        "w": 230,
+        "h": 373
+       },
+       "after": {
+        "src": "shots/nm-destinations-1440-after.jpg",
+        "w": 230,
+        "h": 373
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/nm-destinations-393-before.jpg",
+        "w": 361,
+        "h": 218
+       },
+       "after": {
+        "src": "shots/nm-destinations-393-after.jpg",
+        "w": 361,
+        "h": 218
+       }
+      }
+     ]
+    },
+    {
+     "id": "nm-posts",
+     "title": "Posts: the 6 new guides lead your In-Depth Guides",
+     "page": "posts.html",
+     "url": "https://getawayguide.io/posts.html",
+     "note": "At the front of the Guides list.",
+     "list": [],
+     "shots_id": "nm-posts",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/nm-posts-1440-before.jpg",
+        "w": 1440,
+        "h": 1000
+       },
+       "after": {
+        "src": "shots/nm-posts-1440-after.jpg",
+        "w": 1440,
+        "h": 1000
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/nm-posts-393-before.jpg",
+        "w": 393,
+        "h": 1300
+       },
+       "after": {
+        "src": "shots/nm-posts-393-after.jpg",
+        "w": 393,
+        "h": 1300
+       }
+      }
+     ]
+    },
+    {
+     "id": "nm-menu-badge",
+     "title": "The Destinations menu on all 71 pages: North Macedonia gets the In-Depth dot",
+     "page": "every page (71)",
+     "pages": [
+      "about.html",
+      "albania/field-notes.html",
+      "argentina/field-notes.html",
+      "armenia/armenia-itinerary.html",
+      "armenia/field-notes.html",
+      "armenia/gyumri.html",
+      "armenia/index.html",
+      "armenia/monastery-day-trip.html",
+      "armenia/orgov-observatory.html",
+      "armenia/top-10-armenia.html",
+      "armenia/yerevan.html",
+      "australia/field-notes.html",
+      "belgium/field-notes.html",
+      "bosnia/field-notes.html",
+      "brazil/field-notes.html",
+      "chile/field-notes.html",
+      "colombia/field-notes.html",
+      "contact.html",
+      "croatia/field-notes.html",
+      "denmark/field-notes.html",
+      "destinations.html",
+      "egypt/field-notes.html",
+      "el-salvador/7-waterfalls-hike.html",
+      "el-salvador/el-salvador-itinerary.html",
+      "el-salvador/el-tunco.html",
+      "el-salvador/field-notes.html",
+      "el-salvador/index.html",
+      "el-salvador/ruta-de-las-flores.html",
+      "el-salvador/santa-ana.html",
+      "el-salvador/top-10-el-salvador.html",
+      "estonia/field-notes.html",
+      "finland/field-notes.html",
+      "georgia/field-notes.html",
+      "germany/field-notes.html",
+      "greece/field-notes.html",
+      "greece/index.html",
+      "greece/meteora.html",
+      "greece/thessaloniki.html",
+      "guatemala/field-notes.html",
+      "hungary/field-notes.html",
+      "index.html",
+      "india/field-notes.html",
+      "indonesia/field-notes.html",
+      "kosovo/field-notes.html",
+      "latvia/field-notes.html",
+      "mexico/field-notes.html",
+      "montenegro/field-notes.html",
+      "netherlands/field-notes.html",
+      "north-macedonia/bitola.html",
+      "north-macedonia/field-notes.html",
+      "north-macedonia/index.html",
+      "north-macedonia/krushevo.html",
+      "north-macedonia/north-macedonia-itinerary.html",
+      "north-macedonia/ohrid.html",
+      "north-macedonia/skopje.html",
+      "north-macedonia/top-10-north-macedonia.html",
+      "peru/field-notes.html",
+      "philippines/field-notes.html",
+      "posts.html",
+      "privacy.html",
+      "resources.html",
+      "serbia/field-notes.html",
+      "slovenia/field-notes.html",
+      "sweden/field-notes.html",
+      "switzerland/field-notes.html",
+      "tanzania/field-notes.html",
+      "turkiye/antalya.html",
+      "turkiye/blue-cruise.html",
+      "turkiye/fethiye-oludeniz.html",
+      "turkiye/field-notes.html",
+      "turkiye/index.html"
+     ],
+     "url": null,
+     "note": "The green dot in the Destinations menu on every page. No shot: the menu opens on hover.",
+     "list": [
+      "**Site pages (7)**: about, contact, destinations, home, posts, privacy, resources.",
+      "**Country pages (5)**: armenia, el-salvador, greece, north-macedonia (new), turkiye.",
+      "**Guides (23)**: armenia/armenia-itinerary, armenia/gyumri, armenia/monastery-day-trip, armenia/orgov-observatory, armenia/top-10-armenia, armenia/yerevan, el-salvador/7-waterfalls-hike, el-salvador/el-salvador-itinerary, el-salvador/el-tunco, el-salvador/ruta-de-las-flores, el-salvador/santa-ana, el-salvador/top-10-el-salvador, greece/meteora, greece/thessaloniki, north-macedonia/bitola (new), north-macedonia/krushevo (new), north-macedonia/north-macedonia-itinerary (new), north-macedonia/ohrid (new), north-macedonia/skopje (new), north-macedonia/top-10-north-macedonia (new), turkiye/antalya, turkiye/blue-cruise, turkiye/fethiye-oludeniz.",
+      "**Field notes (36)**: albania, argentina, armenia, australia, belgium, bosnia, brazil, chile, colombia, croatia, denmark, egypt, el-salvador, estonia, finland, georgia, germany, greece, guatemala, hungary, india, indonesia, kosovo, latvia, mexico, montenegro, netherlands, north-macedonia, peru, philippines, serbia, slovenia, sweden, switzerland, tanzania, turkiye."
+     ],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "nm-explore-more",
+     "title": "Explore More: the North Macedonia guides show up on 6 nearby pages",
+     "page": "albania/field-notes.html, kosovo/field-notes.html, serbia/field-notes.html, greece/field-notes.html, greece/meteora.html, greece/thessaloniki.html",
+     "pages": [
+      "albania/field-notes.html",
+      "kosovo/field-notes.html",
+      "serbia/field-notes.html",
+      "greece/field-notes.html",
+      "greece/meteora.html",
+      "greece/thessaloniki.html"
+     ],
+     "url": null,
+     "note": "The new guides fill Explore More slots on 6 nearby pages.",
+     "list": [],
+     "shots_id": "nm-explore-more",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/nm-explore-more-1440-before.jpg",
+        "w": 729,
+        "h": 399
+       },
+       "after": {
+        "src": "shots/nm-explore-more-1440-after.jpg",
+        "w": 729,
+        "h": 459
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/nm-explore-more-393-before.jpg",
+        "w": 345,
+        "h": 387
+       },
+       "after": {
+        "src": "shots/nm-explore-more-393-after.jpg",
+        "w": 345,
+        "h": 436
+       }
+      }
+     ]
+    },
+    {
+     "id": "nm-crosslinks",
+     "title": "Cross-links: 20 links between the North Macedonia guides, and Thessaloniki's Bitola link",
+     "page": "greece/thessaloniki.html",
+     "pages": [
+      "greece/thessaloniki.html"
+     ],
+     "url": null,
+     "note": "First mention of another guide links to it. Your map pins untouched.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "nm-share-search",
+     "title": "Share and search pictures for the 8 pages",
+     "page": "Images/web/og, Images/web/search",
+     "url": null,
+     "note": "Share pictures for the 8 pages and search thumbnails for the 6 guides.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    }
+   ],
+   "details": {
+    "title": "Known and left for later (they go live as they are)",
+    "list": [
+     "The Tetovo dome photo is a little soft.",
+     "The itinerary's phone hero has only one size, so phones download more than they need.",
+     "A few photos and one sentence repeat between the Bitola and Krushevo guides."
+    ]
+   }
+  },
+  {
+   "id": "content",
+   "title": "Content fixes",
+   "intro": "Facts and links checked against a source on Nov 10. Your wording kept wherever possible.",
+   "changes": [
+    {
+     "id": "arm-fn-visa",
+     "title": "Armenia visa: Canadians removed from the visa-free list",
+     "page": "armenia/field-notes.html",
+     "url": "https://getawayguide.io/armenia/field-notes.html",
+     "note": "Canada isn't on Armenia's visa-free list ([travel.gc.ca](https://travel.gc.ca/destinations/armenia)).",
+     "list": [],
+     "shots_id": "arm-fn-visa",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/arm-fn-visa-1440-before.jpg",
+        "w": 755,
+        "h": 82
+       },
+       "after": {
+        "src": "shots/arm-fn-visa-1440-after.jpg",
+        "w": 755,
+        "h": 82
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/arm-fn-visa-393-before.jpg",
+        "w": 371,
+        "h": 185
+       },
+       "after": {
+        "src": "shots/arm-fn-visa-393-after.jpg",
+        "w": 371,
+        "h": 185
+       }
+      }
+     ]
+    },
+    {
+     "id": "arm-itin-visa",
+     "title": "Same visa fix in the itinerary",
+     "page": "armenia/armenia-itinerary.html",
+     "url": "https://getawayguide.io/armenia/armenia-itinerary.html",
+     "note": "Same fix: one sentence added.",
+     "list": [],
+     "shots_id": "arm-itin-visa",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/arm-itin-visa-1440-before.jpg",
+        "w": 779,
+        "h": 111
+       },
+       "after": {
+        "src": "shots/arm-itin-visa-1440-after.jpg",
+        "w": 779,
+        "h": 111
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/arm-itin-visa-393-before.jpg",
+        "w": 385,
+        "h": 217
+       },
+       "after": {
+        "src": "shots/arm-itin-visa-393-after.jpg",
+        "w": 385,
+        "h": 249
+       }
+      }
+     ]
+    },
+    {
+     "id": "arm-fn-train",
+     "title": "Tbilisi to Yerevan night train: new times and fares",
+     "page": "armenia/field-notes.html",
+     "url": "https://getawayguide.io/armenia/field-notes.html",
+     "note": "8:00 PM to 6:35 AM, every other night, about $56 / $83 ([Wander-Lush](https://wander-lush.org/train-from-tbilisi-to-yerevan/)).",
+     "list": [],
+     "shots_id": "arm-fn-train",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/arm-fn-train-1440-before.jpg",
+        "w": 755,
+        "h": 140
+       },
+       "after": {
+        "src": "shots/arm-fn-train-1440-after.jpg",
+        "w": 755,
+        "h": 140
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/arm-fn-train-393-before.jpg",
+        "w": 371,
+        "h": 346
+       },
+       "after": {
+        "src": "shots/arm-fn-train-393-after.jpg",
+        "w": 371,
+        "h": 346
+       }
+      }
+     ]
+    },
+    {
+     "id": "yerevan-train",
+     "title": "Same train fix in the Yerevan guide",
+     "page": "armenia/yerevan.html",
+     "url": "https://getawayguide.io/armenia/yerevan.html",
+     "note": "Same fix.",
+     "list": [],
+     "shots_id": "yerevan-train",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/yerevan-train-1440-before.jpg",
+        "w": 731,
+        "h": 198
+       },
+       "after": {
+        "src": "shots/yerevan-train-1440-after.jpg",
+        "w": 731,
+        "h": 227
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/yerevan-train-393-before.jpg",
+        "w": 347,
+        "h": 539
+       },
+       "after": {
+        "src": "shots/yerevan-train-393-after.jpg",
+        "w": 347,
+        "h": 603
+       }
+      }
+     ]
+    },
+    {
+     "id": "geo-marsh",
+     "title": "Mestia marshrutka: the two departure points, 60 GEL",
+     "page": "georgia/field-notes.html",
+     "url": "https://getawayguide.io/georgia/field-notes.html",
+     "note": "Two departure points, 7 AM, ~60 GEL ([Wander-Lush](https://wander-lush.org/tbilisi-to-svaneti-how-to-get-to-mestia/)).",
+     "list": [],
+     "shots_id": "geo-marsh",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/geo-marsh-1440-before.jpg",
+        "w": 731,
+        "h": 111
+       },
+       "after": {
+        "src": "shots/geo-marsh-1440-after.jpg",
+        "w": 731,
+        "h": 140
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/geo-marsh-393-before.jpg",
+        "w": 347,
+        "h": 281
+       },
+       "after": {
+        "src": "shots/geo-marsh-393-after.jpg",
+        "w": 347,
+        "h": 378
+       }
+      }
+     ]
+    },
+    {
+     "id": "peru-wayna",
+     "title": "Machu Picchu: there is no Circuit 4",
+     "page": "peru/field-notes.html",
+     "url": "https://getawayguide.io/peru/field-notes.html",
+     "note": "Now \"(sold as Route 3-A, a separate ticket from Circuit 1 or 2 ticket)\".",
+     "list": [],
+     "shots_id": "peru-wayna",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/peru-wayna-1440-before.jpg",
+        "w": 755,
+        "h": 82
+       },
+       "after": {
+        "src": "shots/peru-wayna-1440-after.jpg",
+        "w": 755,
+        "h": 111
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/peru-wayna-393-before.jpg",
+        "w": 371,
+        "h": 152
+       },
+       "after": {
+        "src": "shots/peru-wayna-393-after.jpg",
+        "w": 371,
+        "h": 217
+       }
+      }
+     ]
+    },
+    {
+     "id": "chile-ferry",
+     "title": "W Trek day 4: the ferry leaves from Paine Grande, about 30 minutes",
+     "page": "chile/field-notes.html",
+     "url": "https://getawayguide.io/chile/field-notes.html",
+     "note": "Pudeto to Paine Grande in 25 to 30 minutes ([Experience Chile](https://www.experiencechile.org/destinations/torres-del-paine/torres-del-paine-catamaran)).",
+     "list": [],
+     "shots_id": "chile-ferry",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/chile-ferry-1440-before.jpg",
+        "w": 755,
+        "h": 140
+       },
+       "after": {
+        "src": "shots/chile-ferry-1440-after.jpg",
+        "w": 755,
+        "h": 140
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/chile-ferry-393-before.jpg",
+        "w": 371,
+        "h": 313
+       },
+       "after": {
+        "src": "shots/chile-ferry-393-after.jpg",
+        "w": 371,
+        "h": 346
+       }
+      }
+     ]
+    },
+    {
+     "id": "meteora-days",
+     "title": "Meteora winter closing days",
+     "page": "greece/meteora.html",
+     "url": "https://getawayguide.io/greece/meteora.html",
+     "note": "Winter: Great Meteoron also shuts Wed and Thu, Varlaam Thu.",
+     "list": [],
+     "shots_id": "meteora-days",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/meteora-days-1440-before.jpg",
+        "w": 755,
+        "h": 195
+       },
+       "after": {
+        "src": "shots/meteora-days-1440-after.jpg",
+        "w": 755,
+        "h": 224
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/meteora-days-393-before.jpg",
+        "w": 371,
+        "h": 242
+       },
+       "after": {
+        "src": "shots/meteora-days-393-after.jpg",
+        "w": 371,
+        "h": 339
+       }
+      }
+     ]
+    },
+    {
+     "id": "greece-acropolis",
+     "title": "Athens: the City pass line, without the combined ticket",
+     "page": "greece/field-notes.html",
+     "url": "https://getawayguide.io/greece/field-notes.html",
+     "note": "Now \"Buy the Athens City pass, which gets you into several other archaeological sites.\"",
+     "list": [],
+     "shots_id": "greece-acropolis",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/greece-acropolis-1440-before.jpg",
+        "w": 755,
+        "h": 140
+       },
+       "after": {
+        "src": "shots/greece-acropolis-1440-after.jpg",
+        "w": 755,
+        "h": 111
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/greece-acropolis-393-before.jpg",
+        "w": 371,
+        "h": 281
+       },
+       "after": {
+        "src": "shots/greece-acropolis-393-after.jpg",
+        "w": 371,
+        "h": 281
+       }
+      }
+     ]
+    },
+    {
+     "id": "greece-guard",
+     "title": "Syntagma: the guard changes every hour; the full ceremony is Sunday 11am",
+     "page": "greece/field-notes.html",
+     "url": "https://getawayguide.io/greece/field-notes.html",
+     "note": "Hourly change; the full ceremony is Sunday at 11am.",
+     "list": [],
+     "shots_id": "greece-guard",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/greece-guard-1440-before.jpg",
+        "w": 755,
+        "h": 140
+       },
+       "after": {
+        "src": "shots/greece-guard-1440-after.jpg",
+        "w": 755,
+        "h": 140
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/greece-guard-393-before.jpg",
+        "w": 371,
+        "h": 346
+       },
+       "after": {
+        "src": "shots/greece-guard-393-after.jpg",
+        "w": 371,
+        "h": 378
+       }
+      }
+     ]
+    },
+    {
+     "id": "swiss-jungfrau",
+     "title": "Jungfraujoch train: ~190 CHF, not ~130",
+     "page": "switzerland/field-notes.html",
+     "url": "https://getawayguide.io/switzerland/field-notes.html",
+     "note": "Now \"(~190 CHF)\" ([Jungfrau Railways](https://www.jungfrau.ch/en-gb/jungfraujoch-top-of-europe/good-morning-ticket/)).",
+     "list": [],
+     "shots_id": "swiss-jungfrau",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/swiss-jungfrau-1440-before.jpg",
+        "w": 755,
+        "h": 140
+       },
+       "after": {
+        "src": "shots/swiss-jungfrau-1440-after.jpg",
+        "w": 755,
+        "h": 140
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/swiss-jungfrau-393-before.jpg",
+        "w": 371,
+        "h": 346
+       },
+       "after": {
+        "src": "shots/swiss-jungfrau-393-after.jpg",
+        "w": 371,
+        "h": 346
+       }
+      }
+     ]
+    },
+    {
+     "id": "dk-noma",
+     "title": "Noma: check its website for bookings",
+     "page": "denmark/field-notes.html",
+     "url": "https://getawayguide.io/denmark/field-notes.html",
+     "note": "Now ends \"Check its website for bookings before you plan around it\".",
+     "list": [],
+     "shots_id": "dk-noma",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/dk-noma-1440-before.jpg",
+        "w": 755,
+        "h": 169
+       },
+       "after": {
+        "src": "shots/dk-noma-1440-after.jpg",
+        "w": 755,
+        "h": 140
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/dk-noma-393-before.jpg",
+        "w": 371,
+        "h": 410
+       },
+       "after": {
+        "src": "shots/dk-noma-393-after.jpg",
+        "w": 371,
+        "h": 346
+       }
+      }
+     ]
+    },
+    {
+     "id": "tz-insurance",
+     "title": "Tanzania: new mandatory inbound travel insurance",
+     "page": "tanzania/field-notes.html",
+     "url": "https://getawayguide.io/tanzania/field-notes.html",
+     "note": "Since Oct 1, 2026: $44 per adult, bought locally ([ATTA](https://atta.travel/resource/tanzania-s-mandatory-travel-insurance-implementation-update.html)).",
+     "list": [],
+     "shots_id": "tz-insurance",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/tz-insurance-1440-before.jpg",
+        "w": 731,
+        "h": 175
+       },
+       "after": {
+        "src": "shots/tz-insurance-1440-after.jpg",
+        "w": 731,
+        "h": 298
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/tz-insurance-393-before.jpg",
+        "w": 347,
+        "h": 449
+       },
+       "after": {
+        "src": "shots/tz-insurance-393-after.jpg",
+        "w": 347,
+        "h": 745
+       }
+      }
+     ]
+    },
+    {
+     "id": "tr-fn-dolmus",
+     "title": "Fethiye dolmuş is a paid local minibus, not a free shuttle",
+     "page": "turkiye/field-notes.html",
+     "url": "https://getawayguide.io/turkiye/field-notes.html",
+     "note": "Route 3-40 is TRY 89 (about $1.77) by card.",
+     "list": [],
+     "shots_id": "tr-fn-dolmus",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/tr-fn-dolmus-1440-before.jpg",
+        "w": 731,
+        "h": 140
+       },
+       "after": {
+        "src": "shots/tr-fn-dolmus-1440-after.jpg",
+        "w": 731,
+        "h": 140
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/tr-fn-dolmus-393-before.jpg",
+        "w": 347,
+        "h": 378
+       },
+       "after": {
+        "src": "shots/tr-fn-dolmus-393-after.jpg",
+        "w": 347,
+        "h": 378
+       }
+      }
+     ]
+    },
+    {
+     "id": "me-kotor",
+     "title": "Kotor boat tour: new link, \"book a similar tour\"",
+     "page": "montenegro/field-notes.html",
+     "url": "https://getawayguide.io/montenegro/field-notes.html",
+     "note": "Your tour is gone; links a similar speedboat tour.",
+     "list": [],
+     "shots_id": "me-kotor",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/me-kotor-1440-before.jpg",
+        "w": 755,
+        "h": 111
+       },
+       "after": {
+        "src": "shots/me-kotor-1440-after.jpg",
+        "w": 755,
+        "h": 111
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/me-kotor-393-before.jpg",
+        "w": 371,
+        "h": 217
+       },
+       "after": {
+        "src": "shots/me-kotor-393-after.jpg",
+        "w": 371,
+        "h": 217
+       }
+      }
+     ]
+    },
+    {
+     "id": "swiss-lucerne",
+     "title": "Lucerne: the yacht cruise is gone, now the 1-hour catamaran",
+     "page": "switzerland/field-notes.html",
+     "url": "https://getawayguide.io/switzerland/field-notes.html",
+     "note": "Sentence rewritten for the catamaran.",
+     "list": [],
+     "shots_id": "swiss-lucerne",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/swiss-lucerne-1440-before.jpg",
+        "w": 755,
+        "h": 111
+       },
+       "after": {
+        "src": "shots/swiss-lucerne-1440-after.jpg",
+        "w": 755,
+        "h": 111
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/swiss-lucerne-393-before.jpg",
+        "w": 371,
+        "h": 281
+       },
+       "after": {
+        "src": "shots/swiss-lucerne-393-after.jpg",
+        "w": 371,
+        "h": 249
+       }
+      }
+     ]
+    },
+    {
+     "id": "au-budds",
+     "title": "Budds In Surfers is now Bounce Surfers, linked to Hostelworld",
+     "page": "australia/field-notes.html",
+     "url": "https://getawayguide.io/australia/field-notes.html",
+     "note": "Now \"Bounce Surfers (Formerly Budds in Surfers)\", linked to Hostelworld.",
+     "list": [],
+     "shots_id": "au-budds-booking",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/au-budds-booking-1440-before.jpg",
+        "w": 755,
+        "h": 111
+       },
+       "after": {
+        "src": "shots/au-budds-booking-1440-after.jpg",
+        "w": 755,
+        "h": 140
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/au-budds-booking-393-before.jpg",
+        "w": 371,
+        "h": 281
+       },
+       "after": {
+        "src": "shots/au-budds-booking-393-after.jpg",
+        "w": 371,
+        "h": 378
+       }
+      }
+     ]
+    },
+    {
+     "id": "au-goldcoast-map",
+     "title": "Gold Coast city map: the hostel pin now says Bounce Surfers",
+     "page": "australia/field-notes.html",
+     "url": "https://getawayguide.io/australia/field-notes.html",
+     "note": "Pin 6 and its key row now say Bounce Surfers.",
+     "list": [],
+     "shots_id": "au-goldcoast-map",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/au-goldcoast-map-1440-before.jpg",
+        "w": 729,
+        "h": 450
+       },
+       "after": {
+        "src": "shots/au-goldcoast-map-1440-after.jpg",
+        "w": 729,
+        "h": 450
+       }
+      }
+     ]
+    },
+    {
+     "id": "peru-rainbow",
+     "title": "Rainbow Hostel: Hostelworld listing gone, now links to the site you gave",
+     "page": "peru/field-notes.html",
+     "url": "https://getawayguide.io/peru/field-notes.html",
+     "note": "Opens [the hostel's site](https://rainbow-hostel.lima-hotels-pe.com/en/). Looks the same.",
+     "list": [],
+     "shots_id": "peru-rainbow-booking",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/peru-rainbow-booking-1440-before.jpg",
+        "w": 731,
+        "h": 53
+       },
+       "after": {
+        "src": "shots/peru-rainbow-booking-1440-after.jpg",
+        "w": 731,
+        "h": 53
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/peru-rainbow-booking-393-before.jpg",
+        "w": 347,
+        "h": 88
+       },
+       "after": {
+        "src": "shots/peru-rainbow-booking-393-after.jpg",
+        "w": 347,
+        "h": 88
+       }
+      }
+     ]
+    },
+    {
+     "id": "be-shuttles",
+     "title": "Tomorrowland shuttles: page gone, link removed",
+     "page": "belgium/field-notes.html",
+     "url": "https://getawayguide.io/belgium/field-notes.html",
+     "note": "No replacement page until next year.",
+     "list": [],
+     "shots_id": "be-shuttles",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/be-shuttles-1440-before.jpg",
+        "w": 755,
+        "h": 111
+       },
+       "after": {
+        "src": "shots/be-shuttles-1440-after.jpg",
+        "w": 755,
+        "h": 111
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/be-shuttles-393-before.jpg",
+        "w": 371,
+        "h": 281
+       },
+       "after": {
+        "src": "shots/be-shuttles-393-after.jpg",
+        "w": 371,
+        "h": 281
+       }
+      }
+     ]
+    },
+    {
+     "id": "es-xm-title",
+     "title": "El Salvador: Explore More title matches the El Tunco guide",
+     "page": "el-salvador/7-waterfalls-hike.html",
+     "url": "https://getawayguide.io/el-salvador/7-waterfalls-hike.html",
+     "note": "Uses the El Tunco guide's real title, on 3 pages.",
+     "list": [],
+     "shots_id": "es-xm-title",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/es-xm-title-1440-before.jpg",
+        "w": 729,
+        "h": 424
+       },
+       "after": {
+        "src": "shots/es-xm-title-1440-after.jpg",
+        "w": 729,
+        "h": 445
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/es-xm-title-393-before.jpg",
+        "w": 345,
+        "h": 387
+       },
+       "after": {
+        "src": "shots/es-xm-title-393-after.jpg",
+        "w": 345,
+        "h": 387
+       }
+      }
+     ],
+     "pages": [
+      "el-salvador/7-waterfalls-hike.html",
+      "el-salvador/el-salvador-itinerary.html",
+      "el-salvador/top-10-el-salvador.html"
+     ]
+    },
+    {
+     "id": "link-tatev-4-links",
+     "title": "Tatev (4 links)",
+     "page": "armenia/armenia-itinerary.html, armenia/field-notes.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "armenia.travel/en/tatev-monastery (404)",
+     "now": "armenia.travel/experiences/wings-of-tatev/ (decision 2)",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "link-boleto-turistico",
+     "title": "Boleto Turístico",
+     "page": "peru/field-notes.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "cosituc.gob.pe (404)",
+     "now": "cosituccusco.pe",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "link-el-paredon-shuttle",
+     "title": "El Paredón shuttle",
+     "page": "el-salvador/field-notes.html, el-salvador/santa-ana.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "gekkotrailsexplorer.com/shuttle-paredon-beach-to-santa-ana/ (404)",
+     "now": "gekkotrailsexplorer.com/routes/el-paredon-to-santa-ana",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "link-1923-population-exchange",
+     "title": "1923 population exchange",
+     "page": "turkiye/fethiye-oludeniz.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "Wikipedia, old title (404)",
+     "now": "Wikipedia, Population_exchange_between_Greece_and_Turkey",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "link-split-blue-lagoon-tour-2-links",
+     "title": "Split Blue Lagoon tour (2 links)",
+     "page": "croatia/field-notes.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "GetYourGuide t396090 (retired)",
+     "now": "GetYourGuide t111373, same trip (Nov 8)",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "link-xochimilco-party-boat",
+     "title": "Xochimilco party boat",
+     "page": "mexico/field-notes.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "GetYourGuide t947659 (retired)",
+     "now": "GetYourGuide t957484, party trajinera (Nov 8)",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "link-kotor-boat-tour-3-links",
+     "title": "Kotor boat tour (3 links)",
+     "page": "montenegro/field-notes.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "GetYourGuide t477207 (retired)",
+     "now": "GetYourGuide t384017 (Nov 8)",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "link-lucerne-cruise",
+     "title": "Lucerne cruise",
+     "page": "switzerland/field-notes.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "GetYourGuide t1168411 (retired)",
+     "now": "GetYourGuide t446352, 1-hour catamaran (Nov 8)",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "link-ohrid-lake-boat-tour-3-links",
+     "title": "Ohrid lake boat tour (3 links)",
+     "page": "north-macedonia/field-notes.html",
+     "url": null,
+     "note": "",
+     "list": [],
+     "group": "Link-only fixes (nothing visible changes)",
+     "was": "GetYourGuide Lale Tours t781355 (retired)",
+     "now": "Gone with the old field notes: the upgraded page links Lale Tours on Google Maps (call 5)",
+     "kind": "link",
+     "shots_id": null,
+     "shots": []
+    }
+   ]
+  },
+  {
+   "id": "nov11",
+   "title": "Added Nov 11",
+   "intro": "Made after your Nov 10 answers.",
+   "changes": [
+    {
+     "id": "pins-arm-itin",
+     "title": "Armenia itinerary: 33 Google Maps pins restored",
+     "page": "armenia/armenia-itinerary.html",
+     "url": "https://getawayguide.io/armenia/armenia-itinerary.html",
+     "note": "33 place names link to their Google Maps pins again. Shots outline them in orange.",
+     "list": [
+      "**Orgov trip** (7): Orgov Space Observatory, The Orgov Observatory, Orgov Observatory, Lake Sevan (twice), the abandoned Soviet Tu-134, Black Wall",
+      "**Monasteries** (11): Khor Virap (twice), Geghard (three times), Garni (four times), Symphony of Stones (twice)",
+      "**Yerevan** (10): Yerevan (twice), the Cascade (three times), Armenian Genocide Museum, GUM Market (twice), Kond, Blue Mosque",
+      "**Gyumri** (5): Gyumri (three times), Mother Armenia of Gyumri, Black Fortress",
+      "Shots: the Soviet sites bullet (Cascade Art Complex, Orgov Space Observatory) and day 2 in Yerevan (GUM Market, Kond, Blue Mosque)."
+     ],
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/pins-arm-itin-1440-before.jpg",
+        "w": 779,
+        "h": 352
+       },
+       "after": {
+        "src": "shots/pins-arm-itin-1440-after.jpg",
+        "w": 779,
+        "h": 352
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/pins-arm-itin-393-before.jpg",
+        "w": 385,
+        "h": 801
+       },
+       "after": {
+        "src": "shots/pins-arm-itin-393-after.jpg",
+        "w": 385,
+        "h": 801
+       }
+      }
+     ],
+     "shots_id": "pins-arm-itin"
+    },
+    {
+     "id": "pins-arm-top10",
+     "title": "Top 10 Armenia: 15 Google Maps pins restored",
+     "page": "armenia/top-10-armenia.html",
+     "url": "https://getawayguide.io/armenia/top-10-armenia.html",
+     "note": "15 place names link to their Google Maps pins again.",
+     "list": [
+      "**Orgov trip** (4): Orgov Observatory, the Soviet Tu-134A airliner, Black Wall, Lake Sevan",
+      "**Monasteries** (4): Garni Temple, Symphony of Stones, Khor Virap, Geghard",
+      "**Yerevan** (4): Cascade, GUM Market, Armenian Genocide Museum, Victory Park",
+      "**Gyumri** (3): Gyumri, St. All Saviors Church, Central Park",
+      "Shots: the Soviet relics paragraphs (Victory Park and Central Park; the Tu-134A airliner and Black Wall)."
+     ],
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/pins-arm-top10-1440-before.jpg",
+        "w": 779,
+        "h": 323
+       },
+       "after": {
+        "src": "shots/pins-arm-top10-1440-after.jpg",
+        "w": 779,
+        "h": 323
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/pins-arm-top10-393-before.jpg",
+        "w": 385,
+        "h": 770
+       },
+       "after": {
+        "src": "shots/pins-arm-top10-393-after.jpg",
+        "w": 385,
+        "h": 770
+       }
+      }
+     ],
+     "shots_id": "pins-arm-top10"
+    },
+    {
+     "id": "pins-yerevan",
+     "title": "Yerevan guide: 2 Google Maps pins restored",
+     "page": "armenia/yerevan.html",
+     "url": "https://getawayguide.io/armenia/yerevan.html",
+     "note": "Black Wall and the Soviet plane link to their pins again.",
+     "list": [
+      "Black Wall and the abandoned Soviet plane, in the same bullet (one shot covers both)."
+     ],
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/pins-yerevan-1440-before.jpg",
+        "w": 779,
+        "h": 160
+       },
+       "after": {
+        "src": "shots/pins-yerevan-1440-after.jpg",
+        "w": 779,
+        "h": 160
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/pins-yerevan-393-before.jpg",
+        "w": 371,
+        "h": 334
+       },
+       "after": {
+        "src": "shots/pins-yerevan-393-after.jpg",
+        "w": 371,
+        "h": 334
+       }
+      }
+     ],
+     "shots_id": "pins-yerevan"
+    },
+    {
+     "id": "pins-tr-fn",
+     "title": "Türkiye field notes: 13 Google Maps pins restored",
+     "page": "turkiye/field-notes.html",
+     "url": "https://getawayguide.io/turkiye/field-notes.html",
+     "note": "13 place names link to their Google Maps pins again.",
+     "list": [
+      "**Antalya** (5): Kaleiçi Old Town, Lower Düden Falls, Sagalassos Ancient City, Köprülü Canyon National Park, Kaş",
+      "**Fethiye and Ölüdeniz** (8): Ölüdeniz, The Blue Lagoon, Paragliding in Ölüdeniz, Hike up to the Viewpoint, \"here\" (the same viewpoint), Fethiye Old Town, Ancient City of Telmessos, Walk along the promenade and watch the sunset",
+      "Shots: Sagalassos Ancient City and Paragliding in Ölüdeniz."
+     ],
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/pins-tr-fn-1440-before.jpg",
+        "w": 755,
+        "h": 294
+       },
+       "after": {
+        "src": "shots/pins-tr-fn-1440-after.jpg",
+        "w": 755,
+        "h": 294
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/pins-tr-fn-393-before.jpg",
+        "w": 371,
+        "h": 673
+       },
+       "after": {
+        "src": "shots/pins-tr-fn-393-after.jpg",
+        "w": 371,
+        "h": 673
+       }
+      }
+     ],
+     "shots_id": "pins-tr-fn"
+    },
+    {
+     "id": "cconv-arm-fn",
+     "title": "Armenia field notes: a currency converter (dram)",
+     "page": "armenia/field-notes.html",
+     "url": "https://getawayguide.io/armenia/field-notes.html",
+     "note": "Under Money, after the Cash bullet: 1 USD = 361 AMD.",
+     "list": [],
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/cconv-arm-fn-1440-after.jpg",
+        "w": 729,
+        "h": 148
+       },
+       "before_note": "No converter on the live page"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/cconv-arm-fn-393-after.jpg",
+        "w": 345,
+        "h": 298
+       },
+       "before_note": "No converter on the live page"
+      }
+     ],
+     "shots_id": "cconv-arm-fn"
+    },
+    {
+     "id": "cconv-es-fn",
+     "title": "El Salvador field notes: a currency converter that opens on EUR to USD",
+     "page": "el-salvador/field-notes.html",
+     "url": "https://getawayguide.io/el-salvador/field-notes.html",
+     "note": "Same spot; opens on 1 EUR = 1.12 USD.",
+     "list": [],
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/cconv-es-fn-1440-after.jpg",
+        "w": 729,
+        "h": 148
+       },
+       "before_note": "No converter on the live page"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/cconv-es-fn-393-after.jpg",
+        "w": 345,
+        "h": 298
+       },
+       "before_note": "No converter on the live page"
+      }
+     ],
+     "shots_id": "cconv-es-fn"
+    },
+    {
+     "id": "cconv-refresh",
+     "title": "Every converter now follows the monthly rate update",
+     "page": "north-macedonia/field-notes.html",
+     "url": "https://getawayguide.io/north-macedonia/field-notes.html",
+     "note": "The monthly job now updates all 6 converters, field notes included.",
+     "list": [],
+     "shots": [],
+     "shots_id": null,
+     "pages": [
+      "north-macedonia/field-notes.html"
+     ]
+    },
+    {
+     "id": "nm-tetovo-dome",
+     "title": "Tetovo: the Painted Mosque's wooden dome",
+     "page": "north-macedonia/field-notes.html",
+     "url": "https://getawayguide.io/north-macedonia/field-notes.html",
+     "note": "\"Its ceiling\" becomes \"Its wooden dome\".",
+     "list": [],
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": null,
+       "after": {
+        "src": "shots/nm-tetovo-dome-1440-after.jpg",
+        "w": 755,
+        "h": 140
+       },
+       "before_note": "Not on the live site yet: the bullet comes with your upgraded field notes"
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": null,
+       "after": {
+        "src": "shots/nm-tetovo-dome-393-after.jpg",
+        "w": 371,
+        "h": 313
+       },
+       "before_note": "Not on the live site yet: the bullet comes with your upgraded field notes"
+      }
+     ],
+     "shots_id": "nm-tetovo-dome",
+     "was": "Its ceiling is covered in a painted floral design",
+     "now": "Its wooden dome is covered in a painted floral design"
+    },
+    {
+     "id": "ga4",
+     "title": "Google Analytics on every page, with a cookie banner for Europe",
+     "page": "privacy.html",
+     "note": "Your ID G-55M3XLPFJN on all 73 pages. Visitors in Europe, the UK and Switzerland are asked first; the privacy page explains it and has a Cookie settings link.",
+     "pages": [
+      "links.html"
+     ],
+     "shots": [],
+     "list": [],
+     "shots_id": null
+    },
+    {
+     "id": "tallinn-sveta-baar",
+     "title": "Tallinn map: Sveta Baar's pin removed",
+     "page": "estonia/field-notes.html",
+     "note": "It closed in 2024; its pin and key row are gone, the other 13 pins haven't moved.",
+     "shots_id": "tallinn-sveta-baar",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/tallinn-sveta-baar-1440-before.jpg",
+        "w": 729,
+        "h": 450
+       },
+       "after": {
+        "src": "shots/tallinn-sveta-baar-1440-after.jpg",
+        "w": 729,
+        "h": 450
+       }
+      }
+     ],
+     "list": []
+    }
+   ]
+  },
+  {
+   "id": "held",
+   "title": "Held back for later",
+   "intro": "Kept out of this push at your answers; saved in `.tmp/held_back/` to put back later.",
+   "changes": [
+    {
+     "id": "map-el-tunco",
+     "title": "Bus Routes to El Tunco (held back)",
+     "page": "el-salvador/el-tunco.html",
+     "url": "https://getawayguide.io/el-salvador/el-tunco.html",
+     "note": "Map cut from the page; the rest of the page goes.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "map-ruta",
+     "title": "Bus Routes to Ruta de las Flores (held back)",
+     "page": "el-salvador/ruta-de-las-flores.html",
+     "url": "https://getawayguide.io/el-salvador/ruta-de-las-flores.html",
+     "note": "Map cut from the page; the rest of the page goes.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "map-santa-ana",
+     "title": "Bus Routes to Santa Ana (held back)",
+     "page": "el-salvador/santa-ana.html",
+     "url": "https://getawayguide.io/el-salvador/santa-ana.html",
+     "note": "Map cut from the page; the rest of the page goes.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "map-thessaloniki",
+     "title": "Bus Routes to Thessaloniki (held back)",
+     "page": "greece/thessaloniki.html",
+     "url": "https://getawayguide.io/greece/thessaloniki.html",
+     "note": "Map cut from the page; its Bitola label link waits with it.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "map-fethiye",
+     "title": "Bus Routes to Fethiye (held back)",
+     "page": "turkiye/fethiye-oludeniz.html",
+     "url": "https://getawayguide.io/turkiye/fethiye-oludeniz.html",
+     "note": "Map cut from the page; the rest of the page goes.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "map-yerevan",
+     "title": "Bus Routes to Yerevan (deleted)",
+     "page": "armenia/yerevan.html",
+     "url": "https://getawayguide.io/armenia/yerevan.html",
+     "note": "Deleted at your answer. A copy is kept.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "map-meteora",
+     "title": "Bus Routes to Meteora (reverted: the old route map stays)",
+     "page": "greece/meteora.html",
+     "url": "https://getawayguide.io/greece/meteora.html",
+     "note": "The live route map stays; the new one is saved.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "kosovo-page",
+     "title": "Kosovo country page (held back)",
+     "page": "Drafts/Upcoming/kosovo/index.html",
+     "url": null,
+     "note": "Waits until Kosovo has 2 articles. Moved to Drafts/Upcoming/kosovo/.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "geo-transfer",
+     "title": "Mestia private transfer: your price stays (reverted)",
+     "page": "georgia/field-notes.html",
+     "url": "https://getawayguide.io/georgia/field-notes.html",
+     "note": "Back to your price, 350 to 400 GEL.",
+     "list": [],
+     "shots_id": null,
+     "shots": []
+    }
+   ],
+   "details": {
+    "title": "Putting one back",
+    "list": [
+     "**A bus map**: `python .tmp/held_back/restore.py --list`, then `python .tmp/held_back/restore.py <name> --dry-run` and without `--dry-run`. It puts the block back byte for byte, or stops and prints where it goes if the page changed around that spot. Checked Nov 11: all six restore cleanly.",
+     "**Meteora's new map**: swap `.tmp/held_back/meteora-new-route-map.html` in for the route map figure on greece/meteora.html and copy `.tmp/held_back/meteora-routes.new.json` over `tools/itinerary_maps/meteora-routes.json`.",
+     "**Kosovo's country page**: the steps in its note above.",
+     "**Mestia transfer price**: the new line is in `.tmp/live_fixes_20261110.md`.",
+     "Old screenshots of the held-back maps and the Kosovo page are in `.tmp/push_package/shots/held_back/`."
+    ]
+   }
+  },
+  {
+   "id": "styling",
+   "title": "Styling",
+   "intro": "From the design consistency check. Nothing else on these pages moved.",
+   "changes": [
+    {
+     "id": "top10-arm-intro",
+     "title": "Top 10 Armenia: intro now sits above the contents box",
+     "page": "armenia/top-10-armenia.html",
+     "url": "https://getawayguide.io/armenia/top-10-armenia.html",
+     "note": "Your Nov 8 request. Same on El Salvador's Top 10.",
+     "list": [],
+     "shots_id": "top10-arm-intro",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/top10-arm-intro-1440-before.jpg",
+        "w": 825,
+        "h": 769
+       },
+       "after": {
+        "src": "shots/top10-arm-intro-1440-after.jpg",
+        "w": 825,
+        "h": 739
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/top10-arm-intro-393-before.jpg",
+        "w": 393,
+        "h": 1483
+       },
+       "after": {
+        "src": "shots/top10-arm-intro-393-after.jpg",
+        "w": 393,
+        "h": 1453
+       }
+      }
+     ]
+    },
+    {
+     "id": "top10-es-intro",
+     "title": "Top 10 El Salvador: same intro move",
+     "page": "el-salvador/top-10-el-salvador.html",
+     "url": "https://getawayguide.io/el-salvador/top-10-el-salvador.html",
+     "note": "",
+     "list": [],
+     "shots_id": "top10-es-intro",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/top10-es-intro-1440-before.jpg",
+        "w": 825,
+        "h": 710
+       },
+       "after": {
+        "src": "shots/top10-es-intro-1440-after.jpg",
+        "w": 825,
+        "h": 680
+       }
+      }
+     ]
+    },
+    {
+     "id": "top10-arm-hero",
+     "title": "Top 10 heroes on phones: title, lead and date sit together",
+     "page": "armenia/top-10-armenia.html",
+     "url": "https://getawayguide.io/armenia/top-10-armenia.html",
+     "note": "19px and 13px gaps become 8px and 7px, like the other guides. Phones and tablets.",
+     "list": [],
+     "shots_id": "top10-arm-hero",
+     "shots": [
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/top10-arm-hero-393-before.jpg",
+        "w": 393,
+        "h": 460
+       },
+       "after": {
+        "src": "shots/top10-arm-hero-393-after.jpg",
+        "w": 393,
+        "h": 460
+       }
+      }
+     ]
+    },
+    {
+     "id": "top10-es-hero",
+     "title": "Same hero fix on the El Salvador Top 10",
+     "page": "el-salvador/top-10-el-salvador.html",
+     "url": "https://getawayguide.io/el-salvador/top-10-el-salvador.html",
+     "note": "",
+     "list": [],
+     "shots_id": "top10-es-hero",
+     "shots": [
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/top10-es-hero-393-before.jpg",
+        "w": 393,
+        "h": 460
+       },
+       "after": {
+        "src": "shots/top10-es-hero-393-after.jpg",
+        "w": 393,
+        "h": 460
+       }
+      }
+     ]
+    },
+    {
+     "id": "cap-pair-phone",
+     "title": "Captions under photo pairs on phones: 8px under the photos, like everywhere else",
+     "page": "armenia/gyumri.html",
+     "url": "https://getawayguide.io/armenia/gyumri.html",
+     "note": "57 captions on 11 pages.",
+     "list": [],
+     "shots_id": "cap-pair-phone",
+     "shots": [
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/cap-pair-phone-393-before.jpg",
+        "w": 393,
+        "h": 332
+       },
+       "after": {
+        "src": "shots/cap-pair-phone-393-after.jpg",
+        "w": 393,
+        "h": 338
+       }
+      }
+     ]
+    },
+    {
+     "id": "cap-pair-tablet",
+     "title": "Captions on tablets and large phones: 8px, not 24px",
+     "page": "armenia/gyumri.html",
+     "url": "https://getawayguide.io/armenia/gyumri.html",
+     "note": "108 captions on 12 pages, 541 to 768px wide.",
+     "list": [],
+     "shots_id": "cap-pair-tablet",
+     "shots": [
+      {
+       "kind": "tab",
+       "w": 700,
+       "label": "Tablet 700",
+       "before": {
+        "src": "shots/cap-pair-tablet-700-before.jpg",
+        "w": 700,
+        "h": 333
+       },
+       "after": {
+        "src": "shots/cap-pair-tablet-700-after.jpg",
+        "w": 700,
+        "h": 317
+       }
+      }
+     ]
+    },
+    {
+     "id": "cap-meteora-map",
+     "title": "Meteora's painted-map caption on phones",
+     "page": "greece/meteora.html",
+     "url": "https://getawayguide.io/greece/meteora.html",
+     "note": "8px everywhere, was 24px on phones.",
+     "list": [],
+     "shots_id": "cap-meteora-map",
+     "shots": [
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/cap-meteora-map-393-before.jpg",
+        "w": 361,
+        "h": 356
+       },
+       "after": {
+        "src": "shots/cap-meteora-map-393-after.jpg",
+        "w": 361,
+        "h": 340
+       }
+      }
+     ]
+    },
+    {
+     "id": "es-fn-arrows",
+     "title": "El Salvador field notes: four guide arrows were big underlined links",
+     "page": "el-salvador/field-notes.html",
+     "url": "https://getawayguide.io/el-salvador/field-notes.html",
+     "note": "Now the small chip every other arrow uses.",
+     "list": [],
+     "shots_id": "es-fn-arrows",
+     "shots": [
+      {
+       "kind": "desk",
+       "w": 1440,
+       "label": "Desktop 1440",
+       "before": {
+        "src": "shots/es-fn-arrows-1440-before.jpg",
+        "w": 779,
+        "h": 111
+       },
+       "after": {
+        "src": "shots/es-fn-arrows-1440-after.jpg",
+        "w": 779,
+        "h": 111
+       }
+      },
+      {
+       "kind": "phone",
+       "w": 393,
+       "label": "Phone 393",
+       "before": {
+        "src": "shots/es-fn-arrows-393-before.jpg",
+        "w": 385,
+        "h": 281
+       },
+       "after": {
+        "src": "shots/es-fn-arrows-393-after.jpg",
+        "w": 385,
+        "h": 281
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sitewide",
+   "title": "Site-wide",
+   "intro": "",
+   "changes": [
+    {
+     "id": "icons",
+     "title": "New site icons: the cursive \"g\"",
+     "page": "Images/web/icons, favicon.ico",
+     "url": null,
+     "note": "The cursive g on phone home screens and in Google results.",
+     "list": [],
+     "shots_id": "icons",
+     "shots": [
+      {
+       "kind": "icons",
+       "label": "Icons",
+       "w": null,
+       "before": {
+        "src": "shots/icons-before.jpg",
+        "w": 480,
+        "h": 176
+       },
+       "after": {
+        "src": "shots/icons-after.jpg",
+        "w": 552,
+        "h": 176
+       }
+      }
+     ]
+    },
+    {
+     "id": "lighter-card-photos-on-phones",
+     "title": "Lighter card photos on phones",
+     "page": "home, posts, destinations, Armenia, El Salvador, Greece, Türkiye",
+     "url": null,
+     "note": "Phones get their own card files: posts page 15.4 to 13.0 MB.",
+     "list": [
+      "**Pages**: home, posts, destinations; the Armenia, El Salvador, Greece and Türkiye country pages; Meteora and Thessaloniki (heroes); Santa Ana, 7 Waterfalls and the El Salvador Top 10 (rule order)."
+     ],
+     "shots_id": null,
+     "shots": [],
+     "pages": [
+      "index.html",
+      "posts.html",
+      "destinations.html",
+      "armenia/index.html",
+      "el-salvador/index.html",
+      "greece/index.html",
+      "turkiye/index.html",
+      "greece/meteora.html",
+      "greece/thessaloniki.html",
+      "el-salvador/santa-ana.html",
+      "el-salvador/7-waterfalls-hike.html",
+      "el-salvador/top-10-el-salvador.html"
+     ]
+    },
+    {
+     "id": "invisible-housekeeping",
+     "title": "Invisible housekeeping",
+     "page": "",
+     "url": null,
+     "note": "",
+     "list": [
+      "**Sitemap** (`sitemap.xml`): 71 pages, 64 dated Nov 8 and the 7 new North Macedonia pages dated Nov 10. Kosovo's country page is not in it: it's held back.",
+      "**Site search** (`search-index.js`): rebuilt for today's text, and it now finds the 7 North Macedonia pages (not Kosovo's held-back page).",
+      "**Style-sheet version tag**: artifact.css changed, so all 72 pages that use it now ask for `artifact.css?v=eea0d10c` (the 404 page's only change).",
+      "**Analytics tag** moved inside the page head on 3 pages: home, posts and destinations (same tag). The other pages were done in the Nov 8 push.",
+      "**Currency converter rates** refreshed to Nov 11 on the Armenia and El Salvador itineraries; the North Macedonia itinerary and field notes launch with the same rates.",
+      "**An empty line** before the footnote on most field notes and guides, written by the Explore More tool. Nothing shows."
+     ],
+     "shots_id": null,
+     "shots": [],
+     "pages": [
+      "index.html",
+      "posts.html",
+      "destinations.html",
+      "armenia/armenia-itinerary.html",
+      "el-salvador/el-salvador-itinerary.html",
+      "404.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "behind",
+   "title": "Behind the scenes",
+   "intro": "Nothing a reader sees.",
+   "changes": [
+    {
+     "id": "behind-editor",
+     "title": "Editor",
+     "page": "",
+     "url": null,
+     "note": "Queue tab, this section, caption and tick fixes, auto captions, the converter block.",
+     "list": [],
+     "kind": "item",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "behind-review-and-writing-tools",
+     "title": "Review and writing tools",
+     "page": "",
+     "url": null,
+     "note": "Shadow's learning tools and the writer checks, with their tests.",
+     "list": [],
+     "kind": "item",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "behind-site-tools",
+     "title": "Site tools",
+     "page": "",
+     "url": null,
+     "note": "Link checker, consistency checker, cross-link tool, launch fixes, this package, the converter refresh.",
+     "list": [],
+     "kind": "item",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "behind-map-data",
+     "title": "Map data",
+     "page": "",
+     "url": null,
+     "note": "Settings behind the bus and city maps.",
+     "list": [],
+     "kind": "item",
+     "shots_id": null,
+     "shots": []
+    },
+    {
+     "id": "behind-workflow",
+     "title": "Workflow",
+     "page": "",
+     "url": null,
+     "note": "The monthly currency-rates job (call 8).",
+     "list": [],
+     "kind": "item",
+     "shots_id": null,
+     "shots": []
+    }
+   ],
+   "details": {
+    "title": "Left out on purpose",
+    "list": [
+     "Drafts/ and .tmp/ (never pushed).",
+     "About 54,700 photo files under Images/ that only drafts use.",
+     "Claude's and VS Code's local settings files, and an empty stray file at the top of the site (himare.new.md, deleted Nov 11; it was empty and never in git).",
+     "The Cyrillic font (fonts/onest-cyrillic.woff2) is no longer left out: the North Macedonia pages use it now, so it goes in."
+    ]
+   }
+  }
+ ],
+ "footer": "Shots: before = live now (Nov 8 push), after = this push; desktop 1440 and phone 393 at 1x.",
+ "unreviewed_pages": [],
+ "base": "origin/main",
+ "base_sha": "032e1f5",
+ "head_sha": "032e1f50",
+ "id": "push-032e1f5",
+ "inventory": {
+  "images to add": {
+   "count": 0,
+   "files": []
+  }
+ },
+ "reports": [],
+ "auto": {
+  "rebuilt": "2026-11-11T12:57:09",
+  "base": "origin/main",
+  "base_sha": "032e1f5",
+  "head_sha": "032e1f50",
+  "commits_ahead": 0,
+  "artifact_css_changed": false,
+  "images_to_add": 0,
+  "pages_changed": 0,
+  "files_changed": 0
+ }
+}

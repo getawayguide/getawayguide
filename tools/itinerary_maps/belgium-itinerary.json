@@ -1,0 +1,90 @@
+{
+  "airport": null,
+  "country_width": 520,
+  "dots": [],
+  "iso3": "BEL",
+  "legs": [
+    {
+      "a": 0,
+      "b": 1,
+      "label": "Shuttle · 1 hr",
+      "chip_off": 0,
+      "chip_side": 0,
+      "chip_dx": 62,
+      "chip_dy": 6
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "label": "Bus + train · 2 hr",
+      "chip_off": 0,
+      "chip_side": 0,
+      "chip_dx": -25,
+      "chip_dy": 55
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "label": "Train · 25 min",
+      "chip_off": 0,
+      "chip_side": 0,
+      "chip_dx": 34.7,
+      "chip_dy": -29.7
+    }
+  ],
+  "margins": {
+    "b": 130,
+    "l": 240,
+    "r": 240,
+    "t": 130
+  },
+  "simplify": 3000,
+  "slug": "belgium-itinerary",
+  "smooth": false,
+  "stops": [
+    {
+      "n": 1,
+      "name": "Brussels",
+      "lat": 50.8503,
+      "lon": 4.3517,
+      "days": "Days 1–2",
+      "anchor": "start",
+      "dx": 14,
+      "dy": 10,
+      "href": "brussels.html"
+    },
+    {
+      "n": 2,
+      "name": "Tomorrowland",
+      "lat": 51.0897,
+      "lon": 4.3714,
+      "days": "Days 2–5",
+      "anchor": "start",
+      "dx": 14,
+      "dy": -24,
+      "href": "tomorrowland.html"
+    },
+    {
+      "n": 3,
+      "name": "Ghent",
+      "lat": 51.0543,
+      "lon": 3.7174,
+      "days": "Days 6–7",
+      "anchor": "end",
+      "dx": -14.9,
+      "dy": 14,
+      "href": "ghent.html"
+    },
+    {
+      "n": 4,
+      "name": "Bruges",
+      "lat": 51.2093,
+      "lon": 3.2247,
+      "days": "Days 7–8",
+      "anchor": "end",
+      "dx": -16.6,
+      "dy": -10.5,
+      "href": "bruges.html"
+    }
+  ]
+}

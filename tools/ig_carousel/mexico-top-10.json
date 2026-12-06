@@ -1,0 +1,303 @@
+{
+ "_about": "Draft top10 carousel for Mexico Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/mexico-top-10.json. Photo ids are .tmp/ig/mexico-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/mexico-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Mexico Top 10",
+ "slug": "mexico-top-10",
+ "map": {
+  "config": "mexico-itinerary",
+  "afs": 0.9,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Mexico City",
+     "lat": 19.4326,
+     "lon": -99.1332,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Puebla",
+     "lat": 19.0414,
+     "lon": -98.2063,
+     "anchor": "start",
+     "dx": 22,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Oaxaca",
+     "lat": 17.0732,
+     "lon": -96.7266,
+     "anchor": "start",
+     "dx": 22,
+     "dy": 8,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Puerto Escondido",
+     "lat": 15.872,
+     "lon": -97.0767,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    }
+   ],
+   "dots": [],
+   "crop_bounds": [
+    -101.8,
+    12.4,
+    -94.4,
+    20.2
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Mexico*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "mexico-city-img_2359",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Mexico's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "An Oaxaca Food Tour",
+    "list": "An Oaxaca food tour",
+    "sub": "Tostadas, memelas, mole and the best of the street stalls",
+    "photos": [
+     {
+      "id": "oaxaca-img_2950",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_2817",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_2845",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_2859",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Teotihuacán by Balloon",
+    "list": "Teotihuacán by balloon",
+    "sub": "Floating over the pyramids at sunrise",
+    "photos": [
+     {
+      "id": "mexico-city-img_2347",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2365",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2376",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2400",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "A Baby Sea Turtle",
+    "list": "A baby sea turtle release",
+    "sub": "Letting hatchlings go on the beach at Puerto Escondido",
+    "photos": [
+     {
+      "id": "puerto-escondido-img_3243",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3213",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3186",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3239",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Hierve el Agua",
+    "sub": "Clifftop pools above petrified waterfalls",
+    "photos": [
+     {
+      "id": "oaxaca-img_3084",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_3065",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_0531",
+      "crop": null
+     },
+     {
+      "id": "oaxaca-img_3049",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Xochimilco",
+    "list": "A Xochimilco party boat",
+    "sub": "A party boat on the canals",
+    "slide": false,
+    "photos": []
+   },
+   {
+    "days": "No. 6",
+    "name": "Cholula's Pyramid Church",
+    "list": "Cholula's pyramid church",
+    "sub": "The yellow Remedios church crowning the pyramid",
+    "photos": [
+     {
+      "id": "puebla-img_2599",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2654",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2650",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2606",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Old Town Puebla",
+    "sub": "Painted streets, tunnels and a gold-covered chapel",
+    "photos": [
+     {
+      "id": "puebla-img_2797",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2512",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2504",
+      "crop": null
+     },
+     {
+      "id": "puebla-img_2456",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "A Lucha Libre Night",
+    "list": "A lucha libre night",
+    "sub": "Masks, heroes and a full arena in Mexico City",
+    "slide": false,
+    "photos": []
+   },
+   {
+    "days": "No. 9",
+    "name": "The Anthropology Museum",
+    "list": "The Anthropology Museum",
+    "sub": "The Sun Stone, a stone skull and the Mexica hall",
+    "photos": [
+     {
+      "id": "mexico-city-img_2286",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2276",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2283",
+      "crop": null
+     },
+     {
+      "id": "mexico-city-img_2273",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Puerto Escondido",
+    "sub": "Sunset on the sand and La Punta's lanes",
+    "photos": [
+     {
+      "id": "puerto-escondido-img_3192",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3204",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3178",
+      "crop": null
+     },
+     {
+      "id": "puerto-escondido-img_3194",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full top 10, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "puebla-img_2735",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Two earlier trips showed me Mexico's resorts. This one finally showed me Mexico, and the thing I'd fly back for first isn't a pyramid or a beach. It's a food tour.\n\nThese are the 10 things I'd plan a Mexico trip around, ranked by what I'd most want to do again. Trailing a local guide between Oaxaca's street stands (a crunchy tostada stacked with cactus and beef was the best thing I ate that day) beat a sunrise balloon over Teotihuacán, a party boat in Xochimilco and a night of masked wrestling. Every one is somewhere I actually went, so Chichén Itzá will have to wait. The balloon is the only real splurge on the list.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Mexico · Mexico bucket list · Oaxaca food tour · Teotihuacán balloon · Hierve el Agua · Puerto Escondido · Mexico travel guide",
+   "hashtags": "#mexico #oaxaca #teotihuacan #hierveelagua #puertoescondido #mexicotravel #bucketlist"
+  }
+ },
+ "pins": []
+}

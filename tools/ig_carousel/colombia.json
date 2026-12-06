@@ -1,0 +1,183 @@
+{
+ "_about": "Draft itinerary carousel for Colombia (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/colombia.json. Photo ids are .tmp/ig/colombia/manifest.json's. After seeding, the Social tab's store (.tmp/ig/colombia/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Colombia",
+ "slug": "colombia",
+ "map": {
+  "config": "colombia-itinerary",
+  "afs": 1.6,
+  "override": {
+   "crop_bounds": [
+    -77.3,
+    5.2,
+    -72.6,
+    11.9
+   ],
+   "country_width": 2600,
+   "legs": [
+    {
+     "a": 0,
+     "b": 1,
+     "label": "Flight · 1 hr 15",
+     "dash": true,
+     "chip_off": 0
+    },
+    {
+     "a": 1,
+     "b": 2,
+     "label": "Boat · 2 hr",
+     "chip_off": 0,
+     "chip_dx": -185,
+     "chip_dy": -2
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "label": "Bus · 4.5 hr",
+     "chip_off": 0,
+     "chip_dx": 30,
+     "chip_dy": 20
+    }
+   ],
+   "stops": {
+    "1": {
+     "dx": -40,
+     "dy": -14
+    }
+   }
+  }
+ },
+ "plan": {
+  "title": "13 Days in|*Colombia*",
+  "kicker": "A complete itinerary",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "cartagena-img_6584",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Suggested 13-day route",
+   "title": "Medellín to *Tayrona*"
+  },
+  "stops": [
+   {
+    "days": "Days 1–5",
+    "name": "Medellín",
+    "sub": "Comuna 13, Botero's statues, Guatapé and the Pablo Escobar tour",
+    "caption": "Medellín (the Pablo Escobar tour, Guatapé and Piedra del Peñol, Comuna 13 and Botero's statues)",
+    "photos": [
+     {
+      "id": "medellin-img_6199",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6244",
+      "crop": null
+     },
+     {
+      "id": "medellin-img_6162",
+      "crop": null
+     },
+     {
+      "id": "guatape-img_6055",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 5–7",
+    "name": "Cartagena",
+    "sub": "The walled city, sloths, the Inquisition and sunset on the walls",
+    "caption": "Cartagena (the walled city, the sloths, the Palace of the Inquisition, Getsemaní and sunset on the walls)",
+    "photos": [
+     {
+      "id": "cartagena-img_6505",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6303",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6712",
+      "crop": null
+     },
+     {
+      "id": "cartagena-img_6640",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 8–9",
+    "name": "San Bernardo Islands",
+    "list": "San Bernardo Islands",
+    "sub": "Two nights at Casa en el Agua, with Santa Cruz del Islote nearby",
+    "caption": "the San Bernardo Islands (two nights at Casa en el Agua)",
+    "photos": [
+     {
+      "id": "san-bernardo-islands-img_6853",
+      "crop": null
+     },
+     {
+      "id": "san-bernardo-islands-img_6803",
+      "crop": null
+     },
+     {
+      "id": "san-bernardo-islands-img_6744",
+      "crop": null
+     },
+     {
+      "id": "san-bernardo-islands-img_6750",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "Days 10–13",
+    "name": "Santa Marta & Tayrona",
+    "list": "Santa Marta & Tayrona",
+    "sub": "A jungle hostel, then a hammock on the rocks at Cabo San Juan",
+    "caption": "Santa Marta and Tayrona (the hostel in the jungle and a hammock at Cabo San Juan)",
+    "photos": [
+     {
+      "id": "tayrona-img_7045",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_6933",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_7051",
+      "crop": null
+     },
+     {
+      "id": "tayrona-img_7069",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full 13-day itinerary, with the transport, prices and links for every stop.",
+   "photo": {
+    "id": "cartagena-img_6650",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Before I landed in Medellín, I rigged a cord to clip my phone to my pants. The Colombia in my head was the one from the '90s news, and Medellín was the city I was most nervous about. It turned into the biggest surprise of the trip.\n\nIn 13 days I toured Pablo Escobar's Medellín with a local guide, climbed the 740 steps of Piedra del Peñol, watched the sunset from Cartagena's walls, spent two nights in a hostel standing alone in the sea and hiked through Tayrona's jungle to a hammock above the waves. This is that route in the order I traveled it, from the Andes down to the Caribbean.\n\nThe catch: phones get snatched and most flights run late. I stayed careful and never had a problem.",
+   "cta": "Comment GUIDE and I'll send you the full itinerary, with the transport, prices and links for every stop.",
+   "days": "",
+   "keywords": "Colombia itinerary · 2 weeks in Colombia · Medellín · Cartagena · San Bernardo Islands · Tayrona · Colombia travel guide",
+   "hashtags": "#colombia #colombiatravel #medellin #cartagena #tayrona #guatape #sanbernardoislands #travelitinerary"
+  }
+ },
+ "pins": []
+}

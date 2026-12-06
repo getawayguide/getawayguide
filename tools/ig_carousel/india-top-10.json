@@ -1,0 +1,322 @@
+{
+ "_about": "Draft top10 carousel for India Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/india-top-10.json. Photo ids are .tmp/ig/india-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/india-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "India Top 10",
+ "slug": "india-top-10",
+ "map": {
+  "config": "india-itinerary",
+  "afs": 1.8,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "Delhi",
+     "lat": 28.6139,
+     "lon": 77.209,
+     "anchor": "end",
+     "dx": -14,
+     "dy": -8,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "Varanasi",
+     "lat": 25.3176,
+     "lon": 82.9739,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Agra",
+     "lat": 27.1767,
+     "lon": 78.0081,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 14,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Jaipur",
+     "lat": 26.9124,
+     "lon": 75.7873,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 10,
+     "no_number": true
+    }
+   ],
+   "dots": [],
+   "crop_bounds": [
+    68,
+    2,
+    91,
+    32
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *India*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the route",
+  "cover": {
+   "id": "jaipur-img_2795",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "India's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "The Taj Mahal",
+    "list": "The Taj Mahal",
+    "sub": "Up close, from the gate to the marble inlay",
+    "photos": [
+     {
+      "id": "agra-img_2471",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2373",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2385",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2391",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Varanasi's Ghats",
+    "list": "The burning ghats",
+    "sub": "Manikarnika and the river steps, seen from a boat",
+    "photos": [
+     {
+      "id": "varanasi-img_2034",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_2119",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_2104",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_2121",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Ganga Aarti",
+    "list": "The Ganga Aarti",
+    "sub": "Lamps, incense and crowds on the river steps",
+    "photos": [
+     {
+      "id": "varanasi-img_2227",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_2238",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_1988",
+      "crop": null
+     },
+     {
+      "id": "varanasi-img_1972",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "The Pink City",
+    "list": "Jaipur's Pink City",
+    "sub": "The Hawa Mahal, City Palace and Jantar Mantar",
+    "photos": [
+     {
+      "id": "jaipur-img_2663",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_3034",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_2883",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_3047",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Jaipur's Forts",
+    "list": "The forts above Jaipur",
+    "sub": "Amber, Jaigarh and Nahargarh above the city",
+    "photos": [
+     {
+      "id": "jaipur-img_3168",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_3342",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_3505",
+      "crop": null
+     },
+     {
+      "id": "jaipur-img_3462",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Akshardham",
+    "list": "Akshardham",
+    "sub": "The dome rising over the palms",
+    "slide": false,
+    "photos": []
+   },
+   {
+    "days": "No. 7",
+    "name": "Humayun's Tomb",
+    "list": "Humayun's Tomb",
+    "sub": "The tomb that inspired the Taj",
+    "photos": [
+     {
+      "id": "delhi-img_1563",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1659",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1607",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1599",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Agra Fort",
+    "list": "Agra Fort",
+    "sub": "Red sandstone walls with a view of the Taj",
+    "photos": [
+     {
+      "id": "agra-img_2529",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2530",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2560",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2601",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Chandni Chowk",
+    "list": "Chandni Chowk",
+    "sub": "The market after the Red Fort",
+    "photos": [
+     {
+      "id": "delhi-img_1924",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1834",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1914",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1838",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "A Thali",
+    "list": "A thali",
+    "sub": "The meal to eat in India",
+    "photos": [
+     {
+      "id": "jaipur-img_3132",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1951",
+      "crop": null
+     },
+     {
+      "id": "delhi-img_1533",
+      "crop": null
+     },
+     {
+      "id": "agra-img_2323",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "agra-img_2451",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Everyone warned me about India, and they were about half right. It's loud, crowded and the touts start before you've left the airport. What they leave out is how much you get back for putting up with it.\n\nThese are the 10 things I'd build a first trip to North India around, ranked by what stayed with me longest. The Taj Mahal is number one, and up close every colored petal in its marble is pieced together from dozens of tiny stones. Number two is standing a few steps from the cremation fires in Varanasi, one of the most surreal things I've ever seen.\n\nAnd my favorite meal of the trip? A $7 thali in Jaipur that was too big for one person.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in India · India bucket list · Taj Mahal · Varanasi · Ganga Aarti · Jaipur · North India travel guide",
+   "hashtags": "#india #indiatravel #tajmahal #varanasi #jaipur #agra #bucketlist"
+  }
+ },
+ "pins": []
+}

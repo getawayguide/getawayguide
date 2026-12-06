@@ -1,0 +1,152 @@
+{
+ "airport": null,
+ "country_width": 680,
+ "dots": [
+  {
+   "name": "Kazbegi · Day 2",
+   "lat": 42.6579,
+   "lon": 44.6417,
+   "anchor": "start",
+   "dx": 12,
+   "dy": 4,
+   "href": "kazbegi-day-trip.html"
+  },
+  {
+   "name": "Kakheti · Day 3",
+   "lat": 41.6169,
+   "lon": 45.9186,
+   "anchor": "middle",
+   "dx": 0,
+   "dy": 24,
+   "href": "kakheti-wine-tour.html"
+  },
+  {
+   "name": "Ushguli · Day 6",
+   "lat": 42.9168,
+   "lon": 43.0136,
+   "anchor": "start",
+   "dx": 12,
+   "dy": 4,
+   "href": "svaneti.html#ushguli"
+  },
+  {
+   "name": "Chiatura",
+   "lat": 42.29,
+   "lon": 43.2833,
+   "anchor": "start",
+   "dx": 10,
+   "dy": -8,
+   "href": "mtskheta-gori-day-trip.html#chiatura"
+  },
+  {
+   "name": "Gori",
+   "lat": 41.9847,
+   "lon": 44.1086,
+   "anchor": "middle",
+   "dx": 0,
+   "dy": -12,
+   "href": "mtskheta-gori-day-trip.html#gori"
+  },
+  {
+   "name": "Mtskheta",
+   "lat": 41.8458,
+   "lon": 44.7178,
+   "anchor": "middle",
+   "dx": 4,
+   "dy": -34,
+   "href": "mtskheta-gori-day-trip.html#mtskheta"
+  }
+ ],
+ "iso3": "GEO",
+ "legs": [
+  {
+   "a": 0,
+   "b": 1,
+   "label": "Train · 4 hr",
+   "chip_off": 0,
+   "chip_side": 0,
+   "chip_dy": 14
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "label": "Transfer · 6 hr",
+   "chip_off": 0,
+   "chip_side": 0
+  },
+  {
+   "a": 2,
+   "b": "dot:Ushguli · Day 6",
+   "label": "",
+   "dash": true
+  },
+  {
+   "a": 1,
+   "b": "dot:Chiatura",
+   "label": ""
+  },
+  {
+   "a": "dot:Chiatura",
+   "b": "dot:Gori",
+   "label": "GoTrip · Day 9",
+   "chip_off": 0,
+   "chip_side": 0,
+   "chip_dy": -14
+  },
+  {
+   "a": "dot:Gori",
+   "b": "dot:Mtskheta",
+   "label": ""
+  },
+  {
+   "a": "dot:Mtskheta",
+   "b": 0,
+   "label": ""
+  }
+ ],
+ "margins": {
+  "b": 130,
+  "l": 240,
+  "r": 240,
+  "t": 130
+ },
+ "simplify": 55,
+ "slug": "georgia-itinerary",
+ "smooth": true,
+ "stops": [
+  {
+   "n": 1,
+   "name": "Tbilisi",
+   "lat": 41.7151,
+   "lon": 44.8271,
+   "days": "Days 1–4, 9–10",
+   "anchor": "end",
+   "dx": -18,
+   "dy": 22,
+   "href": "tbilisi.html"
+  },
+  {
+   "n": 2,
+   "name": "Kutaisi",
+   "lat": 42.2679,
+   "lon": 42.7049,
+   "days": "Nights 4 & 8",
+   "anchor": "end",
+   "dx": -16,
+   "dy": 24,
+   "href": "svaneti.html#kutaisi"
+  },
+  {
+   "n": 3,
+   "name": "Mestia",
+   "lat": 43.0458,
+   "lon": 42.7288,
+   "days": "Days 5–8",
+   "anchor": "end",
+   "dx": -16,
+   "dy": -14,
+   "href": "svaneti.html"
+  }
+ ],
+ "page": "Drafts/Upcoming/georgia/georgia-itinerary.html"
+}

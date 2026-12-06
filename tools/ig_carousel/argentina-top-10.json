@@ -1,0 +1,333 @@
+{
+ "_about": "Draft top10 carousel for Argentina Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/argentina-top-10.json. Photo ids are .tmp/ig/argentina-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/argentina-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Argentina Top 10",
+ "slug": "argentina-top-10",
+ "map": {
+  "config": "argentina-itinerary",
+  "afs": 1.3,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "stops": [
+    {
+     "n": 1,
+     "name": "El Chaltén",
+     "lat": -49.3314,
+     "lon": -72.8863,
+     "anchor": "end",
+     "dx": -14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 2,
+     "name": "El Calafate",
+     "lat": -50.3379,
+     "lon": -72.2648,
+     "anchor": "start",
+     "dx": 14,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 3,
+     "name": "Iguazu Falls",
+     "lat": -25.6953,
+     "lon": -54.4367,
+     "anchor": "end",
+     "dx": -16,
+     "dy": 4,
+     "no_number": true
+    },
+    {
+     "n": 4,
+     "name": "Buenos Aires",
+     "lat": -34.6037,
+     "lon": -58.3816,
+     "anchor": "start",
+     "dx": 16,
+     "dy": 4,
+     "no_number": true
+    }
+   ],
+   "dots": [],
+   "crop_bounds": [
+    -74,
+    -67,
+    -53,
+    -21.8
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Argentina*",
+  "kicker": "My favorites from the trip",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "el-chalten-img_5363",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Argentina's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "Laguna de los Tres",
+    "sub": "A 25 km sunrise hike to the lake under Fitz Roy",
+    "photos": [
+     {
+      "id": "el-chalten-img_5343",
+      "crop": null
+     },
+     {
+      "id": "el-chalten-img_5348",
+      "crop": null
+     },
+     {
+      "id": "el-chalten-img_5314",
+      "crop": null
+     },
+     {
+      "id": "el-chalten-img_5313",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "Perito Moreno",
+    "sub": "A blue ice wall 74 meters high, calving into Lago Argentino",
+    "photos": [
+     {
+      "id": "el-calafate-img_5039",
+      "crop": null
+     },
+     {
+      "id": "el-calafate-img_5033",
+      "crop": null
+     },
+     {
+      "id": "el-calafate-img_5043",
+      "crop": null
+     },
+     {
+      "id": "el-calafate-img_5003",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Iguazu Falls",
+    "list": "The Iguazu boat",
+    "sub": "Hundreds of falls, seen from both Argentina and Brazil",
+    "photos": [
+     {
+      "id": "iguazu-falls-img_8422-1",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8418-1",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8382",
+      "crop": null
+     },
+     {
+      "id": "iguazu-falls-img_8369-1",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Recoleta Cemetery",
+    "sub": "Presidents and generals in mausoleums lining the lanes",
+    "photos": [
+     {
+      "id": "buenos-aires-img_8553-1",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8554",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8559",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8582",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "San Telmo Fair",
+    "sub": "Block after block of stalls on Calle Defensa every Sunday",
+    "photos": [
+     {
+      "id": "buenos-aires-img_8726",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8512",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8732",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8734-1",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Palermo at Night",
+    "list": "Palermo nights",
+    "sub": "Dinner at 10pm, clubs at 1am and sunset over the park lake",
+    "photos": [
+     {
+      "id": "buenos-aires-img_8702-1",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8698-1",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8704-1",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8692",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Caminito",
+    "list": "Caminito & La Bombonera",
+    "sub": "Painted houses in La Boca, a few blocks from La Bombonera",
+    "photos": [
+     {
+      "id": "buenos-aires-img_8671",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8688",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8679-1--2",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8675",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Plaza de Mayo",
+    "sub": "The Casa Rosada, the Cabildo and the square where the city began",
+    "photos": [
+     {
+      "id": "buenos-aires-img_8634",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8641",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8613",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8764",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Mirador de los Cóndores",
+    "list": "Condor lookout",
+    "sub": "A short climb above El Chaltén, with condors overhead",
+    "photos": [
+     {
+      "id": "el-chalten-img_5386",
+      "crop": null
+     },
+     {
+      "id": "el-chalten-img_5370",
+      "crop": null
+     },
+     {
+      "id": "el-chalten-img_5365",
+      "crop": null
+     },
+     {
+      "id": "el-chalten-img_5385",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "An Argentine Asado",
+    "list": "Asado & empanadas",
+    "sub": "Patagonian lamb, empanadas and a bondiola sandwich",
+    "photos": [
+     {
+      "id": "el-chalten-img_5121",
+      "crop": null
+     },
+     {
+      "id": "el-calafate-img_4987",
+      "crop": null
+     },
+     {
+      "id": "el-calafate-img_5087",
+      "crop": null
+     },
+     {
+      "id": "buenos-aires-img_8606",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "el-chalten-img_5311",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "Argentina sells itself on glaciers and steak, and both live up to the hype. What nobody told me about was everything in between.\n\nThese are the 10 things I'd build an Argentina trip around, ranked by what I'd most want to do again. Number one is the 25 km sunrise hike to Laguna de los Tres, the lake right under Fitz Roy, the jagged peak on the Patagonia logo. It was the best day I had in the country. The top three are the natural wonders, and most of the rest is in Buenos Aires, where dinner starts around 10pm and the clubs stay packed until 7. I made it to 5am, which locals consider an early night.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Argentina · Argentina bucket list · Laguna de los Tres · Perito Moreno · Iguazu Falls · Buenos Aires · Argentina travel guide",
+   "hashtags": "#argentina #patagonia #fitzroy #peritomoreno #iguazufalls #buenosaires #bucketlist"
+  }
+ },
+ "pins": []
+}

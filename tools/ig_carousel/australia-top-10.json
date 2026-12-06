@@ -1,0 +1,368 @@
+{
+ "_about": "Draft top10 carousel for Australia Top 10 (away-queue 'Social carousels for the newly upgraded countries', 2026-11-21), built by .tmp/ig_batch/build_seed.py from .tmp/ig_batch/specs/australia-top-10.json. Photo ids are .tmp/ig/australia-top-10/manifest.json's. After seeding, the Social tab's store (.tmp/ig/australia-top-10/state) is the source of truth.",
+ "_batch": "social-carousels-1121",
+ "country": "Australia Top 10",
+ "slug": "australia-top-10",
+ "map": {
+  "config": "australia-itinerary",
+  "afs": 2.6,
+  "override": {
+   "legs": [],
+   "airport": null,
+   "dots": [],
+   "stops": [
+    {
+     "anchor": "start",
+     "dx": 16,
+     "dy": -4,
+     "lat": -16.9186,
+     "lon": 145.7781,
+     "n": 1,
+     "name": "Cairns",
+     "href": "cairns.html",
+     "no_number": true
+    },
+    {
+     "anchor": "start",
+     "dx": 16,
+     "dy": -4,
+     "lat": -20.2686,
+     "lon": 148.7186,
+     "n": 2,
+     "name": "Airlie Beach",
+     "href": "whitsundays.html",
+     "no_number": true
+    },
+    {
+     "anchor": "end",
+     "dx": -16,
+     "dy": -8,
+     "lat": -25.8,
+     "lon": 153.1,
+     "n": 3,
+     "name": "K'gari & Noosa",
+     "href": "noosa.html",
+     "no_number": true
+    },
+    {
+     "anchor": "start",
+     "dx": 22,
+     "dy": -6,
+     "lat": -27.4698,
+     "lon": 153.0251,
+     "n": 4,
+     "name": "Brisbane",
+     "href": "brisbane.html",
+     "no_number": true
+    },
+    {
+     "anchor": "end",
+     "dx": -18,
+     "dy": 16,
+     "lat": -28.3,
+     "lon": 153.5,
+     "n": 5,
+     "name": "Gold Coast & Byron",
+     "href": "byron-bay.html",
+     "no_number": true
+    },
+    {
+     "anchor": "start",
+     "dx": 16,
+     "dy": 4,
+     "lat": -33.8688,
+     "lon": 151.2093,
+     "n": 6,
+     "name": "Sydney",
+     "href": "sydney.html",
+     "no_number": true
+    },
+    {
+     "anchor": "end",
+     "dx": -16,
+     "dy": 6,
+     "lat": -37.8136,
+     "lon": 144.9631,
+     "n": 7,
+     "name": "Melbourne",
+     "href": "melbourne.html",
+     "no_number": true
+    }
+   ],
+   "country_width": 1500,
+   "crop_bounds": [
+    136.0,
+    -47.5,
+    160.0,
+    -14.5
+   ]
+  }
+ },
+ "plan": {
+  "title": "Top 10 Things|to Do in *Australia*",
+  "kicker": "From my 6 weeks there",
+  "swipe": "Swipe for the list",
+  "cover": {
+   "id": "whitsundays-img_1482",
+   "crop": null
+  },
+  "map": {
+   "kicker": "Where they are",
+   "title": "Australia's *top 10*"
+  },
+  "stops": [
+   {
+    "days": "No. 1",
+    "name": "The Whitsundays",
+    "sub": "Sailing past Whitehaven Beach and Hill Inlet",
+    "photos": [
+     {
+      "id": "whitsundays-img_3970",
+      "crop": null
+     },
+     {
+      "id": "whitsundays-img_3985",
+      "crop": null
+     },
+     {
+      "id": "whitsundays-gptempdownload-3",
+      "crop": null
+     },
+     {
+      "id": "whitsundays-img_3838",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 2",
+    "name": "K'gari's Beach Highway",
+    "list": "K'gari's Beach Highway",
+    "sub": "Driving a 4WD along the sand highway",
+    "photos": [
+     {
+      "id": "kgari-img_4384",
+      "crop": null
+     },
+     {
+      "id": "kgari-20231215_190843_c3a665",
+      "crop": null
+     },
+     {
+      "id": "kgari-img_4352",
+      "crop": null
+     },
+     {
+      "id": "rainbow-beach-gptempdownload",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 3",
+    "name": "Over the Reef",
+    "sub": "A scenic flight over the Great Barrier Reef",
+    "photos": [
+     {
+      "id": "cairns-img_3591",
+      "crop": null
+     },
+     {
+      "id": "cairns-img_3601",
+      "crop": null
+     },
+     {
+      "id": "cairns-img_3568",
+      "crop": null
+     },
+     {
+      "id": "cairns-img_3522",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 4",
+    "name": "Coogee to Bondi",
+    "sub": "The clifftop coastal walk between two beaches",
+    "photos": [
+     {
+      "id": "sydney-img_5098",
+      "crop": null
+     },
+     {
+      "id": "sydney-img_5127",
+      "crop": null
+     },
+     {
+      "id": "sydney-img_5104",
+      "crop": null
+     },
+     {
+      "id": "sydney-img_5169",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 5",
+    "name": "Fitzroy Island",
+    "sub": "A day of beaches and trails off Cairns",
+    "photos": [
+     {
+      "id": "cairns-img_3533_jpg",
+      "crop": null
+     },
+     {
+      "id": "cairns-img_3535",
+      "crop": null
+     },
+     {
+      "id": "cairns-img_3539",
+      "crop": null
+     },
+     {
+      "id": "cairns-img_3559",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 6",
+    "name": "Lone Pine",
+    "sub": "Feeding the kangaroos by hand outside Brisbane",
+    "photos": [
+     {
+      "id": "brisbane-img_5461",
+      "crop": null
+     },
+     {
+      "id": "brisbane-img_5463",
+      "crop": null
+     },
+     {
+      "id": "brisbane-img_5385",
+      "crop": null
+     },
+     {
+      "id": "brisbane-img_5478",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 7",
+    "name": "Great Ocean Road",
+    "sub": "Sea stacks and cliffs along the Victorian coast",
+    "photos": [
+     {
+      "id": "great-ocean-road-img_5859",
+      "crop": null
+     },
+     {
+      "id": "great-ocean-road-img_5848",
+      "crop": null
+     },
+     {
+      "id": "great-ocean-road-img_5883",
+      "crop": null
+     },
+     {
+      "id": "great-ocean-road-img_5868",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 8",
+    "name": "Noosa Coastal Track",
+    "list": "Noosa Coastal Track",
+    "sub": "A walk through the national park above the surf",
+    "photos": [
+     {
+      "id": "noosa-img_4224-copy",
+      "crop": null
+     },
+     {
+      "id": "noosa-img_4166",
+      "crop": null
+     },
+     {
+      "id": "noosa-img_4196",
+      "crop": null
+     },
+     {
+      "id": "noosa-img_4239",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 9",
+    "name": "Lunch at Burleigh",
+    "sub": "Eating on the sand at Burleigh Heads",
+    "photos": [
+     {
+      "id": "gold-coast-img_4630",
+      "crop": null
+     },
+     {
+      "id": "gold-coast-img_4628",
+      "crop": null
+     },
+     {
+      "id": "gold-coast-img_4601",
+      "crop": null
+     },
+     {
+      "id": "gold-coast-img_4582",
+      "crop": null
+     }
+    ]
+   },
+   {
+    "days": "No. 10",
+    "name": "Byron's Lighthouse",
+    "sub": "Walking up to the lighthouse for dawn",
+    "photos": [
+     {
+      "id": "byron-bay-img_4868",
+      "crop": null
+     },
+     {
+      "id": "byron-bay-img_4901",
+      "crop": null
+     },
+     {
+      "id": "byron-bay-img_4878",
+      "crop": null
+     },
+     {
+      "id": "byron-bay-img_4915",
+      "crop": null
+     }
+    ]
+   }
+  ],
+  "cta": {
+   "on": true,
+   "kicker": "Save this for your trip",
+   "headline": "Want the full guide?",
+   "keyword": "GUIDE",
+   "site": "getawayguide.io",
+   "body": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "photo": {
+    "id": "whitsundays-img_3877",
+    "crop": null
+   }
+  },
+  "caption": {
+   "hook": "People warned me about Australia's animals long before anyone told me what to actually do there. Six weeks on the east coast later, I'd barely had a quiet day.\n\nThese are the 10 things I'd book again first, ranked by that and not by what's most famous. Number one is sailing the Whitsundays: snorkeling the reef by day, watching reef sharks feed in the boat's lights after dark, and Whitehaven, the best beach I've seen anywhere in the world. Number two is K'gari, the world's largest sand island, where the main highway is the beach and everyone takes a turn driving the Land Cruiser.\n\nEverything on the list sits on the same route from Cairns to Melbourne.",
+   "cta": "Comment GUIDE and I'll send you the full list, with what each one costs and how to get there.",
+   "days": "",
+   "keywords": "Top 10 things to do in Australia · Australia bucket list · Whitsundays · K'gari · Great Barrier Reef · Coogee to Bondi · Australia travel guide",
+   "hashtags": "#australia #australiatravel #whitsundays #kgari #greatbarrierreef #sydney #byronbay #bucketlist"
+  }
+ },
+ "pins": []
+}

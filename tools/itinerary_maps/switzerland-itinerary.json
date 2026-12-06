@@ -1,0 +1,102 @@
+{
+ "airport": null,
+ "country_width": 560,
+ "dots": [
+  {
+   "anchor": "end",
+   "dx": -10,
+   "dy": 18,
+   "lat": 46.5935,
+   "lon": 7.9091,
+   "name": "Lauterbrunnen"
+  }
+ ],
+ "iso3": "CHE",
+ "legs": [
+  {
+   "a": 0,
+   "b": 1,
+   "label": "Train · 2 hr",
+   "chip_off": 0,
+   "chip_side": 0,
+   "chip_dx": 62,
+   "chip_dy": -30
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "label": "Train · 1 hr",
+   "chip_off": 0,
+   "chip_side": 0,
+   "chip_dx": -40,
+   "chip_dy": 30
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "label": "Train · 1 hr 50",
+   "chip_off": 0,
+   "chip_side": 0,
+   "chip_dx": 80,
+   "chip_dy": -2
+  }
+ ],
+ "margins": {
+  "b": 130,
+  "l": 240,
+  "r": 240,
+  "t": 130
+ },
+ "simplify": 3000,
+ "slug": "switzerland-itinerary",
+ "smooth": false,
+ "stops": [
+  {
+   "anchor": "start",
+   "days": "Days 1–2",
+   "dx": 14,
+   "dy": 4,
+   "href": "interlaken.html#basel",
+   "lat": 47.5596,
+   "lon": 7.5886,
+   "n": 1,
+   "name": "Basel"
+  },
+  {
+   "anchor": "start",
+   "days": "Days 2–5",
+   "dx": 26,
+   "dy": 30,
+   "href": "interlaken.html",
+   "lat": 46.6863,
+   "lon": 7.8632,
+   "n": 2,
+   "name": "Interlaken"
+  },
+  {
+   "anchor": "end",
+   "days": "Day 4",
+   "dx": -14,
+   "dy": 4,
+   "href": "bern.html",
+   "lat": 46.948,
+   "lon": 7.4474,
+   "n": 3,
+   "name": "Bern"
+  },
+  {
+   "anchor": "start",
+   "days": "Days 5–7",
+   "dx": 14,
+   "dy": 4,
+   "href": "lucerne.html",
+   "lat": 47.0502,
+   "lon": 8.3093,
+   "n": 4,
+   "name": "Lucerne"
+  }
+ ],
+ "pages": [
+  "Drafts/Upcoming/switzerland/switzerland-itinerary.html"
+ ]
+}

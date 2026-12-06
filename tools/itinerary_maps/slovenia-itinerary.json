@@ -1,0 +1,48 @@
+{
+ "iso3": "SVN",
+ "slug": "slovenia-itinerary",
+ "country_width": 540,
+ "margins": {
+  "l": 240,
+  "r": 240,
+  "t": 130,
+  "b": 130
+ },
+ "simplify": 3000,
+ "smooth": false,
+ "stops": [
+  {
+   "n": 1,
+   "name": "Lake Bled",
+   "lat": 46.3625,
+   "lon": 14.0936,
+   "days": "Days 1–3",
+   "anchor": "end",
+   "dx": -14,
+   "dy": 4,
+   "href": "lake-bled.html"
+  },
+  {
+   "n": 2,
+   "name": "Ljubljana",
+   "lat": 46.0569,
+   "lon": 14.5058,
+   "days": "Days 4–5",
+   "anchor": "start",
+   "dx": 14,
+   "dy": 4,
+   "href": "ljubljana.html"
+  }
+ ],
+ "dots": [],
+ "airport": null,
+ "legs": [
+  {
+   "a": 0,
+   "b": 1,
+   "label": "Bus · 1–1.5 hrs",
+   "chip_dx": -28,
+   "chip_dy": -6
+  }
+ ]
+}
