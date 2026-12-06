@@ -17,6 +17,10 @@ The last section reads the REAL files through a read-only server (QUEUE_TAB_READ
          heading, the arrows across a heading, add into a picked group; a category, and an item inside a category;
          the viewer (screenshot, Desktop/Phone, ← →, Esc, new → seen); a question's reply; 393 px without sideways
          scroll; the "restart the photo server" message on a 404; a concurrent edit refused in the UI
+  KEYS   one rule in every reply and note box (2026-11-21): Enter sends, Ctrl+Enter sends too, Shift+Enter is a new
+         line that is kept and shown; a held Enter, or Enter and Send together, sends once; the hint shows on focus;
+         the edit form's note and the viewer's note follow the same rule; the "Add for Claude" details box keeps
+         Enter as a new line
   REAL   read-only render of the real queue + inbox, screenshots to .tmp/previews/queue-tab-*.png, POST refused (403)
 
     python tools/test_queue_tab.py
@@ -484,15 +488,24 @@ try:
         ok("U7 add from the form lands at the end of its category with the link, category opens", ui_item and ui_item["links"] == {"url": "https://example.com/x"} and [i["id"] for i in t["items"] if i["cat"] == "mine"][-1] == ui_item["id"]
            and pg.locator(".qt-cat[data-cat='mine'].open").count() == 1 and pg.locator(f".qt-todo[data-id='{ui_item['id']}']").count() == 1, ui_item)
         row = pg.locator(f".qt-todo[data-id='{ui_item['id']}']")
-        row.locator("input[type=checkbox]").check(); pg.wait_for_timeout(300)
+        def tick(sel, want):
+            # click, then wait for the write: Playwright's check() re-reads the box right after its click, and under a
+            # busy machine the row was mid-redraw from the previous toggle ("Clicking the checkbox did not change its state")
+            pg.locator(sel).click()
+            end = time.time() + 6
+            while time.time() < end and next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == ui_item["id"])["status"] != want:
+                pg.wait_for_timeout(150)
+            pg.wait_for_timeout(300)
+        tick(f".qt-todo[data-id='{ui_item['id']}'] input[type=checkbox]", "done")
         st, t = api.call("/api/todo?sync=0")
         ok("U7b the checkbox marks it done: it leaves the category and lands first in the column's one Done section (newest first, still undoable)", next(i for i in t["items"] if i["id"] == ui_item["id"])["status"] == "done"
            and pg.locator(f".qt-cat[data-cat='mine'] .qt-todo[data-id='{ui_item['id']}']").count() == 0 and pg.locator(f"details[data-fold='done:todo'] .qt-todo[data-id='{ui_item['id']}']").count() == 1
            and pg.locator("details[data-fold='done:todo'] .qt-todo").first.get_attribute("data-id") == ui_item["id"] and pg.locator("details[data-fold='done:todo'] .qt-todo input[type=checkbox]").first.is_checked(), st)
         pg.evaluate("document.querySelector(\"details[data-fold='done:todo']\").open = true"); pg.wait_for_timeout(100)
-        pg.locator(f"details[data-fold='done:todo'] .qt-todo[data-id='{ui_item['id']}'] input[type=checkbox]").uncheck(); pg.wait_for_timeout(300)
+        tick(f"details[data-fold='done:todo'] .qt-todo[data-id='{ui_item['id']}'] input[type=checkbox]", "seen")
         ok("U7b2 unticking it in Done brings it back to its category", next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == ui_item["id"])["status"] == "seen" and pg.locator(f".qt-cat[data-cat='mine'] .qt-todo[data-id='{ui_item['id']}']").count() == 1, "")
-        pg.locator(f".qt-todo[data-id='{ui_item['id']}'] input[type=checkbox]").check(); pg.wait_for_timeout(300)
+        pg.wait_for_selector(f".qt-cat[data-cat='mine'] .qt-todo[data-id='{ui_item['id']}'] input[type=checkbox]")
+        tick(f".qt-cat[data-cat='mine'] .qt-todo[data-id='{ui_item['id']}'] input[type=checkbox]", "done")
         pg.locator(".qt-todo[data-id='map-c'] .qt-stsel").select_option("needs-changes"); pg.wait_for_timeout(300)
         st, t = api.call("/api/todo?sync=0")
         ok("U7c the status select writes needs-changes", next(i for i in t["items"] if i["id"] == "map-c")["status"] == "needs-changes" and pg.locator(".qt-todo[data-id='map-c'] .qt-stsel.needs-changes").count() == 1, st)
@@ -595,6 +608,69 @@ try:
         qq = q1()
         ok("U12 a question's reply box writes the answer back (status done) for Claude to pick up", qq["reply"] == "65 at night, 50 by day" and qq["status"] == "done", qq)
 
+        # ---- KEYS: one rule in every reply and note box (Kevin, 2026-11-15: "Make Enter vs Ctrl+Enter the same in every
+        # reply box"): Enter sends, Ctrl+Enter sends too, Shift+Enter is a new line; nothing sends twice
+        for kid in ("k-1", "k-2", "k-3", "k-4", "k-5"):
+            api.call("/api/todo", {"op": "add", "id": kid, "cat": "feedback", "title": "Key rule " + kid})
+        pg.evaluate("window.__queueReload()"); pg.wait_for_timeout(700)
+        kposts = []
+        pg.on("request", lambda r: kposts.append(r.post_data or "") if r.method == "POST" and "/api/todo" in r.url else None)
+        kitem = lambda i: next(x for x in api.call("/api/todo?sync=0")[1]["items"] if x["id"] == i)
+        nposts = lambda i, field="reply": len([x for x in kposts if '"' + i + '"' in x and '"' + field + '"' in x])
+        hint = lambda sel: pg.evaluate("s => { const h = document.querySelector(s); return h ? getComputedStyle(h).display !== 'none' && h.textContent : null; }", sel)
+        ok("K0 the hint under a reply box is hidden until the box has the focus", hint(".qt-todo[data-id='k-1'] .qt-khint") is False, hint(".qt-todo[data-id='k-1'] .qt-khint"))
+        pg.click("#qt-rp-k-1")
+        h1 = hint(".qt-todo[data-id='k-1'] .qt-khint")
+        ok("K0 focused, it says the rule", h1 and "Enter sends" in h1 and "Shift+Enter" in h1, h1)
+        pg.keyboard.type("line one"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("line two")
+        v1 = pg.input_value("#qt-rp-k-1")
+        pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
+        k1 = kitem("k-1")
+        shown = pg.evaluate("(document.querySelector(\".qt-todo[data-id='k-1'] .qt-note\") || {}).innerText || ''")
+        ok("K1 My to-do reply: Shift+Enter is a new line, Enter sends once, the line break is stored and shown",
+           v1 == "line one\nline two" and k1["reply"] == "line one\nline two" and nposts("k-1") == 1 and "line one\nline two" in shown, (v1, k1.get("reply"), nposts("k-1"), shown))
+        pg.fill("#qt-rp-k-2", "sent with ctrl"); pg.focus("#qt-rp-k-2"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(800)
+        ok("K2 Ctrl+Enter still sends a reply, once", kitem("k-2")["reply"] == "sent with ctrl" and nposts("k-2") == 1, (kitem("k-2").get("reply"), nposts("k-2")))
+        pg.fill("#qt-rp-k-3", "held down"); pg.focus("#qt-rp-k-3")
+        pg.keyboard.down("Enter"); pg.keyboard.down("Enter"); pg.keyboard.down("Enter"); pg.keyboard.up("Enter"); pg.wait_for_timeout(900)
+        ok("K3 a held-down Enter (auto-repeat) sends once and adds no line", kitem("k-3")["reply"] == "held down" and nposts("k-3") == 1, (kitem("k-3").get("reply"), nposts("k-3")))
+        pg.fill("#qt-rp-k-4", "enter and send")
+        pg.evaluate("() => { const t = document.getElementById('qt-rp-k-4'); t.focus(); t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); t.form.querySelector('button[type=submit]').click(); }")
+        pg.wait_for_timeout(900)
+        ok("K3b Enter and a click on Send in the same moment send once", kitem("k-4")["reply"] == "enter and send" and nposts("k-4") == 1, (kitem("k-4").get("reply"), nposts("k-4")))
+        # the edit form's note
+        pg.locator(".qt-todo[data-id='k-5'] [data-act='todo-edit']").click(); pg.wait_for_timeout(300)
+        pg.click("#qt-te-note"); pg.keyboard.type("note one"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("note two")
+        h5 = hint(".qt-todo[data-id='k-5'] .qt-khint")
+        pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
+        k5 = kitem("k-5")
+        ok("K4 the edit form's note: Shift+Enter is a new line, Enter saves, the break is kept", k5.get("note") == "note one\nnote two" and pg.locator("#qt-te-note").count() == 0 and h5 and "Enter saves" in h5,
+           (k5.get("note"), pg.locator("#qt-te-note").count(), h5))
+        pg.locator(".qt-todo[data-id='k-5'] [data-act='todo-edit']").click(); pg.wait_for_timeout(300)
+        te = pg.input_value("#qt-te-note"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+        ok("K4b opening the edit form again keeps the two lines (a one-line box would have flattened them)", te == "note one\nnote two", te)
+        # "Add for Claude" details: a list, Enter is a new line there
+        if pg.locator("#qt-qa-details").count() == 0 and pg.locator("[data-act='qa-details']").count():
+            pg.locator("[data-act='qa-details']").first.click(); pg.wait_for_timeout(200)
+        if pg.locator("#qt-qa-details").count():
+            md_before = MD.read_bytes()
+            pg.fill("#qt-qa-details", ""); pg.click("#qt-qa-details"); pg.keyboard.type("one"); pg.keyboard.press("Enter"); pg.keyboard.type("two"); pg.wait_for_timeout(300)
+            ok("K5 the 'Add for Claude' details box (one detail per line) keeps Enter as a new line and sends nothing", pg.input_value("#qt-qa-details") == "one\ntwo" and MD.read_bytes() == md_before, pg.input_value("#qt-qa-details"))
+            pg.fill("#qt-qa-details", "")
+        if have_shots:
+            pg.locator(".qt-todo[data-id='map-b'] .qt-chip.view").click(); pg.wait_for_selector("#qt-viewer:not([hidden])")
+            n0 = nposts("map-b", "note")
+            pg.click("#qv-note"); pg.keyboard.press("Control+a"); pg.keyboard.type("first"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("second")
+            hv = hint("#qt-viewer .qt-khint")
+            pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
+            foc = pg.evaluate("document.activeElement && document.activeElement.classList.contains('qv-x')")
+            pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
+            mb = kitem("map-b")
+            ok("K6 the viewer's note: Shift+Enter is a new line, Enter saves it once (Close after it writes nothing more)",
+               mb.get("note") == "first\nsecond" and nposts("map-b", "note") - n0 == 1 and foc and hv and "Enter saves" in hv, (mb.get("note"), nposts("map-b", "note") - n0, foc, hv))
+        else:
+            print("skip K6 (no .tmp/review_hub/shots/map-athens-city-*.jpg)")
+
         pg.set_viewport_size({"width": 393, "height": 852}); pg.wait_for_timeout(400)
         over = pg.evaluate("[document.scrollingElement.scrollWidth, document.getElementById('queue-root').scrollWidth, document.getElementById('queue-root').clientWidth, getComputedStyle(document.querySelector('.qt-cols')).gridTemplateColumns.split(' ').length]")
         ok("U13 393 px: no sideways scroll, the two panels stack", over[0] <= 393 and over[1] <= over[2] and over[3] == 1, over)
@@ -614,6 +690,7 @@ try:
         pg2 = ctx.new_page()
         pg2.route(f"http://127.0.0.1:{PORT}/api/queue", lambda r: r.fulfill(status=404, body="not found"))
         pg2.goto(EDITOR + "#queue"); pg2.wait_for_selector("#queue-root .qt-msg", timeout=20000)
+        pg2.wait_for_function("document.querySelector('#queue-root .qt-msg') && !/Loading/.test(document.querySelector('#queue-root .qt-msg').textContent)", timeout=20000)   # not the "Loading…" before the 404 lands
         msg = pg2.inner_text("#queue-root .qt-msg")
         ok("U15 an old photo server (404) shows the restart message", "restart" in msg.lower() and "/api/queue" in msg, msg[:120])
         pg2.close()
@@ -668,7 +745,11 @@ try:
                and pg.locator(".qt-item").count() == sum(1 for l in queue_section(real_md_before.decode("utf-8-sig").replace("\r\n", "\n")) if ITEM_LINE.match(l)), (pg.locator("[data-list='queue'] > .qt-item").count(), n_real_open, hdr))
             ctx.close()
         b.close()
-    ok("R5 the read-only run left the real files byte-identical", REAL_MD.read_bytes() == real_md_before and (REAL_Q / "kevin_todo.json").read_bytes() == real_todo_before, "")
+    # 2026-11-15: byte-identical failed whenever another session touched the real files during this run (Claude edits the
+    # queue as it works; another server's read restamped the to-do store). R2 above proves this server refuses writes;
+    # here: his to-do items are as they were (the `updated` stamp aside).
+    _strip = lambda raw: {k: v for k, v in json.loads(raw.decode("utf-8-sig")).items() if k != "updated"} if raw else {}
+    ok("R5 the read-only run left the real to-do items as they were", _strip((REAL_Q / "kevin_todo.json").read_bytes()) == _strip(real_todo_before), "")
 finally:
     srv2.kill()
     shutil.rmtree(SCRATCH, ignore_errors=True)

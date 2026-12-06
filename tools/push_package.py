@@ -44,6 +44,9 @@ When Kevin says "push":   python tools/push_package.py answers      (what he cho
 Building and rebuilding:
   python tools/push_package.py import-html [page.html]   the published push-package page -> package.json (no re-shoot)
   python tools/push_package.py merge fragment.json       add or replace calls / sections / changes (by id)
+                                                         (`verdict` in the fragment is kept until the package moves;
+                                                         otherwise merge and rebuild write the verdict line again
+                                                         from the package's numbers, see refresh_verdict)
   python tools/push_package.py shoot [ids...] [--missing] before (git base) / after (working copy) crops for the
                                                          changes that carry a `shoot` spec, into shots/
                                                          (kind "stack" with `parts` [spec]: several spots, one
@@ -182,7 +185,15 @@ def load_package():
     if not p.is_file():
         return None, None
     data = p.read_bytes()
-    return json.loads(data.decode("utf-8-sig")), hashlib.sha1(data).hexdigest()[:12]
+    # a half-written or wrong-shaped file is a plain sentence for the tab's error line (the routes answer RuntimeError
+    # with 423), not a raw JSONDecodeError / TypeError (stress test 2026-11-15)
+    try:
+        pkg = json.loads(data.decode("utf-8-sig"))
+    except ValueError as e:
+        raise RuntimeError(f"package.json is unreadable ({e})")
+    if not isinstance(pkg, dict) or not isinstance(pkg.get("id"), str):
+        raise RuntimeError("package.json is not a push package (no id)")
+    return pkg, hashlib.sha1(data).hexdigest()[:12]
 
 
 # ------------------------------------------------------------------------------------- markup
@@ -442,7 +453,7 @@ def group_of(rel):
         return "images"
     if is_page(rel):
         return "pages"
-    if rel.endswith((".css",)) or rel in ("search-index.js", "search-index.json", "sitemap.xml", "robots.txt"):
+    if rel.endswith((".css",)) or rel in ("search-index.js", "search-index.json", "sitemap.xml", "sitemap-images.xml", "robots.txt"):
         return "site"
     if rel.startswith(".github/"):
         return "workflows"
@@ -527,6 +538,51 @@ def entry_ids(pkg):
     return ids
 
 
+def _verdict_basis(pkg):
+    """what a verdict line was written about: the package (its base), how much is written up, and whether anything differs"""
+    a = pkg.get("auto") or {}
+    n = sum(1 for _ in all_entries(pkg))
+    return {"id": pkg.get("id"), "calls": len(pkg.get("calls") or []), "changes": n - len(pkg.get("calls") or []),
+            "unreviewed": len(pkg.get("unreviewed_pages") or []), "differs": bool(a.get("files_changed"))}
+
+
+def auto_verdict(pkg):
+    """the verdict line, from what the package holds now"""
+    a = pkg.get("auto") or {}
+    b = _verdict_basis(pkg)
+    files, pages, imgs = a.get("files_changed") or 0, a.get("pages_changed") or 0, a.get("images_to_add") or 0
+    plural = lambda n, w: f"{n} {w}{'' if n == 1 else 's'}"
+    if not files and not b["calls"] and not b["changes"] and not b["unreviewed"]:
+        return f"Nothing waiting to push: the working copy matches {a.get('base') or pkg.get('base') or 'the base'} ({pkg.get('base_sha') or '?'})."
+    what = []
+    if files or "auto" in pkg:
+        bits = [plural(pages, "page")] + ([plural(imgs, "photo file") + " to add"] if imgs else [])
+        what.append(f"{plural(files, 'file')} differ{'s' if files == 1 else ''} from the live site ({', '.join(bits)}).")
+    if b["calls"] or b["changes"]:
+        told = [plural(b["calls"], "call") + " for you"] if b["calls"] else []
+        told += [plural(b["changes"], "change")] if b["changes"] else []
+        what.append(f"{' and '.join(told)} {'is' if b['calls'] + b['changes'] == 1 else 'are'} written up below.")
+    else:
+        what.append("Nothing is written up yet.")
+    if b["unreviewed"]:
+        what.append(f"{plural(b['unreviewed'], 'changed page')} {'is' if b['unreviewed'] == 1 else 'are'} not described yet.")
+    return " ".join(what)
+
+
+def refresh_verdict(pkg, given=False):
+    """Keep the verdict line true (stress test 2026-11-15: the Nov 11 line "Nothing waiting to push ..." stayed on a
+    package that had been rebuilt on a new base with 127 files changed). A verdict a merge fragment hands in is kept
+    as long as the package it was written about stands: the same base, the same number of calls, changes and
+    undescribed pages. Once any of that moves (a rebuild after a push, a merge that adds a call), the line is written
+    again from the package's own numbers. A line with no record of what it was about counts as moved."""
+    basis = _verdict_basis(pkg)
+    if given:
+        pkg["verdict_by"], pkg["verdict_basis"] = "hand", basis
+    elif not (pkg.get("verdict_by") == "hand" and pkg.get("verdict_basis") == basis):
+        pkg["verdict"], pkg["verdict_by"], pkg["verdict_basis"] = auto_verdict(pkg), "auto", basis
+    return pkg["verdict"]
+
+
 def rebuild(base=None):
     pkg, _v = load_package()
     if pkg is None:
@@ -576,6 +632,7 @@ def rebuild(base=None):
                    "commits_ahead": int((git("rev-list", "--count", f"{base}..HEAD", ok_fail=True).strip() or "0")),
                    "artifact_css_changed": "artifact.css" in changed, "images_to_add": len(need),
                    "pages_changed": len(inv.get("pages", [])), "files_changed": len(changed) - sum(1 for r, s in changed.items() if s in ("?", "A") and group_of(r) == "images")}
+    refresh_verdict(pkg)
     pkg["built"] = now_iso()
     write_json_atomic(package_path(), pkg)
     return pkg
@@ -617,8 +674,9 @@ def merge_fragment(path):
             else:
                 sec["changes"][i] = c
     for k, v in frag.items():
-        if k not in ("calls", "sections"):
+        if k not in ("calls", "sections", "verdict_by", "verdict_basis"):
             pkg[k] = v
+    refresh_verdict(pkg, given=isinstance(frag.get("verdict"), str) and bool(frag["verdict"].strip()))
     problems = validate(pkg)
     if problems:
         raise SystemExit("the merged package has problems, nothing written:\n  " + "\n  ".join(problems))
@@ -1153,10 +1211,13 @@ def mark_done(iid, text, pkg=None):
 # result stale when the files it covered changed after it ran. The site check stages the add list first (git add, never
 # a commit), so it checks the files the push will really carry.
 SUITES = [
-    ("tests-editor", "Editor tests", ["test_queue_tab.py", "test_queue_push.py", "test_queue_status.py", "test_queue_rounds_by_country.py","test_comment_tick.py",
-                                      "test_comment_margin.py", "test_editor_auto_caption.py", "test_editor_currency_block.py"]),
+    ("tests-editor", "Editor tests", ["test_queue_tab.py", "test_queue_push.py", "test_queue_status.py", "test_queue_rounds_by_country.py", "test_queue_fixes_1115.py", "test_comment_tick.py",
+                                      "test_comment_margin.py", "test_editor_auto_caption.py", "test_editor_currency_block.py", "test_editor_signup_block.py",
+                                      "test_editor_font_picker.py",
+                                      "test_covers_narrow.py"]),
     ("tests-site", "Site tool tests", ["test_links.py", "test_affiliate_links.py", "test_currency_widget.py", "test_launch_steps.py",
-                                       "test_crosslink.py", "test_updated_line.py"]),
+                                       "test_crosslink.py", "test_updated_line.py", "test_prelaunch_checks.py",
+                                       "test_image_sitemap.py"]),
     ("tests-review", "Review tool tests", ["test_country_check.py", "test_draft_check.py", "test_shadow_consent.py", "test_shadow_learning.py"]),
 ]
 STALE_GLOBS = {"site": ["*.html", "*/*.html", "*.css", "*.js", ".tmp/push_package/add_list.txt"],

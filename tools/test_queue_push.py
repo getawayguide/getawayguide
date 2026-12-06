@@ -356,6 +356,10 @@ def ui_checks(port):
         pg.screenshot(path=str(PREVIEWS / "queue-push-1440-top.png"))
         if N["nm"]:                                     # the North Macedonia launch section (Nov 10 evening)
             pg.click('#pp-sec-nmlaunch > summary'); pg.wait_for_timeout(500)
+            # the after shot loads from the queue server; 500 ms was sometimes too short on this machine (Fable's stress
+            # test 2026-11-23, O9): wait for it, up to 8 s, then judge as before
+            try: pg.wait_for_function("() => { const s = document.querySelector('#pp-sec-nmlaunch'); const im = s ? [...s.querySelectorAll('#pp-e-nm-skopje .pp-shot.a img')] : []; return s && s.open && im.length > 0 && im.every(i => i.complete && i.naturalWidth > 0); }", timeout=8000)
+            except Exception: pass
             nm = pg.evaluate("""() => { const s = document.querySelector('#pp-sec-nmlaunch'); return { open: s.open, rows: s.querySelectorAll('.pp-chg').length,
                 newpg: [...s.querySelectorAll('#pp-e-nm-skopje .pp-empty')].map(x => x.textContent), after: [...s.querySelectorAll('#pp-e-nm-skopje .pp-shot.a img')].map(i => i.complete && i.naturalWidth > 0),
                 ba: s.querySelectorAll('#pp-e-nm-home-tile .pp-shot img').length, det: (s.querySelector('.pp-sub:last-of-type') || {}).textContent || '' }; }""")
@@ -391,6 +395,21 @@ def ui_checks(port):
         pg.click('#pp-e-call-1 [data-act="pp-reply-edit"]'); pg.wait_for_timeout(150)
         pg.fill("#pp-rp-call-1", "Use 'about $2' instead"); pg.press("#pp-rp-call-1", "Enter"); settle(pg)
         ok("UI the reply can be edited", answers()["call-1"]["reply"] == "Use 'about $2' instead", answers().get("call-1"))
+        # one key rule in every reply and note box (2026-11-21): Shift+Enter is a new line, Ctrl+Enter sends too, a held
+        # Enter sends once; the line break is kept
+        kp = []
+        pg.on("request", lambda r: kp.append(r.post_data or "") if r.method == "POST" and "/api/push" in r.url and '"answer"' in (r.post_data or "") else None)
+        pg.click('#pp-e-call-1 [data-act="pp-reply-edit"]'); pg.wait_for_timeout(150)
+        pg.fill("#pp-rp-call-1", "Use 'about $2' instead"); pg.focus("#pp-rp-call-1"); pg.keyboard.press("End")
+        pg.keyboard.press("Shift+Enter"); pg.keyboard.type("and say it once")
+        hint = pg.evaluate("() => { const h = document.querySelector('#pp-e-call-1 .qt-khint'); return h && getComputedStyle(h).display !== 'none' ? h.textContent : null; }")
+        n0 = len(kp); pg.keyboard.press("Control+Enter"); settle(pg)
+        ok("UI KEYS a push reply: Shift+Enter is a new line, Ctrl+Enter sends it once, the break is kept; the hint shows on focus",
+           answers()["call-1"]["reply"] == "Use 'about $2' instead\nand say it once" and len(kp) - n0 == 1 and hint and "Shift+Enter" in hint, (answers()["call-1"].get("reply"), len(kp) - n0, hint))
+        pg.click('#pp-e-call-1 [data-act="pp-reply-edit"]'); pg.wait_for_timeout(150)
+        pg.fill("#pp-rp-call-1", "Use 'about $2' instead"); pg.focus("#pp-rp-call-1")
+        n0 = len(kp); pg.keyboard.down("Enter"); pg.keyboard.down("Enter"); pg.keyboard.down("Enter"); pg.keyboard.up("Enter"); settle(pg); pg.wait_for_timeout(300)
+        ok("UI KEYS a held-down Enter sends a push reply once", answers()["call-1"]["reply"] == "Use 'about $2' instead" and len(kp) - n0 == 1, (answers()["call-1"].get("reply"), len(kp) - n0))
 
         # hold, looks good, note on changes
         pg.click('#pp-sec-content > summary'); pg.wait_for_timeout(400)
@@ -407,6 +426,12 @@ def ui_checks(port):
         pg.press("#pp-nt-chile-ferry", "Enter"); settle(pg)
         ok("UI a note on a change is saved and shown", answers().get("chile-ferry", {}).get("note") == "Check the 5:30pm boat first"
            and "5:30pm" in (pg.text_content("#pp-e-chile-ferry .qt-note") or ""), answers().get("chile-ferry"))
+        pg.click('#pp-e-chile-ferry [data-act="pp-note"]'); pg.wait_for_timeout(150)
+        pg.focus("#pp-nt-chile-ferry"); pg.keyboard.press("End"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("and the 7pm one")
+        n0 = len(kp); pg.keyboard.press("Enter"); settle(pg)
+        shown = pg.evaluate("() => (document.querySelector('#pp-e-chile-ferry .qt-note') || {}).innerText || ''")
+        ok("UI KEYS a push note is a box with lines: Shift+Enter is a new line, Enter saves it once, it shows on two lines",
+           answers()["chile-ferry"]["note"] == "Check the 5:30pm boat first\nand the 7pm one" and len(kp) - n0 == 1 and "first\nand the 7pm" in shown, (answers()["chile-ferry"].get("note"), len(kp) - n0, shown))
         # a link-only row and a behind-the-scenes item can be held too
         pg.click('#pp-e-link-tatev-4-links [data-act="pp-hold"]'); settle(pg)
         ok("UI a link-only fix can be held back", answers().get("link-tatev-4-links", {}).get("hold") is True, answers().get("link-tatev-4-links"))
@@ -459,6 +484,8 @@ def ui_checks(port):
 
         # the viewer
         pg.click('#pp-e-call-1 .pp-shot.a .pp-img'); pg.wait_for_timeout(400)
+        try: pg.wait_for_function("() => { const v = document.querySelector('#qt-viewer'); const im = v ? [...v.querySelectorAll('.qv-pair img')] : []; return !!v && !v.hidden && im.length === 2 && im.every(i => i.complete && i.naturalWidth > 0); }", timeout=8000)          # both shots loaded (O9: 400 ms was sometimes too short)
+        except Exception: pass
         v = pg.evaluate("""() => { const v = document.querySelector('#qt-viewer'); return { shown: !v.hidden, imgs: v.querySelectorAll('.qv-pair img').length,
             caps: [...v.querySelectorAll('.qv-pair figcaption')].map(x => x.textContent), pos: (v.querySelector('.pos') || {}).textContent, opts: v.querySelectorAll('.pp-opt').length,
             loaded: [...v.querySelectorAll('.qv-pair img')].map(i => i.complete && i.naturalWidth > 0) }; }""")
@@ -482,7 +509,11 @@ def ui_checks(port):
         pg.fill('#qv-pnote', 'Sunday 11am, double check'); pg.press('#qv-pnote', 'Enter'); settle(pg)
         a = answers().get("greece-guard", {})
         ok("UI a change can be held and noted from the viewer; it counts as seen", a.get("hold") is True and a.get("note") == "Sunday 11am, double check" and a.get("seen") is True, a)
-        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+        pg.focus('#qv-pnote'); pg.keyboard.press("End"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("then push")
+        n0 = len(kp); pg.keyboard.press("Enter"); settle(pg)
+        pg.keyboard.press("Escape"); settle(pg); pg.wait_for_timeout(200)
+        ok("UI KEYS the viewer's note: Shift+Enter is a new line, Enter saves it once, Close writes nothing more",
+           answers()["greece-guard"]["note"] == "Sunday 11am, double check\nthen push" and len(kp) - n0 == 1, (answers()["greece-guard"].get("note"), len(kp) - n0))
         ctx.close()
 
         # phone width
