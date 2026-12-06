@@ -12,6 +12,15 @@ private drafts repo instead, and Drafts/cloud/link_state.sh links them back to t
     tools/ files private to Kevin (PRIVATE_TOOLS)     cloud/tools/                           both ways
     the memory notes on writing, style and review     _state/claude/ (+ README.md index)     laptop -> drafts only
       (MEMORY_NOTES below; e-mail addresses blanked)
+    the Travel Journals HTML (paths.JOURNALS: the       _state/journals/Travel Journals.html   laptop -> drafts only
+      OneDrive master)
+    the album photo index (tools/photo_index.py,        _state/photo_index/                    laptop -> drafts only
+      rebuilt from ~/Backup each run)
+
+The last two (2026-12-06, Kevin: "yes fix Shadow's source packs for a brand-new article", journals OK'd for the private
+drafts repo only) let tools/article_sources.py build a source pack in a Claude cloud session with the laptop off. The
+journal is never written on the laptop side; a cloud edit to its copy is kept in .tmp/state_mirror_conflicts/ and then
+replaced by the laptop's text.
 
 Both ways means a three-way compare against what the last run copied (.tmp/state_mirror_base.json): a file changed on one
 side only is copied to the other; changed on both, the laptop's wins and the drafts version is kept in
@@ -231,6 +240,60 @@ def sync(drafts=DRAFTS, src=SRC, memory=None, pairs=None, base_file=BASE_FILE, c
     return changed, lines
 
 
+JOURNAL_REL = "_state/journals/Travel Journals.html"
+
+
+def journal_source(journals=None, copy=None):
+    """the laptop's journal: the first of paths.JOURNALS that exists, never the drafts repo's copy itself"""
+    copy = Path(copy or paths.JOURNALS_COPY)
+    for p in (journals if journals is not None else paths.JOURNALS):
+        p = Path(p)
+        try:
+            if p.is_file() and p.resolve() != copy.resolve() and p.resolve() != (DRAFTS / JOURNAL_REL).resolve():
+                return p
+        except OSError:
+            continue
+    return None
+
+
+def sync_journal(drafts=DRAFTS, source=None, base_file=BASE_FILE, conflicts=CONFLICTS, dry=False):
+    """laptop -> drafts only: the journal HTML. -> (changed drafts rels, report line). Never deletes, never writes the source."""
+    source = journal_source() if source is None else Path(source)
+    if source is None or not source.is_file():
+        return [], "journals: no journal on this machine; cloud copy left as it is"
+    L = redact(source.read_bytes())
+    D = _read(drafts / JOURNAL_REL)
+    try:
+        base = json.loads(base_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        base = {}
+    hl, hd = _h(L), _h(D)
+    if hl == hd:
+        line = "journals: cloud copy current"
+    else:
+        if not dry:
+            if D is not None and hd != base.get(JOURNAL_REL):        # edited in the cloud: keep that version, the laptop's wins
+                stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
+                (conflicts / (JOURNAL_REL + "." + stamp)).parent.mkdir(parents=True, exist_ok=True)
+                (conflicts / (JOURNAL_REL + "." + stamp)).write_bytes(D)
+            (drafts / JOURNAL_REL).parent.mkdir(parents=True, exist_ok=True)
+            (drafts / JOURNAL_REL).write_bytes(L)
+        line = "journals: %s %s (%d KB, from %s)" % ("would update" if dry else "updated", JOURNAL_REL.split("/")[-1],
+                                                    len(L) // 1024, "/".join(source.parts[-3:-1]))
+    if not dry:
+        base[JOURNAL_REL] = hl
+        base_file.parent.mkdir(parents=True, exist_ok=True)
+        base_file.write_text(json.dumps(base, indent=1, sort_keys=True), encoding="utf-8")
+    return ([] if hl == hd else [JOURNAL_REL]), line
+
+
+def sync_photo_index(drafts=DRAFTS, dry=False):
+    """laptop -> drafts only: the album photo index, rebuilt from ~/Backup. -> (changed drafts rels, report lines)"""
+    import photo_index
+    changed, lines = photo_index.build(index=drafts / "_state" / "photo_index", dry=dry)
+    return [p.relative_to(drafts).as_posix() for p in changed], lines
+
+
 def commit(changed, drafts=DRAFTS):
     if not changed:
         return 0
@@ -249,6 +312,13 @@ def main(argv):
         print("shadow reviewer: no Drafts/_state here; nothing to do")
         return 0
     changed, lines = sync(dry=dry)
+    jc, jline = sync_journal(dry=dry)
+    try:
+        pc, plines = sync_photo_index(dry=dry)
+    except Exception as e:                                     # never let the index stop the rest of the sync
+        pc, plines = [], ["photo index: failed (%s: %s)" % (type(e).__name__, str(e)[:200])]
+    changed += jc + pc
+    lines += [jline] + plines
     rc = 0 if dry else commit(changed)
     for line in lines:
         print(line + ("" if rc == 0 else " (commit failed)"))

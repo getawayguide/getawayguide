@@ -137,16 +137,49 @@ def _picks():
         return {}
 
 
+def album_files(d):
+    """the photos in one album folder that photos() reads (no videos, posters, dot or underscore files)"""
+    return sorted(p for p in d.iterdir() if p.is_file() and p.suffix.lower() in IMG_EXT and not p.name.startswith((".", "_"))
+                  and "thumb_" not in p.name)
+
+
+def _finish(album, rows, names):
+    """the per-call fields on top of a photo's cached row: path, star, note, orientation, edited"""
+    picks = _picks()
+    heics = {Path(n).stem.lower() for n in names if Path(n).suffix.lower() == ".heic"}
+    out = []
+    for row in rows:
+        r = dict(row)
+        name = r["name"]
+        stem, ext = Path(name).stem, Path(name).suffix.lower()
+        r["path"] = "%s/%s" % (album, name)
+        pk = picks.get(r["path"])
+        r["picked"] = bool(pk)
+        r["note"] = (pk or {}).get("note", "") if isinstance(pk, dict) else ""
+        r["orient"] = "portrait" if r["h"] > r["w"] * 1.05 else "landscape" if r["w"] > r["h"] * 1.05 else "square"
+        # his edits: "IMG_1(1).jpg", or a .jpg/.JPEG twin of a .HEIC original (Guatemala has ten: IMG_8255.JPEG is the arch)
+        r["edited"] = (bool(re.search(r"\(\d\)\.(jpe?g)$", name, re.I)) or bool(re.search(r"\scopy$", stem, re.I))   # "IMG_4093 Copy.JPG" = his edit
+                       or (ext in (".jpg", ".jpeg") and stem.lower() in heics))
+        out.append(r)
+    return out
+
+
 def photos(album):
-    """every photo in a Backup album with time, GPS, place (the site's names), size, star and note; cached per album"""
-    import photo_geo
+    """every photo in a Backup album with time, GPS, place (the site's names), size, star and note; cached per album.
+    With no ~/Backup album on this machine (a Claude cloud session) the rows come from the drafts repo's photo index
+    (tools/photo_index.py, built from this same function on the laptop): the same rows, without GPS."""
     d = BACKUP / album
-    files = sorted(p for p in d.iterdir() if p.is_file() and p.suffix.lower() in IMG_EXT and not p.name.startswith((".", "_"))
-                   and "thumb_" not in p.name)
+    if not d.is_dir():
+        import photo_index
+        rows = photo_index.rows(album)
+        if rows is None:
+            raise FileNotFoundError("no album %r in %s or in the photo index %s" % (album, BACKUP, photo_index.INDEX))
+        return _finish(album, [dict(r, lat=None, lon=None) for r in rows], [r["name"] for r in rows])
+    import photo_geo
+    files = album_files(d)
     CACHE.mkdir(parents=True, exist_ok=True)
     cf = CACHE / (re.sub(r"[^\w.-]+", "_", album) + ".json")
     cache = json.load(open(cf, encoding="utf-8")) if cf.is_file() else {}
-    picks = _picks()
     out = []
     try:
         import pillow_heif
@@ -155,7 +188,6 @@ def photos(album):
         pass
     from PIL import Image, ImageOps
     changed = False
-    heics = {q.stem.lower() for q in files if q.suffix.lower() == ".heic"}
     for p in files:
         key = "%s|%d" % (p.name, int(p.stat().st_mtime))
         row = cache.get(key)
@@ -177,19 +209,10 @@ def photos(album):
             row = {"name": p.name, "time": dto or "", "lat": lat, "lon": lon, "place": place or "", "city": city or "", "w": w, "h": h}
             cache[key] = row
             changed = True
-        r = dict(row)
-        r["path"] = "%s/%s" % (album, p.name)
-        pk = picks.get(r["path"])
-        r["picked"] = bool(pk)
-        r["note"] = (pk or {}).get("note", "") if isinstance(pk, dict) else ""
-        r["orient"] = "portrait" if r["h"] > r["w"] * 1.05 else "landscape" if r["w"] > r["h"] * 1.05 else "square"
-        # his edits: "IMG_1(1).jpg", or a .jpg/.JPEG twin of a .HEIC original (Guatemala has ten: IMG_8255.JPEG is the arch)
-        r["edited"] = (bool(re.search(r"\(\d\)\.(jpe?g)$", p.name, re.I)) or bool(re.search(r"\scopy$", p.stem, re.I))   # "IMG_4093 Copy.JPG" = his edit
-                       or (p.suffix.lower() in (".jpg", ".jpeg") and p.stem.lower() in heics))
-        out.append(r)
+        out.append(row)
     if changed:
         json.dump(cache, open(cf, "w", encoding="utf-8"), ensure_ascii=False)
-    return out
+    return _finish(album, out, [p.name for p in files])
 
 
 def sheet(album, files, out, cols=4, size=300):

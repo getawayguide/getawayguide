@@ -98,6 +98,56 @@ with tempfile.TemporaryDirectory() as td:
     changed, lines = s.sync(**dict(kw, dry=True))
     ok("--dry-run writes nothing", not (R / "model.md").exists())
 
+# the journal and the album photo index (laptop -> drafts only, 2026-12-06)
+import photo_index  # noqa: E402
+
+with tempfile.TemporaryDirectory() as td:
+    t = Path(td)
+    drafts, base, conflicts = t / "Drafts", t / "base.json", t / "conflicts"
+    (drafts / "_state").mkdir(parents=True)
+    jr = t / "OneDrive" / "Travel Journals.html"
+    jr.parent.mkdir()
+    jr.write_bytes(b"<h2>Tunisia</h2> write to " + ADDR.encode())
+    copy = drafts / s.JOURNAL_REL
+    ok("journal_source skips the drafts copy and takes the first laptop copy",
+       s.journal_source([copy, t / "missing.html", jr], copy=copy) == jr)
+    changed, line = s.sync_journal(drafts=drafts, source=jr, base_file=base, conflicts=conflicts)
+    ok("the journal is copied, its e-mail address blanked", changed == [s.JOURNAL_REL] and b"gmail" not in copy.read_bytes()
+       and b"Tunisia" in copy.read_bytes(), line)
+    changed, line = s.sync_journal(drafts=drafts, source=jr, base_file=base, conflicts=conflicts)
+    ok("a second journal run changes nothing", changed == [] and "current" in line, line)
+    copy.write_bytes(b"edited in the cloud")
+    jr.write_bytes(b"<h2>Tunisia</h2><h2>Next trip</h2>")
+    changed, line = s.sync_journal(drafts=drafts, source=jr, base_file=base, conflicts=conflicts)
+    kept = list(conflicts.rglob("Travel Journals.html.*"))
+    ok("the laptop's journal wins; a cloud edit is kept aside", copy.read_bytes() == jr.read_bytes() and len(kept) == 1
+       and kept[0].read_bytes() == b"edited in the cloud", (line, kept))
+    ok("the source journal is never written", jr.read_bytes() == b"<h2>Tunisia</h2><h2>Next trip</h2>")
+    changed, line = s.sync_journal(drafts=drafts, source=t / "nowhere.html", base_file=base, conflicts=conflicts)
+    ok("no journal on this machine: the copy is left alone", changed == [] and copy.is_file(), line)
+
+    lib = t / "Backup"
+    for a in ("Tunisia (2026)", "Amsterdam _ Utrecht (2023)", "_meta"):
+        (lib / a).mkdir(parents=True)
+    fake = {"Tunisia (2026)": [{"name": "IMG_1.HEIC", "time": "2026:11:15 10:00:00", "lat": 36.8, "lon": 10.1,
+                                "place": "Bardo Museum", "city": "Tunis", "w": 3024, "h": 4032, "picked": True}],
+            "Amsterdam _ Utrecht (2023)": []}
+    idx = drafts / "_state" / "photo_index"
+    changed, lines = photo_index.build(index=idx, backup=lib, photos=lambda a: fake[a])
+    ok("the index has every album but _meta, in the library's order", photo_index.albums(idx) == sorted(fake), lines)
+    r = photo_index.rows("Tunisia (2026)", idx)
+    ok("an index row keeps time, place, city and size, never GPS or stars",
+       r == [{"name": "IMG_1.HEIC", "time": "2026:11:15 10:00:00", "place": "Bardo Museum", "city": "Tunis", "w": 3024,
+              "h": 4032}], r)
+    ok("an album the index lacks reads as None", photo_index.rows("Nowhere (2020)", idx) is None)
+    changed, lines = photo_index.build(index=idx, backup=lib, photos=lambda a: fake[a])
+    ok("a second index build changes nothing", changed == [] and "current" in lines[0], lines)
+    fake["Tunisia (2026)"][0]["city"] = "Carthage"
+    changed, lines = photo_index.build(index=idx, backup=lib, photos=lambda a: fake[a], dry=True)
+    ok("--dry-run reports the change and writes nothing", len(changed) == 1 and photo_index.rows("Tunisia (2026)", idx)[0]["city"] == "Tunis")
+    changed, lines = photo_index.build(index=idx, backup=t / "no library", photos=lambda a: fake[a])
+    ok("no photo library here: the index is left as it is", changed == [] and photo_index.albums(idx), lines)
+
 print()
 print("all passed" if not FAILS else "%d failed" % len(FAILS))
 sys.exit(1 if FAILS else 0)

@@ -82,9 +82,10 @@ if sys.platform == "win32":
     ok("WIN BACKUP = ~/Backup", p.BACKUP == home / "Backup")
     ok("WIN META = ~/Backup/_meta", p.META == home / "Backup" / "_meta")
     ok("WIN ONEDRIVE = ~/OneDrive", p.ONEDRIVE == home / "OneDrive")
-    ok("WIN JOURNALS = the two places article_sources had",
-       p.JOURNALS == [home / "Projects" / "Travel Journals" / "Travel Journals.html",
-                      home / "OneDrive" / "Documents" / "Travel Journals" / "Travel Journals.html"])
+    ok("WIN JOURNALS = OneDrive's master, the Projects copy, then the drafts repo's copy",
+       p.JOURNALS == [home / "OneDrive" / "Documents" / "Travel Journals" / "Travel Journals.html",
+                      home / "Projects" / "Travel Journals" / "Travel Journals.html",
+                      p.ROOT / "Drafts" / "_state" / "journals" / "Travel Journals.html"])
     # the folder claude_answer named: ~/.claude/projects/<the main checkout's path, drive letter in lower case>/memory
     ok("WIN CLAUDE_MEMORY = the folder claude_answer named",
        p.CLAUDE_MEMORY == home / ".claude" / "projects" / p.win_slug(home / "Projects" / "Travel Blog") / "memory")

@@ -12,6 +12,13 @@ the XPS uses today, so nothing changes on Windows unless a variable is set.
     ONEDRIVE    the OneDrive folder                                BLOG_ONEDRIVE_DIR
     PROJECTS    the folder that holds the repo and its siblings    BLOG_PROJECTS_DIR
     JOURNALS    the Travel Journals HTML, first that exists        BLOG_JOURNALS (os.pathsep-separated list)
+                (OneDrive's master copy, then the Projects copy, then JOURNALS_COPY)
+    JOURNALS_COPY  the drafts repo's copy of that HTML,            BLOG_JOURNALS_COPY
+                Drafts/_state/journals/Travel Journals.html (kept current by tools/sync_shadow_reviewer.py;
+                what a Claude cloud session reads)
+    PHOTO_INDEX the drafts repo's index of every album photo       BLOG_PHOTO_INDEX
+                (name, capture time, the site's place and city; no GPS), Drafts/_state/photo_index, read by
+                fill_slots.photos() and article_sources.py when BACKUP is not on this machine (tools/photo_index.py)
     PICTURES    ~/Pictures                                         BLOG_PICTURES_DIR
     CLAUDE_MEMORY  Claude Code's memory folder for this repo       BLOG_CLAUDE_MEMORY
                 (a Claude cloud session has none: it falls back to CLAUDE_RULES)
@@ -67,10 +74,17 @@ _vd = os.environ.get("BLOG_VIDEO_DIR")
 VIDEO_DIR = (Path(_vd).expanduser() if _vd else None) if _vd is not None else (
     Path(r"D:\Projects\Photo Library") if IS_WIN else None)
 
+# The journals' master is OneDrive (Kevin keeps them there; the Projects copy is a frozen 2026-10-08 copy he said to leave,
+# so it misses every trip added since, Tunisia first). The drafts repo's copy comes last: on the laptop it is never reached,
+# in a Claude cloud session it is the only one there (2026-12-06, Shadow's source packs with the laptop off).
+DRAFTS_STATE = ROOT / "Drafts" / "_state"
+JOURNALS_COPY = _env_path("BLOG_JOURNALS_COPY", DRAFTS_STATE / "journals" / "Travel Journals.html")
 _j = os.environ.get("BLOG_JOURNALS")
 JOURNALS = ([Path(p).expanduser() for p in _j.split(os.pathsep) if p] if _j else
-            [PROJECTS / "Travel Journals" / "Travel Journals.html",
-             ONEDRIVE / "Documents" / "Travel Journals" / "Travel Journals.html"])
+            [ONEDRIVE / "Documents" / "Travel Journals" / "Travel Journals.html",
+             PROJECTS / "Travel Journals" / "Travel Journals.html",
+             JOURNALS_COPY])
+PHOTO_INDEX = _env_path("BLOG_PHOTO_INDEX", DRAFTS_STATE / "photo_index")
 
 
 def claude_project_slug(root=ROOT):
@@ -134,6 +148,7 @@ def nfc(s):
 
 
 if __name__ == "__main__":
-    for k in ("ROOT", "HOME", "BACKUP", "META", "ONEDRIVE", "PROJECTS", "PICTURES", "CLAUDE_MEMORY", "CLAUDE_RULES", "VIDEO_DIR"):
+    for k in ("ROOT", "HOME", "BACKUP", "META", "ONEDRIVE", "PROJECTS", "PICTURES", "CLAUDE_MEMORY", "CLAUDE_RULES", "VIDEO_DIR",
+              "JOURNALS_COPY", "PHOTO_INDEX"):
         print("%-14s %s" % (k, globals()[k]))
     print("%-14s %s" % ("JOURNALS", os.pathsep.join(str(p) for p in JOURNALS)))

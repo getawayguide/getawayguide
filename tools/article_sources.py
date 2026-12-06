@@ -16,6 +16,10 @@ end of the pack as left out, so a reader can see what was dropped.
 
 City guide: full entries, cut to the paragraphs about this place on a day that covers several places.
 Itinerary, top 10, field notes: the trip's route and a short digest per day (full text with --full, or see the city packs).
+
+With the laptop off (a Claude cloud session, 2026-12-06) it runs from the private drafts repo's copies: the journal at
+Drafts/_state/journals/ and the album index at Drafts/_state/photo_index/ (both kept current by the laptop's hourly
+tools/sync_shadow_reviewer.py), found through tools/paths.py when ~/Backup and OneDrive are not there.
 """
 import argparse
 import html as _html
@@ -31,8 +35,8 @@ TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
 OUT = ROOT / ".tmp" / "kevin_reviewer" / "sources"
 import paths                     # noqa: E402  every location, overridable per machine (tools/paths.py)
-JOURNALS = paths.JOURNALS        # ~/Projects/Travel Journals/..., then OneDrive/Documents/Travel Journals/...
-BACKUP = paths.BACKUP
+JOURNALS = paths.JOURNALS        # OneDrive's master, the Projects copy, then the drafts repo's copy (a cloud session's only one)
+BACKUP = paths.BACKUP            # ~/Backup; with no photo library here, the drafts repo's photo index (tools/photo_index.py)
 
 # slug words that say what kind of article it is, not where it is
 STOP = set("""the and for with from into day days trip trips tour tours hike hikes guide guides top lake blue cruise
@@ -140,14 +144,17 @@ def article_photo_files(h):
 def article_dates(h, album_rows):
     """Counter of the days the article's own photos were taken (EXIF of the original, else the album row by file number)"""
     import fill_slots as fs
-    import photo_geo
+    try:
+        import photo_geo
+    except Exception:                   # no Pillow here: the album rows date every photo
+        photo_geo = None
     by_key = defaultdict(set)
     for r in album_rows:
         by_key[fs._key(Path(r["name"]).stem)].add(r["day"])
     c = Counter()
     for stem, q in article_photo_files(h):
         d = None
-        if q is not None:
+        if q is not None and photo_geo is not None:
             try:
                 d = (photo_geo.exif_geo(q)[2] or "")[:10] or None
             except Exception:
@@ -161,10 +168,21 @@ def article_dates(h, album_rows):
 
 
 # ------------------------------------------------------------------------------------------------ the photos
+def album_names():
+    """every album folder: ~/Backup's, else (no photo library on this machine) the drafts repo's photo index, same order"""
+    if BACKUP.is_dir():
+        return [d.name for d in sorted(BACKUP.iterdir()) if d.is_dir()]
+    import photo_index
+    names = photo_index.albums()
+    if not names:
+        sys.exit("article_sources: no photo library at %s and no photo index at %s" % (BACKUP, photo_index.INDEX))
+    return names
+
+
 def country_albums(country):
     wanted = ALBUMS.get(country) or [country.replace("-", " ")]
-    return [d.name for d in sorted(BACKUP.iterdir())
-            if d.is_dir() and re.search(r"\(\d{4}\)$", d.name) and any(w.lower() in d.name.lower() for w in wanted)]
+    return [n for n in album_names()
+            if re.search(r"\(\d{4}\)$", n) and any(w.lower() in n.lower() for w in wanted)]
 
 
 def to_date(s):
