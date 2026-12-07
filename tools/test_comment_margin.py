@@ -23,6 +23,8 @@ card by the same distance; a scroll frame also re-found 80 anchors by selector (
   M10 one key rule in every box, the same as the Queue tab's (2026-11-21): in a reply, a new comment and an edit, Enter
       posts, Ctrl+Enter posts too, Shift+Enter is a new line that is kept; a held Enter posts once; the hint shows
       while the box has the focus; the article's text never changes
+  M11 one real mouse click on Post or Send to Claude in a new comment posts it (2026-12-06: the first click on Send to
+      Claude was lost, the button moved 18 px when the box lost the focus)
 
     python tools/test_comment_margin.py          (the photo server on :5003, PHOTO_EDITOR_PORT=<test port>, or the stand-in)
 Screenshots: .tmp/previews/comment-margin-*.png
@@ -470,6 +472,42 @@ def t_M10(pg, posts):
     ok("M10 none of these keys changed the article's text", pg.evaluate("document.getElementById('editor').innerText") == text0 and pg.evaluate("window.__writes") == 0, "")
 
 
+def t_M11(pg):
+    """Launch test 3 (2026-12-06): the first click on "Send to Claude" in a new comment was lost. The mouse went down on the
+    button, the box lost the focus, its key hint hid, the button moved up 18 px before the mouse came up, and no click
+    happened. A real mouse click on each button of the new comment's row (Post, Send to Claude) works the first time."""
+    for btn, label in (("send", "Send to Claude"), ("post", "Post")):
+        pg.evaluate("() => window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
+        n0 = pg.evaluate("window.review.state.comments.threads.length")
+        sel = pg.evaluate("""() => { const w = document.createTreeWalker(document.getElementById('editor'), NodeFilter.SHOW_TEXT); let t = null, n;
+            while ((n = w.nextNode())) { const el = n.parentElement; if (n.length > 30 && el.closest('p') && !el.closest('mark, a, sup, ins, del') && (b => b.top > 80 && b.bottom < innerHeight - 200)(el.getBoundingClientRect())) { t = n; break; } }
+            if (!t) return null;
+            const r = document.createRange(); r.setStart(t, 3); r.setEnd(t, 17); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return r.toString(); }""")
+        pg.keyboard.press("Control+Alt+m")
+        dta = "#rv-canvas .rv-card.draft textarea"
+        pg.wait_for_selector(dta, timeout=5000)
+        pg.focus(dta); pg.keyboard.type(f"first click on {label}")
+        y0 = pg.locator(f'#rv-canvas .rv-card.draft [data-a="{btn}"]').bounding_box()["y"]
+        w0 = pg.evaluate("window.__writes")
+        pg.click(f'#rv-canvas .rv-card.draft [data-a="{btn}"]')         # a real mouse click: down, up, at one spot
+        try:
+            pg.wait_for_function("n => window.review.state.comments.threads.length > n && !window.review.state.draft", arg=n0, timeout=3000)
+        except Exception:                                 # noqa: BLE001 - the click was lost: the check below says so
+            pass
+        nt = pg.evaluate("window.review.state.comments.threads.slice(-1)[0]")
+        y1 = pg.locator(f'#rv-canvas .rv-card.draft [data-a="{btn}"]').count()
+        ok(f"M11 one real click on {label} posts the new comment (the box keeps the focus on mousedown, so the button holds still)",
+           bool(sel) and pg.evaluate("window.review.state.comments.threads.length") == n0 + 1 and nt["text"] == f"first click on {label}"
+           and (btn != "send" or nt.get("status") in ("sent", None) and nt.get("task") is not False) and y1 == 0,
+           (sel, n0, nt and {k: nt.get(k) for k in ("text", "status", "task")}, y0))
+        if btn == "send":
+            # Send to Claude saves the article first (beforeSend: Claude answers against the page as it is), through the stub
+            # handle here; that one write is the send's own, so M0's "nothing was written" still means no other save
+            until = pg.evaluate("w => new Promise(r => { const t0 = Date.now(); (function f() { if (window.__writes > w || Date.now() - t0 > 3000) r(window.__writes); else setTimeout(f, 50); })(); })", w0)
+            ok("M11 Send to Claude saved the article once first (the stub handle; nothing on disk)", until == w0 + 1, (w0, until))
+            pg.evaluate("w => { window.__writes = w; }", w0)
+
+
 # ----------------------------------------------------------------------------- run
 def main():
     with sync_playwright() as p:
@@ -487,6 +525,10 @@ def main():
             t_M10(pg, posts)
         except Exception as e:                           # noqa: BLE001
             ok("t_M10 ran", False, repr(e)[:400])
+        try:
+            t_M11(pg)
+        except Exception as e:                           # noqa: BLE001
+            ok("t_M11 ran", False, repr(e)[:400])
         ok("M0 no script errors during the run", not errs, errs)
         ok("M0 nothing was written: no save, no file POST", pg.evaluate("window.__writes") == 0 and not [u for u in posts if "/api/import" in u or "/api/pipeline" in u or "/api/upload" in u], [u for u in posts][:5])
         ctx.close()

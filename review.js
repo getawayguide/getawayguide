@@ -1690,8 +1690,9 @@
       d.querySelector('[data-a="send"]').onclick = () => postDraft(d.querySelector('textarea').value, true);
       d.querySelector('[data-a="mic"]').onclick = () => dictateInto(d.querySelector('textarea'), d.querySelector('[data-a="mic"]'));
       // the box keeps its focus on mousedown: a blur hid the key hint under it, the button moved up before mouseup and the
-      // click was lost, so the mic needed a second click (found 2026-11-30)
-      d.querySelector('[data-a="mic"]').onmousedown = e => e.preventDefault();
+      // click was lost, so the mic needed a second click (found 2026-11-30), and so did Post and Send to Claude (launch
+      // test 3, 2026-12-06: the button moved 18 px). Every button of the row keeps it.
+      d.querySelectorAll('.act button').forEach(b => { b.onmousedown = e => e.preventDefault(); });
       d.querySelector('[data-a="cancel"]').onclick = cancelDraft;
       d.querySelector('textarea').onkeydown = e => { const k = enterAct(e); if (k === 'send' || k === 'claude') { if (e.target.value.trim()) postDraft(e.target.value, k === 'claude'); else toast('Write the comment first.'); } if (e.key === 'Escape') cancelDraft(); };
       // typed text lives in state too: a re-render (the task poll, a decision) rebuilds the card
