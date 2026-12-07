@@ -126,7 +126,7 @@ async def main():
         await pg.evaluate("async (k) => { const [a, n] = [k.split('/')[0], k.split('/').slice(1).join('/')]; await fetch('/api/rate', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({album: a, name: n, rating: 0})}); }", key2)
 
         print("\n== two tabs ==")
-        pg2 = await b.new_page(viewport={"width": 1400, "height": 900})
+        pg2 = await guarded_page(b, (1400, 900))
         pg2.on("pageerror", lambda e: ctx.errors.append(f"pageerror(tab2): {e}"))
         await pg2.goto(f"{API}/site/editor.html", wait_until="load"); await pg2.wait_for_timeout(500)
         await lib_open(pg2, ctx, ALBUM)

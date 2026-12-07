@@ -258,6 +258,14 @@ class LaptopGuard:
         self.contexts += 1
         return ctx
 
+    async def watch_async(self, ctx):
+        """watch() for Playwright's async API (tools/editor_qa/qa_common.py): the same route and response handlers, the route
+        awaited (an async handler's route.fallback()/abort() coroutine is awaited by Playwright)"""
+        await ctx.route(LAPTOP_RE, self._route)
+        ctx.on("response", self._response)
+        self.contexts += 1
+        return ctx
+
     def check(self):
         """-> (name, ok, info) for the suite's ok()/check()"""
         return ("no request reached the laptop's servers (:%s; %d refused here as if they were off, in %d browser contexts)"

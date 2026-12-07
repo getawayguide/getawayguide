@@ -9,7 +9,7 @@ async def main():
     ctx = Ctx()
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--use-gl=swiftshader"])
-        pg = await b.new_page(viewport={"width": 1500, "height": 1000})
+        pg = await guarded_page(b)
         pg.on("pageerror", lambda e: ctx.errors.append(f"pageerror: {e}"))
         reqs = []
         pg.on("request", lambda r: reqs.append(r.url.split('/api/')[-1][:40]) if "/api/" in r.url else None)

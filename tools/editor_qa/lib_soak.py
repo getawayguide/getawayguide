@@ -11,7 +11,7 @@ async def main():
     ctx = Ctx()
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-precise-memory-info"])
-        pg = await b.new_page(viewport={"width": 1500, "height": 1000})
+        pg = await guarded_page(b)
         pg.on("pageerror", lambda e: ctx.errors.append(f"pageerror: {e}"))
         pg.on("console", lambda m: ctx.errors.append(f"console.error: {m.text}") if m.type == "error" and "Failed to load resource" not in m.text else None)
         reqs = []

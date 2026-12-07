@@ -1,4 +1,4 @@
-"""Kevin's 2026-09-24 editor list, items 2-8. Server must be on 127.0.0.1:5003.
+"""Kevin's 2026-09-24 editor list, items 2-8. The server: tools/editor_qa/qa_common.py (never the live :5003).
 Run: PYTHONIOENCODING=utf-8 python tools/editor_qa/qa_sidebar_0924.py"""
 import asyncio, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
