@@ -1075,7 +1075,9 @@
     const it = viewerItem(), val = n.value.trim();
     if (it) viewerNoteSave(it, val, true);
   }
-  // blur, Enter and Close can all reach here for one note before the first write is back: it is written once
+  // blur, Enter and Close can all reach here for one note before the first write is back: it is written once. While it is
+  // on its way the viewer shows it (renderViewer reads Q.noteSent): a status write queued before it redraws the footer when
+  // it returns, which used to put the old note back in the box (launch test 3, M2, 2026-12-06)
   function viewerNoteSave(it, val, redraw) {
     if ((it.note || '') === val || Q.noteSent[it.id] === val) return;
     Q.noteSent[it.id] = val;
@@ -1137,7 +1139,7 @@
       <div class="qv-foot">
         <span class="sum">${md(it.summary || '')}${it.round && it.round.applied ? ' <span style="opacity:.7">· round applied</span>' : it.round && it.round.changes != null && !it.round.gone ? ` <span style="opacity:.7">· ${esc(it.round.changes)} changes</span>` : ''}</span>
         ${stSel(it, 'data-id="' + esc(it.id) + '"')}
-        <textarea id="qv-note" rows="1" placeholder="Note for Claude" title="Saved when you leave the box or press Enter" maxlength="2000" aria-label="Note">${esc(it.note || '')}</textarea>${keyHint('saves')}
+        <textarea id="qv-note" rows="1" placeholder="Note for Claude" title="Saved when you leave the box or press Enter" maxlength="2000" aria-label="Note">${esc(Q.noteSent[it.id] != null ? Q.noteSent[it.id] : (it.note || ''))}</textarea>${keyHint('saves')}
         ${L.editor ? `<a class="qt-btn" href="${esc(siteUrl(L.editor))}" data-act="open-rel" data-rel="${esc(L.editor)}">Open in editor</a>` : ''}
       </div>`; });
   }

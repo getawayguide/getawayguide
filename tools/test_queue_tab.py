@@ -602,12 +602,26 @@ try:
             t2 = pg.inner_text("#qt-viewer .ttl"); pos2 = pg.inner_text("#qt-viewer .pos")
             ok("U11d → steps to the next item with shots (Map C, without shots, is skipped)", t2 == "Map B" and pos2.startswith("2 / 2"), (t2, pos2))
             ok("U11e a phone-less item says so instead of a broken image", pg.locator("#qt-viewer .qv-stage .none").count() == 1 and "No phone screenshot" in pg.inner_text("#qt-viewer .qv-stage .none"), "")
-            pg.keyboard.press("ArrowLeft"); pg.wait_for_timeout(150)
-            pg.locator("#qt-viewer .qt-stsel").select_option("done"); pg.wait_for_timeout(300)
-            pg.fill("#qv-note", "approved from the viewer"); pg.locator("#qt-viewer .ttl").click(); pg.wait_for_timeout(300)
-            pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+            pg.keyboard.press("ArrowLeft")
+            until(lambda: pg.inner_text("#qt-viewer .pos").startswith("1 /") and pg.inner_text("#qt-viewer .ttl") == "Map A", page=pg)
             map_a = lambda: next(i for i in api.call("/api/todo?sync=0")[1]["items"] if i["id"] == "map-a")
+            # launch test 3 (M2, 2026-12-06): the status write's answer redraws the viewer. It is held back 1.2 s in the page
+            # here, so that redraw lands after the note was typed and left, with the note's own write still queued behind
+            # it: the box must keep the note (it used to show the old one again) and both must be saved. Each step waits for
+            # what it waits on (the writes, the redraw), never a fixed pause.
+            pg.evaluate("""() => { const f = window.__qtFetch = window.fetch; window.__slowStatus = 0;
+                window.fetch = function (u, o) { const b = o && o.body ? String(o.body) : '';
+                  if (b.includes('"status":"done"') && b.includes('"map-a"')) { window.__slowStatus++; return new Promise(r => setTimeout(r, 1200)).then(() => f.call(this, u, o)); }
+                  return f.call(this, u, o); }; }""")
+            pg.locator("#qt-viewer .qt-stsel").select_option("done")
+            pg.fill("#qv-note", "approved from the viewer"); pg.locator("#qt-viewer .ttl").click()
             until(lambda: map_a()["status"] == "done" and map_a()["note"] == "approved from the viewer", page=pg)
+            until(lambda: pg.locator("#qt-viewer .qt-stsel").input_value() == "done", page=pg)
+            kept = pg.input_value("#qv-note"); slow = pg.evaluate("window.__slowStatus")
+            pg.evaluate("() => { window.fetch = window.__qtFetch; }")
+            ok("U11f0 a note typed while the status write is on its way stays in the box through that write's redraw", kept == "approved from the viewer" and slow == 1, (kept, slow))
+            pg.keyboard.press("Escape")
+            until(lambda: pg.locator("#qt-viewer").get_attribute("hidden") is not None, page=pg)
             a = map_a()
             ok("U11f ← goes back; status and note from the viewer footer are saved; Esc closes", a["status"] == "done" and a["note"] == "approved from the viewer" and pg.locator("#qt-viewer").get_attribute("hidden") is not None, a)
             # swipe: a horizontal pointer gesture steps too
