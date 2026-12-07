@@ -53,7 +53,16 @@ Building and rebuilding:
                                                          picture; `mark` [link text]: outline those links)
   python tools/push_package.py rebuild [--base origin/main]   re-reads the working copy: git diff against the base,
                                                          the fix reports, the shots folder; keeps every id
-  python tools/push_package.py check                     ids unique, one recommended option per call, shots exist
+                                                         and first LANDS the package when its commits are live in the
+                                                         base already (as `land`)
+  python tools/push_package.py land [--base REF] [--dry-run]   a push already carried this package (its head is in REF,
+                                                         and REF is not the commit it was built on): the pushed items'
+                                                         shots go, answers.json -> answers-<id>-<stamp>.json, the package
+                                                         kept as package-<id>-<stamp>.json and started afresh with the
+                                                         held-back changes and a "landed" mark (the Worker's landing,
+                                                         get apps worker/blog_push_pkg.mjs landPackage)
+  python tools/push_package.py check [--cloud]           ids unique, one recommended option per call, shots exist
+                                                         (--cloud: a missing shot of an item with no shoot spec is a note)
   python tools/push_package.py import-todo todo.json     the old "push" inbox items' replies/status -> answers.json
   python tools/push_package.py archive                   after the push: answers.json -> answers-<id>.json
   python tools/push_package.py retext trim.json          shorter notes (the old one kept as `more`, under Details)
@@ -583,11 +592,129 @@ def refresh_verdict(pkg, given=False):
     return pkg["verdict"]
 
 
+# ------------------------------------------------------------------------------------- landing (a push already carried it)
+# 2026-12-06 (third laptop-off launch test, B2): the drafts repo's package was still push-c50f6dc, built 12-01 at head
+# 03434534, whose changes went live when the public main moved to 0f6df1f4. `rebuild --base <new main>` gave it the new id
+# push-0f6df1f, so his old answers stopped applying, every old item opened again, and `check` failed on a laptop screenshot
+# that is in no clone. Now rebuild LANDS such a package first, exactly as `archive` and the Worker's landing do
+# (get apps worker/blog_push_pkg.mjs landPackage): the shots of the pushed items go (a held-back item's stay), answers.json ->
+# answers-<id>-<stamp>.json, package.json kept as package-<id>-<stamp>.json and started afresh with only the held-back
+# changes and a "landed" mark. The rebuild then starts clean on the new base.
+
+def is_landed(pkg):
+    """the package was landed (its push went live) and not rebuilt since: worker/blog_push_pkg.mjs isLanded"""
+    lm = (pkg or {}).get("landed")
+    return isinstance(lm, dict) and lm.get("package") == (pkg or {}).get("id")
+
+
+def _ancestor(a, b):
+    r = subprocess.run(["git", "merge-base", "--is-ancestor", a, b], cwd=ROOT, capture_output=True,
+                       creationflags=0x08000000 if sys.platform == "win32" else 0)
+    return r.returncode == 0
+
+
+def lands_on(pkg, base):
+    """-> (True, full sha of `base`) when the commits this package was built on are live in `base`, else (False, why).
+    Lands: the package is not landed already, `base` is not the commit it was built on (that is the next package, as the
+    Worker's landsWith), its head is in `base`, and its head was ahead of its own base (it carried commits; a package built
+    with nothing committed past its base describes only the working tree, which no push carried)."""
+    if not pkg or not isinstance(pkg.get("id"), str):
+        return False, "no package"
+    if is_landed(pkg):
+        return False, "landed already"
+    new = git("rev-parse", "--verify", "-q", f"{base}^{{commit}}", ok_fail=True).strip()
+    if not new:
+        return False, f"{base} is not a commit here"
+    b, h = str(pkg.get("base_sha") or ""), str(pkg.get("head_sha") or "")
+    if not re.fullmatch(r"[0-9a-f]{7,40}", h):
+        return False, "the package names no head commit"
+    if re.fullmatch(r"[0-9a-f]{7,40}", b) and new.startswith(b):
+        return False, "built on this base (the next package)"
+    hfull = git("rev-parse", "--verify", "-q", f"{h}^{{commit}}", ok_fail=True).strip()
+    if not hfull:
+        return False, f"its head {h} is not in this checkout"
+    if not _ancestor(hfull, new):
+        return False, f"its head {h} is not in {base}"
+    bfull = git("rev-parse", "--verify", "-q", f"{b}^{{commit}}", ok_fail=True).strip() if b else ""
+    if bfull and _ancestor(hfull, bfull):
+        return False, f"its head {h} was at its base {b}: no commit of it went live"
+    return True, new
+
+
+def fresh_package(pkg, held, mark):
+    """worker/blog_push_pkg.mjs freshPackage: the held-back changes kept in their sections, every call, every other change,
+    the undescribed pages and the checks gone, the landed mark set -> (pkg, [held ids kept])"""
+    out_ = dict(pkg)
+    out_["calls"] = []
+    out_["sections"] = [s for s in (dict(sec, changes=[c for c in sec.get("changes") or [] if c and c.get("id") in held])
+                                    for sec in pkg.get("sections") or []) if s["changes"]]
+    if "unreviewed_pages" in out_:
+        out_["unreviewed_pages"] = []
+    if "checks" in out_:
+        out_["checks"] = []
+    out_["landed"] = mark
+    return out_, [c["id"] for sec in out_["sections"] for c in sec["changes"]]
+
+
+def land(base=None, by="rebuild", dry=False, when=None):
+    """land the package when a push already carried it (lands_on) -> {landed, package, why?, archived?, kept?, held, shots}"""
+    pkg, _v = load_package()
+    if pkg is None:
+        return {"landed": False, "why": "no package"}
+    base = base or pkg.get("base") or "origin/main"
+    ok_, new = lands_on(pkg, base)
+    if not ok_:
+        return {"landed": False, "package": pkg["id"], "why": new}
+    res = {"landed": True, "package": pkg["id"], "on": new[:12], "held": [], "shots": {}}
+    if dry:
+        return dict(res, dry=True)
+    stamp = f"{(when or datetime.now()):%Y%m%d-%H%M%S}"
+    with FileLock(answers_path()):
+        raw = package_path().read_bytes()
+        # 1. the pushed items' screenshots go (here, and in R2 when the cloud is on), a held-back item's stay: before the
+        #    answers move, since they say which items were held (tools/cloud_shots.py land_local_and_cloud, as `archive`)
+        try:
+            import cloud_shots
+            res["shots"] = cloud_shots.land_local_and_cloud()
+        except Exception as e:                          # noqa: BLE001 - shots left as they were, the landing goes on
+            res["shots"] = {"error": f"{type(e).__name__}: {e}"[:200]}
+        # 2. the answers to this package, archived under the laptop's name (a store for an older package is left alone:
+        #    the first answer to the next package keeps it aside, as before)
+        store, old = load_answers(pkg["id"])
+        held = {i for i, a in (store.get("answers") or {}).items() if isinstance(a, dict) and a.get("hold")}
+        if old is None and answers_path().is_file():
+            dst = pkg_dir() / f"answers-{pkg['id']}-{stamp}.json"
+            os.replace(answers_path(), dst)
+            res["archived"] = dst.name
+        # 3. the package kept byte for byte, then started afresh in place with the held-back changes and the mark
+        kept = pkg_dir() / f"package-{pkg['id']}-{stamp}.json"
+        kept.write_bytes(raw)
+        res["kept"] = kept.name
+        fresh, res["held"] = fresh_package(pkg, held, {"package": pkg["id"], "sha": new, "at": now_iso(), "by": by, "kept": kept.name})
+        write_json_atomic(package_path(), fresh)
+    return res
+
+
+def land_line(r):
+    if not r.get("landed"):
+        return f"not landed ({r.get('package') or 'no package'}: {r.get('why')})"
+    sh = r.get("shots") or {}
+    return (f"landed {r['package']} (its commits are live in {r['on']}): answers "
+            + (f"archived to {r['archived']}" if r.get("archived") else "none for it")
+            + f", package kept as {r['kept']}, {len(r['held'])} held-back change(s) kept"
+            + (f", screenshots deleted: {sh.get('local_deleted', 0)} here, {sh.get('deleted', 0)} in R2" if "error" not in sh
+               else f", screenshots left as they were ({sh['error']})"))
+
+
 def rebuild(base=None):
     pkg, _v = load_package()
     if pkg is None:
         raise SystemExit("no package.json yet: start with import-html or merge a fragment")
     base = base or pkg.get("base") or "origin/main"
+    # a package whose commits a push already took live lands first, so the rebuild starts clean (B2, 2026-12-06)
+    landed = land(base) if not readonly() else {"landed": False, "why": "read-only"}
+    if landed.get("landed"):
+        pkg, _v = load_package()
     stamp_identity(pkg, base)
     changed = changed_files(base)
     # shots: whatever is in the folder now (after a `shoot`), keeping hand-made tiers (the icons) that follow no name rule
@@ -632,6 +759,8 @@ def rebuild(base=None):
                    "commits_ahead": int((git("rev-list", "--count", f"{base}..HEAD", ok_fail=True).strip() or "0")),
                    "artifact_css_changed": "artifact.css" in changed, "images_to_add": len(need),
                    "pages_changed": len(inv.get("pages", [])), "files_changed": len(changed) - sum(1 for r, s in changed.items() if s in ("?", "A") and group_of(r) == "images")}
+    if landed.get("landed"):
+        pkg["auto"]["landed_first"] = land_line(landed)
     refresh_verdict(pkg)
     pkg["built"] = now_iso()
     write_json_atomic(package_path(), pkg)
@@ -694,15 +823,19 @@ def _cloud_shot_names():
         return None, f"the cloud could not be asked ({type(e).__name__})"
 
 
-def validate(pkg, cloud=None):
+def validate(pkg, cloud=None, notes=None, cloud_mode=False):
     """the package's problems. A listed shot must be on disk; when one is not (a clone: the drafts repo ignores *.jpg and the
     shots live in R2, 2026-12-06 launch test 2 M1), the cloud is asked once (cloud_shots.cloud_list, or `cloud` = (names,
     why) from a test): a shot R2 holds counts, and so does a settled item's missing one (the keep rule deleted it from R2 when
-    Kevin was done with it). An open item's shot that is in neither place is still a problem."""
+    Kevin was done with it). An open item's shot that is in neither place is still a problem, except in `cloud_mode` (a
+    clone, `check --cloud`, cloud_push.py prepare) for an item with no `shoot` spec: nothing in the cloud can make such a
+    shot (a laptop tool screenshot, launch test 3 B2: shot-tool-homecards), so it goes to `notes` (a list), not a failure."""
     problems = []
     seen = set()
     missing = []
+    spec = {}
     for kind, e in all_entries(pkg):
+        spec[e["id"]] = bool(e.get("shoot"))
         if e["id"] in seen:
             problems.append(f"duplicate id {e['id']!r}")
         seen.add(e["id"])
@@ -733,6 +866,11 @@ def validate(pkg, cloud=None):
                 settled = set()
         for eid, src in missing:
             if names is not None and (Path(src).name in names or eid in settled):
+                continue
+            if cloud_mode and not spec.get(eid):
+                if notes is not None:
+                    notes.append(f"{eid}: {src} is not here or in the cloud, and the item has no shoot spec to make it from "
+                                 "(shown without it)")
                 continue
             problems.append(f"{eid}: missing {src}" + (" (not here, not in the cloud)" if names is not None else f" (not here; {why})"))
     return problems
@@ -1659,12 +1797,17 @@ if bp is not None:
             if request.method == "GET":
                 if pkg is None:
                     return jsonify({"ok": True, "package": None, "answers": {}, "rev": 0})
+                if is_landed(pkg):                      # its push went live: no package until the next build (the Worker's pkgPayload)
+                    return jsonify({"ok": True, "package": None, "answers": {}, "rev": 0, "landed": pkg["landed"]})
                 store, _old = load_answers(pkg["id"])
                 return jsonify(_payload(pkg, ver, store))
             if readonly():
                 return jsonify({"ok": False, "error": "this server is read-only for the push answers"}), 403
             if pkg is None:
                 return jsonify({"ok": False, "error": "there is no push package"}), 404
+            if is_landed(pkg):
+                return jsonify({"ok": False, "stale": True, "conflicts": [], "package": None, "landed": pkg["landed"],
+                                "error": 'This push package went live. Nothing was written; "Prepare a push" builds the next one.'}), 409
             body = request.get_json(force=True, silent=True)
             if not isinstance(body, dict):
                 return jsonify({"ok": False, "error": "the request body must be a JSON object"}), 400
@@ -1727,12 +1870,19 @@ def main(argv):
         base = rest[rest.index("--base") + 1] if "--base" in rest else None
         pkg = rebuild(base)
         a = pkg["auto"]
+        if a.get("landed_first"):
+            out(a["landed_first"])
         out(f"rebuilt {pkg['id']} on {a['base']} ({a['base_sha']}): {a['files_changed']} files changed, {a['pages_changed']} pages, "
             f"{a['images_to_add']} photo files to add, {len(pkg['unreviewed_pages'])} changed pages not described yet")
         for u in pkg["unreviewed_pages"]:
             out(f"  not described: {u['page']} ({u['status']})")
         for p in validate(pkg):
             out("  ! " + p)
+        return 0
+    if cmd == "land":
+        base = rest[rest.index("--base") + 1] if "--base" in rest else None
+        r = land(base, by="land", dry="--dry-run" in rest)
+        out(f"would land {r['package']} (its commits are live in {r['on']})" if r.get("dry") else land_line(r))
         return 0
     if cmd == "merge":
         pkg = merge_fragment(rest[0])
@@ -1744,7 +1894,10 @@ def main(argv):
         return 0
     if cmd == "check":
         pkg, _v = load_package()
-        problems = validate(pkg) if pkg else ["no package.json"]
+        notes = []
+        problems = validate(pkg, notes=notes, cloud_mode="--cloud" in rest) if pkg else ["no package.json"]
+        for n in notes:
+            out("note: " + n)
         out("\n".join(problems) or "package.json is consistent")
         return 1 if problems else 0
     if cmd == "answers":

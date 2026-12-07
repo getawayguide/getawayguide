@@ -10,7 +10,10 @@ commit of work that Kevin approved in the cloud editor.
     python tools/cloud_push.py prepare   --base <ref> --head <ref> [--skip a,b] [--full] [--json out.json]
         every check in one script, on the working tree (which must be at --head):
           guard     the public-repo guard (never skipped)
-          package   push_package.py rebuild --base <base>, then check: every call answered, nothing held, nothing undescribed
+          package   push_package.py rebuild --base <base>, then check --cloud: every call answered, nothing held, nothing
+                    undescribed. The rebuild first LANDS a package whose commits are live in <base> already (its answers and
+                    the package archived, a held-back change kept), so a push the cloud made never reopens its old items
+                    (launch test 3, B2); check --cloud lists a missing shot of an item with no shoot spec as a note
           spelling  americanize.py --dry-run --live
           prose     prose_check.py on the changed live pages
           lint      lint_site.py
@@ -136,8 +139,13 @@ def prepare(a):
             # repo's _state, neither of which a clone carries. That is not this commit failing a check.
             skip.add("package (no push package in this checkout)")
         else:
-            r2 = run_check(repo, "package", [os.path.join("tools", "push_package.py"), "check"]) if r1["ok"] else r1
-            res.append(dict(r2, tail=(r1["tail"][-600:] + "\n" + r2["tail"]) if r1 is not r2 else r2["tail"]))
+            r2 = run_check(repo, "package", [os.path.join("tools", "push_package.py"), "check", "--cloud"]) if r1["ok"] else r1
+            # the landing line first (a long list of undescribed pages after it must not cut it off)
+            landed = [ln for ln in r1["tail"].splitlines() if ln.startswith("landed push-")]
+            tail = (r1["tail"][-600:] + "\n" + r2["tail"]) if r1 is not r2 else r2["tail"]
+            res.append(dict(r2, tail=("\n".join(landed) + "\n" + tail) if landed and landed[0] not in tail else tail))
+            for ln in landed:
+                say("  " + ln[:300])
     if "spelling" not in skip:
         res.append(run_check(repo, "spelling", [os.path.join("tools", "americanize.py"), "--dry-run", "--live"]))
     if "prose" not in skip and pages:
