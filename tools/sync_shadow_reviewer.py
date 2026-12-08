@@ -39,6 +39,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -298,12 +299,24 @@ def commit(changed, drafts=DRAFTS):
     if not changed:
         return 0
     git = ["git", "-C", str(drafts), "-c", "user.name=getawayguide", "-c", "user.email=noreply@getawayguide.io"]
-    subprocess.run(git + ["add", "--"] + changed, check=True)
+
+    def run(args):
+        # 2026-12-08: the hourly tick and the 5-minute drafts sync both commit in Drafts/ and met at :28 three times
+        # ("index.lock: File exists", exit 128): another git's lock is waited out (up to ~40 s), never removed
+        for i in range(8):
+            r = subprocess.run(git + args, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode == 0 or "index.lock" not in (r.stderr or ""):
+                return r
+            time.sleep(5)
+        return r
+    r = run(["add", "--"] + changed)
+    if r.returncode:
+        raise subprocess.CalledProcessError(r.returncode, "git add", r.stdout, r.stderr)
     if subprocess.run(git + ["diff", "--cached", "--quiet", "--"] + changed).returncode == 0:
         return 0                                               # the same content once git normalized it: nothing to commit
     names = sorted({c.split("/")[1] for c in changed})
     msg = "Cloud copies refreshed (%s): %s" % (", ".join(names), ", ".join(c.split("/")[-1] for c in changed[:8]))
-    return subprocess.run(git + ["commit", "-q", "-m", msg, "--"] + changed).returncode
+    return run(["commit", "-q", "-m", msg, "--"] + changed).returncode
 
 
 def main(argv):
