@@ -1195,14 +1195,21 @@
     try {
       const r = await fetch(API + `/comments/${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.comments) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
+      // stress test 2026-12-08 (A-M3): after the cloud sign-in ran out, Access's 200 sign-in page counted as saved and the
+      // comment lived only in the tab. Both servers answer a comment save with JSON ({ok: true, ...}): only that counts.
+      let j = null;
+      try { j = /json/i.test(r.headers.get('content-type') || '') ? await r.json() : null; } catch (e) { j = null; }
+      if (!j || j.ok === false) throw new Error('the answer was not a saved comment store');
       state._saveFail = 0;
     } catch (e) {
       // tried again every few seconds: a comment whose one POST was reset lived only in the tab and was
-      // gone at the next reopen (stress test 2026-10-09)
+      // gone at the next reopen (stress test 2026-10-09). A-M3 (2026-12-08): it gave up after 20 tries (about a minute),
+      // so a comment written while signed out, or in a longer outage, was never saved by itself: now every 3 s for a
+      // minute, then every 30 s for as long as it is unsaved, and at once when the sign-in comes back
       state._saveFail = (state._saveFail || 0) + 1;
       if (state._saveFail === 1) toast('Could not save comments (server?); trying again');
       clearTimeout(state._saveT);
-      if (state._saveFail <= 20) state._saveT = setTimeout(() => { if (state.key === key) saveComments(); }, 3000);
+      state._saveT = setTimeout(() => { if (state.key === key) saveComments(); }, state._saveFail <= 20 ? 3000 : 30000);
     }
   }
   function anchorComments() {               // find each unresolved thread's quote in the text and highlight it
@@ -2103,7 +2110,10 @@
     renderAll();
     toast(fresh.length ? `${fresh.length} new change(s) added.` : 'Up to date.');
   }
+  // A-M3 (2026-12-08): the editor's sign-in watcher calls these when the cloud sign-in is back: unsaved comments go at once
+  (window.__onSignedIn = window.__onSignedIn || []).push(() => { if (state._saveFail && state.key) { clearTimeout(state._saveT); saveComments(); } });
   window.review = {
+    unsavedComments: () => !!state._saveFail,
     resnapshot: () => state.rel && snapshotDisk(state.rel),
     toggle, anchorBanner, prepareForSave, onSaved, precheck, syncFromDom, decide, jump, newComment, state, refresh, preview, checkDisk, layout, previewDecision, setFilter, setView, trimTags, pollTasks, sendToClaude,
     // test seam: open an article body under a given repo path without a folder handle

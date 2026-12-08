@@ -2006,31 +2006,71 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
 (function () {
   if (!window.fetch) return;
   const f0 = window.fetch.bind(window);
-  // stress test 2026-12-07 (A-M4): when the cloud sign-in (Cloudflare Access) runs out, every call to the API gets Access's
-  // sign-in page, a 200 text/html, or a redirect to it. One banner says so instead of a dozen "photo server" errors; the
-  // reads and saves refuse that page on their own (getFile wants the file's sha, a save wants {ok: true}).
+  // stress test 2026-12-08 (A-M1): Access answers a fetch with no X-Requested-With by REDIRECTING to its sign-in on another
+  // origin, which the page's CSP refuses, so fetch threw and the editor said "No connection" (no banner). With the header,
+  // Access answers 401 (as the phone reader has it, apps/getblog/reader.js). Only the cloud editor's own calls (this origin,
+  // /blogapi/) carry it: the laptop's photo server is another origin and the header would cost a preflight there.
+  const cloudCall = u => { try { const x = new URL(u, location.href); return x.origin === location.origin && /\/blogapi\//.test(x.pathname); } catch (e) { return false; } };
+  const urlOf = x => typeof x === 'string' ? x : (x && (x.href || x.url)) || '';
   let signedOutShown = false;
+  const banner = () => document.getElementById('signed-out');
   window.__signedOut = () => {
-    if (signedOutShown) return; signedOutShown = true; window.__signedOutActive = true;
+    window.__signedOutActive = true;
+    if (signedOutShown) return; signedOutShown = true;
     const b = document.createElement('div');
     b.id = 'signed-out'; b.setAttribute('role', 'alert');
-    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#8a2b1d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;text-align:center';
-    b.innerHTML = 'Your sign-in has expired, so nothing can be read or saved. Your typing is still on the page. <button type="button" style="margin-left:10px;font:inherit;padding:2px 10px;cursor:pointer">Sign in again</button>';
-    b.querySelector('button').onclick = () => location.reload();
+    // at the bottom (2026-12-08, A-m1: at the top it covered the tabs and Save)
+    b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#8a2b1d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;text-align:center';
+    b.innerHTML = 'Your sign-in has expired, so nothing can be read or saved right now. Your typing is still on this page: sign in in a new tab, then come back here and it saves by itself. <button type="button" style="margin-left:10px;font:inherit;padding:2px 10px;cursor:pointer">Sign in (new tab)</button>';
+    // A-M2: a reload here threw away the typing the banner says is safe; a new tab signs in and this page carries on
+    b.querySelector('button').onclick = () => window.open('/getblog/?signin=' + Date.now(), '_blank', 'noopener');
     document.body.appendChild(b);
+  };
+  // A-m1: the first good answer after signing in again takes the banner down and lets the disk check run again
+  const signedIn = () => {
+    if (!window.__signedOutActive) return;
+    window.__signedOutActive = false; signedOutShown = false;
+    const b = banner(); if (b) b.remove();
+    try { (window.__onSignedIn || []).forEach(fn => { try { fn(); } catch (e) { /* the next try */ } }); } catch (e) { /* fine */ }
   };
   // the reader's rule (apps/getblog/reader.js api()): an HTML page where the API answers JSON or bytes is a sign-in page; an
   // error page (a 5xx from Cloudflare) is a blip, not a sign-out. The API's only HTML answer (the launch report) is left out.
+  // Watched: /api/, and since 2026-12-08 (A-m6) /comments/ and /review/ (JSON too); never /site/ or /preview (pages).
   const looksSignedOut = (u, r) => {
-    if (!r || !/\/api\//.test(u) || /\/api\/launch\/report\b/.test(u)) return false;
+    if (!r || !/\/(api|comments|review)\//.test(u) || /\/api\/launch\/report\b/.test(u)) return false;
     if (r.type === 'opaqueredirect' || (r.redirected && r.url && new URL(r.url, location.href).origin !== location.origin)) return true;
+    const ct = r.headers.get('content-type') || '';
+    if (cloudCall(u) && r.status === 401 && !/json/i.test(ct)) return true;            // Access, asked with X-Requested-With
     // 200 only: Access answers its sign-in page with a 200, while the laptop's photo server (Flask) answers a missing route
     // with an HTML 404, which is not a sign-out
-    return r.status === 200 && /text\/html/i.test(r.headers.get('content-type') || '');
+    return r.status === 200 && /text\/html/i.test(ct);
+  };
+  let probing = 0;
+  const probe = async () => {                       // a cloud call that threw: is it Access (signed out) or the network?
+    if (Date.now() - probing < 30000 || !navigator.onLine) return;
+    probing = Date.now();
+    try {
+      const r = await f0('/blogapi/ed/api/box/state', { cache: 'no-store', redirect: 'manual', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      if (r.type === 'opaqueredirect' || (r.status === 401 && !/json/i.test(r.headers.get('content-type') || ''))) window.__signedOut();
+    } catch (e) { /* the network: not a sign-out */ }
   };
   window.fetch = async function (input, init) {
-    const r = await f0(input, init);
-    try { const u = typeof input === 'string' ? input : (input && input.url) || ''; if (looksSignedOut(u, r)) window.__signedOut(); } catch (e) { /* never in the way */ }
+    const u = urlOf(input);
+    const cloud = cloudCall(u);
+    if (cloud) {
+      const h = new Headers((init && init.headers) || (input && typeof input === 'object' && input.headers) || undefined);
+      if (!h.has('X-Requested-With')) {
+        h.set('X-Requested-With', 'XMLHttpRequest');
+        init = Object.assign({}, init, { headers: h });
+      }
+    }
+    let r;
+    try { r = await f0(input, init); }
+    catch (e) { if (cloud) probe(); throw e; }
+    try {
+      if (looksSignedOut(u, r)) window.__signedOut();
+      else if (cloud && r.ok && /json/i.test(r.headers.get('content-type') || '')) signedIn();
+    } catch (e) { /* never in the way */ }
     return r;
   };
 })();
@@ -5894,6 +5934,9 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       // by itself when the connection is back. It was a blocking alert("Save failed: Failed to fetch") on Ctrl+S
       // and on every autosave tick, with nothing saying the cause was the connection (stress test 2026-12-01, W8).
       if (isOfflineError(e)) { if (!moved()) saveOffline(); return; }
+      // signed out (stress test 2026-12-08, A-m2): the banner already says so; an alert on every autosave tick (4 in 80 s)
+      // was W8 again. The save runs again by itself once the sign-in is back (the banner goes, the next tick saves).
+      if (window.__signedOutActive) return;
       alert('Save failed: ' + e.message);
     }
   }
@@ -7859,7 +7902,9 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
 
   // ---------- save safety: never lose work on an accidental close ----------
   window.addEventListener('beforeunload', function (e) {
-    if (typeof isDirty !== 'undefined' && isDirty) { e.preventDefault(); e.returnValue = ''; return ''; }
+    // a comment not saved yet counts too (stress test 2026-12-08, A-M3: a reload lost it without a word)
+    const commentsUnsaved = !!(window.review && window.review.unsavedComments && window.review.unsavedComments());
+    if ((typeof isDirty !== 'undefined' && isDirty) || commentsUnsaved) { e.preventDefault(); e.returnValue = ''; return ''; }
   });
   window.__hasBeforeUnload = true;
 
@@ -11144,7 +11189,12 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
     catch (e) { alert('Could not build the page: ' + e.message); return; }
     let res, r;
     try { res = await fetch(API + '/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rel, html }) }); r = await res.json(); }
-    catch (e) { alert('The photo server is not running, so there is nothing to serve the preview from.'); return; }
+    catch (e) {
+      alert(window.__signedOutActive ? 'Your sign-in has expired, so the preview cannot be made. Sign in again (the button at the bottom), then click Preview.'
+                                     : 'The photo server is not running, so there is nothing to serve the preview from.');
+      return;
+    }
+    if (window.__signedOutActive) { alert('Your sign-in has expired, so the preview cannot be made. Sign in again (the button at the bottom), then click Preview.'); return; }
     // stress test 2026-12-07 (D-M1): in the cloud a box that took over 90 s to wake answered 503 {ok:false}, and the preview
     // opened on "/edundefined" showing that JSON. Only a real answer opens the frame; a box still starting says so.
     if (!res.ok || !r || typeof r.url !== 'string' || !r.url) {
