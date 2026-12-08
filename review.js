@@ -1958,7 +1958,17 @@
   // Claude's commit writes supporting articles, and this article may be open in another window.
   // The editor keeps what it loaded, so a save from a stale copy would overwrite that write.
   async function fetchDisk(rel) {
-    try { const r = await fetch(API + '/site/' + rel.split('/').map(encodeURIComponent).join('/'), { cache: 'no-store' }); return r.ok ? await r.text() : null; }
+    // stress test 2026-12-07 (A's step 17): after the cloud sign-in ran out, this read got Access's sign-in page and said the
+    // article "changed on disk". Only a site page counts: every article, guide and country page links the site's styles.css
+    // (all 298 drafts and pages, 2026-12-07), a sign-in page does not; and nothing is compared once the editor knows the
+    // sign-in has expired
+    if (window.__signedOutActive) return null;
+    try {
+      const r = await fetch(API + '/site/' + rel.split('/').map(encodeURIComponent).join('/'), { cache: 'no-store' });
+      if (!r.ok || r.redirected) return null;
+      const t = await r.text();
+      return /styles\.css/.test(t) ? t : null;
+    }
     catch (e) { return null; }
   }
   async function snapshotDisk(rel) { state.disk = await fetchDisk(rel); state.diskWarned = false; }
