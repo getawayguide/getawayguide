@@ -2019,11 +2019,35 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
     if (window.__EDITOR_KEY) h.set('X-Editor-Key', window.__EDITOR_KEY);
     return realFetch(input, Object.assign({}, init, { headers: h }));
   };
+  // stress test 2026-12-07 (A-M4): when the cloud sign-in (Cloudflare Access) runs out, every call to the API gets Access's
+  // sign-in page, a 200 text/html, or a redirect to it. One banner says so instead of a dozen "photo server" errors; the
+  // reads and saves refuse that page on their own (getFile wants the file's sha, a save wants {ok: true}).
+  let signedOutShown = false;
+  window.__signedOut = () => {
+    if (signedOutShown) return; signedOutShown = true;
+    const b = document.createElement('div');
+    b.id = 'signed-out'; b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#8a2b1d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;text-align:center';
+    b.innerHTML = 'Your sign-in has expired, so nothing can be read or saved. Your typing is still on the page. <button type="button" style="margin-left:10px;font:inherit;padding:2px 10px;cursor:pointer">Sign in again</button>';
+    b.querySelector('button').onclick = () => location.reload();
+    document.body.appendChild(b);
+  };
+  // the reader's rule (apps/getblog/reader.js api()): an HTML page where the API answers JSON or bytes is a sign-in page; an
+  // error page (a 5xx from Cloudflare) is a blip, not a sign-out. The API's only HTML answer (the launch report) is left out.
+  const looksSignedOut = (u, r) => {
+    if (!r || !/\/api\//.test(u) || /\/api\/launch\/report\b/.test(u)) return false;
+    if (r.type === 'opaqueredirect' || (r.redirected && r.url && new URL(r.url, location.href).origin !== location.origin)) return true;
+    // 200 only: Access answers its sign-in page with a 200, while the laptop's photo server (Flask) answers a missing route
+    // with an HTML 404, which is not a sign-out
+    return r.status === 200 && /text\/html/i.test(r.headers.get('content-type') || '');
+  };
+  const watch = (u, r) => { try { if (looksSignedOut(u, r)) window.__signedOut(); } catch (e) { /* never in the way */ } return r; };
   window.fetch = async function (input, init) {
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-    if (!ours(urlOf(input)) || method === 'GET' || method === 'HEAD' || (input && typeof input === 'object' && input.method)) return realFetch(input, init);
-    if (need && window.__EDITOR_KEY) return withKey(input, init);
-    const r = await realFetch(input, init);
+    if (!ours(urlOf(input))) return realFetch(input, init);
+    if (method === 'GET' || method === 'HEAD' || (input && typeof input === 'object' && input.method)) return watch(urlOf(input), await realFetch(input, init));
+    if (need && window.__EDITOR_KEY) return watch(urlOf(input), await withKey(input, init));
+    const r = watch(urlOf(input), await realFetch(input, init));
     if (r.status !== 403) return r;
     let why = ''; try { why = (await r.clone().json()).error || ''; } catch (e) {}
     if (why !== 'editor key required') return r;
@@ -2925,6 +2949,13 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
         const r = await fetch(url('read'), { cache: 'no-store' });
         if (r.status === 404) throw _fsNotFound();
         if (!r.ok) throw new Error('the photo server could not read ' + rel + ' (' + r.status + ')');
+        // stress test 2026-12-07 (A-M4): every real read carries the file's sha (the Worker and editor_remote.py both set it);
+        // a 200 without one is someone else's page (Cloudflare Access's sign-in after the session ran out), never the
+        // article: reading it as the file would hand a save the sign-in page as "the disk"
+        if (!r.headers.get('X-Fs-Sha')) {
+          if (window.__signedOut) window.__signedOut();
+          throw new Error('the sign-in has expired, so ' + rel + ' could not be read; nothing was saved. Reload the page to sign in again');
+        }
         h._sha = r.headers.get('X-Fs-Sha');
         return new File([await r.arrayBuffer()], h.name, { type: /\.html?$/i.test(rel) ? 'text/html' : 'application/octet-stream',
                                                           lastModified: +r.headers.get('X-Fs-Mtime') || Date.now() });
@@ -11098,8 +11129,17 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
     let html;
     try { html = assembleDocument(document.getElementById('editor'), doc, body).newHTML; }
     catch (e) { alert('Could not build the page: ' + e.message); return; }
-    let r; try { r = await (await fetch(API + '/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rel, html }) })).json(); }
+    let res, r;
+    try { res = await fetch(API + '/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rel, html }) }); r = await res.json(); }
     catch (e) { alert('The photo server is not running, so there is nothing to serve the preview from.'); return; }
+    // stress test 2026-12-07 (D-M1): in the cloud a box that took over 90 s to wake answered 503 {ok:false}, and the preview
+    // opened on "/edundefined" showing that JSON. Only a real answer opens the frame; a box still starting says so.
+    if (!res.ok || !r || typeof r.url !== 'string' || !r.url) {
+      const starting = res && (res.status === 503 || res.headers.get('X-Box-Starting'));
+      alert(starting ? 'The photo tools are still starting (about a minute the first time). Click Preview again in a moment.'
+                     : 'The preview could not be made' + (r && r.error ? ': ' + r.error : ' (' + (res ? res.status : 'no answer') + ')') + '.');
+      return;
+    }
     modal.hidden = false; frame.style.width = pvWidth + 'px';
     frameGo(frame, API + r.url + '?t=' + Date.now());
     frame.onload = () => { if (window.__caretText) frame.contentWindow.postMessage({ type: 'pv-scroll', text: window.__caretText }, '*'); };
