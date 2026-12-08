@@ -2025,6 +2025,13 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
     // A-M2: a reload here threw away the typing the banner says is safe; a new tab signs in and this page carries on
     b.querySelector('button').onclick = () => window.open('/getblog/?signin=' + Date.now(), '_blank', 'noopener');
     document.body.appendChild(b);
+    // the first failed save can reach "No connection" before this is known (with Access redirecting, the probe answers
+    // after the save gave up): the banner is the one message, so that note goes and the status line says why
+    try {
+      if (window.editorNotice) window.editorNotice('offline', null);
+      const st = document.getElementById('save-status');
+      if (st && /offline/i.test(st.textContent)) st.textContent = '● Unsaved · signed out, saves when you sign in again';
+    } catch (e) { /* only words on screen */ }
   };
   // A-m1: the first good answer after signing in again takes the banner down and lets the disk check run again
   const signedIn = () => {
@@ -5933,10 +5940,11 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       // no connection (the cloud editor's reads and writes are fetches): a quiet note, and the save runs again
       // by itself when the connection is back. It was a blocking alert("Save failed: Failed to fetch") on Ctrl+S
       // and on every autosave tick, with nothing saying the cause was the connection (stress test 2026-12-01, W8).
-      if (isOfflineError(e)) { if (!moved()) saveOffline(); return; }
       // signed out (stress test 2026-12-08, A-m2): the banner already says so; an alert on every autosave tick (4 in 80 s)
-      // was W8 again. The save runs again by itself once the sign-in is back (the banner goes, the next tick saves).
+      // was W8 again, and with Access redirecting the save also showed "No connection" beside the banner. The save runs again
+      // by itself once the sign-in is back (the banner goes, the next autosave tick saves).
       if (window.__signedOutActive) return;
+      if (isOfflineError(e)) { if (!moved()) saveOffline(); return; }
       alert('Save failed: ' + e.message);
     }
   }
