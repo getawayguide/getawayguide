@@ -1995,7 +1995,17 @@ def preview_get(rel):
     relative path (../styles.css, ../../../Images/...) resolve exactly as it will on disk."""
     html = _PREVIEWS.get(rel)
     if html is None:
-        abort(404)
+        # stress D 2026-12-09 M1: previews live only in this server's memory, so one made just before the cloud box restarted
+        # is gone, and the Preview frame sat on Flask's bare "404 Not Found". Still a 404, but a page that says what happened
+        # and asks the editor (its parent) to make the preview again, which it does once by itself.
+        page = ("<!doctype html><meta charset=utf-8><title>Preview lost</title>"
+                "<body style=\"font:16px/1.5 system-ui,sans-serif;color:#333;padding:2rem;max-width:30rem\">"
+                "<p><b>The preview was lost when the photo tools restarted.</b></p>"
+                "<p>It is being made again. If this stays, press Refresh.</p>"
+                "<script>if(parent!==window)parent.postMessage({type:'pv-lost'},'*');</script></body>")
+        resp = Response(page, status=404, mimetype="text/html")
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
     base = "/site/" + rel.rsplit("/", 1)[0] + "/" if "/" in rel else "/site/"
     tag = '<base href="%s">' % base
     html = re.sub(r"(<head[^>]*>)", r"\1" + tag, html, count=1) if "<head" in html else tag + html

@@ -11235,6 +11235,14 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   function closePreview() { const m = document.getElementById('pv-modal'); m.hidden = true; frameGo(document.getElementById('pv-frame'), 'about:blank'); }
   document.getElementById('pv-close').onclick = closePreview;
   document.getElementById('pv-refresh').onclick = openPreview;
+  // stress D 2026-12-09 M1: the box restarted between the click and the frame, so the preview it held is gone; its 404 page
+  // asks for it again. Made again once by itself (at most every 20 s, so a box that keeps losing it cannot loop)
+  window.addEventListener('message', ev => {
+    const f = document.getElementById('pv-frame'), m = document.getElementById('pv-modal');
+    if (!ev.data || ev.data.type !== 'pv-lost' || !f || ev.source !== f.contentWindow || m.hidden) return;
+    if (Date.now() - (openPreview._lostAt || 0) < 20000) return;
+    openPreview._lostAt = Date.now(); openPreview();
+  });
   // the preview follows the caret: the paragraph being edited is what it scrolls to, and a
   // pause in typing refreshes it, so it works as a live second pane rather than a snapshot
   document.addEventListener('selectionchange', () => {

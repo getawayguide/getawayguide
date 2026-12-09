@@ -371,6 +371,7 @@
       if (!cur()) S.slug = S.countries.length ? S.countries[0].slug : '';
     } catch (e) {
       if (e.status === 404) S.state = 'old'; else if (e.status === 0) S.state = 'down'; else { S.state = S.countries.length ? 'ok' : 'error'; S.error = e.message; }
+      S.errStatus = e.status || 0;
     }
     render();
     if (S.state === 'ok' && S.slug) { loadRenders(); if (S.type === 'personal' && view() === 'renders') loadPost(); }
@@ -393,7 +394,17 @@
     clearTimeout(S.jobT);
     if (!S.job || !['queued', 'running'].includes(S.job.status)) return;
     S.jobT = setTimeout(async () => {
-      try { const j = await api('/api/social/job/' + S.job.id); S.job = j.job; } catch (e) { S.job = null; render(); return; }
+      try { const j = await api('/api/social/job/' + S.job.id); S.job = j.job; S.jobMiss = 0; }
+      catch (e) {
+        // stress D 2026-12-09 M2: the box restarted mid-render and the job line vanished without a word. A job the fresh box
+        // does not know (404) is lost and says so; a blip is asked again, up to about a minute, before it gives up aloud.
+        S.jobMiss = (S.jobMiss || 0) + 1;
+        if (e.status !== 404 && S.jobMiss < 40) { pollJob(); return; }
+        S.job = null; S.jobMiss = 0; render();
+        toast(e.status === 404 ? 'The render was lost: the photo tools restarted while it ran. Render again.' : 'Lost track of the render: ' + e.message + '. Check the renders, then Render again if it is not there.', true);
+        loadRenders(); loadPost();
+        return;
+      }
       if (['queued', 'running'].includes(S.job.status)) { render(); pollJob(); }
       else if (S.job.kind === 'email') { toast(S.job.status === 'done' ? 'Sent. Check your phone.' : 'The email failed: ' + (S.job.error || 'see the log below'), S.job.status !== 'done'); loadPost(); loadRenders(); }
       else { render(); toast(S.job.status === 'done' ? 'Rendered.' : 'The render failed; the log is below.', S.job.status !== 'done'); loadRenders(); loadPost(); load(true); }
@@ -490,6 +501,11 @@
     if (S.state === 'down' && !S.countries.length) {
       r.innerHTML = `<div class="so-msg"><b>The photo server isn’t answering.</b><br>It restarts by itself; this tab tries again in a moment.<br><button class="so-btn" style="margin-top:16px" data-act="reload">Try again</button></div>`;
       clearTimeout(S.retry); S.retry = setTimeout(() => { const a = $('#app-social'); if ((!a || !a.hidden) && !S.countries.length) load(true); }, 6000); return;
+    }
+    // stress D 2026-12-09 M3: after a wake over 3 min the box's own "The photo tools are starting ... Trying again." stayed up
+    // and nothing tried again: a box still starting (503) is read again every 12 s while the tab shows
+    if (S.state === 'error' && !S.countries.length && S.errStatus === 503) {
+      clearTimeout(S.retry); S.retry = setTimeout(() => { const a = $('#app-social'); if ((!a || !a.hidden) && !S.countries.length) load(true); }, 12000);
     }
     if (S.state === 'error' && !S.countries.length) { r.innerHTML = `<div class="so-msg"><b>Could not read the Social store.</b><br>${esc(S.error)}<br><button class="so-btn" style="margin-top:16px" data-act="reload">Try again</button></div>`; return; }
     const c = cur();

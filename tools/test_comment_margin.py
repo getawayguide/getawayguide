@@ -583,6 +583,31 @@ def t_M13(pg):
        (cid, kept, flagged, sent, left, clear, DEC["bodies"][n0:]))
 
 
+def t_M15(pg, posts):
+    """Stress D 2026-12-09 M1: a preview made just before the cloud box restarted is gone from the fresh box, and the frame sat
+    on Flask's bare 404. The photo server's 404 for /preview/ is now a page that says so and asks the editor (its parent) to
+    make the preview again; the editor does it once by itself."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import photo_editor                                  # noqa: E402  (its Flask app, through the test client: no server)
+    r = photo_editor.app.test_client().get("/preview/zz/never-stored.html")
+    page = r.get_data(as_text=True)
+    ok("M15a the photo server's lost-preview answer is still a 404, but a page that says so and asks the editor to make it again",
+       r.status_code == 404 and "pv-lost" in page and "photo tools restarted" in page, (r.status_code, page[:160]))
+    n0 = len([u for u in posts if u.rstrip("/").endswith("/preview")])
+    pg.evaluate("""p => { const m = document.getElementById('pv-modal'), f = document.getElementById('pv-frame');
+        m.hidden = false; f.removeAttribute('src'); f.srcdoc = p; }""", page)
+    got = False
+    for _ in range(30):
+        pg.wait_for_timeout(200)
+        if len([u for u in posts if u.rstrip("/").endswith("/preview")]) > n0:
+            got = True
+            break
+    pg.wait_for_timeout(600)
+    n1 = len([u for u in posts if u.rstrip("/").endswith("/preview")])
+    pg.evaluate("() => { document.getElementById('pv-modal').hidden = true; }")
+    ok("M15b the editor makes the preview again by itself when its frame says it was lost, and only once", got and n1 == n0 + 1, (got, n0, n1))
+
+
 def t_M14(pg):
     """Stress 2026-12-09 A-m2/m3/m4: signed out, the banner can be made small (it covered the To do strip, the CLOUD pill and
     the comment pane), the panels say "signed out" instead of blaming the photo server, and Queue and Social read again when
@@ -629,6 +654,10 @@ def main():
             t_M13(pg)
         except Exception as e:                           # noqa: BLE001
             ok("t_M13 ran", False, repr(e)[:400])
+        try:
+            t_M15(pg, posts)
+        except Exception as e:                           # noqa: BLE001
+            ok("t_M15 ran", False, repr(e)[:400])
         try:
             t_M12(pg)
         except Exception as e:                           # noqa: BLE001

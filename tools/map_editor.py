@@ -610,7 +610,14 @@ def api_city_save(slug):
         _, desk_svg, mob_svg, _ = city_render(cfg_path, embed=True, article=target)
         return jsonify(ok=True, desk_svg=desk_svg, mob_svg=mob_svg, page=target)
     except SystemExit as e:                       # build() aborts an embed whose anchors are gone
-        return jsonify(ok=False, log=str(e), page=target)
+        # stress D 2026-12-09 M5: the config IS saved above; only the page was left alone. "embed aborted: pre-anchor not
+        # found" read as "not saved". Six maps (gyumri, ohrid, paredon, skopje, sahara, sjds) are in this state: not on their
+        # page, with anchors from an older version of it.
+        msg = str(e)
+        if "anchor not found" in msg:
+            msg = ("The label moves are saved, but the map is not on " + str(target or "its page") + ": the text it was "
+                   "placed after is no longer in that page, so the page was left as it is. Ask Claude to place it again.")
+        return jsonify(ok=False, log=msg, saved=True, page=target)
     except Exception as e:
         return jsonify(ok=False, log=str(e), page=target)
 
@@ -1170,7 +1177,7 @@ saveBtn.onclick=()=>{
         if(d.ok) tell({type:'map-saved',city:true,slug:s,page:d.page,desk_svg:d.desk_svg,mob_svg:d.mob_svg});
         if(!mine()) return;
         settled();
-        statusEl.textContent = d.ok ? ('saved → '+d.page) : ('embed error: '+d.log);
+        statusEl.textContent = d.ok ? ('saved → '+d.page) : (d.saved ? d.log : ('embed error: '+d.log));
         if(d.ok&&EDITS===e0){ const p=++PSEQ; fetch('api/city/'+s+'?page='+encodeURIComponent(PAGE)).then(r=>r.json()).then(x=>{ if(mine()&&p===PSEQ&&x.desk) renderCity(x.desk,x.mob); }).catch(()=>{}); }
       }).catch(()=>failed('could not save (server?): press Save again'));
     return;

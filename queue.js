@@ -662,6 +662,9 @@
         } catch (e) {
           if (e.status === 409 && e.body) {
             setConfirmed(Object.assign({}, e.body, { ok: true }));
+            // stress D 2026-12-09 M4: the phone's Done and this tick crossed; the row showed "open, ticked" until the retry
+            // answered (20-90 s). The list the server sent with its refusal is drawn now, under what is still pending.
+            badge(); render();                                // setConfirmed laid the pending rows on it
             if (attempt < 2) continue;                        // another tab wrote first: redo on its list
             toast('The to-do list changed in another tab; reloaded.', true);
           }
