@@ -836,7 +836,9 @@
         // a first load that failed late used to replace a checklist another show() had already drawn
         // (stress test 2026-10-09), and the message blamed a .cmd the keeper has made unnecessary
         if (L.defs || L.showSeq !== seq) return;
-        r.innerHTML = '<div class="ln-empty"><b>The photo server isn’t answering.</b><br>It restarts by itself; this tab tries again in a moment. If it stays down, open the editor again from the taskbar icon.</div>';
+        // stress 2026-12-09 A-m2: signed out, the banner's reason, not the photo server's
+        if (window.__signedOutActive) r.innerHTML = '<div class="ln-empty"><b>Your sign-in has expired.</b><br>Sign in again with the button at the bottom; this tab loads by itself once you are back.</div>';
+        else r.innerHTML = '<div class="ln-empty"><b>The photo server isn’t answering.</b><br>It restarts by itself; this tab tries again in a moment. If it stays down, open the editor again from the taskbar icon.</div>';
         setTimeout(() => { const la = document.getElementById('app-launch'); if (!L.defs && la && !la.hidden) show(); }, 6000);
         return;
       }

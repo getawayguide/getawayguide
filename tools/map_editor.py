@@ -1158,7 +1158,10 @@ saveBtn.onclick=()=>{
   if(loading||!slug||!cfg||!kind) return;
   const s=slug, k=kind, my=GEN, e0=EDITS, mine=()=>my===GEN&&s===slug;
   statusEl.textContent='saving…'; saveBtn.disabled=true; PSEQ++;
-  const failed=(why)=>{ if(!mine()) return; statusEl.textContent=why; saveBtn.disabled=false; };
+  // stress 2026-12-09 A-m2: in the cloud editor's frame a save refused by an expired sign-in said "(server?)"; the
+  // editor's banner knows (same origin there; a cross-origin parent throws and the words stay as they were)
+  const failed=(why)=>{ if(!mine()) return; let out=false; try{ out=!!(window.parent!==window&&window.parent.__signedOutActive); }catch(e){}
+    statusEl.textContent=out&&/server\?/.test(why)?'not saved: your sign-in has expired. Sign in again with the button at the bottom, then press Save':why; saveBtn.disabled=false; };
   const settled=()=>{ if(EDITS===e0) dirty=false; else saveBtn.disabled=false; };
   if(k==='city'){
     fetch('api/city/'+s,{method:'POST',headers:{'content-type':'application/json'},

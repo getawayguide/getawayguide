@@ -136,6 +136,8 @@ CHANGES = [{"id": "g%02d" % (k + 1), "kind": "grammar", "section": "Section 3", 
            for k, i in enumerate((21, 32, 19))]       # g03 shares its sentence with a Shadow thread, which then rides inside its card
 # M12 (lite stress run 2026-12-09): comment saves that fail, and the bodies of every comment save
 CM = {"fail": False, "bodies": []}
+# M13 (stress 2026-12-09 A-m6): review decisions that fail, and the bodies of every decision POST
+DEC = {"fail": False, "bodies": []}
 ROUND_B = {"changes": [], "comments": {"threads": []}, "comments_key": "zz__test_margin_b", "decided": [], "decisions": {}, "slug": "zz-margin-b-r1",
            "title": "Margin test B", "created": "2026-11-07T09:00:00.000Z"}
 ROUND = {"changes": CHANGES, "comments": {"threads": threads}, "comments_key": "zz__test_margin", "decided": [], "decisions": {}, "slug": "zz-margin-r1",
@@ -238,6 +240,10 @@ def new_page(b, width=1440, height=900):
         if req.method == "POST" and "/comments/" in u:
             CM["bodies"].append((u.split("/comments/", 1)[1].split("?")[0], req.post_data or ""))
             if CM["fail"]:
+                return route.abort()
+        if req.method == "POST" and "/decisions" in u:
+            DEC["bodies"].append((u.split("/review/", 1)[1].split("/")[0], req.post_data or ""))
+            if DEC["fail"]:
                 return route.abort()
         if "/review/for" in u:
             return route.fulfill(status=200, body=json.dumps(ROUND_B if "other.html" in u else ROUND), headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
@@ -550,6 +556,54 @@ def t_M12(pg):
        bool(sel) and still and saved and clear and not wrong, (sel, still, saved, clear, len(CM["bodies"]) - n0, wrong))
 
 
+def t_M13(pg):
+    """Stress 2026-12-09 A-m6: a review decision whose POST failed (signed out, or any outage) was only toasted, so after a
+    reload a rejected change came back undecided. Now it is kept, counts as unsaved, and is sent again when the sign-in is
+    back (the editor's __onSignedIn hooks); once in, it is off the list."""
+    cid = pg.evaluate("() => (window.review.state.changes || []).map(c => c.id).find(id => window.review.state.st[id] === undefined) || null")
+    DEC["fail"] = True
+    n0 = len(DEC["bodies"])
+    pg.evaluate("id => window.review.decide(id, false)", cid)
+    pg.wait_for_timeout(800)
+    kept = pg.evaluate("() => window.review.unsentDecisions ? window.review.unsentDecisions() : null")
+    flagged = pg.evaluate("() => window.review.unsavedComments()")
+    DEC["fail"] = False
+    pg.evaluate("() => (window.__onSignedIn || []).forEach(f => f())")
+    sent = False
+    for _ in range(40):
+        pg.wait_for_timeout(150)
+        if any(k == "zz-margin-r1" and json.loads(b or "{}").get(cid) is False for k, b in DEC["bodies"][n0 + 1:]):
+            sent = True
+            break
+    pg.wait_for_timeout(300)
+    left = pg.evaluate("() => window.review.unsentDecisions ? window.review.unsentDecisions() : null")
+    clear = not pg.evaluate("() => window.review.unsavedComments()")
+    ok("M13 a review decision that failed is kept, flagged unsaved, sent again once the sign-in is back, then off the list",
+       bool(cid) and kept == {"zz-margin-r1": {cid: False}} and flagged and sent and left == {} and clear,
+       (cid, kept, flagged, sent, left, clear, DEC["bodies"][n0:]))
+
+
+def t_M14(pg):
+    """Stress 2026-12-09 A-m2/m3/m4: signed out, the banner can be made small (it covered the To do strip, the CLOUD pill and
+    the comment pane), the panels say "signed out" instead of blaming the photo server, and Queue and Social read again when
+    the sign-in is back (their __onSignedIn hooks, beside review.js's). Runs last: the banner stays up."""
+    pg.evaluate("() => window.__signedOut()")
+    pg.wait_for_timeout(200)
+    big = pg.evaluate("() => { const r = document.getElementById('signed-out').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; }")
+    words = pg.evaluate("""() => ['pl-offline', 'maps-offline', 'heroes-offline'].map(id => { const o = document.getElementById(id); if (!o) return null;
+        const was = o.hidden; o.hidden = false; const t = [...o.querySelectorAll('span')].filter(x => getComputedStyle(x).display !== 'none').map(x => x.innerText).join(' ');
+        o.hidden = was; return t; })""")
+    pg.click("#signed-out [data-hide]")
+    pg.wait_for_timeout(150)
+    small = pg.evaluate("() => { const b = document.getElementById('signed-out'); const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!b.querySelector('[data-signin]')]; }")
+    hooks = pg.evaluate("() => (window.__onSignedIn || []).length")
+    vw = pg.evaluate("innerWidth")
+    ok("M14 signed out: the panels say so (not the photo server), Hide shrinks the banner to a pill that keeps Sign in, and Queue and Social hook the sign-in",
+       pg.evaluate("document.body.classList.contains('signed-out')") and all(w and w.startswith("Your sign-in has expired") for w in words)
+       and big[1] >= vw - 2 and small[0] < 320 and small[1] < 60 and small[2] and hooks >= 3,
+       (big, small, words, hooks))
+
+
 # ----------------------------------------------------------------------------- run
 def main():
     with sync_playwright() as p:
@@ -572,9 +626,17 @@ def main():
         except Exception as e:                           # noqa: BLE001
             ok("t_M11 ran", False, repr(e)[:400])
         try:
+            t_M13(pg)
+        except Exception as e:                           # noqa: BLE001
+            ok("t_M13 ran", False, repr(e)[:400])
+        try:
             t_M12(pg)
         except Exception as e:                           # noqa: BLE001
             ok("t_M12 ran", False, repr(e)[:400])
+        try:
+            t_M14(pg)
+        except Exception as e:                           # noqa: BLE001
+            ok("t_M14 ran", False, repr(e)[:400])
         ok("M0 no script errors during the run", not errs, errs)
         ok("M0 nothing was written: no save, no file POST", pg.evaluate("window.__writes") == 0 and not [u for u in posts if "/api/import" in u or "/api/pipeline" in u or "/api/upload" in u], [u for u in posts][:5])
         ctx.close()

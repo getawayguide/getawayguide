@@ -1742,6 +1742,8 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
 #maps-frame{width:100%;height:100%;border:0;display:block;background:#F7F7F3}
 #maps-offline{align-self:start;justify-self:center;margin-top:4rem;max-width:30rem;background:#fff;border:1px solid #D8E5DC;border-radius:6px;padding:1.2rem 1.4rem;font-size:.85rem;line-height:1.6}
 #maps-offline[hidden]{display:none}
+/* stress 2026-12-09 A-m2: signed out, the panels say so instead of blaming the photo server */
+body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
 #heroes-offline{align-self:start;justify-self:center;margin-top:4rem;max-width:30rem;
   background:#fff;border:1px solid #D8E5DC;border-radius:6px;padding:1.2rem 1.4rem;
   font-size:.85rem;line-height:1.6;color:#1C2821}
@@ -2021,10 +2023,18 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
     b.id = 'signed-out'; b.setAttribute('role', 'alert');
     // at the bottom (2026-12-08, A-m1: at the top it covered the tabs and Save)
     b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#8a2b1d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;text-align:center';
-    b.innerHTML = 'Your sign-in has expired, so nothing can be read or saved right now. Your typing is still on this page: sign in in a new tab, then come back here and it saves by itself. <button type="button" style="margin-left:10px;font:inherit;padding:2px 10px;cursor:pointer">Sign in (new tab)</button>';
+    b.innerHTML = '<span data-long>Your sign-in has expired, so nothing can be read or saved right now. Your typing is still on this page: sign in in a new tab, then come back here and it saves by itself. </span><span data-short hidden>Signed out </span><button type="button" data-signin style="margin-left:10px;font:inherit;padding:2px 10px;cursor:pointer">Sign in (new tab)</button><button type="button" data-hide title="Make this smaller" style="margin-left:6px;font:inherit;padding:2px 10px;cursor:pointer;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)">Hide</button>';
     // A-M2: a reload here threw away the typing the banner says is safe; a new tab signs in and this page carries on
-    b.querySelector('button').onclick = () => window.open('/getblog/?signin=' + Date.now(), '_blank', 'noopener');
+    b.querySelector('[data-signin]').onclick = () => window.open('/getblog/?signin=' + Date.now(), '_blank', 'noopener');
+    // stress 2026-12-09 A-m4: it could not be put away and covered the sidebar's To do strip, the CLOUD pill and, on a phone,
+    // the bottom of the comment pane: Hide shrinks it to a pill in the corner that keeps the Sign in button
+    b.querySelector('[data-hide]').onclick = () => {
+      b.querySelector('[data-long]').hidden = true; b.querySelector('[data-short]').hidden = false; b.querySelector('[data-hide]').remove();
+      b.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99999;background:#8a2b1d;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:6px 8px 6px 12px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    };
     document.body.appendChild(b);
+    // A-m2: the tabs' own "isn't running" panels say signed out instead while this shows (CSS on body.signed-out)
+    document.body.classList.add('signed-out');
     // the first failed save can reach "No connection" before this is known (with Access redirecting, the probe answers
     // after the save gave up): the banner is the one message, so that note goes and the status line says why
     try {
@@ -2038,6 +2048,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
     if (!window.__signedOutActive) return;
     window.__signedOutActive = false; signedOutShown = false;
     const b = banner(); if (b) b.remove();
+    document.body.classList.remove('signed-out');
     try { (window.__onSignedIn || []).forEach(fn => { try { fn(); } catch (e) { /* the next try */ } }); } catch (e) { /* fine */ }
   };
   // the reader's rule (apps/getblog/reader.js api()): an HTML page where the API answers JSON or bytes is a sign-in page; an
@@ -2168,9 +2179,11 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       <div id="pl-folders"></div>
       <div id="pl-grid"></div>
       <div id="pl-offline">
-        The photo server isn’t answering.<br><br>
+        <span class="why-down">The photo server isn’t answering.<br><br>
         It restarts by itself, and this panel tries again every few seconds.
-        If it stays down, open the editor again from the taskbar icon.<br><br>
+        If it stays down, open the editor again from the taskbar icon.<br><br></span>
+        <span class="why-out">Your sign-in has expired.<br><br>
+        Sign in again with the button at the bottom; this panel then fills by itself.<br><br></span>
         <button class="btn btn-save" onclick="plBoot()" style="margin-top:.5rem">Try now</button>
       </div>
     </div>
@@ -2390,8 +2403,10 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
   </header>
   <iframe id="heroes-frame" title="Covers" allow="clipboard-write"></iframe>
   <div id="heroes-offline" hidden>
-    <b>Covers isn't running.</b><br>
-    It restarts by itself within about half a minute. Try again then; if it stays down, open the editor again from the taskbar icon.
+    <span class="why-down"><b>Covers isn't running.</b><br>
+    It restarts by itself within about half a minute. Try again then; if it stays down, open the editor again from the taskbar icon.</span>
+    <span class="why-out"><b>Your sign-in has expired.</b><br>
+    Sign in again with the button at the bottom, then press Try again.</span>
     <br><button type="button" id="heroes-retry">Try again</button>
   </div>
 </div>
@@ -2402,8 +2417,10 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
   </header>
   <iframe id="maps-frame" title="Map editor"></iframe>
   <div id="maps-offline" hidden>
-    <b>The map editor isn't running.</b><br>
-    It restarts by itself within about half a minute. Try again then; if it stays down, open the editor again from the taskbar icon.
+    <span class="why-down"><b>The map editor isn't running.</b><br>
+    It restarts by itself within about half a minute. Try again then; if it stays down, open the editor again from the taskbar icon.</span>
+    <span class="why-out"><b>Your sign-in has expired.</b><br>
+    Sign in again with the button at the bottom; the map editor then loads by itself.</span>
     <br><button type="button" onclick="const f = document.getElementById('maps-frame'); f.dataset.loaded = ''; loadMaps();">Try again</button>
   </div>
 </div>
@@ -2543,7 +2560,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
     AP.loading = true; apRender();
     try { const r = await (await fetch(API + '/api/articles', { cache: 'no-store' })).json(); AP.rows = r.articles || []; AP.root = r.root || '';
           for (const row of AP.rows) if (AP.justOpened[row.rel] > (row.opened || 0)) row.opened = AP.justOpened[row.rel]; }   // opened here a moment ago, before the server heard
-    catch (e) { AP.rows = []; AP.error = 'The photo server is not answering, so the list is empty. Browse files still works.'; }
+    catch (e) { AP.rows = []; AP.error = window.__signedOutActive ? 'Your sign-in has expired, so the list is empty. Sign in again with the button at the bottom, then open Articles again.' : 'The photo server is not answering, so the list is empty. Browse files still works.'; }
     AP.loading = false; apRender();
   }
   function closeArticles() { apEl().style.display = 'none'; AP.open = false; }
@@ -2685,7 +2702,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       closeArticles();
       if ((await loadFile(fh)) === false) return;               // a later open won, or this article could not be left
       AP.justOpened[rel] = Date.now() / 1000; const row = AP.rows.find(r => r.rel === rel); if (row) row.opened = AP.justOpened[rel];
-    } catch (e) { alert('Could not open ' + rel + ': ' + e.message); }
+    } catch (e) { alert('Could not open ' + rel + ': ' + (window.__signedOutActive ? 'your sign-in has expired. Sign in again with the button at the bottom, then open it again. The article you had open is unchanged.' : e.message)); }
   }
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); if (AP.open) closeArticles(); else openArticles(); return; }
@@ -3014,7 +3031,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
         // article: reading it as the file would hand a save the sign-in page as "the disk"
         if (!r.headers.get('X-Fs-Sha')) {
           if (window.__signedOut) window.__signedOut();
-          throw new Error('the sign-in has expired, so ' + rel + ' could not be read; nothing was saved. Reload the page to sign in again');
+          throw new Error('the sign-in has expired, so ' + rel + ' could not be read; nothing was saved. Sign in again with the button at the bottom; your typing stays on this page');
         }
         h._sha = r.headers.get('X-Fs-Sha');
         return new File([await r.arrayBuffer()], h.name, { type: /\.html?$/i.test(rel) ? 'text/html' : 'application/octet-stream',
@@ -3050,7 +3067,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
     const join = n => (rel ? rel + '/' : '') + n;
     const kindOf = async p => {
       const r = await fetch(window.__SUITE_API + '/api/fs/stat?rel=' + encodeURIComponent(p), { cache: 'no-store' });
-      if (!r.ok) throw new Error('the photo server is not answering (' + r.status + ')');
+      if (!r.ok) throw new Error(r.status === 401 || window.__signedOutActive ? 'the sign-in has expired' : 'the photo server is not answering (' + r.status + ')');
       return (await r.json()).kind;
     };
     return { kind: 'directory', name: rel ? rel.split('/').pop() : 'Travel Blog (on the PC)', __server: true, __rel: rel, _checked: true,
@@ -6143,7 +6160,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       up = await r.json();
       if (!r.ok || !up.ok) throw new Error(up.error || 'HTTP ' + r.status);
     } catch (e) {
-      alert("Couldn't add the photo: " + (e instanceof TypeError ? "the photo server isn't answering." : e.message));
+      alert("Couldn't add the photo: " + (window.__signedOutActive ? 'your sign-in has expired. Sign in again with the button at the bottom, then add it again.' : e instanceof TypeError ? "the photo server isn't answering." : e.message));
       return;
     }
     // a photo placeholder you clicked first gets the photo, the same as the sidebar's "Use this photo"
@@ -10316,7 +10333,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
       up = await r.json();
       if (!r.ok || !up.ok) throw new Error(up.error || 'HTTP ' + r.status);
     } catch (e) {
-      alert("Couldn't add the photo: " + (e instanceof TypeError ? "the photo server isn't answering." : e.message));
+      alert("Couldn't add the photo: " + (window.__signedOutActive ? 'your sign-in has expired. Sign in again with the button at the bottom, then add it again.' : e instanceof TypeError ? "the photo server isn't answering." : e.message));
       return;
     }
     openCropForPhoto({ root: up.root, path: up.path, name: up.name }, drop.el ? drop : { el: null, where: 'end' });

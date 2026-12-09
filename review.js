@@ -615,15 +615,43 @@
   async function post(map, accept) {
     if (!state.slug) return;
     const body = typeof map === 'string' ? { [map]: accept } : map;
+    return sendDecisions(state.slug, body);
+  }
+  /* stress 2026-12-09 A-m6: a decision the server never got (signed out, or any outage) was only toasted, so after a reload a
+     rejected change came back undecided (accepts are re-sent by the commit after a save; rejects never were). A failed one is
+     kept per round and sent again: every 30 s, after the next save, and as soon as the sign-in is back. A later decision on
+     the same change replaces it, and one that went through takes it off the list. */
+  const decFails = {};
+  let decTimer = 0;
+  const decWhy = () => window.__signedOutActive ? 'Your sign-in has expired: the decision is kept here and saved when you sign in again.' : 'Could not save the decision yet: it is kept here and tried again.';
+  async function sendDecisions(slug, body) {
     try {
-      const r = await (await fetch(API + `/review/${state.slug}/decisions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+      const res = await fetch(API + `/review/${slug}/decisions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!/json/i.test(res.headers.get('content-type') || '') || res.status === 401 || res.status >= 500) throw new Error('HTTP ' + res.status);
+      const r = await res.json();
+      if (!res.ok) {                            // the server read it and said no (a round gone): final, not tried again
+        if (decFails[slug]) { for (const id of Object.keys(body)) delete decFails[slug][id]; if (!Object.keys(decFails[slug]).length) delete decFails[slug]; }
+        toast('The decision was not saved: ' + ((r && r.error) || 'HTTP ' + res.status), 7000); return false;
+      }
+      const left = decFails[slug];
+      if (left) { for (const id of Object.keys(body)) if (left[id] === body[id]) delete left[id]; if (!Object.keys(left).length) delete decFails[slug]; }
       if (r && r.kept && r.kept.length) {       // another tab accepted and saved it: the text is in the file, so it stays accepted
         r.kept.forEach(id => { state.st[id] = true; state.last[id] = true; });
         toast('That change was already accepted and saved from another tab, so it stays. To take it back, open List, show the decided changes and choose Reject there.', 8000);
         renderAll();
       }
+      return true;
     }
-    catch (e) { toast('Could not save the decision (server?)'); }
+    catch (e) {
+      decFails[slug] = Object.assign(decFails[slug] || {}, body);
+      clearTimeout(decTimer); decTimer = setTimeout(retryDecisions, 30000);
+      toast(decWhy(), 6000);
+      return false;
+    }
+  }
+  function retryDecisions() {
+    clearTimeout(decTimer); decTimer = 0;
+    for (const slug of Object.keys(decFails)) { const b = Object.assign({}, decFails[slug]); if (Object.keys(b).length) sendDecisions(slug, b); }
   }
   function syncFromDom() {                   // after undo/redo the DOM is the truth
     // marks of a change this round no longer tracks (it was accepted, saved and committed): an undo
@@ -763,6 +791,7 @@
     try { recaptureAnchors(); } catch (e) {}
     if (state.rel) await snapshotDisk(state.rel);    // our own write is not a change to warn about
     { const b = $('rv-banner'); if (b && /changed on disk/.test(b.textContent)) b.style.display = 'none'; }   // the save merged it
+    if (Object.keys(decFails).length) retryDecisions();   // A-m6: a save went through, so the server answers again
     if (!state.slug) return;
     const accepted = Object.keys(state.st).filter(id => state.st[id] === true);
     if (!accepted.length) return;
@@ -1678,8 +1707,7 @@
     if (window.restoreMapButtons) window.restoreMapButtons(e);
     anchorComments();
     x.accepted = accept;
-    fetch(API + `/review/${x.round}/decisions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [x.id]: accept }) })
-      .catch(() => toast('Could not save the decision (server?)'));
+    sendDecisions(x.round, { [x.id]: accept });                        // A-m6: kept and sent again if it fails
     if (H() && H().label) H().label((accept ? 'Accepted' : 'Rejected') + ' instead: ' + plain(x.replace).replace(/\s+/g, ' ').slice(0, 48));
     if (H()) H().touch(); dirty(); renderAll();
     toast(`Change ${x.n} ${accept ? 'accepted' : 'rejected'} instead. Save to keep it.`, 5000);
@@ -2123,9 +2151,11 @@
   // A-M3 (2026-12-08): the editor's sign-in watcher calls these when the cloud sign-in is back: unsaved comments go at once
   (window.__onSignedIn = window.__onSignedIn || []).push(() => {
     for (const k of Object.keys(saveFails)) { if (k === state.key) saveComments(); else if (saveStores[k]) saveStore(k, saveStores[k]); }
+    if (Object.keys(decFails).length) retryDecisions();   // A-m6
   });
   window.review = {
-    unsavedComments: () => Object.keys(saveFails).length > 0,
+    unsavedComments: () => Object.keys(saveFails).length > 0 || Object.keys(decFails).length > 0,   // A-m6: decisions too
+    unsentDecisions: () => JSON.parse(JSON.stringify(decFails)),
     resnapshot: () => state.rel && snapshotDisk(state.rel),
     toggle, anchorBanner, prepareForSave, onSaved, precheck, syncFromDom, decide, jump, newComment, state, refresh, preview, checkDisk, layout, previewDecision, setFilter, setView, trimTags, pollTasks, sendToClaude,
     // test seam: open an article body under a given repo path without a folder handle

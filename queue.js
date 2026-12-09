@@ -509,6 +509,9 @@
   }
   window.__queueBadge = badge;
 
+  // stress 2026-12-09 A-m3: a queue first opened while signed out stayed on "Could not read the queue. HTTP 401" after
+  // signing in (the 10 s tick retries only 'ok' and 'down'): read again as soon as the editor sees the sign-in is back
+  (window.__onSignedIn = window.__onSignedIn || []).push(() => { if (Q.state !== 'ok') load(true); });
   async function load(quiet) {
     if (!quiet) { Q.state = Q.queue ? Q.state : 'loading'; render(); }
     loadPush(quiet);                                      // its own request: a server without /api/push still shows the queue
@@ -780,6 +783,10 @@
         <button class="qt-btn" style="margin-top:16px" data-act="reload">Try again</button></div>`;
       clearTimeout(Q.retry); Q.retry = setTimeout(() => { const a = $('#app-queue'); if (!a || !a.hidden) load(true); }, 20000);   // a restart under way lands here by itself
       return;
+    }
+    // stress 2026-12-09 A-m2: signed out, "HTTP 401" or "the photo server" was the wrong reason; the banner's is the one
+    if ((Q.state === 'down' || Q.state === 'error') && !Q.queue && window.__signedOutActive) {
+      r.innerHTML = `<div class="qt-msg"><b>Your sign-in has expired.</b><br>Sign in again with the button at the bottom; this tab loads by itself once you are back.</div>`; return;
     }
     if (Q.state === 'down' && !Q.queue) {
       r.innerHTML = `<div class="qt-msg"><b>The photo server isn’t answering.</b><br>It restarts by itself; this tab tries again in a moment.<br>
