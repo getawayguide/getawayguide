@@ -134,6 +134,10 @@ OPEN_N = len([t for t in threads if not t["resolved"]])
 
 CHANGES = [{"id": "g%02d" % (k + 1), "kind": "grammar", "section": "Section 3", "find": paras[i][2], "replace": paras[i][2].replace("walks past", "strolls past"), "count": 1, "n": k + 1}
            for k, i in enumerate((21, 32, 19))]       # g03 shares its sentence with a Shadow thread, which then rides inside its card
+# M12 (lite stress run 2026-12-09): comment saves that fail, and the bodies of every comment save
+CM = {"fail": False, "bodies": []}
+ROUND_B = {"changes": [], "comments": {"threads": []}, "comments_key": "zz__test_margin_b", "decided": [], "decisions": {}, "slug": "zz-margin-b-r1",
+           "title": "Margin test B", "created": "2026-11-07T09:00:00.000Z"}
 ROUND = {"changes": CHANGES, "comments": {"threads": threads}, "comments_key": "zz__test_margin", "decided": [], "decisions": {}, "slug": "zz-margin-r1",
          "title": "Margin test", "created": "2026-11-07T09:00:00.000Z"}
 
@@ -231,8 +235,12 @@ def new_page(b, width=1440, height=900):
             return route.fulfill(status=200, body=b"", headers={"Content-Type": "image/png", "Access-Control-Allow-Origin": "*"})
         if "/comments/" in u and req.method == "GET":
             return route.fulfill(status=200, body=json.dumps({"threads": threads}), headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
+        if req.method == "POST" and "/comments/" in u:
+            CM["bodies"].append((u.split("/comments/", 1)[1].split("?")[0], req.post_data or ""))
+            if CM["fail"]:
+                return route.abort()
         if "/review/for" in u:
-            return route.fulfill(status=200, body=json.dumps(ROUND), headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
+            return route.fulfill(status=200, body=json.dumps(ROUND_B if "other.html" in u else ROUND), headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
         if req.method == "POST":
             posts.append(u)
             return route.fulfill(status=200, body='{"ok":true,"queued":[],"threads":[],"decisions":{},"kept":[],"warn":[],"why":[]}',
@@ -508,6 +516,40 @@ def t_M11(pg):
             pg.evaluate("w => { window.__writes = w; }", w0)
 
 
+def t_M12(pg):
+    """Lite stress run 2026-12-09 (MINOR-2): a comment whose save failed in an outage was dropped when another article was
+    opened (its retry ran only while that article was open), and its "unsaved" flag moved to the new article. Now the first
+    article's retry goes on after the switch and saves that comment once the server answers; the flag then clears."""
+    CM["fail"] = True
+    pg.evaluate("() => window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
+    sel = pg.evaluate("""() => { const w = document.createTreeWalker(document.getElementById('editor'), NodeFilter.SHOW_TEXT); let t = null, n;
+        while ((n = w.nextNode())) { const el = n.parentElement; if (n.length > 30 && el.closest('p') && !el.closest('mark, a, sup, ins, del') && (b => b.top > 80 && b.bottom < innerHeight - 200)(el.getBoundingClientRect())) { t = n; break; } }
+        if (!t) return null;
+        const r = document.createRange(); r.setStart(t, 3); r.setEnd(t, 17); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return r.toString(); }""")
+    pg.keyboard.press("Control+Alt+m")
+    dta = "#rv-canvas .rv-card.draft textarea"
+    pg.wait_for_selector(dta, timeout=5000)
+    pg.focus(dta); pg.keyboard.type("said during an outage")
+    pg.click('#rv-canvas .rv-card.draft [data-a="post"]')
+    pg.wait_for_function("() => window.review.unsavedComments()", timeout=6000)
+    pg.evaluate("h => window.review.loadFor('.tmp/qa/test_margin/other.html', h)", "<p>Another article, opened while the first one's comment was unsaved.</p>")
+    pg.wait_for_function("() => window.review.state.key === 'zz__test_margin_b'", timeout=6000)
+    still = pg.evaluate("() => window.review.unsavedComments()")
+    n0 = len(CM["bodies"])
+    CM["fail"] = False
+    saved = False
+    for _ in range(40):                                   # the retry runs every 3 s
+        pg.wait_for_timeout(250)
+        if any(k == "zz__test_margin" and "said during an outage" in b for k, b in CM["bodies"][n0:]):
+            saved = True
+            break
+    pg.wait_for_timeout(300)
+    clear = not pg.evaluate("() => window.review.unsavedComments()")
+    wrong = [k for k, b in CM["bodies"][n0:] if k == "zz__test_margin_b" and "said during an outage" in b]
+    ok("M12 a comment unsaved in an outage is still saved, under its own article, after another article is opened; the unsaved flag then clears",
+       bool(sel) and still and saved and clear and not wrong, (sel, still, saved, clear, len(CM["bodies"]) - n0, wrong))
+
+
 # ----------------------------------------------------------------------------- run
 def main():
     with sync_playwright() as p:
@@ -529,6 +571,10 @@ def main():
             t_M11(pg)
         except Exception as e:                           # noqa: BLE001
             ok("t_M11 ran", False, repr(e)[:400])
+        try:
+            t_M12(pg)
+        except Exception as e:                           # noqa: BLE001
+            ok("t_M12 ran", False, repr(e)[:400])
         ok("M0 no script errors during the run", not errs, errs)
         ok("M0 nothing was written: no save, no file POST", pg.evaluate("window.__writes") == 0 and not [u for u in posts if "/api/import" in u or "/api/pipeline" in u or "/api/upload" in u], [u for u in posts][:5])
         ctx.close()

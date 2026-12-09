@@ -203,7 +203,7 @@
   async function boot(rel) {
     // threads whose save failed exist only in this tab: the same article opened again (a merge reopen)
     // used to lose them (stress test 2026-10-09)
-    const carry = state._saveFail && state.rel === rel ? state.comments.threads.slice() : [];
+    const carry = state.key && saveFails[state.key] && state.rel === rel ? state.comments.threads.slice() : [];
     // a half-written comment belongs to the article it was started on: carried over, it posted the old
     // article's anchor under the new one (QA 2026-10-08)
     if (state.draft) { try { unwrapMark(state.draft.id); } catch (e) {} state.draft = null; }
@@ -1189,27 +1189,37 @@
     dirty(); if (H()) H().touch(); anchorComments(); saveComments(); renderAll();
   }
   function cancelDraft() { if (!state.draft) return; unwrapMark(state.draft.id); state.draft = null; renderAll(); }
+  // lite stress run 2026-12-09 (MINOR-2): the save and its retries belong to one article (its comments key), not to the open
+  // one. A comment whose save failed in an outage was dropped when another article was opened (the retry ran only while that
+  // key was open), and its "unsaved" flag moved to the new article, so every reload there asked "leave page?". Now an
+  // article's retries go on after the switch with that article's own comments, and the flag counts per article.
+  const saveFails = {}, saveTimers = {}, saveStores = {};
   async function saveComments() {
     if (!state.key) return;
-    const key = state.key;
+    return saveStore(state.key, state.comments);
+  }
+  async function saveStore(key, store) {
+    clearTimeout(saveTimers[key]); delete saveTimers[key];
     try {
-      const r = await fetch(API + `/comments/${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.comments) });
+      const r = await fetch(API + `/comments/${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(store) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       // stress test 2026-12-08 (A-M3): after the cloud sign-in ran out, Access's 200 sign-in page counted as saved and the
       // comment lived only in the tab. Both servers answer a comment save with JSON ({ok: true, ...}): only that counts.
       let j = null;
       try { j = /json/i.test(r.headers.get('content-type') || '') ? await r.json() : null; } catch (e) { j = null; }
       if (!j || j.ok === false) throw new Error('the answer was not a saved comment store');
-      state._saveFail = 0;
+      delete saveFails[key]; delete saveStores[key];
     } catch (e) {
       // tried again every few seconds: a comment whose one POST was reset lived only in the tab and was
       // gone at the next reopen (stress test 2026-10-09). A-M3 (2026-12-08): it gave up after 20 tries (about a minute),
       // so a comment written while signed out, or in a longer outage, was never saved by itself: now every 3 s for a
       // minute, then every 30 s for as long as it is unsaved, and at once when the sign-in comes back
-      state._saveFail = (state._saveFail || 0) + 1;
-      if (state._saveFail === 1) toast('Could not save comments (server?); trying again');
-      clearTimeout(state._saveT);
-      state._saveT = setTimeout(() => { if (state.key === key) saveComments(); }, state._saveFail <= 20 ? 3000 : 30000);
+      const n = saveFails[key] = (saveFails[key] || 0) + 1;
+      saveStores[key] = store;
+      if (n === 1) toast('Could not save comments (server?); trying again');
+      clearTimeout(saveTimers[key]);
+      // the open article's newest comments when it is still open; else the ones it had when it was left
+      saveTimers[key] = setTimeout(() => saveStore(key, state.key === key ? state.comments : store), n <= 20 ? 3000 : 30000);
     }
   }
   function anchorComments() {               // find each unresolved thread's quote in the text and highlight it
@@ -2111,9 +2121,11 @@
     toast(fresh.length ? `${fresh.length} new change(s) added.` : 'Up to date.');
   }
   // A-M3 (2026-12-08): the editor's sign-in watcher calls these when the cloud sign-in is back: unsaved comments go at once
-  (window.__onSignedIn = window.__onSignedIn || []).push(() => { if (state._saveFail && state.key) { clearTimeout(state._saveT); saveComments(); } });
+  (window.__onSignedIn = window.__onSignedIn || []).push(() => {
+    for (const k of Object.keys(saveFails)) { if (k === state.key) saveComments(); else if (saveStores[k]) saveStore(k, saveStores[k]); }
+  });
   window.review = {
-    unsavedComments: () => !!state._saveFail,
+    unsavedComments: () => Object.keys(saveFails).length > 0,
     resnapshot: () => state.rel && snapshotDisk(state.rel),
     toggle, anchorBanner, prepareForSave, onSaved, precheck, syncFromDom, decide, jump, newComment, state, refresh, preview, checkDisk, layout, previewDecision, setFilter, setView, trimTags, pollTasks, sendToClaude,
     // test seam: open an article body under a given repo path without a folder handle
