@@ -155,7 +155,7 @@ class Config:
         self.site_root = Path(site_root) if site_root else paths.ROOT
         self.getapps_root = Path(getapps_root) if getapps_root else paths.PROJECTS / "get apps"
         self.claude_home = Path(claude_home) if claude_home else paths.HOME / ".claude"
-        self.journals_dir = Path(journals_dir) if journals_dir else paths.ONEDRIVE / "Documents" / "Travel Journals"
+        self.journals_dir = Path(journals_dir) if journals_dir else paths.JOURNALS_DIR   # OneDrive/Documents/...; iCloud Drive on a Mac
         self.photos_dir = Path(photos_dir) if photos_dir else paths.BACKUP
         self.anki_dir = Path(anki_dir) if anki_dir else default_anki_dir()
         self.video_dir = paths.VIDEO_DIR if video_dir == "default" else (Path(video_dir) if video_dir else None)
@@ -1086,6 +1086,12 @@ Bundles:
 ## 0. Copy it off the drive first
 
 Work on a copy, never on the drive. A Mac reads this NTFS drive but cannot write to it, which is fine for a restore.
+
+**On a Mac, one command does sections 2 to 6 and checks each:** run
+`python3 "<drive>/Projects/Travel Blog/tools/mac_setup.py" --apply --only copy`, then
+`cd ~/Projects/"Travel Blog" && python3 tools/mac_setup.py --apply` (without `--apply` it only checks).
+It puts Python in `~/Projects/.venv` (Homebrew's Python refuses `pip install` outside one) and the journals
+in iCloud Drive. The rest of this page is the same list by hand.
 
 ## 1. Install the basics
 

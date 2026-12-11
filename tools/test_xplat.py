@@ -15,6 +15,7 @@ What it checks, in plain words:
 """
 import contextlib
 import importlib.util
+import io
 import json
 import os
 import plistlib
@@ -213,6 +214,67 @@ with pretend("darwin"):
     pl2 = plistlib.loads(ij.plist(jobs["drafts-backup"]))
     ok("MAC plist: weekly Sunday 10:00", pl2["StartCalendarInterval"] == {"Weekday": 0, "Hour": 10, "Minute": 0}, pl2)
     ok("MAC expired jobs do not apply", not ij.applies(jobs["away-keeper"]) and not ij.applies(jobs["keep-awake"]))
+    # 2026-12-11: blog-cloud-sync is installed by get apps/tools/sync_service.py (its own LaunchAgent, --log, low-priority
+    # I/O); install_jobs used to write a second plist for it, so two agents ran the sync every 5 minutes
+    with tempfile.TemporaryDirectory() as td:
+        h = Path(td)
+        agents = h / "Library" / "LaunchAgents"
+        agents.mkdir(parents=True)
+        (agents / "io.getawayguide.blog-cloud-sync.plist").write_bytes(b"old")      # left by the old installer
+        calls = []
+
+        def fake_run(argv, **kw):
+            calls.append([str(a) for a in argv])
+            return subprocess.CompletedProcess(argv, 0, "", "")
+        with mock.patch.object(Path, "home", classmethod(lambda cls: h)), mock.patch.object(ij, "LOGS", h / "logs"), \
+                mock.patch.object(ij.subprocess, "run", side_effect=fake_run), \
+                mock.patch.object(ij.os, "getuid", create=True, return_value=501), \
+                contextlib.redirect_stdout(io.StringIO()):
+            ij.install_mac([jobs["blog-cloud-sync"], jobs["drafts-backup"]])
+        svc = [c for c in calls if c[-2:-1] and c[-2].endswith("sync_service.py")]
+        ok("MAC blog-cloud-sync: installed once, by sync_service.py install",
+           len(svc) == 1 and svc[0][-1] == "install" and svc[0][-2].replace("\\", "/").endswith("get apps/tools/sync_service.py"),
+           calls)
+        ok("MAC blog-cloud-sync: no plist of install_jobs' own (the old one is gone)",
+           not (agents / "io.getawayguide.blog-cloud-sync.plist").exists(), sorted(p.name for p in agents.iterdir()))
+        ok("MAC the other jobs still get their plist", (agents / "io.getawayguide.drafts-backup.plist").is_file())
+
+    # the Mac drops OneDrive for iCloud Drive: the journals and the drafts bundles must follow (2026-12-11; before,
+    # a Mac without OneDrive read the frozen 2026-10-08 Projects copy of the journals)
+    with tempfile.TemporaryDirectory() as td:
+        h = Path(td)
+        ic = h / "Library" / "Mobile Documents" / "com~apple~CloudDocs"
+        ic.mkdir(parents=True)
+        with mock.patch.object(Path, "home", classmethod(lambda cls: h)):
+            pm = load("paths", "darwin")
+            ok("MAC JOURNALS: iCloud Drive's copy first", pm.JOURNALS[0] == ic / "Travel Journals" / "Travel Journals.html",
+               pm.JOURNALS)
+            ok("MAC CLOUD_DOCS and JOURNALS_DIR are iCloud Drive", pm.CLOUD_DOCS == ic and
+               pm.JOURNALS_DIR == ic / "Travel Journals", (pm.CLOUD_DOCS, pm.JOURNALS_DIR))
+            bd = load("backup_drafts", "darwin")
+            ok("MAC drafts bundles go to iCloud Drive/Backups", Path(bd.DEST) == ic / "Backups" / "Drafts repo", bd.DEST)
+            ic.rmdir()
+            pm2 = load("paths", "darwin")
+            ok("MAC without iCloud Drive: CLOUD_DOCS stays OneDrive/Documents",
+               pm2.CLOUD_DOCS == pm2.ONEDRIVE / "Documents", pm2.CLOUD_DOCS)
+        vol = Path("/Volumes")
+        real_glob = Path.glob
+
+        def fake_glob(self, pat):
+            if self == vol:
+                return iter([vol / "Seagate Backup Plus Drive" / "Projects" / "Photo Library"])
+            return real_glob(self, pat)
+        with mock.patch.object(Path, "glob", fake_glob), mock.patch.object(Path, "is_dir", lambda self: True), \
+                mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("BLOG_VIDEO_DIR", None)
+            pv = load("paths", "darwin")
+        ok("MAC VIDEO_DIR: the mounted drive's Photo Library",
+           pv.VIDEO_DIR == vol / "Seagate Backup Plus Drive" / "Projects" / "Photo Library", pv.VIDEO_DIR)
+if sys.platform == "win32":
+    pw = load("paths")
+    ok("WIN CLOUD_DOCS/JOURNALS_DIR = OneDrive/Documents, as before", pw.CLOUD_DOCS == pw.ONEDRIVE / "Documents" and
+       pw.JOURNALS_DIR == pw.ONEDRIVE / "Documents" / "Travel Journals")
+    ok("WIN drafts bundles stay in OneDrive/Backups", Path(load("backup_drafts").DEST) == pw.ONEDRIVE / "Backups" / "Drafts repo")
 with pretend("linux"):
     ij = load("install_jobs", "linux")
     jobs = {j["name"]: j for j in ij.load()}

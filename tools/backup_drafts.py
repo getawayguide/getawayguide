@@ -11,7 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DRAFTS = os.path.join(ROOT, "Drafts")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths                     # noqa: E402  OneDrive is ~/OneDrive on the XPS, ~/Library/CloudStorage/OneDrive-* on a Mac
-DEST = os.path.join(str(paths.ONEDRIVE), "Backups", "Drafts repo")
+# on a Mac that has moved to iCloud Drive (paths.CLOUD_DOCS), the bundles go there; the XPS keeps OneDrive
+DEST = os.path.join(str(paths.ICLOUD if paths.CLOUD_DOCS == paths.ICLOUD else paths.ONEDRIVE), "Backups", "Drafts repo")
 KEEP = int(sys.argv[sys.argv.index("--keep") + 1]) if "--keep" in sys.argv[:-1] else 4
 
 

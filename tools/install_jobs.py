@@ -6,6 +6,10 @@
                                                              Linux: a marked block in the user's crontab)
     python tools/install_jobs.py --uninstall [--only a,b]   remove only what this tool installed
 
+A job whose "installer" names this OS (blog-cloud-sync on macOS: get apps/tools/sync_service.py, which writes its
+own LaunchAgent io.getawayguide.blogsync with --log and low-priority I/O) is installed by running that tool with
+install / remove, never as a second plist of this tool's (2026-12-11: both would have run the sync every 5 minutes).
+
 Windows: the jobs already exist in Task Scheduler (windows_task in jobs.json) and this tool never creates,
 changes or deletes a task there; it only reports whether each one is present. Nothing in the plan touches
 the network or starts a job.
@@ -41,15 +45,21 @@ def load(only=None):
     return jobs
 
 
-def expand(job, python=None):
-    py = python or sys.executable
-    sub = {"{python}": py, "{repo}": str(paths.ROOT), "{projects}": str(paths.PROJECTS)}
+def _x(s, python=None):
+    sub = {"{python}": python or sys.executable, "{repo}": str(paths.ROOT), "{projects}": str(paths.PROJECTS)}
+    for k, v in sub.items():
+        s = s.replace(k, v)
+    return str(Path(s)) if ("/" in s or "\\" in s) and not s.startswith("-") else s
 
-    def x(s):
-        for k, v in sub.items():
-            s = s.replace(k, v)
-        return str(Path(s)) if ("/" in s or "\\" in s) and not s.startswith("-") else s
-    return [x(a) for a in job["command"]], x(job.get("cwd") or "{repo}")
+
+def expand(job, python=None):
+    return [_x(a, python) for a in job["command"]], _x(job.get("cwd") or "{repo}", python)
+
+
+def installer(job, python=None):
+    """the argv of the tool that installs this job on this OS itself (append install / remove), or None"""
+    argv = (job.get("installer") or {}).get(xplat.OS_NAME)
+    return [_x(a, python) for a in argv] if argv else None
 
 
 def applies(job):
@@ -129,7 +139,10 @@ def plan(jobs, show=False):
                      if wt else "no Windows task (by design)")
         print("%-16s %-14s %s" % (j["name"], json.dumps(j["schedule"]), state))
         print("%16s cmd: %s" % ("", " ".join(shlex.quote(a) for a in argv)))
-        if show and here and not xplat.IS_WIN:
+        inst = installer(j)
+        if inst and here and not xplat.IS_WIN:
+            print("%16s installed by: %s install" % ("", " ".join(shlex.quote(a) for a in inst)))
+        elif show and here and not xplat.IS_WIN:
             print(plist(j).decode() if xplat.IS_MAC else (cron_line(j) or "(no cron form)"))
 
 
@@ -140,11 +153,17 @@ def install_mac(jobs, remove=False):
     uid = os.getuid()
     for j in jobs:
         p = agents / (LABEL + j["name"] + ".plist")
+        inst = installer(j)
         if p.exists():
             subprocess.run(["launchctl", "bootout", "gui/%d" % uid, str(p)], capture_output=True)
-            if remove:
+            if remove or inst:              # a job with its own installer keeps no plist of this tool's
                 p.unlink()
                 print("removed", p)
+        if inst and (applies(j) or remove):
+            r = subprocess.run(inst + ["remove" if remove else "install"], capture_output=True, text=True)
+            print(("%s by %s" % ("removed" if remove else "installed", Path(inst[-1]).name)) if r.returncode == 0 else
+                  "%s failed: %s" % (Path(inst[-1]).name, (r.stderr or r.stdout).strip()[-300:]))
+            continue
         if remove or not applies(j):
             continue
         p.write_bytes(plist(j))

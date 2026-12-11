@@ -10,9 +10,13 @@ the XPS uses today, so nothing changes on Windows unless a variable is set.
     BACKUP      the photo albums, ~/Backup                         BLOG_BACKUP_DIR
     META        the editor suite's logs and state, BACKUP/_meta    BLOG_META_DIR
     ONEDRIVE    the OneDrive folder                                BLOG_ONEDRIVE_DIR
+    ICLOUD      iCloud Drive (macOS; the move off OneDrive)        BLOG_ICLOUD_DIR
+    CLOUD_DOCS  where the journals and the drafts bundles live:    BLOG_CLOUD_DOCS
+                OneDrive/Documents on Windows; on a Mac iCloud Drive once it exists, else OneDrive/Documents
     PROJECTS    the folder that holds the repo and its siblings    BLOG_PROJECTS_DIR
     JOURNALS    the Travel Journals HTML, first that exists        BLOG_JOURNALS (os.pathsep-separated list)
-                (OneDrive's master copy, then the Projects copy, then JOURNALS_COPY)
+                (iCloud Drive's copy on a Mac, OneDrive's master copy, then the Projects copy, then JOURNALS_COPY)
+    JOURNALS_DIR   the journals folder (HTML + Word) the offline backup keeps: CLOUD_DOCS/Travel Journals
     JOURNALS_COPY  the drafts repo's copy of that HTML,            BLOG_JOURNALS_COPY
                 Drafts/_state/journals/Travel Journals.html (kept current by tools/sync_shadow_reviewer.py;
                 what a Claude cloud session reads)
@@ -27,10 +31,12 @@ the XPS uses today, so nothing changes on Windows unless a variable is set.
                 picks whichever folder has the note)
     VIDEO_DIR   where album videos live once moved off the PC      BLOG_VIDEO_DIR
                 (the external backup drive's copy of ~/Backup, same <Album>/<sub>/<file> layout;
-                 tools/video_store.py reads it, tools/move_videos.py fills it; None = no drive)
+                 tools/video_store.py reads it, tools/move_videos.py fills it; None = no drive;
+                 on a Mac the first mounted /Volumes/<drive>/Projects/Photo Library)
 
 On macOS OneDrive syncs to ~/Library/CloudStorage/OneDrive-<account>; that is used when it exists
-and ~/OneDrive does not. Nothing here creates a folder or touches the network: importing it is free.
+and ~/OneDrive does not. The Mac plan moves the journals and drafts bundles to iCloud Drive (2026-12-11:
+without OneDrive installed, JOURNALS used to fall through to the frozen 2026-10-08 Projects copy). Nothing here creates a folder or touches the network: importing it is free.
 """
 import os
 import re
@@ -70,9 +76,23 @@ PICTURES = _env_path("BLOG_PICTURES_DIR", HOME / "Pictures")
 # Videos are not needed by the site, so they live on the external backup drive (Kevin, 2026-11-30: "videos should
 # just be on the drive since we don't need them for the website"). The XPS's drive is D:, its robocopy backup of
 # ~/Backup is D:\Projects\Photo Library. Set BLOG_VIDEO_DIR to point elsewhere, or to "" for no drive at all.
+def _video_default():
+    if IS_WIN:
+        return Path(r"D:\Projects\Photo Library")
+    if IS_MAC:      # the same drive, mounted under /Volumes (its name changes if it is reformatted)
+        try:
+            hits = sorted(p for p in Path("/Volumes").glob("*/Projects/Photo Library") if p.is_dir())
+        except OSError:
+            hits = []
+        return hits[0] if hits else None
+    return None
+
+
 _vd = os.environ.get("BLOG_VIDEO_DIR")
-VIDEO_DIR = (Path(_vd).expanduser() if _vd else None) if _vd is not None else (
-    Path(r"D:\Projects\Photo Library") if IS_WIN else None)
+VIDEO_DIR = (Path(_vd).expanduser() if _vd else None) if _vd is not None else _video_default()
+
+ICLOUD = _env_path("BLOG_ICLOUD_DIR", HOME / "Library" / "Mobile Documents" / "com~apple~CloudDocs")
+CLOUD_DOCS = _env_path("BLOG_CLOUD_DOCS", ICLOUD if (IS_MAC and ICLOUD.is_dir()) else ONEDRIVE / "Documents")
 
 # The journals' master is OneDrive (Kevin keeps them there; the Projects copy is a frozen 2026-10-08 copy he said to leave,
 # so it misses every trip added since, Tunisia first). The drafts repo's copy comes last: on the laptop it is never reached,
@@ -81,9 +101,11 @@ DRAFTS_STATE = ROOT / "Drafts" / "_state"
 JOURNALS_COPY = _env_path("BLOG_JOURNALS_COPY", DRAFTS_STATE / "journals" / "Travel Journals.html")
 _j = os.environ.get("BLOG_JOURNALS")
 JOURNALS = ([Path(p).expanduser() for p in _j.split(os.pathsep) if p] if _j else
+            ([ICLOUD / "Travel Journals" / "Travel Journals.html"] if IS_MAC else []) +
             [ONEDRIVE / "Documents" / "Travel Journals" / "Travel Journals.html",
              PROJECTS / "Travel Journals" / "Travel Journals.html",
              JOURNALS_COPY])
+JOURNALS_DIR = CLOUD_DOCS / "Travel Journals"
 PHOTO_INDEX = _env_path("BLOG_PHOTO_INDEX", DRAFTS_STATE / "photo_index")
 
 
@@ -148,7 +170,7 @@ def nfc(s):
 
 
 if __name__ == "__main__":
-    for k in ("ROOT", "HOME", "BACKUP", "META", "ONEDRIVE", "PROJECTS", "PICTURES", "CLAUDE_MEMORY", "CLAUDE_RULES", "VIDEO_DIR",
-              "JOURNALS_COPY", "PHOTO_INDEX"):
+    for k in ("ROOT", "HOME", "BACKUP", "META", "ONEDRIVE", "ICLOUD", "CLOUD_DOCS", "PROJECTS", "PICTURES", "CLAUDE_MEMORY",
+              "CLAUDE_RULES", "VIDEO_DIR", "JOURNALS_DIR", "JOURNALS_COPY", "PHOTO_INDEX"):
         print("%-14s %s" % (k, globals()[k]))
     print("%-14s %s" % ("JOURNALS", os.pathsep.join(str(p) for p in JOURNALS)))
