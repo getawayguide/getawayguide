@@ -1379,7 +1379,9 @@ SUITES = [
     ("tests-editor", "Editor tests", ["test_queue_tab.py", "test_queue_push.py", "test_queue_status.py", "test_queue_rounds_by_country.py", "test_queue_fixes_1115.py", "test_comment_tick.py",
                                       "test_comment_margin.py", "test_editor_auto_caption.py", "test_editor_currency_block.py", "test_editor_signup_block.py",
                                       "test_editor_font_picker.py",
-                                      "test_covers_narrow.py"]),
+                                      "test_covers_narrow.py",
+                                      # stress 2026-12-10 B M1: the 12-09 fixes (stress D, the sign-in run's words and decision retry)
+                                      "test_stress1209d.py"]),
     ("tests-site", "Site tool tests", ["test_links.py", "test_affiliate_links.py", "test_currency_widget.py", "test_launch_steps.py",
                                        "test_crosslink.py", "test_updated_line.py", "test_prelaunch_checks.py",
                                        "test_image_sitemap.py"]),

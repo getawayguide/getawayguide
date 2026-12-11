@@ -69,6 +69,25 @@ def until(cond, t=10.0, page=None):
     return v
 
 
+# stress 2026-12-10 B m3: one fixed 20 s wait after a reload killed the whole suite under load (a traceback, no tally). The wait
+# scales with E2E_SLOW (get apps' e2e kit factor, default 1), a reload that is still slow gets one more try with twice the wait,
+# and a run that stops anyway is a FAIL with the tally printed (the except before srv.kill()), never a bare traceback
+SLOW = max(1.0, float(os.environ.get("E2E_SLOW") or 1))
+
+
+def reload_until(pg, sel, t=20.0):
+    """reload, then wait for sel; once more with twice the wait if it did not draw. -> True when it drew"""
+    from playwright.sync_api import TimeoutError as PwTimeout
+    for k in (1, 2):
+        pg.reload()
+        try:
+            pg.wait_for_selector(sel, timeout=int(t * k * SLOW * 1000))
+            return True
+        except PwTimeout:
+            print("  (slow: %s did not draw within %d s of a reload; %s)" % (sel, t * k * SLOW, "reloading once more" if k == 1 else "giving up"), flush=True)
+    return False
+
+
 def free_port():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
 
@@ -117,6 +136,21 @@ def start_server(port, env):
 
 # ----------------------------------------------------------------------------- scratch fixtures
 SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="queue_tab_test_"))
+
+
+def rm_scratch():
+    """this run's own scratch folder, by its exact path (stress 2026-12-10 B: rmtree(ignore_errors) left it in %TEMP% when the
+    killed queue server still held a file, and a run that stopped never reached it). Tried again briefly; also at exit."""
+    for i in range(6):
+        if not SCRATCH.exists():
+            return
+        shutil.rmtree(SCRATCH, ignore_errors=True)
+        if SCRATCH.exists():
+            time.sleep(0.25 * (i + 1))
+
+
+import atexit  # noqa: E402
+atexit.register(rm_scratch)
 MD = SCRATCH / "away_queue.md"
 TODO = SCRATCH / "kevin_todo.json"
 RL = SCRATCH / "redline"
@@ -435,7 +469,7 @@ try:
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(EDITOR + "#queue")
-        pg.wait_for_selector("#app-queue:not([hidden]) .qt-item", timeout=20000)
+        pg.wait_for_selector("#app-queue:not([hidden]) .qt-item", timeout=int(20000 * SLOW))
         ok("U0 no page errors on load", not errors, errors[:3])
         tab = pg.locator(".app-tabs a[data-view='queue']").first
         ok("U1 the Queue tab sits last in the bar, after Launch and Social (2026-11-08), tooltip says Ctrl+Alt+7", tab.count() and "Ctrl+Alt+7" in (tab.get_attribute("title") or "") and tab.inner_text().startswith("Queue")
@@ -472,9 +506,9 @@ try:
         pg.locator(".qt-fchip[data-cat='setup']").click(); pg.wait_for_timeout(100)
         pg.locator(".qt-fchip[data-cat='feedback']").click(); pg.wait_for_timeout(100)
         n_after = pg.locator(".qt-cat").count(); bdg2 = bdg.inner_text()
-        pg.reload(); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=20000); pg.wait_for_timeout(300)
+        drew = reload_until(pg, "#app-queue:not([hidden]) .qt-cat"); pg.wait_for_timeout(300)
         ok("U6 filter chips hide categories (badge drops the hidden ones) and the choice survives a reload",
-           n_after == 4 and int(bdg2) == nopen - 1 and pg.locator(".qt-cat").count() == 4 and pg.locator(".qt-cat[data-cat='feedback']").count() == 0 and pg.locator(".qt-cat[data-cat='maps'].open").count() == 1, (n_after, bdg2, pg.locator(".qt-cat").count()))
+           drew and n_after == 4 and int(bdg2) == nopen - 1 and pg.locator(".qt-cat").count() == 4 and pg.locator(".qt-cat[data-cat='feedback']").count() == 0 and pg.locator(".qt-cat[data-cat='maps'].open").count() == 1, (n_after, bdg2, pg.locator(".qt-cat").count()))
         pg.locator(".qt-more[data-act='cat-filter-all']").click(); pg.wait_for_timeout(150)
         ok("U6b 'show all' brings them back", pg.locator(".qt-cat").count() == 6, pg.locator(".qt-cat").count())
         ok("U6c the Due soon strip lists the item due tomorrow with its category", pg.locator(".qt-due a").count() >= 1 and "Mine one" in pg.locator(".qt-due").inner_text(), pg.locator(".qt-due").inner_text() if pg.locator(".qt-due").count() else "none")
@@ -737,6 +771,8 @@ try:
         ok("U16 no page errors through the whole run", not errors, errors[:3])
         ok(*GUARD.check())
         b.close()
+except Exception as _e:                           # noqa: BLE001  (stress 2026-12-10 B m3: counted, and the tally still prints)
+    ok("the run reached its end (it stopped early: the checks after this point did not run)", False, repr(_e)[:500])
 finally:
     srv.kill()
 
@@ -745,7 +781,7 @@ for _f in DRAWN_SHOTS:                            # only the files this run drew
 # ----------------------------------------------------------------------------- REAL files, read-only render
 if not REAL_MD.is_file():                       # a fresh clone (the cloud's push checks, 2026-12-06) has no real queue to render
     print("SKIP R1-R5 (the real queue's read-only render): no real queue in this checkout")
-    shutil.rmtree(SCRATCH, ignore_errors=True)
+    rm_scratch()
     n = sum(1 for _, c, _ in checks if c)
     print(f"\n{n}/{len(checks)} passed")
     sys.exit(0 if n == len(checks) else 1)
@@ -793,7 +829,7 @@ try:
     ok("R5 the read-only run left the real to-do items as they were", _strip((REAL_Q / "kevin_todo.json").read_bytes()) == _strip(real_todo_before), "")
 finally:
     srv2.kill()
-    shutil.rmtree(SCRATCH, ignore_errors=True)
+    rm_scratch()
 
 n = sum(1 for _, c, _ in checks if c)
 print(f"\n{n}/{len(checks)} passed; screenshots in {SHOTS}\\queue-tab-*.png")

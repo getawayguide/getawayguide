@@ -145,6 +145,14 @@ def snapshot(folder):
 
 # ----------------------------------------------------------------------------- scratch fixtures
 if not (REAL / "manifest.json").is_file():
+    # stress 2026-12-10 B m4: a fresh clone (the push checks in the cloud, CI's twin) has no .tmp/ig/armenia and no Armenia
+    # originals to make one from, so it exited 1 there. There it is a counted SKIP (push_package names it beside the result);
+    # on the laptop, where the originals are, a missing manifest is still a failure with the command that makes it
+    if not (ROOT / "Images" / "Armenia").is_dir():
+        print("SKIP every check of the Social tab suite: no .tmp/ig/armenia/manifest.json in this checkout and no Images/Armenia "
+              "originals to make one (a fresh clone); the laptop runs them all")
+        print("\n0/0 passed, 1 suite skipped")
+        sys.exit(0)
     print("no .tmp/ig/armenia/manifest.json: run  python tools/ig_post.py Armenia  first"); sys.exit(1)
 SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="social_tab_test_"))
 IG = SCRATCH / "ig"; OUT = SCRATCH / "out"
