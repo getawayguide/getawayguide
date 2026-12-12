@@ -85,13 +85,21 @@
   "district_labels": [
     {
       "text": "CARTHAGE",
-      "lat": 36.8545,
-      "lon": 10.3185
+      "lat": 36.8556,
+      "lon": 10.3314,
+      "mobile": {
+        "lat": 36.8555,
+        "lon": 10.3304
+      }
     },
     {
       "text": "SIDI BOU SAID",
-      "lat": 36.8655,
-      "lon": 10.3455
+      "lat": 36.8701,
+      "lon": 10.348,
+      "mobile": {
+        "lat": 36.869,
+        "lon": 10.3476
+      }
     }
   ]
 }
