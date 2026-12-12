@@ -282,9 +282,12 @@ if sys.platform == "win32":
 with pretend("linux"):
     ij = load("install_jobs", "linux")
     jobs = {j["name"]: j for j in ij.load()}
-    cl = ij.cron_line(jobs["gethousing-daily"])
-    ok("LINUX cron: daily 07:00, logs, tagged", cl.startswith("0 7 * * * cd ") and cl.endswith("# gethousing-daily")
-       and "housing_daily.py" in cl, cl)
+    # a made-up daily job: gethousing-daily, the only real one, was retired 2026-12-12 (Kevin)
+    sample = {"name": "sample-daily", "what": "a test job", "command": ["{python}", "{projects}/get apps/tools/sample_daily.py"],
+              "cwd": "{projects}/get apps", "schedule": {"daily": "07:00"}, "os": ["linux"], "owner": "get apps"}
+    cl = ij.cron_line(sample)
+    ok("LINUX cron: daily 07:00, logs, tagged", cl.startswith("0 7 * * * cd ") and cl.endswith("# sample-daily")
+       and "sample_daily.py" in cl, cl)
     ok("LINUX blog-cloud-sync is not a Linux job", not ij.applies(jobs["blog-cloud-sync"]))
 if sys.platform == "win32":
     with mock.patch("subprocess.run", wraps=subprocess.run) as R:
