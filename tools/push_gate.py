@@ -418,6 +418,12 @@ def main(argv=None):
     print("push-gate: the guard passed (%s..%s, %d commits, secrets by %s)" % (base[:12], sha[:12], res["commits"], res["secrets"] or "-"))
     if a.no_worker:
         return 0
+    # 2026-12-12 (XPS's note): with PUSH_APP=1 the Worker moves main itself on Kevin's Approve, so by the time this run asks,
+    # the approval is spent and origin/main already IS the commit. That is success, not a refusal. Only the Worker's
+    # structured answer counts (spent for exactly this sha), and only when main has reached the commit -- never base == sha alone.
+    if not yes and ans.get("spent") is True and ans.get("sha") == sha and base == sha:
+        print("push-gate: main already reached this commit (the Worker moved it on Kevin's Approve)")
+        return 0
     print("push-gate: %s (%s)" % ("APPROVED by Kevin" if yes else "NOT approved", why))
     return 0 if yes else 1
 

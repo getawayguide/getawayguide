@@ -350,6 +350,32 @@ try:
     else:
         ok("G11b the real entry lists only blob %s (this clone's history does not have it)" % REAL[:8],
            list(push_gate.SHAPE_ALLOW.values()) == [frozenset({REAL})])
+
+    # ---- G12 the spent approval (2026-12-12): the Worker moved main on Approve before the gate run asked
+    def gate(repo, base, sha, ans):
+        real = push_gate.ask_worker
+        push_gate.ask_worker = lambda s, full=False: (bool(ans.get("approved")) and ans.get("sha") == s, ans.get("why", ""), ans)
+        os.environ["PUSH_GATE_ENV_FILES"] = ""
+        try:
+            return push_gate.main(["--repo", repo, "--sha", sha, "--base", base])
+        finally:
+            push_gate.ask_worker = real
+            os.environ.pop("PUSH_GATE_ENV_FILES", None)
+    spent = lambda s: {"approved": False, "sha": s, "spent": True, "why": "this approval was used: main reached the commit"}
+    r, b = new_repo()
+    w(r, "page.html", "<p>fine</p>")
+    head = c(r)
+    rc_reached = gate(r, head, head, spent(head))                          # main already is the commit
+    rc_behind = gate(r, b, head, spent(head))                              # spent, but main has not reached it
+    rc_unapproved = gate(r, head, head, {"approved": False, "sha": head, "spent": False, "why": "Kevin has not approved this commit"})
+    rc_other = gate(r, head, head, spent("0" * 40))                        # spent for some other sha
+    w(r, "Drafts/Upcoming/x.html", "private draft")
+    bad = c(r)
+    rc_guard = gate(r, head, bad, spent(bad))                              # a guard failure stays red
+    ok("G12 a spent approval with main at the commit passes; spent with main behind, unapproved, another sha's answer "
+       "and a guard failure all stay red",
+       rc_reached == 0 and rc_behind == 1 and rc_unapproved == 1 and rc_other == 1 and rc_guard == 1,
+       [rc_reached, rc_behind, rc_unapproved, rc_other, rc_guard])
 finally:
     if "--keep" not in sys.argv:
         shutil.rmtree(ROOT, ignore_errors=True)
