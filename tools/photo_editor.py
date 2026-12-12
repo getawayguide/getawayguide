@@ -4288,9 +4288,9 @@ def _run_pipeline(page):
                            capture_output=True, text=True, cwd=ROOT, timeout=1800, encoding="utf-8", errors="replace", creationflags=_NOWIN | _LOWPRI)
         tail = "\n".join((r.stdout or r.stderr or "").strip().splitlines()[-12:])
         log = ["$ draft_images.py\n" + tail]
-        if r.returncode == 0:
-            _fit_page(page, log)
-        return r.returncode == 0, "\n\n".join(log)
+        if r.returncode != 0:
+            return False, "\n\n".join(log)
+        return _fit_page(page, log), "\n\n".join(log)
     log = []
     # A published page is compressed on a STAGED copy in the same folder (so every ../Images path stays right)
     # and written back only if nobody saved the page meanwhile, the way draft_images.py already works for
@@ -4319,22 +4319,30 @@ def _run_pipeline(page):
             p.write_bytes(out)
     finally:
         stage.unlink(missing_ok=True)
-    _fit_page(page, log)
-    return True, "\n\n".join(log)
+    return _fit_page(page, log), "\n\n".join(log)
 
 
 def _fit_page(page, log):
     """the two fitters after the six tools (CLAUDE.md image steps 5-6 and the heroes rule): each body
     photo cut at the width this page draws it, and the hero's per-window files (a hero built in Covers
-    had none until the page was fitted; QA 2026-10-02). Their failures are logged, not fatal."""
+    had none until the page was fitted; QA 2026-10-02). Returns False when fit_image_tiers failed: the page then stays
+    queued and is tried again. It used to be logged and the page counted done, and on 2026-12-12 Tunis kept twelve photos
+    at 200-356 px under srcsets that claimed 592-1628w (the browser closed under the fitter). fit_image_tiers also fails
+    now when any srcset width on the page is not its file's width. fit_backgrounds stays best effort."""
+    ok = True
     for tool in ("fit_image_tiers.py", "fit_backgrounds.py"):
         try:
             r = subprocess.run([sys.executable, str(ROOT / "tools" / tool), page], capture_output=True, text=True,
                                cwd=ROOT, timeout=1800, encoding="utf-8", errors="replace", creationflags=_NOWIN | _LOWPRI)
-            tail = (r.stdout or r.stderr or "").strip().splitlines()[-2:]
+            tail = ((r.stdout or "") + "\n" + (r.stderr or "")).strip().splitlines()[-3:]
             log.append(f"$ {tool}\n" + "\n".join(tail))
+            if r.returncode != 0 and tool == "fit_image_tiers.py":
+                ok = False
         except Exception as e:
             log.append(f"$ {tool}\nskipped: {e}")
+            if tool == "fit_image_tiers.py":
+                ok = False
+    return ok
 
 
 # ---- compression after you leave the article -------------------------------------------

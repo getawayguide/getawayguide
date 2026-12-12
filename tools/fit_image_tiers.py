@@ -66,19 +66,40 @@ MEASURE = """() => [...document.querySelectorAll('picture')].map(p => {
 
 def measure(rels):
     """{page: {width: [{src, w, h, hero, shown}, ...]}} in document order"""
+    # 2026-12-12 (Tunis): the browser was closed under this run once ("Browser logs ... <gracefully close end>"), the
+    # compress queue counted the page done, and twelve photos kept small files under srcsets that claimed the fitted
+    # widths. A crashed browser is now launched again once, and a slow file (a font, a map) no longer stops the measuring:
+    # every photo's box is reserved by its CSS and width/height, so the layout is final before the last file arrives.
     from playwright.sync_api import sync_playwright
     out = {}
     with sync_playwright() as p:
-        b = p.chromium.launch()
-        for rel in rels:
-            out[rel] = {}
-            for vw, vh in ((1440, 900), (393, 852)):
-                pg = b.new_page(viewport={"width": vw, "height": vh})
-                pg.goto(SITE + quote(rel), wait_until="load")
-                pg.wait_for_timeout(500)
-                out[rel][vw] = pg.evaluate(MEASURE)
-                pg.close()
-        b.close()
+        for attempt in (1, 2):
+            b = p.chromium.launch()
+            try:
+                for rel in rels:
+                    if len(out.get(rel, {})) == 2:
+                        continue
+                    out[rel] = {}
+                    for vw, vh in ((1440, 900), (393, 852)):
+                        pg = b.new_page(viewport={"width": vw, "height": vh})
+                        pg.goto(SITE + quote(rel), wait_until="domcontentloaded", timeout=60000)
+                        try:
+                            pg.wait_for_load_state("load", timeout=60000)
+                        except Exception:
+                            print("  (%s at %d px: still loading after 60 s; measured anyway)" % (rel, vw))
+                        pg.wait_for_timeout(500)
+                        out[rel][vw] = pg.evaluate(MEASURE)
+                        pg.close()
+                break
+            except Exception as e:
+                if attempt == 2:
+                    raise
+                print("  the browser failed (%s); once more with a new one" % str(e).splitlines()[0][:160])
+            finally:
+                try:
+                    b.close()
+                except Exception:
+                    pass
     return out
 
 
@@ -271,8 +292,53 @@ def main():
         return 2
     # --only=TEXT (repeatable): recut only the photos whose web path contains TEXT; the rest are left alone
     only = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--only=")]
-    run(rels, dry="--dry-run" in sys.argv, only=only, force="--force" in sys.argv)
+    dry = "--dry-run" in sys.argv
+    run(rels, dry=dry, only=only, force="--force" in sys.argv)
+    if dry:
+        return 0
+    bad = mismatched(rels)
+    for page, name, claim, real in bad[:20]:
+        print("  ! %s: %s says %dw, the file is %s" % (page, name, claim, real))
+    if bad:
+        print("! %d srcset file(s) missing or narrower than they claim" % len(bad))
+        return 1
     return 0
+
+
+def mismatched(rels):
+    """every srcset entry of these pages whose file is missing or NARROWER than it claims: [(page, file, claimed, real)].
+    A photo served at 200 px under a 592w label looks soft and nothing else notices (Tunis, 2026-12-12). A file WIDER than
+    its label is left out: a photo on two pages is cut for the one that draws it bigger (774 of those on 2026-12-12), which
+    costs bytes, not sharpness."""
+    out = []
+    for rel in rels:
+        page = ROOT / rel
+        try:
+            html = page.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        seen = set()
+        for ss in re.findall(r'srcset="([^"]+)"', html):
+            for part in ss.split(","):
+                bits = part.strip().rsplit(" ", 1)
+                if len(bits) != 2 or not bits[1].endswith("w") or not bits[1][:-1].isdigit():
+                    continue
+                url, claim = bits[0], int(bits[1][:-1])
+                if "/Images/web/" not in "/" + unquote(url).lstrip("./") and "Images/web/" not in unquote(url):
+                    continue
+                if "city-maps/" in url or url in seen:
+                    continue
+                seen.add(url)
+                f = (page.parent / unquote(url)).resolve()
+                try:
+                    with Image.open(f) as im:
+                        real = im.size[0]
+                except OSError:
+                    out.append((rel, f.name, claim, "missing"))
+                    continue
+                if real < claim - 3:
+                    out.append((rel, f.name, claim, real))
+    return out
 
 
 if __name__ == "__main__":
