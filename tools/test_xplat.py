@@ -214,6 +214,10 @@ with pretend("darwin"):
     pl2 = plistlib.loads(ij.plist(jobs["drafts-backup"]))
     ok("MAC plist: weekly Sunday 10:00", pl2["StartCalendarInterval"] == {"Weekday": 0, "Hour": 10, "Minute": 0}, pl2)
     ok("MAC expired jobs do not apply", not ij.applies(jobs["away-keeper"]) and not ij.applies(jobs["keep-awake"]))
+    # 2026-12-11: since the drafts moved to GitHub as master (12-06) the Drafts repo sync is what carries them; the
+    # Mac's list lacked it, so a Mac would never have sent or received a draft
+    ok("MAC drafts-remote-sync is a Mac job, every 5 minutes", "drafts-remote-sync" in jobs and ij.applies(jobs["drafts-remote-sync"])
+       and jobs["drafts-remote-sync"]["schedule"] == {"every_minutes": 5}, sorted(jobs))
     # 2026-12-11: blog-cloud-sync is installed by get apps/tools/sync_service.py (its own LaunchAgent, --log, low-priority
     # I/O); install_jobs used to write a second plist for it, so two agents ran the sync every 5 minutes
     with tempfile.TemporaryDirectory() as td:

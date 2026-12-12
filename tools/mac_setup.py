@@ -30,8 +30,13 @@ What it does, step by step (the drive's _offline_backup/RESTORE.md is the same l
   memory    Claude's memory: the drive's copy (named after the XPS path) into the Mac's folder; skills and agents
   secrets   the key files (.env and friends) from the drive's _secrets/ to their places; never overwritten, never shown
   journals  the Travel Journals folder into iCloud Drive (the Mac drops OneDrive; tools/paths.py reads iCloud first)
-  sync      the cloud sync's dry run on this copy: same N, changed 0, new 0, gone 0, before any job goes in
-  jobs      the background jobs (tools/install_jobs.py --install: launchd; the blog sync's own LaunchAgent included)
+  drafts    the Drafts repo in step with its private GitHub copy (drafts_remote_sync.py --status) and its pre-push
+            privacy hook in place and executable, before any job goes in. Since 2026-12-06 GitHub is the drafts' master:
+            drafts and comment stores reach the cloud editor through that repo and blog_cloud_sync moves no files, so its
+            --dry-run (against an index frozen at the switch) is no gate (2026-12-11: it reported 20 "changed" files that
+            were all on GitHub)
+  jobs      the background jobs (tools/install_jobs.py --install: launchd; drafts-remote-sync and the blog sync's own
+            LaunchAgent included)
   home      a note: the XPS stays "home" for the sync until `python get apps/tools/blog_cloud_sync.py --claim` here
 
 Not done here, on purpose: reformatting the backup drive to exFAT (copy everything off, verify, reformat in Disk
@@ -383,23 +388,37 @@ def s_journals(c, fix=False):
     return None, "copied %d files" % copy_missing(src, dst)
 
 
-SYNC_RE = re.compile(r"same (\d+), changed (\d+), new (\d+), gone (\d+)")
+HOOK_MARK = "Drafts pre-push guard"      # tools/drafts_remote_sync.py HOOK_MARK
+STATUS_RE = re.compile(r"main is (\d+) ahead / (\d+) behind")
 
 
-def s_sync(c, fix=False):
+def hook_ok(c):
+    h = c.root / "Drafts" / ".git" / "hooks" / "pre-push"
+    try:
+        return h.is_file() and HOOK_MARK in h.read_text(encoding="utf-8", errors="replace") and os.access(h, os.X_OK)
+    except OSError:
+        return False
+
+
+def s_drafts(c, fix=False):
     if not c.vpy.exists():
         return False, "after venv"
-    r = c.run([c.vpy, c.getapps / "tools" / "blog_cloud_sync.py", "--dry-run", "--root", c.root], cwd=str(c.getapps))
-    m = SYNC_RE.search(r.stdout or "")
-    if not m:
+    if not hook_ok(c):
+        if not fix:
+            c.sync_clean = False
+            return False, "the Drafts repo's pre-push privacy hook is missing or not executable"
+        r = c.run([c.vpy, c.root / "tools" / "drafts_remote_sync.py", "--install-hook"], cwd=str(c.root))
+        if r.returncode or not hook_ok(c):
+            raise Fail("could not install the Drafts pre-push hook: %s" % (r.stderr or r.stdout or "")[-300:])
+    r = c.run([c.vpy, c.root / "tools" / "drafts_remote_sync.py", "--status"], cwd=str(c.root))
+    m = STATUS_RE.search(r.stdout or "")
+    if r.returncode or not m:
         c.sync_clean = False
-        raise Fail("the sync's dry run did not report: %s" % ((r.stderr or r.stdout or "").strip()[-300:]))
-    same, changed, new, gone = map(int, m.groups())
-    c.sync_clean = not (changed or new or gone)
-    if c.sync_clean:
-        return True, "same %d, changed 0, new 0, gone 0" % same
-    raise Fail("same %d, changed %d, new %d, gone %d: this copy differs from what the cloud agreed; look before the sync "
-               "job goes in (the drive copy may be older than the XPS)" % (same, changed, new, gone))
+        raise Fail("the Drafts repo's check against GitHub failed (signed in? `gh auth login`): %s"
+                   % ((r.stderr or r.stdout or "").strip()[-300:]))
+    ahead, behind = map(int, m.groups())
+    c.sync_clean = True
+    return True, "Drafts is %d ahead / %d behind GitHub (the drafts job brings it level every 5 minutes)" % (ahead, behind)
 
 
 def mac_jobs(c):
@@ -424,7 +443,7 @@ def s_jobs(c, fix=False):
     if not fix:
         return False, "install " + ", ".join(missing)
     if c.sync_clean is not True:
-        raise Fail("the sync step must pass first")
+        raise Fail("the drafts step must pass first")
     r = c.run([c.vpy, c.root / "tools" / "install_jobs.py", "--install"], cwd=str(c.root))
     if r.returncode:
         raise Fail("install_jobs: %s" % (r.stderr or r.stdout or "")[-300:])
@@ -439,7 +458,7 @@ def s_home(c, fix=False):
 STEPS = [("where", s_where), ("tools", s_tools), ("copy", s_copy), ("albums", s_albums), ("git", s_git),
          ("venv", s_venv), ("packages", s_packages), ("browser", s_browser), ("whisper", s_whisper),
          ("launcher", s_launcher), ("shell", s_shell), ("memory", s_memory), ("secrets", s_secrets),
-         ("journals", s_journals), ("sync", s_sync), ("jobs", s_jobs), ("home", s_home)]
+         ("journals", s_journals), ("drafts", s_drafts), ("jobs", s_jobs), ("home", s_home)]
 CHECK_ONLY = {"where", "tools", "home"}
 
 

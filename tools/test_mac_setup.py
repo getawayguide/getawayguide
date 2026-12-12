@@ -10,7 +10,8 @@ real on three throwaway repos. It checks that:
     packages, the dictation model into the editor's folder, the ~/.zshrc block once, Claude's memory into the folder
     named after the Mac path, the key files put back without overwriting one or printing its contents, the
     journals into iCloud Drive;
-  * the jobs go in only after the sync's dry run says nothing changed.
+  * the jobs go in only after the Drafts repo checks out against GitHub, with its privacy hook in place (since the
+    2026-12-06 switch to GitHub as the drafts' master the cloud sync's dry run is never consulted).
 """
 import contextlib
 import io
@@ -45,13 +46,13 @@ def git(*a, cwd=None):
 class World:
     """a pretend Mac: home/, drive/Projects/ (the backup), a recording runner"""
 
-    def __init__(self, td, repos=True, sync_out="  dry run, BLOG_STATE=drafts: same 41, changed 0, new 0, gone 0 (41 files)",
-                 import_ok=False, pin_ok=True):
+    def __init__(self, td, repos=True, status_out="2026-12-11 18:14:44  main is 0 ahead / 3 behind origin/main",
+                 status_code=0, import_ok=False, pin_ok=True, hook=True):
         self.td = Path(td)
         self.home = self.td / "home"
         self.drive = self.td / "drive" / "Projects"
         self.calls = []
-        self.sync_out, self.import_ok, self.pin_ok = sync_out, import_ok, pin_ok
+        self.status_out, self.status_code, self.import_ok, self.pin_ok, self.hook = status_out, status_code, import_ok, pin_ok, hook
         self.home.mkdir()
         d = self.drive
         (d / "_offline_backup" / "environment").mkdir(parents=True)
@@ -85,11 +86,18 @@ class World:
             git("init", "-q", r)
             git("-C", r, "config", "--local", "core.autocrlf", "true")
         (p / "Travel Blog" / "Editor Suite.command").write_text("#!/bin/sh\n", encoding="utf-8")
+        if self.hook:
+            self.write_hook()
         (p / "Travel Blog" / "tools").mkdir(exist_ok=True)
         (p / "Travel Blog" / "tools" / "jobs.json").write_text(
             '{"jobs": [{"name": "blog-cloud-sync", "os": ["windows", "macos"], "installer": {"macos": ["x"]}},'
             ' {"name": "drafts-backup", "os": ["macos", "linux"]}, {"name": "away-keeper", "os": ["windows"]},'
             ' {"name": "old", "os": ["macos"], "status": "expired"}]}', encoding="utf-8")
+
+    def write_hook(self):
+        h = self.home / "Projects" / "Travel Blog" / "Drafts" / ".git" / "hooks" / "pre-push"
+        h.parent.mkdir(parents=True, exist_ok=True)
+        h.write_text("#!/bin/sh\n# Drafts pre-push guard\n", encoding="utf-8")
 
     def run(self, argv, **kw):
         self.calls.append(argv)
@@ -118,8 +126,13 @@ class World:
                                                "" if good else "ModuleNotFoundError: No module named 'cv2'")
         if "pip" in argv and "-r" in argv:
             return subprocess.CompletedProcess(argv, 0 if self.pin_ok else 1, "", "")
+        if any(a.endswith("drafts_remote_sync.py") for a in argv) and "--install-hook" in argv:
+            self.write_hook()
+            return subprocess.CompletedProcess(argv, 0, "installed", "")
+        if any(a.endswith("drafts_remote_sync.py") for a in argv) and "--status" in argv:
+            return subprocess.CompletedProcess(argv, self.status_code, self.status_out + "\n", "")
         if any(a.endswith("blog_cloud_sync.py") for a in argv):
-            return subprocess.CompletedProcess(argv, 0, self.sync_out + "\n", "")
+            raise AssertionError("the cloud sync's dry run is no gate under the git master")
         if any(a.endswith("install_jobs.py") for a in argv):
             agents = self.home / "Library" / "LaunchAgents"
             agents.mkdir(parents=True, exist_ok=True)
@@ -190,7 +203,7 @@ with tempfile.TemporaryDirectory() as td:
     ic.mkdir(parents=True)
     c = w.ctx()
     res = steps(ms.run_steps(c, apply=True, only=["git", "venv", "packages", "whisper", "launcher", "shell", "memory",
-                                                    "secrets", "journals", "sync", "jobs"]))
+                                                    "secrets", "journals", "drafts", "jobs"]))
     for r in (proj / "Travel Blog", proj / "Travel Blog" / "Drafts", proj / "get apps"):
         v = git("-C", r, "config", "--local", "core.autocrlf").stdout.strip()
         ok("git: autocrlf=input in %s" % r.name, v == "input", v)
@@ -222,22 +235,36 @@ with tempfile.TemporaryDirectory() as td:
     ok("secrets: no key value printed", SECRET not in w.out.getvalue(), w.out.getvalue()[-300:])
     ok("journals: into iCloud Drive/Travel Journals, Word file too",
        (ic / "Travel Journals" / "Travel Journals.html").is_file() and (ic / "Travel Journals" / "Travel Journals.docx").is_file())
-    ok("sync: clean dry run is ok", res["sync"][0] == "ok" and "same 41" in res["sync"][1], res["sync"])
+    ok("drafts: the Drafts repo's --status against GitHub is the gate (behind is fine)",
+       res["drafts"][0] == "ok" and "3 behind" in res["drafts"][1], res["drafts"])
+    ok("drafts: the cloud sync's dry run is never run", not any(any(x.endswith("blog_cloud_sync.py") for x in a) for a in w.calls))
     ij = [a for a in w.calls if any(x.endswith("install_jobs.py") for x in a)]
     ok("jobs: install_jobs --install with the venv's Python", ij and ij[0][0] == str(proj / ".venv" / "bin" / "python3")
        and ij[0][-1] == "--install" and res["jobs"][0] == "ok", (ij, res["jobs"]))
     bad = [n for n, (st, _) in res.items() if st != "ok"]
     ok("every applied step ends ok", not bad, {n: res[n] for n in bad})
 
-# ---------------------------------------------------------------------------------------- jobs wait for a clean sync
+# ---------------------------------------------------------------------------------------- jobs wait for the drafts check
 with tempfile.TemporaryDirectory() as td:
-    w = World(td, sync_out="  dry run, BLOG_STATE=drafts: same 39, changed 2, new 0, gone 0 (41 files)", import_ok=True)
+    w = World(td, status_out="fatal: could not read Username for 'https://github.com'", status_code=1, import_ok=True)
     (w.home / "Projects" / ".venv" / "bin").mkdir(parents=True)
     (w.home / "Projects" / ".venv" / "bin" / "python3").write_text("")
-    res = steps(ms.run_steps(w.ctx(), apply=True, only=["sync", "jobs"]))
-    ok("sync: changed files are a FAIL that says so", res["sync"][0] == "FAIL" and "changed 2" in res["sync"][1], res)
-    ok("jobs: refused while the sync is not clean, install_jobs never ran",
+    res = steps(ms.run_steps(w.ctx(), apply=True, only=["drafts", "jobs"]))
+    ok("drafts: a failed check against GitHub is a FAIL that says to sign in", res["drafts"][0] == "FAIL" and
+       "gh auth login" in res["drafts"][1], res)
+    ok("jobs: refused while the drafts check fails, install_jobs never ran",
        res["jobs"][0] == "FAIL" and not any(any(x.endswith("install_jobs.py") for x in a) for a in w.calls), res)
+
+# ---------------------------------------------------------------------------------------- the privacy hook
+with tempfile.TemporaryDirectory() as td:
+    w = World(td, hook=False, import_ok=True)
+    (w.home / "Projects" / ".venv" / "bin").mkdir(parents=True)
+    (w.home / "Projects" / ".venv" / "bin" / "python3").write_text("")
+    chk = steps(ms.run_steps(w.ctx(), apply=False, only=["drafts"]))
+    ok("drafts: a missing pre-push privacy hook is a TODO in a check", chk["drafts"][0] == "TODO" and "hook" in chk["drafts"][1], chk)
+    res = steps(ms.run_steps(w.ctx(), apply=True, only=["drafts"]))
+    ok("drafts: --apply installs it with drafts_remote_sync.py --install-hook, then checks GitHub",
+       any("--install-hook" in a for a in w.calls) and res["drafts"][0] == "ok", res)
 
 # ---------------------------------------------------------------------------------------- pip pins without a Mac build
 with tempfile.TemporaryDirectory() as td:
