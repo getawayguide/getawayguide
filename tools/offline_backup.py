@@ -96,7 +96,9 @@ VIDEO_EXT = {".mov", ".mp4", ".m4v", ".3gp"}           # the same list tools/mov
 # Anywhere in a tree: caches and build output that a tool or package manager rebuilds.
 EXCLUDE_DIR_NAMES = {"__pycache__", "node_modules", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".wrangler",
                      ".venv", "venv", ".parcel-cache"}
-EXCLUDE_FILE_GLOBS = ["*.pyc", "*.pyo", "Thumbs.db", "desktop.ini", ".DS_Store", "~$*", "*" + PART]
+# "._*": the AppleDouble files macOS writes beside every file with extended attributes on exFAT (the drive since
+# 2026-12-12). Out of scope on both sides: never copied, never counted as extra on the drive, never moved away.
+EXCLUDE_FILE_GLOBS = ["*.pyc", "*.pyo", "Thumbs.db", "desktop.ini", ".DS_Store", "._*", "~$*", "*" + PART]
 # Per tree (paths relative to its root). The first three are the robocopy job's exclusions; the rest are caches.
 EXCLUDE_SITE = [".tmp/hero_picker_cache", ".tmp/craft", ".tmp/screenshots",     # as the robocopy job had them
                 ".tmp/bgfit_cache", ".tmp/outline_cache",                       # rebuilt by fit_backgrounds / outline
@@ -133,8 +135,8 @@ def default_dest():
         return Path(r"D:\Projects")
     if xplat.IS_MAC:
         hits = sorted(Path("/Volumes").glob("Seagate*"))
-        return (hits[0] if hits else Path("/Volumes/Seagate Backup Plus Drive")) / "Projects"
-    return Path("/media") / os.environ.get("USER", "user") / "Seagate Backup Plus Drive" / "Projects"
+        return (hits[0] if hits else Path("/Volumes/Seagate")) / "Projects"
+    return Path("/media") / os.environ.get("USER", "user") / "Seagate" / "Projects"
 
 
 def default_anki_dir():
@@ -1085,7 +1087,7 @@ Bundles:
 
 ## 0. Copy it off the drive first
 
-Work on a copy, never on the drive. A Mac reads this NTFS drive but cannot write to it, which is fine for a restore.
+Work on a copy, never on the drive. The drive is exFAT (since 2026-12-12), so both Windows and a Mac read and write it.
 
 **On a Mac, one command does sections 2 to 6 and checks each:** run
 `python3 "<drive>/Projects/Travel Blog/tools/mac_setup.py" --apply --only copy`, then
@@ -1115,7 +1117,7 @@ The `<slug>` is the repo's path with every non-letter/digit turned into `-`: on 
 OneDrive one is an older location), on a Mac `-Users-<you>-Projects-Travel-Blog`. `python tools/paths.py` prints the folder it expects (`CLAUDE_MEMORY`).
 
 Windows: `robocopy "D:\\Projects\\Travel Blog" "%USERPROFILE%\\Projects\\Travel Blog" /E /COPY:DAT /R:1 /W:1`
-Mac: `rsync -a "/Volumes/Seagate Backup Plus Drive/Projects/Travel Blog/" ~/Projects/"Travel Blog"/`
+Mac: `rsync -a "/Volumes/Seagate/Projects/Travel Blog/" ~/Projects/"Travel Blog"/`
 (the same for the other folders). Photo Library without the videos on a Mac:
 `rsync -a --exclude '*.mov' --exclude '*.MOV' --exclude '*.mp4' --exclude '*.MP4' --exclude '*.m4v' --exclude '*.3gp' ".../Photo Library/" ~/Backup/`
 
@@ -1124,7 +1126,7 @@ here: reinstall them from AnkiWeb). If the collection will not open, `Anki2/<pro
 `.colpkg` backups (File > Import). Do not merge into AnkiWeb before checking which side is newer.
 
 **Videos stay on the drive** (Kevin, 2026-11-30). The tools find them through `BLOG_VIDEO_DIR`: on Windows the
-default is `D:\\Projects\\Photo Library`; on a Mac set `export BLOG_VIDEO_DIR="/Volumes/Seagate Backup Plus Drive/Projects/Photo Library"`.
+default is `D:\\Projects\\Photo Library`; on a Mac set `export BLOG_VIDEO_DIR="/Volumes/Seagate/Projects/Photo Library"`.
 
 ## 3. Git
 
@@ -1183,9 +1185,11 @@ It starts the photo server (:5003), hero picker (:5004), map editor (:5002) and 
 
 ## 7. Running the backup itself
 
-`python tools/offline_backup.py` (`--dry-run` first if in doubt; `--sets site,git`; `status`). On a Mac the drive
-is NTFS, which macOS mounts read-only: the backup needs the drive reformatted as exFAT/APFS (after copying
-everything off it) or an NTFS driver; then `python3 tools/offline_backup.py --dest "/Volumes/<drive>/Projects"`.
+`python tools/offline_backup.py` (`--dry-run` first if in doubt; `--sets site,git`; `status`). Running the backup
+from a Mac: the drive is exFAT (since 2026-12-12, volume `Seagate`), so the Mac writes to it directly and finds it as
+the first `/Volumes/Seagate*` (`--dest "/Volumes/<drive>/Projects"` to name another). macOS leaves `._` files beside
+copies on exFAT; the backup ignores them (`._*` is excluded on both sides). Only ONE computer backs up to the drive:
+the Mac (the XPS's "Offline backup to D" task is disabled).
 """
     write_text(d / "RESTORE.md", text)
 

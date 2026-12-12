@@ -328,6 +328,27 @@ class MirrorAndKeep(unittest.TestCase):
             self.assertEqual(r["copied_new"] + r["copied_changed"] + r["removed"], 0, name)
 
 
+class ExFatAppleDouble(unittest.TestCase):
+    """2026-12-12 (the drive became exFAT): macOS writes a ._name beside every file with extended attributes. They are
+    out of scope on both sides: never counted as extra on the drive (so never moved away, never HELD), never copied."""
+
+    def test_appledouble_files_are_ignored(self):
+        e = Env("exfat")
+        self.assertEqual(e.run(sets=["site"])["exit_code"], 0)
+        d = e.dest / "Travel Blog" / "pages"
+        for i in range(30):                                          # beside every page: far over the removal limit
+            write(d / ("._p%02d.html" % i), b"\x00\x05\x16\x07AppleDouble")
+        write(e.site / "pages" / "._new.html", "an AppleDouble file on the source side")
+        rep = e.run(sets=["site"], now=e.now + dt.timedelta(hours=1))
+        self.assertEqual(rep["exit_code"], 0, e.out[-1500:])
+        self.assertFalse(rep["sets"]["site"].get("held"))
+        self.assertEqual(rep["sets"]["site"]["removed"], 0)
+        self.assertEqual(rep["sets"]["site"]["copied_new"], 0)
+        self.assertTrue((d / "._p00.html").is_file())
+        self.assertFalse((d / "._new.html").exists())
+        self.assertFalse((e.dest / "_superseded").exists())
+
+
 class Guards(unittest.TestCase):
     def test_mass_removal_is_held(self):
         e = Env("guard")
