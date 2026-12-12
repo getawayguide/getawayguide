@@ -263,6 +263,25 @@ def unit_checks():
     b = next(i for i in q if i["title"] == "Numbered runner")
     ok("UNIT the started stamp comes back as `started` and is left out of the summary (a date-only stamp works too)",
        a["started"] == "2026-11-11 09:47" and "started" not in a["summary"] and b["started"] == "2026-11-10" and next(i for i in q if i["title"] == "Old running thing")["started"] is None, (a, b))
+    # the Mac's probe (2026-12-12): pgrep for tools/sleep_watchdog.py; 0 = running, 1 = none, anything else = unknown
+    import types
+    seen, saved = [], (qs.subprocess.run, qs.sys.platform, os.environ.get("QUEUE_STATUS_PROBE"))
+    try:
+        qs.sys.platform = "darwin"
+        os.environ["QUEUE_STATUS_PROBE"] = "1"
+        got = []
+        for rc in (0, 1, 2):
+            qs.subprocess.run = lambda cmd, rc=rc, **k: (seen.append(cmd), types.SimpleNamespace(returncode=rc, stdout=b"", stderr=b""))[1]
+            got.append(qs.watchdog_running(fresh=True))
+    finally:
+        qs.subprocess.run, qs.sys.platform = saved[0], saved[1]
+        if saved[2] is None:
+            os.environ.pop("QUEUE_STATUS_PROBE", None)
+        else:
+            os.environ["QUEUE_STATUS_PROBE"] = saved[2]
+        qs._cache.pop("watchdog", None)
+    ok("UNIT Mac watchdog probe: pgrep sleep_watchdog.py -> running True / none False / error None (the phone no longer says unknown)",
+       got == [True, False, None] and all(c[0] == "pgrep" and "sleep_watchdog" in c[-1] for c in seen), (got, seen))
 
 
 # ----------------------------------------------------------------------------- API

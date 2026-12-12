@@ -208,6 +208,12 @@ def watchdog_running(fresh=False):
         return None
 
     def read():
+        if sys.platform == "darwin":   # the Mac's watchdog is tools/sleep_watchdog.py (2026-12-12, the XPS's reply 3)
+            try:
+                r = subprocess.run(["pgrep", "-f", r"sleep_watchdog\.py"], capture_output=True, timeout=10)
+                return r.returncode == 0 if r.returncode in (0, 1) else None   # 1 = no match; anything else = unknown
+            except Exception:
+                return None
         cmd = ("@(Get-CimInstance Win32_Process -Filter \"Name='powershell.exe' OR Name='pwsh.exe'\" | "
                "Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*sleep_watchdog.ps1*' }).Count")   # not this probe itself
         try:
