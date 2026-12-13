@@ -939,6 +939,9 @@ CSS = """
 .cm-ov-hint{margin-top:4px;font:italic 500 11px/1.55 Hanken Grotesk,Helvetica,Arial,sans-serif;color:#586159;max-width:300px;text-shadow:0 0 5px #F4F2EC,0 0 5px #F4F2EC}
 .cm-cr{position:absolute;left:9px;bottom:7px;z-index:4;pointer-events:none;font:500 9px/1 Hanken Grotesk,Helvetica,Arial,sans-serif;color:#6F7B73;text-shadow:0 0 3px #F4F2EC,0 0 3px #F4F2EC,0 0 2px #F4F2EC}   /* phone credit: fixed to the window, never cut (2026-12-01) */
 @media (max-width:700px){ .citymap.desk{display:none} .citymap.mob{display:block} }
+/* 700-900 px windows draw the landscape map shorter while the key keeps its size: a long key (Tunis, 17 rows) hung out of
+   the bottom (Kevin, 2026-12-12). Tighter there, so it fits with the map. */
+@media (min-width:701px) and (max-width:900px){ .citymap.desk .cmkey{top:9px;right:9px;padding:8px 10px} .citymap.desk .cmrow{min-height:15px;padding:0 5px} }
 """
 JS = """<script>
 (function(){
