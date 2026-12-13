@@ -150,7 +150,7 @@
       if (e.target.closest && e.target.closest('#ed-masthead')) { clearTimeout(state._lt); state._lt = setTimeout(layout, 120); }
     });
     document.addEventListener('keydown', e => {
-      if (e.ctrlKey && e.altKey && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); captureSelection(); newComment(); }
+      if (e.ctrlKey && e.altKey && (e.key === 'm' || e.key === 'M' || e.code === 'KeyM')) { e.preventDefault(); captureSelection(); newComment(); }   // e.code: on a Mac, Option+M types µ
     });
   }
   function toggle(on) {

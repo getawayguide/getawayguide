@@ -2134,10 +2134,10 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   window.__editorKeyState = () => ({ need, key: !!window.__EDITOR_KEY });
 })();
 </script>
-<script src="launch.js?v=42a9ceb0" defer></script>
-<script src="social.js?v=a7c62d2a" defer></script>
-<script src="queue.js?v=506c5e37" defer></script>
-<script src="review.js?v=471dc0cf" defer></script>
+<script src="launch.js?v=17092584" defer></script>
+<script src="social.js?v=4b2b72e1" defer></script>
+<script src="queue.js?v=cb05cebe" defer></script>
+<script src="review.js?v=40cbf54a" defer></script>
 <!-- author avatars for the review margin (optional; review.js uses window.avatarFor when the file exists) -->
 <script src="assets/avatars/avatars.js?v=c3392044" defer onerror="this.remove()"></script>
 <div class="workspace">
@@ -7735,7 +7735,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     m.querySelectorAll('.hr').forEach(b => b.onclick = () => { History.go(+b.dataset.i); openHistory(); });
   };
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.altKey && (e.key === 'h' || e.key === 'H')) { e.preventDefault(); window.openHistory(); }
+    if (e.ctrlKey && e.altKey && (e.key === 'h' || e.key === 'H' || e.code === 'KeyH')) { e.preventDefault(); window.openHistory(); }   // e.code: on a Mac, Option+H types ˙
     if (e.key === 'Escape' && document.getElementById('hist-modal')) document.getElementById('hist-modal').remove();
   });
 
@@ -8200,7 +8200,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     if (!document.body.classList.contains('photos-open') && !document.body.classList.contains('review-open')) window.togglePhotoPanel();
   });
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.altKey && e.key === '0' && document.getElementById('editor').contains(getSelection().anchorNode)) { e.preventDefault(); insertHeading('p'); }
+    if (e.ctrlKey && e.altKey && (e.key === '0' || e.code === 'Digit0') && document.getElementById('editor').contains(getSelection().anchorNode)) { e.preventDefault(); insertHeading('p'); }
   });
   /* ================= OUTLINE TAB (2026-10-14) =================
      The article's H2/H3s as a list: click jumps to one, dragging a row moves the WHOLE section
@@ -16577,7 +16577,8 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     if (a) { ev.preventDefault(); showView(a.dataset.view); }
   });
   document.addEventListener('keydown', ev => {
-    if (ev.ctrlKey && ev.altKey && /^[1-7]$/.test(ev.key)) { ev.preventDefault(); showView(TABS[+ev.key - 1][0]); }
+    const n = /^Digit[1-7]$/.test(ev.code || '') ? ev.code.slice(5) : ev.key;      // on a Mac, Option+1 types ¡
+    if (ev.ctrlKey && ev.altKey && /^[1-7]$/.test(n)) { ev.preventDefault(); showView(TABS[+n - 1][0]); }
   });
   window.__paintTabs = paintTabs;
   document.addEventListener('click', ev => {
@@ -17661,7 +17662,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     start();
   });
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.altKey && (e.key === 'd' || e.key === 'D')) {
+    if (e.ctrlKey && e.altKey && (e.key === 'd' || e.key === 'D' || e.code === 'KeyD')) {      // e.code: on a Mac, Option+D types ∂
       e.preventDefault();
       if (rec && rec.state === 'recording') stop(false);
       else start(e.shiftKey ? 'inline' : '');
