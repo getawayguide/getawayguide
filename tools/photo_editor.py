@@ -782,11 +782,15 @@ def jobs_list():
                        "status": "running", "progress": 0.0, "note": "", "started": None, "ended": None})
     # in the editor box (BOX_ROOT, get apps/box) the editor's open-page heartbeat stops at the Worker, so a page counts as
     # open only for a minute after its save queued it (OPEN_GRACE): said as it is there (launch test 2026-12-05, #11)
-    note = "about a minute after its last save" if os.environ.get("BOX_ROOT") else "after the page is closed"
+    box = os.environ.get("BOX_ROOT")
+    with _cq_lock:
+        q, now = _cq_load(), time.time()
+        why = {} if box else {r: _cq_wait_reason(r, q, now) for r in cs.get("queued", [])}
     for r in cs.get("queued", []):
         if r != cs.get("running"):
             out.append({"id": "compress:" + r, "kind": "compress", "label": "Photos to compress: " + r.split("/")[-1],
-                        "status": "queued", "progress": 0.0, "note": note, "started": None, "ended": None})
+                        "status": "queued", "progress": 0.0, "note": "about a minute after its last save" if box else why.get(r, ""),
+                        "page": r, "queued": (q.get(r) or {}).get("queued"), "started": None, "ended": None})
     return out
 
 
@@ -4361,8 +4365,16 @@ def _fit_page(page, log):
 # an open article that shows one of its photos, whose files the run re-cuts (2026-10-16). The queue is a file,
 # so a server restart does not forget it.
 OPEN_GRACE = 75
+# A tab in the background with nothing unsaved lets go after HIDDEN_RELEASE (queue item 33, 2026-12-13): a browser keeps
+# beating for a tab nobody is looking at (a hidden tab's timer still fires about once a minute), so an editor tab left
+# open behind the cloud editor held Tunis "open" for 15+ minutes and its photos never ran. Safe because every save
+# rereads the file and merges a change made outside the editor (editor.html mergeWithDisk), the pipeline's included.
+# A tab with unsaved edits keeps the page however long it is hidden. An editor from before this sends no "hidden"
+# and holds as it always did.
+HIDDEN_RELEASE = 600
 _cq_lock = threading.Lock()
 _cq_open = {}                                   # rel -> {tab id: time of that tab's last heartbeat}
+_cq_tabinfo = {}                                # (rel, tab id) -> {"hidden_since": time or None, "dirty": bool}
 _cq_state = {"running": None, "last": None}
 CQ_FILE = photo_suite.META / "compress_queue.json"
 
@@ -4411,10 +4423,48 @@ def _cq_save(q):
         return False
 
 
+def _cq_holds(rel, tab, t, now):
+    """does this tab still hold the page: beating, and not in the background with nothing unsaved for 10 minutes"""
+    if now - t >= OPEN_GRACE:
+        return False
+    i = _cq_tabinfo.get((rel, tab)) or {}
+    hs = i.get("hidden_since")
+    return not (hs and not i.get("dirty") and now - hs >= HIDDEN_RELEASE)
+
+
 def _cq_is_open(rel, now):
     # open while ANY tab still reports it: one tab closing used to release a page a second tab
     # (the review tab, a test run) still had open, and its photos were re-cut under it (2026-10-03)
-    return any(now - t < OPEN_GRACE for t in _cq_open.get(rel, {}).values())
+    return any(_cq_holds(rel, tab, t, now) for tab, t in _cq_open.get(rel, {}).items())
+
+
+def _cq_note_tab(rel, tab, d, now):
+    """a heartbeat's hidden/dirty, so a background tab with everything saved can let go (HIDDEN_RELEASE)"""
+    i = _cq_tabinfo.setdefault((rel, tab), {"hidden_since": None, "dirty": False})
+    i["hidden_since"] = (i["hidden_since"] or now) if d.get("hidden") is True else None
+    i["dirty"] = bool(d.get("dirty"))
+
+
+def _cq_wait_reason(rel, q, now):
+    """why a queued page has not run yet, in words for the Jobs panel and the phone's health line (queue item 33:
+    a page held by a tab nobody was looking at waited without a word). Call with _cq_lock held."""
+    e = q.get(rel) or {}
+    if e.get("tries", 0) >= 3:
+        return "failed 3 times; it won't try again until it is saved again"
+    if _cq_is_open(rel, now):
+        live = [(tab, t) for tab, t in _cq_open.get(rel, {}).items() if _cq_holds(rel, tab, t, now)]
+        info = [_cq_tabinfo.get((rel, tab)) or {} for tab, _ in live]
+        if any(i.get("hidden_since") and i.get("dirty") for i in info):
+            return "open in an editor tab on this computer that has unsaved changes (it runs once that tab saves and closes)"
+        if info and all(i.get("hidden_since") for i in info):
+            left = min(HIDDEN_RELEASE - (now - i["hidden_since"]) for i in info)
+            return "open in a background editor tab on this computer (it runs in about %d min, or once that tab closes)" % max(1, round(left / 60))
+        return "open in an editor tab on this computer (it runs about a minute after that tab closes or switches article)"
+    mine = _page_photos(rel)
+    for o in list(_cq_open):
+        if o != rel and _cq_is_open(o, now) and mine & _page_photos(o):
+            return "waits for %s, open in an editor tab, which shows some of the same photos" % o.rsplit("/", 1)[-1]
+    return "next in line"
 
 
 def _cq_ready(rel, q, now):
@@ -4529,6 +4579,7 @@ def api_pipeline_queue():
         q[page] = {"queued": time.time(), "tries": 0}
         saved = _cq_save(q)
         _cq_open.setdefault(page, {})[str(body.get("tab") or "_")] = time.time()   # the save came from the open editor
+        _cq_tabinfo.pop((page, str(body.get("tab") or "_")), None)                # ...in front of Kevin, not hidden
     if not saved:                                     # it answered ok over a queue that never reached the disk (stress 2026-10-09)
         return jsonify({"ok": False, "error": "the compression queue could not be saved"}), 500
     return jsonify({"ok": True, "queued": sorted(q)})
@@ -4564,12 +4615,16 @@ def api_editor_open():
                 _cq_open[rel] = live
             else:
                 _cq_open.pop(rel, None)
+        for k in [k for k in _cq_tabinfo if k[1] not in _cq_open.get(k[0], {})]:
+            _cq_tabinfo.pop(k, None)
         if d.get("closing"):
             _cq_open.get(page, {}).pop(tab, None)        # this tab only; another may still have it
+            _cq_tabinfo.pop((page, tab), None)
             if not _cq_open.get(page):
                 _cq_open.pop(page, None)
         elif page:
             _cq_open.setdefault(page, {})[tab] = time.time()
+            _cq_note_tab(page, tab, d, now)
             _note_recent(page)
     return jsonify({"ok": True, "compressing": _cq_state["running"] == page})
 

@@ -7437,10 +7437,13 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       if (!rel) return;
       if (cur && cur !== rel) send({ page: cur, closing: true });
       cur = rel;
-      send({ page: rel });
+      // hidden + nothing unsaved for 10 minutes lets the server run this page's photos (queue item 33); the next save
+      // merges what the pipeline wrote, like any change made outside the editor
+      send({ page: rel, hidden: document.hidden, dirty: !!isDirty });
     }
     setInterval(beat, 30000);
     document.addEventListener('article-loaded', () => setTimeout(beat, 300));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
     window.addEventListener('pagehide', () => {
       if (cur) navigator.sendBeacon(API + '/api/editor/open',
         new Blob([JSON.stringify({ page: cur, closing: true, tab: TAB })], { type: 'text/plain' }));
