@@ -8,7 +8,9 @@ that arrives from GitHub was never saved here, so nothing queued it, and the ori
 someone ran the pipeline by hand.
 
 This looks at every synced draft (Drafts/Upcoming, Drafts/Full Articles) for <img> tags whose src is an original
-(under Images/ but not Images/web/) and, when every such original is on this computer, queues the page on the photo
+(under Images/ but not Images/web/), or for photos the cloud box converted but never fitted (a desktop <source> with one
+file and no width labels: the box does that within a minute of the save, before this computer ever sees the originals,
+found 2026-12-13), and, when every such original is on this computer, queues the page on the photo
 server (POST 127.0.0.1:5003/api/pipeline/queue, the editor's own save call). The server waits until the page has not
 been open for 75 s, runs draft_images.py and the fitters, and the PC sync commits the result like any other edit.
 
@@ -56,6 +58,16 @@ def bare_originals(text):
     return out
 
 
+_UNFITTED = re.compile(r'<source\b[^>]*\bmedia="\(min-width:769px\)"[^>]*\bsrcset="([^"\s,]+)"', re.I)
+
+
+def unfitted(text):
+    """desktop sources with ONE file and no width labels: the cloud box's own photo pass converts a placed photo
+    (bare original -> <picture>) about a minute after the save, but never fits it, so by the time this computer looks
+    the originals are gone and only this shape is left (Tunis, 2026-12-13, commit d994477: 14 photos)"""
+    return _UNFITTED.findall(text)
+
+
 def original_path(page, src):
     """the file an <img src> names, relative to the page (decoded)"""
     path = unquote(re.split(r"[?#]", src, maxsplit=1)[0])
@@ -63,7 +75,7 @@ def original_path(page, src):
 
 
 def needs_pipeline(root=ROOT, folders=FOLDERS):
-    """[(rel, n bare, n missing)] for every draft that shows an original"""
+    """[(rel, n unprocessed, n missing)] for every draft that shows an original or an unfitted photo"""
     found = []
     for folder in folders:
         base = root / folder
@@ -75,9 +87,10 @@ def needs_pipeline(root=ROOT, folders=FOLDERS):
             except OSError:
                 continue
             srcs = bare_originals(text)
-            if srcs:
+            loose = unfitted(text)
+            if srcs or loose:
                 missing = sum(1 for s in srcs if not original_path(page, s).is_file())
-                found.append((page.relative_to(root).as_posix(), len(srcs), missing))
+                found.append((page.relative_to(root).as_posix(), len(srcs) + len(loose), missing))
     return found
 
 
@@ -105,10 +118,10 @@ def run(root=ROOT, server=SERVER, queue_file=QUEUE_FILE, dry_run=False, say=prin
         if rel in have:
             continue
         if missing:
-            say("bare photos: %s shows %d original(s), %d not on this computer yet; waits" % (rel, n, missing))
+            say("bare photos: %s shows %d unprocessed photo(s), %d original(s) not on this computer yet; waits" % (rel, n, missing))
             continue
         if dry_run:
-            say("bare photos: %s shows %d original(s); would queue the pipeline" % (rel, n))
+            say("bare photos: %s shows %d unprocessed photo(s); would queue the pipeline" % (rel, n))
             continue
         try:
             ok = post(rel, server)
@@ -117,7 +130,7 @@ def run(root=ROOT, server=SERVER, queue_file=QUEUE_FILE, dry_run=False, say=prin
             break                                   # it is down: the other pages would only fail the same way
         if ok:
             done.append(rel)
-            say("bare photos: %s shows %d original(s); pipeline queued" % (rel, n))
+            say("bare photos: %s shows %d unprocessed photo(s); pipeline queued" % (rel, n))
         else:
             say("bare photos: the photo server refused %s" % rel)
     return done

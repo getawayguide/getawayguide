@@ -50,6 +50,31 @@ class Bare(unittest.TestCase):
             self.assertEqual(b.needs_pipeline(root), [("Drafts/Upcoming/tunisia/tunis.html", 2, 1)])
 
 
+class Unfitted(unittest.TestCase):
+    BOX = ('<picture><source media="(min-width:769px)" srcset="../../../Images/web/Tunisia/Tunis/IMG_6082.jpg">'
+           '<source type="image/webp" srcset="../../../Images/web/Tunisia/Tunis/IMG_6082-mob-2x.webp"><img src="x-mob-2x.jpg"></picture>')
+    FIT = ('<picture><source type="image/webp" media="(min-width:769px)" srcset="a-1x.webp 592w, a-2x.webp 896w" sizes="319px">'
+           '<source media="(min-width:769px)" srcset="a-1x.jpg 592w, a-2x.jpg 896w" sizes="319px"><img src="a-mob-2x.jpg"></picture>')
+
+    def test_box_pass_is_caught_fitted_is_not(self):
+        self.assertEqual(b.unfitted(self.BOX), ["../../../Images/web/Tunisia/Tunis/IMG_6082.jpg"])
+        self.assertEqual(b.unfitted(self.FIT), [])
+
+    def test_page_with_only_unfitted_is_queued(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = site(t, page="<html><body>" + self.BOX + "</body></html>", have=())
+            self.assertEqual(b.needs_pipeline(root), [("Drafts/Upcoming/tunisia/tunis.html", 1, 0)])
+
+    def test_box_commit_d994477(self):
+        try:
+            text = subprocess.run(["git", "show", "d994477:Upcoming/tunisia/tunis.html"], cwd=HERE.parent / "Drafts", capture_output=True,
+                                  text=True, check=True, encoding="utf-8").stdout
+        except (subprocess.CalledProcessError, OSError):
+            self.skipTest("Drafts history not here")
+        self.assertEqual(len(b.unfitted(text)), 14)
+        self.assertEqual(b.bare_originals(text), [])          # what yesterday's check alone missed
+
+
 class Run(unittest.TestCase):
     def go(self, root, queue=None, post=None, **kw):
         qf = Path(root) / "q.json"
