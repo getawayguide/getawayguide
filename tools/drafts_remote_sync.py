@@ -30,6 +30,8 @@ One sync, on branch main only:
                                if one of those files would have to change)
   5. git push origin main   (plain push; Drafts/.git/hooks/pre-push re-checks the URL, that the repo is not
                              public, and that the push is a fast-forward)
+  6. queue the image pipeline on the photo server for any draft that shows full-size originals (a photo placed
+     in the cloud editor), once those originals are on this computer: tools/drafts_bare_photos.py
 
 Problems are written to .tmp/drafts_remote/sync.log and .tmp/drafts_remote/ALERT.txt, and a Windows notification is
 shown once per new first line. ALERT.txt's FIRST LINE is the summary other tools read (get apps blog_cloud_sync's
@@ -440,6 +442,18 @@ def settled(which):
     return 0
 
 
+def queue_bare_photos():
+    """6. a draft that came home showing full-size originals (a photo placed in the cloud editor) gets the image
+    pipeline queued on the photo server (tools/drafts_bare_photos.py; Tunis round 2, 2026-12-12). Best effort: it never
+    fails the sync."""
+    try:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import drafts_bare_photos
+        drafts_bare_photos.run(say=log)
+    except Exception as e:                                  # noqa: BLE001
+        log("bare photos: skipped (%s: %s)" % (type(e).__name__, e))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--status", action="store_true")
@@ -466,6 +480,8 @@ def main():
         if a.status:
             for p in load_pending():
                 log("set aside: %s (%s); the PC's text: .tmp/drafts_remote/conflicts/%s" % (p["path"], p.get("at"), p.get("laptop")))
+        else:
+            queue_bare_photos()
         return 0
     except Skip as e:
         log("skip: %s" % e)
