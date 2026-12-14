@@ -242,6 +242,76 @@
       color: rgba(28,40,33,.6);
     }
 
+    /* ============== START SCREEN (2026-12-14) ==============
+       With no article open a desktop window shows the last article and the recent ones instead of the bare
+       "No article open" panel. body.ed-start is set by stSync() (the Articles panel's script) and only on a window
+       700 px or wider, the width under which the sidebar already starts hidden: a phone-width window keeps the
+       panel it had. The sidebar and the toolbar need an open article, so they are out of the way here; this never
+       touches body.ed-side-collapsed or its stored choice, and the sidebar is back as it was when an article opens. */
+    #ed-start{display:none}
+    body.ed-start #ed-start{display:block;flex:1;min-height:0;overflow-y:auto;padding:48px 24px 56px;background:var(--cream);
+      font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;color:var(--ink)}
+    body.ed-start .workspace{display:block !important}
+    body.ed-start .workspace > .sidebar, body.ed-start .workspace > .side-handle{display:none !important}
+    body.ed-start .workspace > .editor-wrap{height:100%}
+    body.ed-start .editor-wrap > .toolbar, body.ed-start .editor-wrap > .editor-scroll, body.ed-start #rv-lines{display:none !important}
+    #ed-start .st{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+    #ed-start .st-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    #ed-start .st-eye{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5c665f}
+    #ed-start h1{margin:6px 0 0;font-family:'Newsreader',serif;font-weight:400;font-size:40px;line-height:1.1}
+    #ed-start .st-all{font:600 14px/1.3 'Hanken Grotesk',sans-serif;color:var(--terra);background:none;border:0;padding:4px 2px;cursor:pointer;border-radius:4px}
+    #ed-start .st-all:hover{color:var(--ink)}
+    #ed-start .st-find{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid rgba(28,40,33,.18);border-radius:10px;padding:0 14px;height:52px}
+    #ed-start .st-find:focus-within{border-color:var(--terra);box-shadow:0 0 0 3px rgba(45,107,80,.12)}
+    #ed-start .st-find svg{flex:none;color:#5c665f}
+    #ed-start #st-q{flex:1;min-width:0;border:0;outline:0;font:16px 'Hanken Grotesk',sans-serif;color:var(--ink);background:transparent}
+    #ed-start #st-q::-webkit-search-cancel-button{display:none}
+    #ed-start kbd{font:600 12px 'Hanken Grotesk',sans-serif;color:#5c665f;border:1px solid rgba(28,40,33,.18);border-radius:5px;padding:3px 7px;white-space:nowrap}
+    #ed-start .st-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    #ed-start .st-card{display:flex;gap:24px;background:#fff;border:1px solid var(--b-medium);border-radius:12px;padding:16px;flex-wrap:wrap}
+    #ed-start .st-card.sel{border-color:var(--terra)}
+    #ed-start .st-ph{background:var(--mist);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    #ed-start .st-ph img.st-img{width:100%;height:100%;object-fit:cover;display:block}
+    #ed-start #st-body{display:flex;flex-direction:column;gap:28px}
+    #ed-start .st-ph img.st-flag{width:28px;height:21px;border-radius:2px;opacity:.85}
+    #ed-start .st-ph .st-ini{font:500 20px/1 'Newsreader',serif;color:rgba(28,40,33,.4)}
+    #ed-start .st-card .st-ph{width:260px;height:196px;border-radius:8px;cursor:pointer}
+    #ed-start .st-card .st-ph .st-ini{font-size:44px}
+    #ed-start .st-cbody{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:6px 4px}
+    #ed-start .st-card h2{margin:0;font-family:'Newsreader',serif;font-weight:500;font-size:28px;line-height:1.15;letter-spacing:0;text-transform:none}
+    #ed-start .st-sub{font-size:14px;color:#5c665f}
+    #ed-start .st-pills{display:flex;gap:8px;flex-wrap:wrap}
+    #ed-start .st-pill{font:600 12px/1.3 'Hanken Grotesk',sans-serif;border-radius:999px;padding:4px 10px;background:#EEEDE7;color:#5c665f;white-space:nowrap}
+    #ed-start .st-pill.draft{background:#FBEFC2;color:#5c4a12}
+    #ed-start .st-pill.live{background:#E3F0E8;color:#2D6B50}
+    #ed-start .st-pill.round{background:#E8EEF7;color:#2f4b78}
+    #ed-start .st-pill.cm{background:#F1EFE8;color:#6b6250}
+    #ed-start .st-acts{display:flex;gap:10px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+    #ed-start .st-btn{font:600 13px/1 'Hanken Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:transparent;
+      border:1px solid rgba(28,40,33,.22);border-radius:999px;padding:14px 22px;cursor:pointer}
+    #ed-start .st-btn:hover{background:rgba(28,40,33,.05)}
+    #ed-start .st-btn.go{color:#fff;background:var(--terra);border-color:var(--terra)}
+    #ed-start .st-btn.go:hover{background:#245a43}
+    #ed-start .st-sec{display:flex;flex-direction:column;gap:10px}
+    #ed-start .st-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+    #ed-start .st-h h2{margin:0;font:700 13px/1.3 'Hanken Grotesk',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+    #ed-start .st-h span{font-size:13px;color:#5c665f}
+    #ed-start .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:8px}
+    #ed-start .st-row{display:flex;align-items:center;gap:14px;padding:10px;border:1px solid transparent;border-radius:10px;background:transparent;
+      color:var(--ink);min-height:44px;min-width:0;text-align:left;font:inherit;cursor:pointer}
+    #ed-start .st-row:hover,#ed-start .st-row.sel{background:#fff;border-color:var(--b-medium)}
+    #ed-start .st-row .st-ph{width:64px;height:64px;border-radius:6px}
+    #ed-start .st-rb{min-width:0;display:flex;flex-direction:column;gap:4px}
+    #ed-start .st-rt{font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #ed-start .st-rm{font-size:13px;color:#5c665f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #ed-start .st-row .st-pills{gap:6px}
+    #ed-start .st-row .st-pill{font-size:11px;padding:2px 8px}
+    #ed-start.st-opening{cursor:progress}
+    #ed-start.st-opening #st-body{opacity:.55;pointer-events:none;transition:opacity .15s}
+    #ed-start .st-foot{margin:0;font-size:13px;color:#5c665f}
+    #ed-start .st-empty{padding:28px 16px;text-align:center;color:#5c665f;font-size:14px;background:#fff;border:1px solid var(--b-subtle);border-radius:12px}
+    #ed-start .st-all:focus-visible,#ed-start .st-btn:focus-visible,#ed-start .st-row:focus-visible,#ed-start .st-card .st-ph:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+
     #ap-backdrop{position:fixed;inset:0;background:rgba(28,40,33,.42);z-index:900;display:flex;align-items:flex-start;justify-content:center;padding-top:8vh}
     #ap{width:min(820px,94vw);max-height:82vh;display:flex;flex-direction:column;background:#fff;border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;color:#1C2821}
     .ap-top{display:flex;align-items:center;gap:.5rem;padding:.7rem .8rem;border-bottom:1px solid #e6e6e2;background:#F7F7F4}
@@ -1836,6 +1906,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     <div class="ap-top">
       <input id="ap-q" type="search" placeholder="Type a country, a title, or a word from the file name…" autocomplete="off" spellcheck="false">
       <span id="ap-count" class="ap-dim"></span>
+      <button id="ap-close-article" class="ap-btn" hidden title="Save this article and close it: back to the start screen">Close article</button>
       <button id="ap-browse" class="ap-btn" title="The system file picker, for a page outside the list">Browse files…</button>
       <button class="ap-btn" onclick="closeArticles();connectFolder()" title="Change the Travel Blog folder the editor saves images into">Site folder…</button>
       <button class="ap-btn" onclick="closeArticles()" title="Close (Esc)">&times;</button>
@@ -2296,6 +2367,10 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
         </div>
       </div>
     </div>
+
+    <!-- the start screen (2026-12-14): shown instead of the empty panel below on a desktop-width window with no
+         article open; filled by stRender() from the Articles panel's own list (/api/articles) -->
+    <div id="ed-start" aria-label="Start: recent articles"></div>
 
     <div class="editor-scroll">
       <div id="editor-container">
@@ -2764,14 +2839,273 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       if (fileHandle) return;                                   // something was opened meanwhile
       let rel = history.state && history.state.tbArticle;
       if (!rel) { try { rel = sessionStorage.getItem('tb:article'); } catch (e) {} }
-      if (rel) openRelQuiet(rel);
+      // nothing remembered, or it could not be opened: the start screen (it waits for this, so a reload of an open
+      // article never flashes it)
+      if (!rel || !(await openRelQuiet(rel))) stReady();
     };
+    reopenAfterReload._called = true;
     if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0), { once: true });
   }
+
+  // ================= START SCREEN (2026-12-14) =================
+  // No article open, on a desktop-width window: the last article and the recent ones, one click from the editor
+  // (Kevin: Ctrl+O first, every time, to get anywhere). It is the Articles panel's list drawn another way: the same
+  // rows (/api/articles), the same word match, and a click opens through apOpen(), the panel's own path. Nothing is
+  // remembered here. What it shows is what the list knows: `opened` (this server's record of the editor's opens),
+  // `modified` (the file's time), words, live or draft, the pending round and the open comments. The photo is the
+  // page's own hero, read from the page the way the masthead reads it and kept per file time in localStorage.
+  // Under 700 px (where the sidebar starts hidden, sideHandles below) nothing changes: the old empty panel shows.
+  // "No article open" is read off #empty-state, which every open hides (loadFile, and the QA harness's inject), so
+  // this cannot stay up over an open article whichever way one opened.
+  const ST = { rows: null, q: '', sel: 0, loading: false, error: '', at: 0, ready: false, heroes: null, asked: {}, bad: {} };
+  const stWide = window.matchMedia('(min-width: 700px)');
+  const stEl = () => document.getElementById('ed-start');
+  const stNoArticle = () => { const es = document.getElementById('empty-state'); return !!es && es.style.display !== 'none'; };
+  const stOn = () => document.body.classList.contains('ed-start');
+  function stReady() { if (ST.ready) return; ST.ready = true; stSync(); }
+  function stSync() {
+    const none = stNoArticle(), on = ST.ready && stWide.matches && none, was = stOn();
+    const cb = document.getElementById('ap-close-article'); if (cb) cb.hidden = !(stWide.matches && !none);
+    if (on === was) return;
+    document.body.classList.toggle('ed-start', on);
+    if (on) {
+      ST.q = ''; ST.sel = 0; stRender(); stLoad();
+      // typing finds an article at once; never taken from a field or a dialog that has the focus
+      const focus = () => { const a = document.activeElement, q = document.getElementById('st-q');
+                            if (q && stOn() && !AP.open && (!a || a === document.body)) q.focus({ preventScroll: true }); };
+      focus();
+      if (document.readyState !== 'complete') window.addEventListener('load', () => setTimeout(focus, 0), { once: true });
+    }
+    window.dispatchEvent(new Event('resize'));                 // the sidebar came or went: the review margin re-places its cards
+  }
+  async function stLoad() {
+    if (ST.loading) return;
+    ST.loading = true; if (!ST.rows) stRender();
+    try {
+      const r = await (await fetch(API + '/api/articles', { cache: 'no-store' })).json();
+      ST.rows = r.articles || []; ST.error = ''; ST.at = Date.now();
+      if (!AP.rows.length) AP.rows = ST.rows;                  // the panel opens on this list, then reads its own
+    } catch (e) {
+      ST.error = window.__signedOutActive ? 'Your sign-in has expired, so the list is empty. Sign in again with the button at the bottom.'
+                                          : 'The photo server is not answering, so the list is empty. Open Article and Browse files still work.';
+    }
+    ST.loading = false;
+    if (stOn()) stRender();
+  }
+  const stWhen = t => {
+    const s = Date.now() / 1000 - t;
+    if (s < 90) return 'just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    if (s < 86400) { const h = Math.round(s / 3600); return h + (h === 1 ? ' hour ago' : ' hours ago'); }
+    const d = s / 86400;
+    return d < 2 ? 'yesterday' : d < 7 ? Math.floor(d) + ' days ago' : d < 14 ? 'last week'
+      : 'on ' + new Date(t * 1000).toLocaleDateString(undefined, d < 300 ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+  const stLast = r => Math.max(r.opened || 0, r.modified || 0);
+  const stCountry = r => r.country_name || apName(r.country || '');
+  const stTouch = r => !stLast(r) ? '' : (r.opened || 0) >= (r.modified || 0) ? 'Opened ' + stWhen(r.opened) : 'Edited ' + stWhen(r.modified);
+  const stOpened = r => (AP.justOpened[r.rel] > (r.opened || 0) ? AP.justOpened[r.rel] : r.opened) || 0;
+  // -> { card, rows, n, results }: the last article and the recent six, or what the search box matches
+  function stView() {
+    const all = (ST.rows || []).map(r => stOpened(r) === (r.opened || 0) ? r : Object.assign({}, r, { opened: stOpened(r) }));
+    const q = ST.q.trim().toLowerCase();
+    if (q) {
+      const words = q.split(/\s+/);
+      const m = all.filter(r => { const hay = (r.title + ' ' + r.rel + ' ' + r.country + ' ' + r.kind + ' ' + r.status).toLowerCase(); return words.every(w => hay.includes(w)); })
+        .sort((a, b) => stLast(b) - stLast(a) || a.rel.localeCompare(b.rel));
+      return { card: null, rows: m.slice(0, 12), n: m.length, results: true };
+    }
+    const opened = all.filter(r => r.opened).sort((a, b) => b.opened - a.opened);
+    const byLast = all.slice().sort((a, b) => stLast(b) - stLast(a) || a.rel.localeCompare(b.rel));
+    const card = opened[0] || byLast[0] || null;
+    return { card, rows: byLast.filter(r => r !== card).slice(0, 6), n: all.length, results: false };
+  }
+  // the page's hero photo, as renderMasthead finds it: the hero's background, or its <img>
+  function stHeroOf(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const h1 = doc.querySelector('h1');
+    const hero = h1 && h1.closest('.article-hero, .ah-banner, section, header');
+    if (!hero) return null;
+    let img = null, pos = '50% 50%';
+    const u = /url\(['"]?([^'")]+)['"]?\)\s*([\d.]+%\s+[\d.]+%)?/.exec(hero.getAttribute('style') || '');
+    if (u) { img = u[1]; if (u[2]) pos = u[2]; }
+    if (!img) { const i = hero.querySelector('img'); if (i) { img = i.getAttribute('src'); pos = i.style.objectPosition || pos; } }
+    if (!img || /^(?:https?:|data:|blob:)/i.test(img)) return null;
+    try { img = decodeURIComponent(img); } catch (e) {}
+    return { img: img.replace(/^(?:\.\.?\/)+/, ''), pos: /^[\d.]+%\s+[\d.]+%$/.test(pos.trim()) ? pos.trim() : '50% 50%' };
+  }
+  function stHeroes() {
+    if (!ST.heroes) { try { ST.heroes = JSON.parse(localStorage.getItem('tb:start-heroes') || '{}') || {}; } catch (e) { ST.heroes = {}; } }
+    return ST.heroes;
+  }
+  const stHeroKnown = r => { const h = stHeroes()[r.rel]; return h && h.m === Math.round(r.modified || 0) ? h : null; };
+  const stHeroUrl = h => API + '/site/' + h.img.split('/').map(encodeURIComponent).join('/');
+  // read the pages on screen that have no photo on record (seven at most), then paint them in place
+  async function stFetchHeroes(rows) {
+    let got = false;
+    await Promise.all(rows.map(async r => {
+      const key = r.rel + '@' + Math.round(r.modified || 0);
+      if (stHeroKnown(r) || ST.asked[key]) return;
+      ST.asked[key] = 1;
+      try {
+        const res = await fetch(API + '/api/fs/read?rel=' + encodeURIComponent(r.rel), { cache: 'no-store' });
+        if (!res.ok || !res.headers.get('X-Fs-Sha')) return;   // not the file (a sign-in page): no photo, nothing kept
+        const h = stHeroOf(await res.text()) || {};
+        stHeroes()[r.rel] = { m: Math.round(r.modified || 0), img: h.img || '', pos: h.pos || '' }; got = true;
+      } catch (e) { /* the tile keeps its flag */ }
+    }));
+    if (!got) return;
+    try {                                                      // the newest 60 pages are kept
+      const all = stHeroes(), keys = Object.keys(all);
+      if (keys.length > 60) keys.sort((a, b) => all[b].m - all[a].m).slice(60).forEach(k => delete all[k]);
+      localStorage.setItem('tb:start-heroes', JSON.stringify(all));
+    } catch (e) {}
+    if (stOn()) stEl().querySelectorAll('.st-ph[data-rel]').forEach(el => {
+      const r = (ST.rows || []).find(x => x.rel === el.dataset.rel), h = r && stHeroKnown(r);
+      if (h && h.img && !ST.bad[stHeroUrl(h)] && !el.querySelector('.st-img')) el.innerHTML = stImg(h);
+    });
+  }
+  // the tile without a photo (field notes, a country page, a hero file that is not there): the country's flag, or its initial
+  const stMark = r => r.flag ? `<img class="st-flag" src="${API}/site/Images/web/flags/${escHtml(r.flag)}.png" alt="" width="28" height="21">`
+                             : `<span class="st-ini" aria-hidden="true">${escHtml((stCountry(r) || r.title || '').slice(0, 1).toUpperCase())}</span>`;
+  const stImg = h => `<img class="st-img" src="${escHtml(stHeroUrl(h))}" alt="" decoding="async" style="object-position:${escHtml(h.pos || '50% 50%')}">`;
+  function stPhoto(r, extra) {
+    const h = stHeroKnown(r);
+    return `<span class="st-ph" data-rel="${escHtml(r.rel)}"${extra || ''}>${h && h.img && !ST.bad[stHeroUrl(h)] ? stImg(h) : stMark(r)}</span>`;
+  }
+  function stPills(r) {
+    const p = [`<span class="st-pill ${r.status === 'live' ? 'live' : 'draft'}">${r.status === 'live' ? 'Live' : 'Draft'}</span>`];
+    if (r.round) p.push(`<span class="st-pill round" title="${escHtml(r.round.title || '')}">${r.round.changes} ${r.round.changes === 1 ? 'change' : 'changes'} to review</span>`);
+    if (r.comments) p.push(`<span class="st-pill cm">${r.comments} comment${r.comments === 1 ? '' : 's'}</span>`);
+    return p.join('');
+  }
+  function stRowHtml(r, i) {
+    return `<button type="button" class="st-row st-item${i === ST.sel ? ' sel' : ''}" data-i="${i}" data-rel="${escHtml(r.rel)}" title="${escHtml(r.rel)}">${stPhoto(r)}
+      <span class="st-rb"><span class="st-rt">${escHtml(r.title)}</span><span class="st-rm">${escHtml([stCountry(r), stTouch(r)].filter(Boolean).join(' · '))}</span>
+      <span class="st-pills">${stPills(r)}</span></span></button>`;
+  }
+  function stRender() {
+    const host = stEl(); if (!host) return;
+    if (!host.firstChild) {
+      host.innerHTML = `<div class="st"><div class="st-top"><div><span class="st-eye">Editor</span><h1>Pick up where you left off</h1></div>
+          <button type="button" class="st-all" id="st-all">Browse all articles →</button></div>
+        <label class="st-find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <span class="st-sr">Find an article</span>
+          <input id="st-q" type="search" placeholder="Type a country, a title, or a word from the file name…" autocomplete="off" spellcheck="false">
+          <kbd title="The full list, from anywhere">Ctrl+O</kbd></label>
+        <div id="st-body"></div>
+        <p class="st-foot">↑ ↓ move · Enter opens · Ctrl+O still opens the full list from anywhere</p></div>`;
+      const q = host.querySelector('#st-q');
+      q.oninput = () => { ST.q = q.value; ST.sel = 0; stRender(); };
+      host.querySelector('#st-all').onclick = () => openArticles();
+      const body = host.querySelector('#st-body');
+      body.addEventListener('click', e => {
+        const b = e.target.closest('[data-act]'), row = e.target.closest('.st-row');
+        if (b) stOpen(b.dataset.rel, b.dataset.act === 'review'); else if (row) stOpen(row.dataset.rel);
+      });
+      body.addEventListener('error', e => {                      // a hero file that is not on the disk: the flag instead
+        const im = e.target; if (!im.classList || !im.classList.contains('st-img')) return;
+        ST.bad[im.getAttribute('src')] = 1;
+        const ph = im.closest('.st-ph'), r = ph && (ST.rows || []).find(x => x.rel === ph.dataset.rel);
+        if (r) ph.innerHTML = stMark(r);
+        // really not there (404, not a server that is down): kept, so the next start does not ask for it again
+        if (r) fetch(im.src, { method: 'HEAD', cache: 'no-store' }).then(x => {
+          const h = stHeroes()[r.rel]; if (x.status !== 404 || !h) return;
+          h.img = ''; try { localStorage.setItem('tb:start-heroes', JSON.stringify(stHeroes())); } catch (e) {}
+        }).catch(() => {});
+      }, true);
+      body.addEventListener('mousemove', e => { const it = e.target.closest('.st-item'); if (it && +it.dataset.i !== ST.sel) stSelect(+it.dataset.i, false); });
+    }
+    const q = host.querySelector('#st-q'); if (q.value !== ST.q) q.value = ST.q;
+    const body = host.querySelector('#st-body'), v = stView();
+    host.querySelector('#st-all').textContent = ST.rows && ST.rows.length ? 'Browse all ' + ST.rows.length + ' articles →' : 'Browse all articles →';
+    const n = (v.card ? 1 : 0) + v.rows.length;
+    if (ST.sel >= n) ST.sel = Math.max(0, n - 1);
+    let h = '';
+    if (!ST.rows) h = `<div class="st-empty">${ST.error ? escHtml(ST.error) : 'Reading the folder…'}</div>`;
+    else if (v.results) {
+      h = `<section class="st-sec" aria-label="Matching articles"><div class="st-h"><h2>Matches</h2><span>${v.n > v.rows.length ? 'The first ' + v.rows.length + ' of ' + v.n + ' · Ctrl+O lists them all' : v.n + ' of ' + ST.rows.length}</span></div>` +
+        (v.rows.length ? `<div class="st-grid">${v.rows.map((r, i) => stRowHtml(r, i)).join('')}</div>` : '<div class="st-empty">Nothing matches.</div>') + '</section>';
+    } else if (!v.card) h = '<div class="st-empty">No articles in the folder yet.</div>';
+    else {
+      const c = v.card, rv = c.round ? c.round.changes : 0;
+      h = `<section class="st-card st-item${ST.sel === 0 ? ' sel' : ''}" data-i="0" data-rel="${escHtml(c.rel)}" aria-label="Last article">
+          ${stPhoto(c, ' data-act="open" role="button" tabindex="-1" aria-label="Open ' + escHtml(c.title) + '"')}
+          <div class="st-cbody"><span class="st-eye">${escHtml([c.opened ? 'Last open' : 'Last edited', stCountry(c)].filter(Boolean).join(' · '))}</span>
+            <h2 title="${escHtml(c.rel)}">${escHtml(c.title)}</h2>
+            <span class="st-sub">${escHtml([c.opened ? 'Opened ' + stWhen(c.opened) : '', c.modified ? 'Edited ' + stWhen(c.modified) : '', c.words ? c.words.toLocaleString() + ' words' : ''].filter(Boolean).join(' · '))}</span>
+            <div class="st-pills">${stPills(c)}</div>
+            <div class="st-acts"><button type="button" class="st-btn go" data-act="open" data-rel="${escHtml(c.rel)}">Open</button>${rv
+              ? `<button type="button" class="st-btn" data-act="review" data-rel="${escHtml(c.rel)}">Review the ${rv} ${rv === 1 ? 'change' : 'changes'}</button>` : ''}</div></div></section>` +
+        (v.rows.length ? `<section class="st-sec" aria-label="Recent articles"><div class="st-h"><h2>Recent</h2><span>Opened or edited</span></div>
+          <div class="st-grid">${v.rows.map((r, i) => stRowHtml(r, i + 1)).join('')}</div></section>` : '');
+    }
+    body.innerHTML = h;
+    if (ST.rows) stFetchHeroes((v.card ? [v.card] : []).concat(v.rows));
+  }
+  function stSelect(i, follow) {
+    const items = [...stEl().querySelectorAll('.st-item')];
+    if (!items.length) return;
+    ST.sel = Math.max(0, Math.min(items.length - 1, i));
+    items.forEach(x => x.classList.toggle('sel', +x.dataset.i === ST.sel));
+    const it = items.find(x => +x.dataset.i === ST.sel);
+    if (!follow || !it) return;
+    it.scrollIntoView({ block: 'nearest' });
+    // Tab put the focus on a row: the arrows carry it along (the focus ring is the marker then)
+    const a = document.activeElement;
+    if (a && a.closest && a.closest('#st-body')) (it.matches('button') ? it : it.querySelector('.st-btn.go')).focus({ preventScroll: true });
+  }
+  // open through the Articles panel's own path; `review`: then the sidebar's Review tab, where the round waits
+  async function stOpen(rel, review) {
+    if (!rel || stOpen._busy) return;
+    stOpen._busy = true; stEl().classList.add('st-opening');     // a big page takes a second or two: the list waits, dimmed
+    try {
+      await apOpen(rel);
+      if (review && !stNoArticle() && (await openArticleRel()) === rel && window.sideTab) window.sideTab('review');
+    } finally { stOpen._busy = false; stEl().classList.remove('st-opening'); }
+  }
+  // Close article (the Articles panel's button): save first, the way a switch does, forget the article for this tab
+  // and load the editor again. A reload is how the editor has always got back to "nothing open"; taking an article
+  // down in place would have to unwind the review, the heartbeat, the outline and the autosave by hand.
+  async function closeArticle() {
+    closeArticles();
+    if (!fileHandle) return;
+    if (!(await saveBeforeSwitch())) return;
+    try { sessionStorage.removeItem('tb:article'); } catch (e) {}
+    try { const st = Object.assign({}, history.state && typeof history.state === 'object' ? history.state : {}); delete st.tbArticle; history.replaceState(st, '', location.href); } catch (e) {}
+    location.reload();
+  }
+  window.closeArticle = closeArticle;
+  document.addEventListener('keydown', e => {
+    if (!stOn() || AP.open) return;
+    // Ctrl+\ would flip the stored sidebar choice with no sidebar to see it on
+    if ((e.ctrlKey || e.metaKey) && e.key === '\\' && document.getElementById('app-editor').style.display !== 'none') { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target, inStart = !!(t && t.closest && t.closest('#ed-start'));
+    if (!inStart && t !== document.body) return;               // another app's field, a dialog
+    if (document.getElementById('app-editor').style.display === 'none') return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); stSelect(ST.sel + (e.key === 'ArrowDown' ? 1 : -1), true); }
+    else if (e.key === 'Enter' && (t === document.body || t.id === 'st-q')) {     // on a button, Enter is that button's click
+      const it = stEl().querySelector('.st-item.sel'); if (it) { e.preventDefault(); stOpen(it.dataset.rel); }
+    }
+    else if (e.key === 'Escape' && t.id === 'st-q' && ST.q) { e.preventDefault(); ST.q = ''; ST.sel = 0; stRender(); }
+  });
+  new MutationObserver(stSync).observe(document.getElementById('empty-state'), { attributes: true, attributeFilter: ['style'] });
+  stWide.addEventListener('change', stSync);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && stOn() && Date.now() - ST.at > 30000) stLoad(); });
+  // nothing remembered for this tab: the start screen at once. Otherwise it waits for the reopen (reopenAfterReload),
+  // or, where no folder is connected and that never runs, for a moment after the load.
+  { let rel = history.state && history.state.tbArticle;
+    if (!rel) { try { rel = sessionStorage.getItem('tb:article'); } catch (e) {} }
+    if (!rel) stReady();
+    else window.addEventListener('load', () => setTimeout(() => { if (!reopenAfterReload._called) stReady(); }, 1500), { once: true }); }
+  window.__start = ST; window.__stSync = stSync;
+
   document.addEventListener('DOMContentLoaded', () => {
     const inp = document.getElementById('ap-q'); if (!inp) return;
     inp.oninput = () => { AP.q = inp.value; AP.sel = 0; apRender(); };
     document.getElementById('ap-browse').onclick = () => { closeArticles(); openWithPicker(); };
+    document.getElementById('ap-close-article').onclick = () => closeArticle();
     apEl().onclick = e => { if (e.target === apEl()) closeArticles(); };
   });
 
