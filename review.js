@@ -413,6 +413,10 @@
   // side of the line, and how a new heading arrived with its old paragraph still in front.
   const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
   function balanced(h) {
+    // a fragment that ends or starts partway through a tag ("…walkable <a href=") is never balanced: the regex
+    // below skips the half tag, the change was wrapped inline, and accepting it put the <ins> inside the href,
+    // mangled the link and lost the text after it (Tunis r5, 2026-12-14). Unbalanced = swapped whole on Accept.
+    if (/<[^>]*$/.test(h || '') || /^[^<]*>/.test(h || '')) return false;
     const stack = [];
     for (const m of (h || '').matchAll(/<(\/?)([a-z][a-z0-9]*)[^>]*?(\/?)>/gi)) {
       const [, close, name, self] = m; const n = name.toLowerCase();
