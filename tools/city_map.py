@@ -704,7 +704,9 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
                         if w <= 0.02: break          # nearest clear, dry spot at this radius
                     if best_w <= 0.02: break
                 lx, ly = best
-            dls_adj.append({"text": d["text"], "x": lx, "y": ly})
+            # "spacing" (letter-spacing before pin scale, default 2.5) narrows a long name where the pins leave no
+            # room, e.g. VILLE NOUVELLE on the Tunis phone map (2026-12-14); set it in "mobile" to narrow only there.
+            dls_adj.append({"text": d["text"], "x": lx, "y": ly, "spacing": d.get("spacing", 2.5)})
 
         def render(active=None, external=False):
             ps = pin_scale
@@ -744,7 +746,7 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
                          f'opacity="0.95">{html.escape(wl["text"])}</text>')
             for di, d in enumerate(dls_adj):  # faint neighborhood/district labels baked onto the map (e.g. VECRĪGA), nudged off water
                 lx, ly = d["x"], d["y"]
-                o.append(f'<text class="cmdl" data-dl="{di}" x="{lx:.0f}" y="{ly:.0f}" font-size="{11*ps:.0f}" letter-spacing="{2.5*ps:.1f}" '
+                o.append(f'<text class="cmdl" data-dl="{di}" x="{lx:.0f}" y="{ly:.0f}" font-size="{11*ps:.0f}" letter-spacing="{d['spacing']*ps:.1f}" '
                          f'fill="#9DAAA0" text-anchor="middle" stroke="{LAND}" stroke-width="3">{html.escape(d["text"])}</text>')
             for i in range(len(POIS), 0, -1):     # draw high->low so lower (earlier, more important) numbers sit on top
                 name, la, lo, cat, key = POIS[i - 1]

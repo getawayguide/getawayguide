@@ -145,15 +145,24 @@
   "district_labels": [
     {
       "text": "MEDINA",
-      "lat": 36.7935,
-      "lon": 10.1615,
-      "fixed": true
+      "lat": 36.79528,
+      "lon": 10.1709,
+      "fixed": true,
+      "mobile": {
+        "lat": 36.79466,
+        "lon": 10.16821
+      }
     },
     {
       "text": "VILLE NOUVELLE",
-      "lat": 36.8072,
-      "lon": 10.1735,
-      "fixed": true
+      "lat": 36.79727,
+      "lon": 10.18784,
+      "fixed": true,
+      "mobile": {
+        "lat": 36.79615,
+        "lon": 10.18975,
+        "spacing": 1.2
+      }
     },
     {
       "text": "LE BARDO",
