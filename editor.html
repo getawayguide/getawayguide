@@ -278,7 +278,9 @@
     #ed-start .st-card .st-ph{width:260px;height:196px;border-radius:8px;cursor:pointer}
     #ed-start .st-card .st-ph .st-ini{font-size:44px}
     #ed-start .st-cbody{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:6px 4px}
-    #ed-start .st-card h2{margin:0;font-family:'Newsreader',serif;font-weight:500;font-size:28px;line-height:1.15;letter-spacing:0;text-transform:none}
+    /* a title of any length: three lines and an ellipsis, a word with no spaces breaks (the full path is in its tooltip) */
+    #ed-start .st-card h2{margin:0;font-family:'Newsreader',serif;font-weight:500;font-size:28px;line-height:1.15;letter-spacing:0;text-transform:none;
+      overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
     #ed-start .st-sub{font-size:14px;color:#5c665f}
     #ed-start .st-pills{display:flex;gap:8px;flex-wrap:wrap}
     #ed-start .st-pill{font:600 12px/1.3 'Hanken Grotesk',sans-serif;border-radius:999px;padding:4px 10px;background:#EEEDE7;color:#5c665f;white-space:nowrap}
@@ -2627,17 +2629,40 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   const AP = { rows: [], q: '', sel: 0, open: false, loading: false, justOpened: {} };
   const escHtml = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   function apEl() { return document.getElementById('ap-backdrop'); }
+  // /api/articles, checked: an answer that is not the list (a 500 with a JSON body, a sign-in page, `articles` that is
+  // not an array) throws, so it reads as "the server is not answering" and never as an empty folder; a row that is not
+  // a row (null, a string, no path) is skipped, and the fields the list sorts and searches on are always strings
+  // (a null country threw in the sort and emptied the panel). Stress test 2026-12-14, items 2 and 11.
+  async function apFetchRows() {
+    const res = await fetch(API + '/api/articles', { cache: 'no-store' });
+    if (!res.ok) throw new Error('articles: HTTP ' + res.status);
+    const r = await res.json();
+    if (!r || !Array.isArray(r.articles)) throw new Error('articles: not a list');
+    const str = v => v == null ? '' : String(v), num = v => +v > 0 && isFinite(+v) ? +v : 0;
+    const rows = [];
+    for (const a of r.articles) {
+      if (!a || typeof a !== 'object' || typeof a.rel !== 'string' || !a.rel) continue;
+      const round = a.round && typeof a.round === 'object' ? Object.assign({}, a.round, { changes: num(a.round.changes) }) : null;
+      rows.push(Object.assign({}, a, { title: str(a.title) || a.rel.split('/').pop(), country: str(a.country), kind: str(a.kind), status: str(a.status),
+                                       flag: str(a.flag), opened: num(a.opened), modified: num(a.modified), words: num(a.words), comments: num(a.comments), round }));
+    }
+    return { rows, root: str(r.root) };
+  }
   async function openArticles() {
     const b = apEl(); b.style.display = 'flex'; AP.open = true; AP.sel = 0;
     const inp = document.getElementById('ap-q'); inp.value = AP.q = ''; setTimeout(() => inp.focus(), 0);
     apRender();
     AP.loading = true; apRender();
-    try { const r = await (await fetch(API + '/api/articles', { cache: 'no-store' })).json(); AP.rows = r.articles || []; AP.root = r.root || '';
-          for (const row of AP.rows) if (AP.justOpened[row.rel] > (row.opened || 0)) row.opened = AP.justOpened[row.rel]; }   // opened here a moment ago, before the server heard
+    try { const r = await apFetchRows(); AP.rows = r.rows; AP.root = r.root; AP.error = '';
+          for (const row of AP.rows) if (AP.justOpened[row.rel] > (row.opened || 0)) row.opened = AP.justOpened[row.rel];   // opened here a moment ago, before the server heard
+          if (typeof stListed === 'function') stListed(AP.rows); }                     // the start screen behind the panel shows the same list
     catch (e) { AP.rows = []; AP.error = window.__signedOutActive ? 'Your sign-in has expired, so the list is empty. Sign in again with the button at the bottom, then open Articles again.' : 'The photo server is not answering, so the list is empty. Browse files still works.'; }
     AP.loading = false; apRender();
   }
-  function closeArticles() { apEl().style.display = 'none'; AP.open = false; }
+  function closeArticles() {
+    const was = AP.open; apEl().style.display = 'none'; AP.open = false;
+    if (was && typeof stFocus === 'function') setTimeout(stFocus, 0);        // closed over the start screen: typing finds an article again
+  }
   const apWhen = t => { if (!t) return ''; const d = (Date.now() / 1000 - t) / 86400; return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 30 ? Math.round(d) + ' d ago' : new Date(t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
   const apName = c => c.replace(/-/g, ' ').replace(/\b\w/g, m => m.toUpperCase());
   function apMatches() {
@@ -2708,7 +2733,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     const n = (r.comments || 0);                       // Claude tasks are open comments too; one count
     if (n) badges.push(`<span class="ap-b cm">${n} comment${n === 1 ? '' : 's'}</span>`);
     if (r.shadow) badges.push(`<span class="ap-b sh" title="Predicted by the Shadow reviewer, not Kevin's">${r.shadow} shadow</span>`);   // the Shadow reviewer's, apart (2026-11-06)
-    const flag = r.flag ? `<img class="ap-flag" src="${API}/site/Images/web/flags/${r.flag}.png" alt="" width="20" height="15" loading="lazy">` : '<span class="ap-flag"></span>';
+    const flag = r.flag ? `<img class="ap-flag" src="${API}/site/Images/web/flags/${escHtml(r.flag)}.png" alt="" width="20" height="15" loading="lazy">` : '<span class="ap-flag"></span>';
     return `<div class="ap-row${i === AP.sel ? ' sel' : ''}" data-rel="${escHtml(r.rel)}" data-i="${i}" title="${escHtml(r.rel)}">
       <div class="ap-main">${flag}<div class="ap-title">${escHtml(r.title)}</div></div>
       <div class="ap-meta"><span class="ap-chip ${r.status}">${r.status}</span>${badges.join('')}</div></div>`;
@@ -2754,15 +2779,27 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   // 30 s) were never written, and the history reset took Ctrl+Z away too (Fable's stress test 2026-11-23, O1). When the
   // save can't write (a clash with an outside change, a review change that blocks it, an error), this article stays
   // open with the edits and a notice says why. -> true when the switch may go ahead.
-  async function saveBeforeSwitch() {
+  // `closing` (Close article, 2026-12-14): the same save, and the notice says the article was not closed; it used to
+  // speak of "the other article" with no other article anywhere. Words typed while the save was under way are not a
+  // failed save: the save runs again for them (three times at most), and only a save that wrote nothing is reported.
+  async function saveBeforeSwitch(closing) {
     if (!fileHandle || !isDirty) { editorNotice('switch', null); return true; }
-    try { await saveFile(); } catch (e) { /* saveFileNow reports its own errors */ }
+    let wrote = false;
+    for (let i = 0; i < 3 && isDirty && (!i || !diskClash); i++) {
+      const n = saveFileNow.wrote || 0;
+      try { await saveFile(); } catch (e) { /* saveFileNow reports its own errors */ }
+      wrote = (saveFileNow.wrote || 0) !== n;
+      if (!wrote) break;                                         // nothing was written: a clash, a block, an error
+    }
     // saved (merged with an outside change, maybe): the reopen that would show the merge belongs to this article
     if (!isDirty && !diskClash) { clearTimeout(reopenWhenIdle._t); editorNotice('switch', null); return true; }
     const name = String(fileHandle.name || 'This article').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    editorNotice('switch', '<span><b>' + name + ' is still open.</b> ' + (diskClash
-      ? 'It changed outside the editor and your edits could not be merged with that change, so nothing was saved and the other article was not opened. Resolve it first.'
-      : 'Your edits could not be saved, so the other article was not opened (nothing was lost).') + '</span>', '#8a2f24');
+    const so = closing ? 'the article was not closed' : 'the other article was not opened';
+    if (wrote && !diskClash)                                     // every save went through and the typing went on: nothing failed
+      editorNotice('switch', '<span><b>' + name + ' is still open.</b> You were still typing while it saved, so ' + so + '. What you typed is in the editor and saves as usual.</span>', '#1C2821');
+    else editorNotice('switch', '<span><b>' + name + ' is still open.</b> ' + (diskClash
+      ? 'It changed outside the editor and your edits could not be merged with that change, so nothing was saved and ' + so + '. Resolve it first.'
+      : 'Your edits could not be saved, so ' + so + ' (nothing was lost).') + '</span>', '#8a2f24');
     return false;
   }
   window.__saveBeforeSwitch = saveBeforeSwitch;
@@ -2774,7 +2811,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       const fh = await d.getFileHandle(parts[parts.length - 1]);
       if (!(await saveBeforeSwitch())) { closeArticles(); return; }
       closeArticles();
-      if ((await loadFile(fh)) === false) return;               // a later open won, or this article could not be left
+      if ((await loadFile(fh)) === false || loadFile.noBody) return;   // a later open won, this article could not be left, or the page is not an article
       AP.justOpened[rel] = Date.now() / 1000; const row = AP.rows.find(r => r.rel === rel); if (row) row.opened = AP.justOpened[rel];
     } catch (e) { alert('Could not open ' + rel + ': ' + (window.__signedOutActive ? 'your sign-in has expired. Sign in again with the button at the bottom, then open it again. The article you had open is unchanged.' : e.message)); }
   }
@@ -2807,40 +2844,74 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     const restoring = AH.restoring === rel; AH.restoring = null;
     const st = history.state && typeof history.state === 'object' ? history.state : {};
     if (st.tbArticle === rel) return;
-    const next = Object.assign({}, st, { tbArticle: rel });
+    const next = Object.assign({}, st, { tbArticle: rel }); delete next.tbStart;
     try {
       if (st.tbArticle && !restoring) history.pushState(next, '', location.href);      // an article after another: Back returns to it
       else history.replaceState(next, '', location.href);                              // the first one, or one Back/Forward/reload opened
     } catch (e) {}
   });
   // open a repo path the way the Articles panel does, without its folder prompt: a reload or a history step never asks
+  // -> true when it opened. AH.noFolder says a false was the folder (not connected, permission not granted), not the page.
   async function openRelQuiet(rel) {
+    AH.noFolder = true;
     if (!folderHandle) return false;
     try {
       if (!folderHandle.__server && (await folderHandle.queryPermission({ mode: 'readwrite' })) !== 'granted') return false;
+      AH.noFolder = false;
       const parts = rel.split('/'); let d = folderHandle;
       for (const seg of parts.slice(0, -1)) d = await d.getDirectoryHandle(seg);
       const fh = await d.getFileHandle(parts[parts.length - 1]);
       if (!(await saveBeforeSwitch())) return false;
       AH.restoring = rel;
-      return (await loadFile(fh)) !== false;
-    } catch (e) { console.debug('W14: could not open ' + rel, e); return false; }
+      // not opened: a later open won (false), or the page has no article body (loadFile.noBody)
+      if ((await loadFile(fh)) === false || loadFile.noBody) { if (AH.restoring === rel) AH.restoring = null; return false; }
+      return true;
+    } catch (e) { console.debug('W14: could not open ' + rel, e); if (AH.restoring === rel) AH.restoring = null; return false; }
   }
+  // this tab stops remembering `rel` (it could not be opened: deleted, moved, not an article page). Left in place, every
+  // reload tried it again and, with a page that has no article body, ended with no start screen at all (stress test
+  // 2026-12-14, item 1).
+  function forgetArticle(rel) {
+    try { if (sessionStorage.getItem('tb:article') === rel) sessionStorage.removeItem('tb:article'); } catch (e) {}
+    try {
+      const st = history.state && typeof history.state === 'object' ? history.state : null;
+      if (st && st.tbArticle === rel) { const next = Object.assign({}, st); delete next.tbArticle; history.replaceState(next, '', location.href); }
+    } catch (e) {}
+  }
+  // Close article leaves its history entry marked tbStart: "the start screen was here". The tabs' own entries (#covers,
+  // #editor) carry no state at all while an article stays open under them, so "no article in the state" alone cannot
+  // mean that. Desktop width only: a phone-width window has no start screen and no Close article.
+  const startEntry = st => !!(st && typeof st === 'object' && st.tbStart && !st.tbArticle && stWide.matches);
   window.addEventListener('popstate', async ev => {
     const rel = ev.state && ev.state.tbArticle;
-    if (!rel || rel === (await openArticleRel())) return;
+    if (!rel) {
+      // Back or Forward onto the entry an article was closed on: the start screen again, through the same save-first
+      // close (it did nothing, the article stayed up over the "closed" entry and the next reload wrote it in there)
+      if (startEntry(ev.state) && fileHandle) { if (AP.open) closeArticles(); closeArticle(true); }
+      return;
+    }
+    if (rel === (await openArticleRel())) return;
     if (AP.open) closeArticles();
     openRelQuiet(rel);
   });
+  // the article this tab had open: its history entry's, else the tab's own record. An entry Close article marked is
+  // the start screen, whatever the tab's record says.
+  function rememberedRel() {
+    const st = history.state;
+    if (st && st.tbArticle) return st.tbArticle;
+    if (startEntry(st)) return null;
+    try { return sessionStorage.getItem('tb:article'); } catch (e) { return null; }
+  }
   // called once the folder is known (served: the server's; file://: the stored handle, if Chrome still grants it)
   function reopenAfterReload() {
     const go = async () => {
       if (fileHandle) return;                                   // something was opened meanwhile
-      let rel = history.state && history.state.tbArticle;
-      if (!rel) { try { rel = sessionStorage.getItem('tb:article'); } catch (e) {} }
+      const rel = rememberedRel();
       // nothing remembered, or it could not be opened: the start screen (it waits for this, so a reload of an open
-      // article never flashes it)
-      if (!rel || !(await openRelQuiet(rel))) stReady();
+      // article never flashes it). One that could not be opened is forgotten, unless it was the folder that was missing.
+      if (rel && (await openRelQuiet(rel))) return;
+      if (rel && !fileHandle && !AH.noFolder && !window.__signedOutActive && navigator.onLine !== false) forgetArticle(rel);   // signed out or offline says nothing about the page
+      stReady();
     };
     reopenAfterReload._called = true;
     if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0), { once: true });
@@ -2856,7 +2927,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   // Under 700 px (where the sidebar starts hidden, sideHandles below) nothing changes: the old empty panel shows.
   // "No article open" is read off #empty-state, which every open hides (loadFile, and the QA harness's inject), so
   // this cannot stay up over an open article whichever way one opened.
-  const ST = { rows: null, q: '', sel: 0, loading: false, error: '', at: 0, ready: false, heroes: null, asked: {}, bad: {} };
+  const ST = { rows: null, q: '', sel: 0, loading: false, error: '', at: 0, ready: false, heroes: null, asked: {}, bad: {}, tries: 0, keepQ: false };
   const stWide = window.matchMedia('(min-width: 700px)');
   const stEl = () => document.getElementById('ed-start');
   const stNoArticle = () => { const es = document.getElementById('empty-state'); return !!es && es.style.display !== 'none'; };
@@ -2868,25 +2939,55 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     if (on === was) return;
     document.body.classList.toggle('ed-start', on);
     if (on) {
-      ST.q = ''; ST.sel = 0; stRender(); stLoad();
+      // back from a window narrower than 700 px with still no article: the search typed before is kept
+      if (!ST.keepQ) { ST.q = ''; ST.sel = 0; }
+      ST.keepQ = false; stRender(); stLoad();
       // typing finds an article at once; never taken from a field or a dialog that has the focus
-      const focus = () => { const a = document.activeElement, q = document.getElementById('st-q');
-                            if (q && stOn() && !AP.open && (!a || a === document.body)) q.focus({ preventScroll: true }); };
-      focus();
-      if (document.readyState !== 'complete') window.addEventListener('load', () => setTimeout(focus, 0), { once: true });
-    }
+      stFocus();
+      if (document.readyState !== 'complete') window.addEventListener('load', () => setTimeout(stFocus, 0), { once: true });
+    } else ST.keepQ = none;                                    // only the width changed
     window.dispatchEvent(new Event('resize'));                 // the sidebar came or went: the review margin re-places its cards
   }
-  async function stLoad() {
+  // Is something drawn over the start screen: the Articles panel, a dialog, another app's view? The editor's dialogs
+  // share no marker (the history panel, the publish and preview dialogs, the photo editor are each their own
+  // full-window layer), so this asks the page what is on top at the middle of the start screen. Keys typed "on the
+  // page" belong to that layer, not to the list behind it (stress test 2026-12-14, item 3: Enter with the history
+  // panel open opened the article behind it).
+  function stCovered() {
+    if (AP.open) return true;
+    for (const m of document.querySelectorAll('[aria-modal="true"], dialog[open]')) if (m.getClientRects().length) return true;
+    const host = stEl(); if (!host) return false;
+    const r = host.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return true;              // not on screen at all (another app is)
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!top && !host.contains(top);
+  }
+  // the search box takes the focus when nothing else has it (the page itself does, after the Articles panel closes,
+  // a click on a blank part, a return from another app or another window)
+  function stFocus() {
+    const a = document.activeElement, q = document.getElementById('st-q');
+    const free = !a || a === document.body || !a.getClientRects().length;      // nothing, the page, or a field that was just hidden (the panel's)
+    if (q && stOn() && free && !stCovered()) q.focus({ preventScroll: true });
+  }
+  // the list is read (here, or by the Articles panel in front): shown at once
+  function stListed(rows) {
+    clearTimeout(ST.retryT); ST.rows = rows; ST.error = ''; ST.at = Date.now(); ST.tries = 0;
+    if (stOn() && !ST.loading) stRender();
+  }
+  async function stLoad(again) {
     if (ST.loading) return;
+    clearTimeout(ST.retryT); if (!again) ST.tries = 0;
     ST.loading = true; if (!ST.rows) stRender();
     try {
-      const r = await (await fetch(API + '/api/articles', { cache: 'no-store' })).json();
-      ST.rows = r.articles || []; ST.error = ''; ST.at = Date.now();
+      stListed((await apFetchRows()).rows);
       if (!AP.rows.length) AP.rows = ST.rows;                  // the panel opens on this list, then reads its own
     } catch (e) {
+      // not the list (no answer, a 500, a sign-in page): never "No articles in the folder yet", and ST.at stays, so
+      // coming back to the tab asks again. Three more tries while the tab is in view (2 s, 5 s, 10 s), then it waits.
       ST.error = window.__signedOutActive ? 'Your sign-in has expired, so the list is empty. Sign in again with the button at the bottom.'
                                           : 'The photo server is not answering, so the list is empty. Open Article and Browse files still work.';
+      const wait = [2000, 5000, 10000][ST.tries];
+      if (wait) ST.retryT = setTimeout(() => { if (stOn() && !document.hidden) { ST.tries++; stLoad(true); } }, wait);
     }
     ST.loading = false;
     if (stOn()) stRender();
@@ -2933,32 +3034,62 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     try { img = decodeURIComponent(img); } catch (e) {}
     return { img: img.replace(/^(?:\.\.?\/)+/, ''), pos: /^[\d.]+%\s+[\d.]+%$/.test(pos.trim()) ? pos.trim() : '50% 50%' };
   }
+  // The record, per page: { m: the file's time, img, pos } and, for "no photo", t: when that was found. Read once and
+  // checked: an entry that is not that shape is dropped and the record written back clean (a number for img threw in
+  // every draw and left "Reading the folder…" for good; stress test 2026-12-14, item 10).
   function stHeroes() {
-    if (!ST.heroes) { try { ST.heroes = JSON.parse(localStorage.getItem('tb:start-heroes') || '{}') || {}; } catch (e) { ST.heroes = {}; } }
+    if (!ST.heroes) {
+      const all = {}; let raw = null, bad = false;
+      try { raw = JSON.parse(localStorage.getItem('tb:start-heroes') || '{}'); } catch (e) { bad = true; }
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        for (const k of Object.keys(raw)) {
+          const h = raw[k];
+          if (h && typeof h === 'object' && typeof h.img === 'string' && typeof h.m === 'number' && isFinite(h.m)) {
+            all[k] = { m: h.m, img: h.img, pos: typeof h.pos === 'string' ? h.pos : '' };
+            if (!h.img && typeof h.t === 'number' && isFinite(h.t)) all[k].t = h.t;
+          } else bad = true;
+        }
+      } else bad = true;
+      ST.heroes = all;
+      if (bad) stKeepHeroes();
+    }
     return ST.heroes;
   }
-  const stHeroKnown = r => { const h = stHeroes()[r.rel]; return h && h.m === Math.round(r.modified || 0) ? h : null; };
-  const stHeroUrl = h => API + '/site/' + h.img.split('/').map(encodeURIComponent).join('/');
-  // read the pages on screen that have no photo on record (seven at most), then paint them in place
+  // about 110 bytes a page: 600 pages (twice the folder today) is some 65 KB of localStorage. It was 60, so a search
+  // across the folder pushed pages out and read them again.
+  function stKeepHeroes() {
+    try {
+      const all = stHeroes(), keys = Object.keys(all);
+      if (keys.length > 600) keys.sort((a, b) => all[b].m - all[a].m).slice(600).forEach(k => delete all[k]);
+      localStorage.setItem('tb:start-heroes', JSON.stringify(all));
+    } catch (e) {}
+  }
+  // on record for this file time. "No photo" (the page has no hero, or its file was not there) holds for an hour, then
+  // the page is asked again: a hero added without touching the page used to stay a flag until the page changed.
+  const ST_NOPHOTO_MS = 3600 * 1000;
+  const stHeroKnown = r => {
+    const h = stHeroes()[r.rel];
+    if (!h || h.m !== Math.round(r.modified || 0)) return null;
+    return h.img || Math.abs(Date.now() - (h.t || 0)) < ST_NOPHOTO_MS ? h : null;
+  };
+  const stHeroUrl = h => API + '/site/' + String(h.img).split('/').map(encodeURIComponent).join('/');
+  // read the pages on screen that have no photo on record (thirteen at most), then paint them in place
   async function stFetchHeroes(rows) {
     let got = false;
     await Promise.all(rows.map(async r => {
       const key = r.rel + '@' + Math.round(r.modified || 0);
-      if (stHeroKnown(r) || ST.asked[key]) return;
-      ST.asked[key] = 1;
+      if (stHeroKnown(r) || Date.now() - (ST.asked[key] || 0) < 60000) return;   // on record, or asked a moment ago (under way, or it failed)
+      ST.asked[key] = Date.now();
       try {
         const res = await fetch(API + '/api/fs/read?rel=' + encodeURIComponent(r.rel), { cache: 'no-store' });
         if (!res.ok || !res.headers.get('X-Fs-Sha')) return;   // not the file (a sign-in page): no photo, nothing kept
         const h = stHeroOf(await res.text()) || {};
-        stHeroes()[r.rel] = { m: Math.round(r.modified || 0), img: h.img || '', pos: h.pos || '' }; got = true;
+        const rec = stHeroes()[r.rel] = { m: Math.round(r.modified || 0), img: h.img || '', pos: h.pos || '' }; got = true;
+        if (!rec.img) rec.t = Date.now(); else delete ST.bad[stHeroUrl(rec)];        // read again after its hour: the file gets another try
       } catch (e) { /* the tile keeps its flag */ }
     }));
     if (!got) return;
-    try {                                                      // the newest 60 pages are kept
-      const all = stHeroes(), keys = Object.keys(all);
-      if (keys.length > 60) keys.sort((a, b) => all[b].m - all[a].m).slice(60).forEach(k => delete all[k]);
-      localStorage.setItem('tb:start-heroes', JSON.stringify(all));
-    } catch (e) {}
+    stKeepHeroes();
     if (stOn()) stEl().querySelectorAll('.st-ph[data-rel]').forEach(el => {
       const r = (ST.rows || []).find(x => x.rel === el.dataset.rel), h = r && stHeroKnown(r);
       if (h && h.img && !ST.bad[stHeroUrl(h)] && !el.querySelector('.st-img')) el.innerHTML = stImg(h);
@@ -2983,7 +3114,9 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       <span class="st-rb"><span class="st-rt">${escHtml(r.title)}</span><span class="st-rm">${escHtml([stCountry(r), stTouch(r)].filter(Boolean).join(' · '))}</span>
       <span class="st-pills">${stPills(r)}</span></span></button>`;
   }
-  function stRender() {
+  // `typing`: drawn for a key in the search box. The list filters at once; the photos of rows not on record wait until
+  // the typing rests (each is the whole article file read for one thumbnail: 17 keys read 2.4 MB, item 4).
+  function stRender(typing) {
     const host = stEl(); if (!host) return;
     if (!host.firstChild) {
       host.innerHTML = `<div class="st"><div class="st-top"><div><span class="st-eye">Editor</span><h1>Pick up where you left off</h1></div>
@@ -2994,7 +3127,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
           <kbd title="The full list, from anywhere">Ctrl+O</kbd></label>
         <div id="st-body"></div></div>`;
       const q = host.querySelector('#st-q');
-      q.oninput = () => { ST.q = q.value; ST.sel = 0; stRender(); };
+      q.oninput = () => { ST.q = q.value; ST.sel = 0; stRender(true); };
       host.querySelector('#st-all').onclick = () => openArticles();
       const body = host.querySelector('#st-body');
       body.addEventListener('click', e => {
@@ -3009,7 +3142,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
         // really not there (404, not a server that is down): kept, so the next start does not ask for it again
         if (r) fetch(im.src, { method: 'HEAD', cache: 'no-store' }).then(x => {
           const h = stHeroes()[r.rel]; if (x.status !== 404 || !h) return;
-          h.img = ''; try { localStorage.setItem('tb:start-heroes', JSON.stringify(stHeroes())); } catch (e) {}
+          h.img = ''; h.t = Date.now(); stKeepHeroes();
         }).catch(() => {});
       }, true);
       body.addEventListener('mousemove', e => { const it = e.target.closest('.st-item'); if (it && +it.dataset.i !== ST.sel) stSelect(+it.dataset.i, false); });
@@ -3039,7 +3172,9 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
           <div class="st-grid">${v.rows.map((r, i) => stRowHtml(r, i + 1)).join('')}</div></section>` : '');
     }
     body.innerHTML = h;
-    if (ST.rows) stFetchHeroes((v.card ? [v.card] : []).concat(v.rows));
+    clearTimeout(ST.heroT);
+    const photos = () => { if (!stOn() || !ST.rows) return; const w = stView(); stFetchHeroes((w.card ? [w.card] : []).concat(w.rows)); };
+    if (typing) ST.heroT = setTimeout(photos, 300); else photos();
   }
   function stSelect(i, follow) {
     const items = [...stEl().querySelectorAll('.st-item')];
@@ -3065,13 +3200,32 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   // Close article (the Articles panel's button): save first, the way a switch does, forget the article for this tab
   // and load the editor again. A reload is how the editor has always got back to "nothing open"; taking an article
   // down in place would have to unwind the review, the heartbeat, the outline and the autosave by hand.
-  async function closeArticle() {
+  // Nothing is forgotten until the reload is certain. The one thing that could still ask "leave page?" after the save
+  // is a comment or a review decision the server has not taken (review.unsavedComments): that question is asked here,
+  // first, and Cancel leaves the article open and remembered. It used to be forgotten before the browser asked, so
+  // Cancel kept it on screen and the next reload dropped it (stress test 2026-12-14, item 7).
+  // `fromHistory`: Back or Forward landed on the entry an article was closed on; that entry is already marked.
+  async function closeArticle(fromHistory) {
     closeArticles();
-    if (!fileHandle) return;
-    if (!(await saveBeforeSwitch())) return;
-    try { sessionStorage.removeItem('tb:article'); } catch (e) {}
-    try { const st = Object.assign({}, history.state && typeof history.state === 'object' ? history.state : {}); delete st.tbArticle; history.replaceState(st, '', location.href); } catch (e) {}
-    location.reload();
+    if (!fileHandle || closeArticle._busy) return;
+    closeArticle._busy = true;
+    const state = () => Object.assign({}, history.state && typeof history.state === 'object' ? history.state : {});
+    let leaving = false;
+    try {
+      const rel = await openArticleRel();
+      const ok = (await saveBeforeSwitch(true)) && !(window.review && window.review.unsavedComments && window.review.unsavedComments()
+        && !confirm('A comment or a review decision on this article has not been saved yet. Close the article anyway?'));
+      if (!ok) {
+        // the article stays: its history entry says so again (Forward had landed on the "closed" one)
+        if (fromHistory === true && rel) { try { const st = state(); delete st.tbStart; st.tbArticle = rel; history.replaceState(st, '', location.href); } catch (e) {} }
+        return;
+      }
+      leaving = true; lockForOpen(true);                       // no key lands between here and the reload
+      window.__closingArticle = true;                          // beforeunload: saved, and the one question was asked above
+      try { sessionStorage.removeItem('tb:article'); } catch (e) {}
+      try { const st = state(); delete st.tbArticle; st.tbStart = true; history.replaceState(st, '', location.href); } catch (e) {}
+      location.reload();
+    } finally { if (!leaving) closeArticle._busy = false; }
   }
   window.closeArticle = closeArticle;
   document.addEventListener('keydown', e => {
@@ -3082,6 +3236,12 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     const t = e.target, inStart = !!(t && t.closest && t.closest('#ed-start'));
     if (!inStart && t !== document.body) return;               // another app's field, a dialog
     if (document.getElementById('app-editor').style.display === 'none') return;
+    if (stCovered()) return;                                   // a dialog or a panel is in front: its keys, not the list's
+    // a letter typed with the focus on the page itself goes to the search box (the key's own input lands there)
+    if (t === document.body && !e.isComposing && !stOpen._busy && ((e.key.length === 1 && (ST.q || /\S/.test(e.key))) || (e.key === 'Backspace' && ST.q))) {
+      const q = document.getElementById('st-q'); if (q) q.focus({ preventScroll: true });
+      return;
+    }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); stSelect(ST.sel + (e.key === 'ArrowDown' ? 1 : -1), true); }
     else if (e.key === 'Enter' && (t === document.body || t.id === 'st-q')) {     // on a button, Enter is that button's click
       const it = stEl().querySelector('.st-item.sel'); if (it) { e.preventDefault(); stOpen(it.dataset.rel); }
@@ -3090,11 +3250,11 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   });
   new MutationObserver(stSync).observe(document.getElementById('empty-state'), { attributes: true, attributeFilter: ['style'] });
   stWide.addEventListener('change', stSync);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && stOn() && Date.now() - ST.at > 30000) stLoad(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !stOn()) return; if (Date.now() - ST.at > 30000) stLoad(); stFocus(); });
+  window.addEventListener('focus', () => stFocus());           // back from another window
   // nothing remembered for this tab: the start screen at once. Otherwise it waits for the reopen (reopenAfterReload),
   // or, where no folder is connected and that never runs, for a moment after the load.
-  { let rel = history.state && history.state.tbArticle;
-    if (!rel) { try { rel = sessionStorage.getItem('tb:article'); } catch (e) {} }
+  { const rel = rememberedRel();
     if (!rel) stReady();
     else window.addEventListener('load', () => setTimeout(() => { if (!reopenAfterReload._called) stReady(); }, 1500), { once: true }); }
   window.__start = ST; window.__stSync = stSync;
@@ -4139,6 +4299,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     const latest = () => loadFile._seq === seq;
     const guard = () => latest() && (!opts.guard || opts.guard());
     loadFile._inflight = (loadFile._inflight || 0) + 1;
+    loadFile.noBody = false;
     try {
       const prev = fileHandle;
       const switching = !!prev && !(await sameArticle(prev, fh));
@@ -4165,6 +4326,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
 
     if (!body) {
       alert('No .article-body or .artbody found in this file. Only article pages can be edited here.');
+      loadFile.noBody = true;                // nothing opened: the reopen after a reload and the Articles panel ask (the answer stays undefined for the rest)
       return;
     }
 
@@ -6238,6 +6400,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       diskBase = merged ? newHTML : toWrite;
       if (diskClash) window.__clearDiskClash();
       originalHTML = newHTML;
+      saveFileNow.wrote = (saveFileNow.wrote || 0) + 1;      // saveBeforeSwitch tells a save that wrote from one that could not
       bodyBase = { html: newHTML, segs };      // the next save compares with what this one printed (W13)
       if (editGen === gen0) setDirty(false);
       if (window.__heroChanged && typeof articleRelPath === 'function') {
@@ -8264,6 +8427,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   window.addEventListener('beforeunload', function (e) {
     // a comment not saved yet counts too (stress test 2026-12-08, A-M3: a reload lost it without a word)
     const commentsUnsaved = !!(window.review && window.review.unsavedComments && window.review.unsavedComments());
+    if (window.__closingArticle) return;     // Close article saved first and asked about unsaved comments itself (closeArticle)
     if ((typeof isDirty !== 'undefined' && isDirty) || commentsUnsaved) { e.preventDefault(); e.returnValue = ''; return ''; }
   });
   window.__hasBeforeUnload = true;
