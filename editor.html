@@ -2664,7 +2664,10 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     if (was && typeof stFocus === 'function') setTimeout(stFocus, 0);        // closed over the start screen: typing finds an article again
   }
   const apWhen = t => { if (!t) return ''; const d = (Date.now() / 1000 - t) / 86400; return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 30 ? Math.round(d) + ' d ago' : new Date(t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
-  const apName = c => c.replace(/-/g, ' ').replace(/\b\w/g, m => m.toUpperCase());
+  // a folder name as a title: the first letter of each word, capital. "Word" as \b\w had it for plain a-z names
+  // (cote-d'ivoire -> Cote D'Ivoire, unchanged), now with every alphabet's letters: \b saw the o after ã as a new word
+  // (são-tomé -> SãO Tomé) and never the å of åland.
+  const apName = c => String(c == null ? '' : c).replace(/-/g, ' ').replace(/(?<![\p{L}\p{M}\p{N}_])[\p{L}\p{N}_]/gu, m => m.toUpperCase());
   function apMatches() {
     const q = AP.q.trim().toLowerCase();
     if (!q) return AP.rows;
@@ -2813,8 +2816,19 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       closeArticles();
       if ((await loadFile(fh)) === false || loadFile.noBody) return;   // a later open won, this article could not be left, or the page is not an article
       AP.justOpened[rel] = Date.now() / 1000; const row = AP.rows.find(r => r.rel === rel); if (row) row.opened = AP.justOpened[rel];
-    } catch (e) { alert('Could not open ' + rel + ': ' + (window.__signedOutActive ? 'your sign-in has expired. Sign in again with the button at the bottom, then open it again. The article you had open is unchanged.' : e.message)); }
+    } catch (e) {
+      // the page is going away (F5 while the article was being read): its reads were cut off by the reload, nothing
+      // failed, and the alert came up over the page as it loaded again (stress test 2026-12-14, item 9). Gone: no word.
+      // A leave that was only asked for a moment ago: wait and see; a page that stayed says it then.
+      if (AP_LEAVE.gone) return;
+      if (Date.now() - AP_LEAVE.asked < 5000) { await new Promise(res => setTimeout(res, 1500)); if (AP_LEAVE.gone) return; }
+      alert('Could not open ' + rel + ': ' + (window.__signedOutActive ? 'your sign-in has expired. Sign in again with the button at the bottom, then open it again. The article you had open is unchanged.' : e.message));
+    }
   }
+  const AP_LEAVE = { asked: 0, gone: false };
+  window.addEventListener('beforeunload', () => { AP_LEAVE.asked = Date.now(); });
+  window.addEventListener('pagehide', () => { AP_LEAVE.gone = true; });
+  window.addEventListener('pageshow', () => { AP_LEAVE.gone = false; });
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); if (AP.open) closeArticles(); else openArticles(); return; }
     if (!AP.open) return;
@@ -2890,7 +2904,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       if (startEntry(ev.state) && fileHandle) { if (AP.open) closeArticles(); closeArticle(true); }
       return;
     }
-    if (rel === (await openArticleRel())) return;
+    if (!plausibleRel(rel) || rel === (await openArticleRel())) return;
     if (AP.open) closeArticles();
     openRelQuiet(rel);
   });
@@ -2898,9 +2912,19 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   // the start screen, whatever the tab's record says.
   function rememberedRel() {
     const st = history.state;
-    if (st && st.tbArticle) return st.tbArticle;
+    if (st && st.tbArticle) { if (plausibleRel(st.tbArticle)) return st.tbArticle; forgetArticle(st.tbArticle); }
     if (startEntry(st)) return null;
-    try { return sessionStorage.getItem('tb:article'); } catch (e) { return null; }
+    let rel = null; try { rel = sessionStorage.getItem('tb:article'); } catch (e) {}
+    if (rel && !plausibleRel(rel)) { forgetArticle(rel); rel = null; }
+    return rel || null;
+  }
+  // a path the folder could hold: text, under 1,000 characters, at most 24 folders deep, no empty or dot segment. One
+  // that is not (a 200,000-character one was walked folder by folder, 100,000 requests, and the start screen never
+  // came; stress test 2026-12-14) is nothing remembered, and is dropped.
+  function plausibleRel(rel) {
+    if (typeof rel !== 'string' || !rel || rel.length > 1000) return false;
+    const parts = rel.split('/');
+    return parts.length <= 25 && parts.every(p => p && p !== '.' && p !== '..');
   }
   // called once the folder is known (served: the server's; file://: the stored handle, if Chrome still grants it)
   function reopenAfterReload() {
@@ -15849,7 +15873,12 @@ async function loadAlbums() {
   if (_albumsBusy && Date.now() - _albumsBusyAt < 20000) return;
   _albumsBusy = true; _albumsBusyAt = Date.now();
   let d;
-  try { d = await (await fetch(API + '/api/albums')).json(); }
+  try {
+    d = await (await fetch(API + '/api/albums')).json();
+    // an answer that is not the album list (an error body, another server's {"ok": true}) is "no answer", not a list to
+    // draw: d.albums.forEach threw on every tick (Ctrl+Alt+2 against the test stand-in, stress test 2026-12-14)
+    if (!d || !Array.isArray(d.albums)) throw new Error('not the album list');
+  }
   catch (e) {
     _albumsBusy = false;
     if (_albumsEver) return;          // one dropped poll: keep the cards, try again next tick
@@ -15977,7 +16006,7 @@ async function loadGeo() {
   const same = !!(GEO && GEO.album === album);
   if (!same) { GEO = null; PLACE = ''; sel.style.display = 'none'; }
   const d = await window.geoFetch(`${API}/api/geo?album=${encodeURIComponent(album)}`);
-  if (album !== CUR || !d) return;
+  if (album !== CUR || !d || !Array.isArray(d.groups)) return;      // not the place list (an error body): nothing to draw, and d.groups.length threw
   d.album = album;
   const unchanged = same && !GEO.pending && !d.pending && GEO.total === d.total && GEO.located === d.located && GEO.noGps === d.noGps;
   GEO = d;
