@@ -94,7 +94,7 @@
   {
    "a": 1,
    "b": 2,
-   "label": "Taxi · 15 km",
+   "label": "Taxi · 30 min",
    "color": "#7C9488",
    "dash": true,
    "via": [
@@ -116,7 +116,7 @@
     "color": "#2D6B50"
    },
    {
-    "label": "Taxi",
+    "label": "Taxi, about 30 min",
     "color": "#7C9488",
     "dash": true
    }
@@ -138,8 +138,8 @@
   {
    "name": "Lake Ichkeul",
    "lat": 37.15,
-   "lon": 9.7,
-   "size": 8
+   "lon": 9.685,
+   "size": 7
   }
  ]
 }
