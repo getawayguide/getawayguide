@@ -1,0 +1,101 @@
+{
+ "slug": "bizerte",
+ "kicker": "Tunisia",
+ "city": "Bizerte",
+ "osm": ".tmp/bizerte_osm.json",
+ "article": "Drafts/Upcoming/tunisia/bizerte-day-trip.html",
+ "embed": {
+  "pre": "  <!-- city map: bizerte -->\n",
+  "post": "  <!-- /city map: bizerte -->\n"
+ },
+ "hint": [
+  "Touch to explore",
+  "Double-tap to open in Google Maps"
+ ],
+ "desktop": {
+  "pad": 1.35
+ },
+ "mobile": {
+  "pad": 1.45,
+  "init_w": 0.86,
+  "init_x": 0.5,
+  "init_y": 0.5,
+  "center": {
+   "lat": 37.2786,
+   "lon": 9.8735
+  }
+ },
+ "pois": [
+  {
+   "name": "Central Market",
+   "cat": "see",
+   "lat": 37.27104,
+   "lon": 9.871533,
+   "href": "https://www.google.com/maps/place/Central+Market+of+Bizerte/@37.2710395,9.8715325,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31e4cf922b49b:0xf001a64e821371d5!8m2!3d37.2710395!4d9.8715325!16s%2Fg%2F11c1s3gr46?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Old Port",
+   "cat": "see",
+   "lat": 37.27714,
+   "lon": 9.8746,
+   "href": "https://www.google.com/maps/place/Old+Port+of+Bizerte/@37.2771433,9.875711,18z/data=!4m10!1m2!2m1!1sOld+Port,+Bizerte,+Tunisia!3m6!1s0x12e31e48ce66abbf:0xf8f36f678d51cc4d!8m2!3d37.2771396!4d9.8746004!15sChpPbGQgUG9ydCwgQml6ZXJ0ZSwgVHVuaXNpYVoaIhhvbGQgcG9ydCBiaXplcnRlIHR1bmlzaWGSAQZtYXJpbmGaASNDaFpEU1VoTk1HOW5TMFZKUTBGblRVUkJkV0V5VlV0UkVBReABAPoBBAgAEC4!16s%2Fg%2F11c56bjfx5?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Kasbah",
+   "cat": "see",
+   "lat": 37.27892,
+   "lon": 9.875566,
+   "href": "https://www.google.com/maps/place/Medina+of+Bizerte/@37.2789201,9.8755657,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31fd266e951ef:0xe00f37912359e5b1!8m2!3d37.2789201!4d9.8755657!16s%2Fg%2F11kxqw1y8d?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Oceanographic Museum",
+   "cat": "see",
+   "lat": 37.277991,
+   "lon": 9.876813,
+   "href": "https://www.google.com/maps/place/Oceanographic+Museum+of+Bizerte/@37.2779909,9.8768133,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31e487cdfc503:0xf6e8721171138ddf!8m2!3d37.2779909!4d9.8768133!16s%2Fg%2F11gf97mrr9?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Spanish Fort",
+   "cat": "see",
+   "lat": 37.28119,
+   "lon": 9.870589,
+   "href": "https://www.google.com/maps/place/Spanish+Fort+aka+Alj+Ali+Fort,+ex+blvd+Saadi+Carnot,+Bizerte,+Tunisia/@37.2811895,9.8705886,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31e450f770e97:0x8ebcf95842eede0f!8m2!3d37.2811895!4d9.8705886!16s%2Fg%2F12hkhbsqr?hl=en&entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Louage stop",
+   "cat": "see",
+   "lat": 37.269138,
+   "lon": 9.872257,
+   "href": "https://www.google.com/maps/place/Station+louage+bizerte/@37.2691385,9.8722565,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31fe7c11c4f8b:0xdef2297f7ca5aa06!8m2!3d37.2691385!4d9.8722565!16s%2Fg%2F11tfg4p5yf?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Grillez vos poissons",
+   "cat": "eat",
+   "lat": 37.276159,
+   "lon": 9.874986,
+   "href": "https://www.google.com/maps/place/Grillez+vos+poissons/@37.2761589,9.8749858,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31f1f3886cd81:0x364c6f3eb635944d!8m2!3d37.2761589!4d9.8749858!16s%2Fg%2F11sb78xpfd?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Café Vieux Port",
+   "cat": "eat",
+   "lat": 37.278204,
+   "lon": 9.874774,
+   "href": "https://www.google.com/maps/place/Tea+pot+vieux+port/@37.284658,9.8704107,15z/data=!4m10!1m2!2m1!1sCaf%C3%A9+Vieux+Port+Bizerte!3m6!1s0x12e31f75d6662467:0x60bc2d6500a5f8f1!8m2!3d37.278204!4d9.8747736!15sChhDYWbDqSBWaWV1eCBQb3J0IEJpemVydGVaGiIYY2Fmw6kgdmlldXggcG9ydCBiaXplcnRlkgELY29mZmVlX3Nob3CaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMjVDUms1R2FFNVVWbFpVVWxWV2VsWXhVblJhUm1SUFVUQmFVV0V5WXhBQuABAPoBBAgAEB4!16s%2Fg%2F11swv2qqc6?hl=en&entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D"
+  }
+ ],
+ "district_labels": [
+  {
+   "text": "MEDINA",
+   "lat": 37.2801,
+   "lon": 9.8728
+  }
+ ],
+ "day_trips": [
+  {
+   "name": "Cap Angela",
+   "time": "Half Day",
+   "href": "https://www.google.com/maps/place/Cap+Angela:+Northernmost+Point+of+Africa/@37.3469356,9.7422615,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31a6bc815afeb:0xd8c4d62975d25e45!8m2!3d37.3469356!4d9.7422615!16s%2Fm%2F012nggdx?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+  }
+ ],
+ "sea_bg": true
+}

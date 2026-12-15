@@ -1,0 +1,145 @@
+{
+ "slug": "bizerte-routes",
+ "page": "Drafts/Upcoming/tunisia/bizerte-day-trip.html",
+ "outline_file": "tools/itinerary_maps/geo/bizerte-routes-main.json",
+ "smooth": false,
+ "pin_scale": 1.15,
+ "country_width": 680,
+ "margins": {
+  "l": 0,
+  "r": 0,
+  "t": 0,
+  "b": 0
+ },
+ "crop_bounds": [
+  9.64,
+  36.74,
+  10.34,
+  37.4
+ ],
+ "layers": [
+  {
+   "file": "tools/itinerary_maps/geo/bizerte-routes-lakes.json",
+   "fill": "#A9CBD6"
+  }
+ ],
+ "stops": [
+  {
+   "n": 0,
+   "name": "Tunis",
+   "lat": 36.8102,
+   "lon": 10.1543,
+   "no_number": true,
+   "marker": "star",
+   "days": "Bab Saadoun",
+   "days2": "louage station",
+   "anchor": "end",
+   "dx": -16,
+   "dy": 4,
+   "href": "tunis.html"
+  },
+  {
+   "n": 1,
+   "name": "Bizerte",
+   "lat": 37.2771,
+   "lon": 9.8746,
+   "no_number": true,
+   "days": "Old Port",
+   "anchor": "start",
+   "dx": 16,
+   "dy": -14,
+   "href": "#the-town"
+  },
+  {
+   "n": 2,
+   "name": "Cap Angela",
+   "lat": 37.3469,
+   "lon": 9.7423,
+   "no_number": true,
+   "days": "Africa's northernmost point",
+   "anchor": "start",
+   "dx": 12,
+   "dy": -14,
+   "href": "#cap-angela"
+  }
+ ],
+ "dots": [],
+ "legs": [
+  {
+   "a": 0,
+   "b": 1,
+   "label": "Louage · 1 hr",
+   "color": "#2D6B50",
+   "via": [
+    [
+     36.95,
+     10.076
+    ],
+    [
+     37.12,
+     10.03
+    ],
+    [
+     37.2,
+     9.99
+    ],
+    [
+     37.25,
+     9.916
+    ]
+   ],
+   "chip_side": 1,
+   "chip_off": 40
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "label": "Taxi · 15 km",
+   "color": "#7C9488",
+   "dash": true,
+   "via": [
+    [
+     37.31,
+     9.8
+    ]
+   ],
+   "chip_side": -1,
+   "chip_off": 30
+  }
+ ],
+ "legend": {
+  "pos": "bl",
+  "scale": 0.9,
+  "items": [
+   {
+    "label": "Louage, about 1 hr",
+    "color": "#2D6B50"
+   },
+   {
+    "label": "Taxi",
+    "color": "#7C9488",
+    "dash": true
+   }
+  ]
+ },
+ "water_labels": [
+  {
+   "name": "Mediterranean Sea",
+   "lat": 37.3,
+   "lon": 10.2,
+   "size": 10
+  },
+  {
+   "name": "Lake Bizerte",
+   "lat": 37.19,
+   "lon": 9.86,
+   "size": 8
+  },
+  {
+   "name": "Lake Ichkeul",
+   "lat": 37.15,
+   "lon": 9.7,
+   "size": 8
+  }
+ ]
+}

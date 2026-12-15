@@ -1,5 +1,5 @@
 {
-  "slug": "djerba",
+  "slug": "djerba-v2",
   "kicker": "Tunisia",
   "city": "Djerba",
   "osm": ".tmp/djerba_osm.json",
@@ -133,8 +133,8 @@
   "district_labels": [
     {
       "text": "HOUMT SOUK",
-      "lat": 33.858,
-      "lon": 10.8,
+      "lat": 33.861,
+      "lon": 10.865,
       "fixed": true
     },
     {
