@@ -1,4 +1,4 @@
-"""Summarize tools/keyword_suggest.ps1 output for a keyword map (roadmap step R6, 2026-11-07).
+"""Summarize tools/keyword_suggest.py (or .ps1) output for a keyword map (roadmap step R6, 2026-11-07).
 
     python tools/keyword_summarize.py .tmp/keywords/raw/kotor.jsonl [more.jsonl ...] [--top 40]
 

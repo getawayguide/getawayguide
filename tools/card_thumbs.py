@@ -107,6 +107,9 @@ def card_picture(d_stem, m_stem, page_dir, alt):
 
 
 def process(page, dry):
+    import paths as _paths  # the photos must be on this disk (paths.require_images, 2026-12-15)
+    if not dry:
+        _paths.require_images("card_thumbs.py", ROOT)
     s = page.read_text(encoding="utf-8")
     out, report = s, []
     for m in CARD.finditer(s):
@@ -149,6 +152,8 @@ def main():
     ap.add_argument("pages", nargs="*")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    import paths as _paths
+    (_paths.warn_images if a.dry_run else _paths.require_images)("card_thumbs.py", ROOT)
     pages = [Path(p).resolve() for p in a.pages] or sorted(
         p for p in ROOT.rglob("*.html")
         if "gb-card" in p.read_text(encoding="utf-8", errors="ignore") and not re.search(r"(^|/)(archive|\.tmp|Drafts/\.Archive|Drafts/_state|node_modules)/", p.relative_to(ROOT).as_posix()) and p.name != "editor.html")

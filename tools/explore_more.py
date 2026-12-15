@@ -421,6 +421,9 @@ def anchor(s):
 
 
 def apply_page(rel, cat, pins, dry=False):
+    import paths as _paths  # the photos must be on this disk (paths.require_images, 2026-12-15)
+    if not dry:
+        _paths.require_images("explore_more.py", ROOT)
     p = ROOT / rel
     with open(p, encoding="utf-8", newline="") as fh:      # keep the page's own line endings (a mixed CRLF/LF file lost its CRLFs, 2026-10-24)
         s = fh.read()
@@ -471,6 +474,8 @@ def main():
     ap.add_argument("--report", action="store_true", help="print the picks as JSON")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    import paths as _paths
+    (_paths.warn_images if a.dry_run else _paths.require_images)("explore_more.py", ROOT)
     cat = catalog()
     pins = load_pins()
     pages = [p.replace("\\", "/") for p in a.pages] or live_pages()

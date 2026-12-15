@@ -125,6 +125,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    import paths as _paths  # the photos must be on this disk (paths.require_images, 2026-12-15)
+    (_paths.warn_images if a.dry_run else _paths.require_images)("build_search_thumbs.py", SITE)
 
     head, idx = read_index()
     cards = dest_card_positions()

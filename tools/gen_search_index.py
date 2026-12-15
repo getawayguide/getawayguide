@@ -83,6 +83,12 @@ def rel(p):
 
 
 def main():
+    # it writes the index without photos and build_search_thumbs.py puts them back from the disk: with the photos not
+    # here, the live search would lose every thumbnail (paths.require_images, 2026-12-15)
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import paths as _paths
+    _paths.require_images("gen_search_index.py", ROOT)
     index_html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 
     # 1) Countries + flags. The nav dropdown markup this used to read was replaced by the mega-menu in the

@@ -231,6 +231,11 @@ def main():
                     help="don't run OG/JSON-LD/sitemap generators + lint afterwards")
     a = ap.parse_args()
     global DRY, FORCE; DRY = a.dry_run; FORCE = a.force
+    if not DRY:
+        # it cuts the card and search photos and rebuilds Explore More and both sitemaps from the disk: with the photos not
+        # here every live page would lose them, part way through a launch (paths.require_images, 2026-12-15)
+        import paths as _paths
+        _paths.require_images("publish_country.py", ROOT)
     slug, name, iso2, cont = a.slug, a.name, a.iso2.lower(), a.continent
     tag = "[dry-run] " if DRY else ""
     log = []

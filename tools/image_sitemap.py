@@ -286,6 +286,8 @@ def render(rows):
 
 def write(root=None, pages=None, quiet=False):
     root = root or ROOT
+    import paths as _paths  # a photo not on this disk is left out of the sitemap (paths.require_images, 2026-12-15)
+    _paths.require_images("image_sitemap.py", root)
     problems = []
     rows = build(root, pages, problems)
     text = render(rows)
@@ -380,6 +382,8 @@ def say(s):
 
 def main(argv):
     if "--check" in argv or "--report" in argv:
+        import paths as _paths
+        _paths.warn_images("image_sitemap.py")
         errs, counts = check()
         if "--report" in argv:
             for loc, n in counts:

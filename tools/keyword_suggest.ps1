@@ -1,4 +1,5 @@
 # Google autocomplete harvester for keyword maps (roadmap step R6, 2026-11-07).
+# Python version for every OS (a Claude cloud session, the Mac): tools/keyword_suggest.py, same arguments and output.
 #
 # Free source, no account: suggestqueries.google.com, the same list the search box shows.
 # PowerShell does the fetching because Python's TLS is broken on this machine (see _ps_fetch.ps1).

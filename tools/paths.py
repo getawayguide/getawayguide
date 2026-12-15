@@ -174,3 +174,57 @@ if __name__ == "__main__":
               "CLAUDE_RULES", "VIDEO_DIR", "JOURNALS_DIR", "JOURNALS_COPY", "PHOTO_INDEX"):
         print("%-14s %s" % (k, globals()[k]))
     print("%-14s %s" % ("JOURNALS", os.pathsep.join(str(p) for p in JOURNALS)))
+
+
+# ---- the site's photos on this disk (2026-12-15, the cloud tools audit) ------------------------------------------------
+# A cloud session's site checkout leaves Images/ out (a sparse, blob-less clone), and the twin's leaves out all of it but
+# the city maps. The tools that decide "is there a photo" from the disk (explore_more, card_thumbs, build_search_thumbs,
+# gen_search_index, image_sitemap / gen_sitemap, publish_country) then see no photo anywhere, and in write mode they blank
+# every card's image, the search thumbnails and the image sitemap of the LIVE pages. They call require_images() before
+# writing: on the laptop and the editor box (Images/web/ complete on disk, or mounted) it costs one `git ls-files` and
+# returns; elsewhere it stops the tool with the reason. BLOG_ALLOW_PARTIAL_IMAGES=1 overrides (a test on a scratch copy).
+_IMAGES_STATE = None
+
+
+def images_missing(root=None):
+    """'' when the photos git tracks under Images/web/ are on this disk; otherwise why not, in one line"""
+    global _IMAGES_STATE
+    root = Path(root) if root else ROOT
+    if root == ROOT and _IMAGES_STATE is not None:
+        return _IMAGES_STATE
+    # what git tracks under Images/web/ (the index lists it even where a sparse checkout leaves it off the disk). A tree git
+    # does not track (a test's scratch site) has nothing to compare against and is never stopped.
+    import subprocess
+    try:
+        r = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", "Images/web"], capture_output=True, timeout=120)
+        tracked = [f for f in r.stdout.decode("utf-8", "replace").split("\0") if f] if r.returncode == 0 else []
+    except Exception:
+        tracked = []
+    gone = sum(1 for f in tracked if not (root / f).is_file())
+    # a handful can be missing on a full copy (a photo deleted and not committed yet); a sparse checkout misses thousands
+    if not tracked or gone <= max(20, len(tracked) // 50):
+        why = ""
+    elif not (root / "Images" / "web").is_dir():
+        why = "Images/web/ is not in this checkout (a cloud session's site copy leaves the photos out)"
+    else:
+        why = "%d of the %d photos git tracks under Images/web/ are not on this disk (a partial checkout)" % (gone, len(tracked))
+    if root == ROOT:
+        _IMAGES_STATE = why
+    return why
+
+
+def require_images(tool, root=None):
+    """stop `tool` before it writes anything when the photos are not on this disk (see images_missing)"""
+    why = images_missing(root)
+    if why and os.environ.get("BLOG_ALLOW_PARTIAL_IMAGES") != "1":
+        raise SystemExit("%s: not run. %s, so every photo would look missing and the live pages' images would be blanked. "
+                         "Run it on the laptop or the editor box, or check out the photos first "
+                         "(git sparse-checkout add \"/Images/web/<Country>/\" for every country it touches, then "
+                         "BLOG_ALLOW_PARTIAL_IMAGES=1)." % (tool, why))
+
+
+def warn_images(tool, root=None):
+    """for a dry run or a check: say that its 'missing photo' results mean nothing here"""
+    why = images_missing(root)
+    if why:
+        sys.stderr.write("%s: NOTE: %s; every 'missing photo' below is only missing from this disk.\n" % (tool, why))

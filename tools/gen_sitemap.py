@@ -108,6 +108,9 @@ def register_in_robots(root, name):
 
 
 def main(argv=()):
+    if "--no-images" not in argv:
+        import paths as _paths  # image_sitemap.write needs the photos on this disk (2026-12-15)
+        _paths.require_images("gen_sitemap.py", ROOT)
     pages = live_pages(ROOT)
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

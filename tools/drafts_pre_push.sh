@@ -9,11 +9,14 @@
 # unpublished articles and journals; the parent repo getawayguide/getawayguide
 # is PUBLIC, so a push anywhere else would publish them. This hook allows a
 # push only when ALL of these hold:
-#   1. the URL is exactly the private drafts repo below (nothing else, ever)
+#   1. the URL is exactly the private drafts repo below, with or without the
+#      ".git" (a Claude cloud session's clone has none; 2026-12-15), nothing else
 #   2. the repo is NOT publicly readable: an anonymous GitHub API request for
-#      it must return 404. A 200 means it is public -> refuse. If GitHub can't
-#      be asked (offline, rate limit), a successful check from the last 24h
-#      is accepted, otherwise refuse.
+#      it must return 404. A 200 is refused unless its own answer says
+#      "private": true (a cloud session's proxy signs the request, so GitHub
+#      answers it with the private repo; a public repo says false either way).
+#      If GitHub can't be asked (offline, rate limit), a successful check from
+#      the last 24h is accepted, otherwise refuse.
 #   3. if gh is installed and logged in, `gh api` must also say private=true
 #   4. no ref is deleted and nothing is force-pushed (every update must be a
 #      fast-forward of what the remote has)
@@ -34,18 +37,25 @@ refuse() {
     exit 1
 }
 
-# 1. exact URL
-[ "$url" = "$ALLOWED_URL" ] || refuse "remote '$remote_name' is '$url', not the private drafts repo."
+# 1. exact URL (the same repo with or without the trailing .git)
+[ "$url" = "$ALLOWED_URL" ] || [ "$url.git" = "$ALLOWED_URL" ] || refuse "remote '$remote_name' is '$url', not the private drafts repo."
 
 # 2. not publicly readable
-code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+BODY="$GIT_DIR_ABS/drafts-remote-check.json"
+code=$(curl -s -o "$BODY" -w '%{http_code}' --max-time 20 \
        -H 'User-Agent: drafts-pre-push-hook' "$API_URL" 2>/dev/null)
+said_private=$(tr -d ' \n\r\t' < "$BODY" 2>/dev/null | grep -c '"private":true')
+rm -f "$BODY"
 case "$code" in
     404)
         date +%s > "$CACHE" ;;
     200)
-        rm -f "$CACHE"
-        refuse "GitHub serves $REPO_SLUG to anonymous visitors, so it is PUBLIC. Make it private first." ;;
+        if [ "$said_private" = "1" ]; then
+            date +%s > "$CACHE"
+        else
+            rm -f "$CACHE"
+            refuse "GitHub serves $REPO_SLUG to anonymous visitors, so it is PUBLIC. Make it private first."
+        fi ;;
     *)
         now=$(date +%s)
         last=$(cat "$CACHE" 2>/dev/null || echo 0)
