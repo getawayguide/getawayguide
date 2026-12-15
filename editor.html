@@ -308,7 +308,6 @@
     #ed-start .st-row .st-pill{font-size:11px;padding:2px 8px}
     #ed-start.st-opening{cursor:progress}
     #ed-start.st-opening #st-body{opacity:.55;pointer-events:none;transition:opacity .15s}
-    #ed-start .st-foot{margin:0;font-size:13px;color:#5c665f}
     #ed-start .st-empty{padding:28px 16px;text-align:center;color:#5c665f;font-size:14px;background:#fff;border:1px solid var(--b-subtle);border-radius:12px}
     #ed-start .st-all:focus-visible,#ed-start .st-btn:focus-visible,#ed-start .st-row:focus-visible,#ed-start .st-card .st-ph:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
 
@@ -2993,8 +2992,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
           <span class="st-sr">Find an article</span>
           <input id="st-q" type="search" placeholder="Type a country, a title, or a word from the file name…" autocomplete="off" spellcheck="false">
           <kbd title="The full list, from anywhere">Ctrl+O</kbd></label>
-        <div id="st-body"></div>
-        <p class="st-foot">↑ ↓ move · Enter opens · Ctrl+O still opens the full list from anywhere</p></div>`;
+        <div id="st-body"></div></div>`;
       const q = host.querySelector('#st-q');
       q.oninput = () => { ST.q = q.value; ST.sel = 0; stRender(); };
       host.querySelector('#st-all').onclick = () => openArticles();
