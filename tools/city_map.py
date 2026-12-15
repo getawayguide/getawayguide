@@ -16,9 +16,10 @@ Usage:
   python tools/city_map.py tools/city_maps/riga.json --embed    # also embed the map into cfg["article"]
   python tools/city_map.py tools/city_maps/riga.json --demo 7   # preview auto-opens pin #7's name bubble
 
-OSM street data is fetched SEPARATELY. The Bash tool here has no network, so
-fetch with PowerShell (Overpass) and save to the path in cfg["osm"]:
-  see tools/city_maps/README.md for the exact Overpass query.
+OSM street data is fetched SEPARATELY and saved to the path in cfg["osm"]. From any
+machine with Python (the Mac, a cloud session):
+  python Drafts/cloud/tools/fetch_osm.py tools/city_maps/riga.json
+The old Windows route (PowerShell + Overpass) is in tools/city_maps/README.md.
 
 POI CATEGORY RULE: a pin's `cat` comes from the article SUB-SECTION it is written
 under, not from what the place "is":

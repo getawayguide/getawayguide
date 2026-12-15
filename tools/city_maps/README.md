@@ -127,7 +127,19 @@ MOBILE keeps the base inside the SVG so gestures move base+pins together. HTML e
 can strip the mobile pin overlay — if a page's mobile map shows the base with no pins,
 just re-run `--embed` to regenerate it.
 
-## Fetching OSM street data (PowerShell — the Bash tool has no network)
+**Fixing a map that is already in a draft, from the cloud (2026-12-15):** uploads to R2's web folder are
+create-only, so a rebuilt map can't reuse its old file names. Give the config a new slug (`djerba` became
+`djerba-v2`), rename `city-maps/<old>.png` to `city-maps/<new>.png` in the page, then run `--embed`: it finds
+the new name and replaces the figure in place, with no markers needed. Upload the four new files with
+`Drafts/cloud/tools/r2_web_put.py put`.
+
+## Fetching OSM street data
+
+**First choice, on any machine with Python (the Mac, a cloud session):**
+`python Drafts/cloud/tools/fetch_osm.py tools/city_maps/<slug>.json`. It takes the box from `--bbox`, fetches
+from OpenStreetMap's own API in tiles (Overpass mirrors as a fallback) and writes `cfg["osm"]` in the shape this
+tool reads. The PowerShell route below is from the Windows laptop, whose Bash tool had no network.
+
 
 **Always fetch a bbox that's generously bigger than the frame** so the map stays
 filled when you zoom out or nudge `pad`/`center` later (a tight fetch shows blank
