@@ -432,7 +432,19 @@ with sync_playwright() as p:
            and prose_rules.em_dash_is_separator('<p><a href="x">Kantar Hostel</a> ') and prose_rules.em_dash_is_separator("<p><b>Bus</b> ")
            and prose_rules.em_dash_is_separator("<p><b>Breakfast, lunch and dinner ")
            and prose_rules.em_dash_is_separator("<li>Getting there ") and prose_rules.em_dash_is_separator("<li>The Santa Ana Volcano "))
-        # the four live dashes, marked in the editor
+        # early-sentence dashes are marked in the editor. The live pages that had them (Santa Ana, Peru) were cleaned under
+        # Kevin's no-em-dash rule (2026-12), so a test page carries them now, beside the label shapes that stay unmarked.
+        open_text(pg, page_with([
+            "  <p>The Santa Ana Volcano — known locally as Ilamatepec — is the highest in the country.</p>",
+            "  <p>One of the seven wonders. Buy your tickets well in advance — they sell out.</p>",
+            '  <p><a href="x">Kantar Hostel</a> — a quiet place near the center.</p>',
+            "  <p><b>Bus</b> — the cheapest way in.</p>"]), "dashes.html", wait=6000)
+        pg.evaluate("window.__proof.run && window.__proof.run()")
+        pg.wait_for_timeout(1500)
+        fixture = pg.evaluate("""() => window.__proof.issues().filter(i => i.kind === 'dash').length""")
+        ok("O8 early-sentence dashes are marked on a test page (Santa Ana x2, 'in advance' x1) and the two labels are not",
+           fixture == 3, fixture)
+        # the live pages: what's left is labels only, so nothing is marked
         live = {}
         for f in ("el-salvador/top-10-el-salvador.html", "peru/field-notes.html", "armenia/yerevan.html"):
             open_text(pg, (ROOT / f).read_text(encoding="utf-8", newline=""), f.split("/")[-1], wait=6000)
@@ -440,8 +452,9 @@ with sync_playwright() as p:
             pg.wait_for_timeout(1500)
             live[f] = pg.evaluate("""() => window.__proof.issues().map((i, n) => i).filter(i => i.kind === 'dash').length""")
             live[f + " ctx"] = pg.evaluate("""() => { const out = []; for (const p of document.querySelectorAll('#editor p')) if (p.textContent.includes('—')) out.push(p.textContent.slice(0, 40)); return out.length; }""")
-        ok("O8 the live early-sentence dashes are marked (Santa Ana x2, Peru x2) and Yerevan's linked hostel labels are not",
-           live["el-salvador/top-10-el-salvador.html"] >= 2 and live["peru/field-notes.html"] >= 2 and live["armenia/yerevan.html"] == 0, live)
+        ok("O8 the live pages (Santa Ana, Peru, Yerevan): no dash is marked (their prose dashes are gone; Yerevan's paragraph dashes are labels)",
+           all(live[f] == 0 for f in ("el-salvador/top-10-el-salvador.html", "peru/field-notes.html", "armenia/yerevan.html"))
+           and live["armenia/yerevan.html ctx"] > 0, live)
         ok("O8 no page errors", not errs, errs[:3])
         ctx.close()
 
