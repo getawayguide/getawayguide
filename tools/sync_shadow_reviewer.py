@@ -75,6 +75,17 @@ MEMORY_NOTES = [
     "feedback_queue_item_text.md", "feedback_explain_tests_plainly.md", "feedback_agents_no_email_in_requests.md",
     "feedback_article_pipeline_models.md", "feedback_image_files.md", "feedback_commit_with_pathspec.md",
     "project_kevin_reviewer.md", "reference_comparison_table_format.md",
+    # 2026-12-14 (Kevin: move blog work to Claude cloud sessions): the round rules, the working rules and the tool notes a cloud
+    # session needs to work without the laptop
+    "feedback_prose_edits_as_rounds.md", "feedback_redline_find_rules.md", "feedback_interesting_history.md",
+    "feedback_batch_tasks_finish_all.md", "feedback_cloud_fresh_clone_check.md", "feedback_full_screenshot_qa.md",
+    "feedback_new_blocks_in_editor.md", "feedback_no_public_photo_paths.md", "feedback_prepush_formatting_fix.md",
+    "feedback_same_format_means_template.md", "feedback_test_cleanup_never_in_real_folders.md",
+    "feedback_short_chart_artifacts.md", "project_city_maps.md", "project_crosslink_tool.md", "project_drafts_layout.md",
+    "project_explore_more.md", "project_guide_cards.md", "project_prose_qa.md", "project_site_search.md",
+    "project_cloud_editor_goal.md", "reference_netlify_manual_publish.md", "reference_toc_live.md",
+    "reference_sync_guides.md", "reference_fill_slots.md", "reference_review_hub.md",
+    "reference_getapps_deploy_from_main.md",
 ]
 PRIVATE_TOOLS = ["jobs.json", "offline_backup_task.xml", "country_plans/tunisia.json"]
 # laptop path -> drafts repo path (relative to Drafts/), both ways
@@ -135,7 +146,9 @@ def memory_index(notes):
         d = m.group(1).decode("utf-8", "replace").strip().strip('"') if m else ""
         lines.append("- `%s`: %s" % (name, d[:220]))
     lines += ["- `writing_standard.md`: the writing standard (workflows/writing_standard.md), learned from his finished guides",
-              "- `nm_standard.md`: the article standard he is converging on (skeleton, transport, photos, intro, links)", ""]
+              "- `nm_standard.md`: the article standard he is converging on (skeleton, transport, photos, intro, links)",
+              "- `cloud_lessons.md`: what Kevin taught cloud sessions (written in the cloud; read it every session, add to it when he",
+              "  corrects you)", ""]
     return "\n".join(lines).encode("utf-8")
 
 
