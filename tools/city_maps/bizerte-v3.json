@@ -1,5 +1,5 @@
 {
- "slug": "bizerte-v2",
+ "slug": "bizerte-v3",
  "kicker": "Tunisia",
  "city": "Bizerte",
  "osm": ".tmp/bizerte_osm.json",
@@ -27,18 +27,22 @@
  },
  "pois": [
   {
-   "name": "Central Market",
-   "cat": "see",
-   "lat": 37.27104,
-   "lon": 9.871533,
-   "href": "https://www.google.com/maps/place/Central+Market+of+Bizerte/@37.2710395,9.8715325,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31e4cf922b49b:0xf001a64e821371d5!8m2!3d37.2710395!4d9.8715325!16s%2Fg%2F11c1s3gr46?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
-  },
-  {
    "name": "Old Port",
    "cat": "see",
    "lat": 37.27714,
    "lon": 9.8746,
    "href": "https://www.google.com/maps/place/Old+Port+of+Bizerte/@37.2771433,9.875711,18z/data=!4m10!1m2!2m1!1sOld+Port,+Bizerte,+Tunisia!3m6!1s0x12e31e48ce66abbf:0xf8f36f678d51cc4d!8m2!3d37.2771396!4d9.8746004!15sChpPbGQgUG9ydCwgQml6ZXJ0ZSwgVHVuaXNpYVoaIhhvbGQgcG9ydCBiaXplcnRlIHR1bmlzaWGSAQZtYXJpbmGaASNDaFpEU1VoTk1HOW5TMFZKUTBGblRVUkJkV0V5VlV0UkVBReABAPoBBAgAEC4!16s%2Fg%2F11c56bjfx5?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+   "name": "Central Market",
+   "cat": "see",
+   "lat": 37.275743,
+   "lon": 9.87453,
+   "href": "https://www.google.com/maps/place/Fish+Market/@37.2757429,9.87453,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31e492e019f61:0x139d02211479c629!8m2!3d37.2757429!4d9.87453!16s%2Fg%2F1hd_zsq_2?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D",
+   "shift": [
+    -6,
+    5
+   ]
   },
   {
    "name": "Kasbah",
@@ -73,7 +77,11 @@
    "cat": "eat",
    "lat": 37.276159,
    "lon": 9.874986,
-   "href": "https://www.google.com/maps/place/Grillez+vos+poissons/@37.2761589,9.8749858,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31f1f3886cd81:0x364c6f3eb635944d!8m2!3d37.2761589!4d9.8749858!16s%2Fg%2F11sb78xpfd?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+   "href": "https://www.google.com/maps/place/Grillez+vos+poissons/@37.2761589,9.8749858,17z/data=!3m1!4b1!4m6!3m5!1s0x12e31f1f3886cd81:0x364c6f3eb635944d!8m2!3d37.2761589!4d9.8749858!16s%2Fg%2F11sb78xpfd?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+   "shift": [
+    14,
+    -1
+   ]
   },
   {
    "name": "Café Vieux Port",
