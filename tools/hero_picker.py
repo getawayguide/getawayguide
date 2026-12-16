@@ -2626,7 +2626,7 @@ $('save').onclick = async () => {
       // built for Thessaloniki landed in Meteora, opened while the build ran)
       parent.postMessage({ type: 'heroes-saved', rel: body.article || '', slug: r.slug, web: r.web, country: country, scrim: scrim,
         positions: { desktop: posFor(0), laptop: posFor(1), phone: posFor(2) }, angle: angle, flip: flip }, '*');
-      toast('Hero built. The article editor has the new hero; save the article to keep it.');
+      toast('Hero built and sent to the article editor: save the article to keep it. A red notice there means it could not be placed.', 7000);   // it said "has the new hero" even when the editor refused it (2026-12-16)
     }
   }
   if (!(r && r.built !== undefined)) toast(ARTICLE ? 'Pick saved.' : 'Pick saved for ' + country + '.');   // a build (ok or not) keeps its own message
