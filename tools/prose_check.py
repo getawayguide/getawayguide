@@ -184,7 +184,10 @@ def check(html, drafting=False):
         # mid-URL, and the site's own bullet convention was reported as a voice error. Seek
         # the real opening and keep a generous cap so the scan stays linear.
         WINDOW, MAX = 4000, 12
-        OPEN = re.compile(r"<(?:li|p|h[1-4])[^>]*>", re.I)
+        # \b, not a raw backspace byte: the escape had been saved as 0x08, so OPEN never matched and every dash
+        # took the fallback window (found 2026-12-16 with the same corruption in the editor's hero search;
+        # fixing it changed no finding on the 346 site and draft pages)
+        OPEN = re.compile(r"<(?:li|p|h[1-4])\b[^>]*>", re.I)
         seen = 0
         for h in inner_dashes:
             if seen >= MAX:

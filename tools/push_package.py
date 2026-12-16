@@ -1386,7 +1386,9 @@ SUITES = [
                                       "test_stress1209d.py"]),
     ("tests-site", "Site tool tests", ["test_links.py", "test_affiliate_links.py", "test_currency_widget.py", "test_launch_steps.py",
                                        "test_crosslink.py", "test_updated_line.py", "test_prelaunch_checks.py",
-                                       "test_image_sitemap.py"]),
+                                       "test_image_sitemap.py",
+                                       # 2026-12-16: no raw control bytes in code (a \b saved as 0x08 broke two regexes)
+                                       "test_no_control_chars.py"]),
     ("tests-review", "Review tool tests", ["test_country_check.py", "test_draft_check.py", "test_shadow_consent.py", "test_shadow_learning.py"]),
 ]
 STALE_GLOBS = {"site": ["*.html", "*/*.html", "*.css", "*.js", ".tmp/push_package/add_list.txt"],
