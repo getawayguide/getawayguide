@@ -1380,6 +1380,8 @@ SUITES = [
                                       "test_comment_margin.py", "test_editor_auto_caption.py", "test_editor_currency_block.py", "test_editor_signup_block.py",
                                       "test_editor_font_picker.py",
                                       "test_covers_narrow.py",
+                                      # 2026-12-16: a Covers pick reaches a page whose banner is still a placeholder (Bizerte, Djerba)
+                                      "test_editor_hero_placeholder.py",
                                       # stress 2026-12-10 B M1: the 12-09 fixes (stress D, the sign-in run's words and decision retry)
                                       "test_stress1209d.py"]),
     ("tests-site", "Site tool tests", ["test_links.py", "test_affiliate_links.py", "test_currency_widget.py", "test_launch_steps.py",

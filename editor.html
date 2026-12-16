@@ -10177,7 +10177,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     clearTimeout(geoPoll);
     // a new folder starts from "All places"; a poll for the same folder (EXIF
     // still being read) must NOT throw away the place the user just chose
-    const key = root + '' + path;
+    const key = root + '\u0001' + path;
     if (PL.geoKey !== key) { PL.geoKey = key; PL.geo = null; PL.place = ''; renderPlaceBar(); }
     const d = await geoFetch(`${API}/api/geo?root=${root}&path=${encodeURIComponent(path)}`);
     if (root !== PL.root || path !== PL.path) return;      // user moved on
@@ -16857,18 +16857,29 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     // a new country's drafts start on a placeholder banner (Images/web/dest-cards/<country>.jpg, often a file that
     // does not exist yet): that is not "no hero", it is a hero waiting for its first pick. Point the banner's own
     // card URLs at the new hero and carry on (Kevin's Tunis pick of 2026-12-01 was refused here and the page stayed gray).
+    // 2026-12-16: that branch never ran. Its \b word boundaries had been written into this file as two raw backspace
+    // characters (0x08), so the search for the banner found nothing and the picks for Bizerte and Djerba were refused
+    // like Tunis's ("have fable fix this"). tools/test_editor_hero_placeholder.py keeps control characters out of here.
+    // A banner on a plain photo (Bizerte's was an archive photo, Images/Tunisia/Tunis/IMG_6082.jpg) is the same case:
+    // Covers built this hero for THIS article (d.rel is checked above), so the banner's own background takes it.
     if (!oldSlug) {
-      const at = html.search(/class="[^"]*(?:article-hero|ah-banner|gg-banner)/);
+      const at = html.search(/class="[^"]*\b(?:article-hero|ah-banner|gg-banner)\b/);
       if (at >= 0) {
-        const end = Math.min(html.length, at + 6000);
-        const part = html.slice(at, end).replace(/(?:\.\.\/)*Images\/web\/dest-cards\/[^'"()\s,]+?\.(?:jpg|webp)/gi, base + '.jpg');
-        if (part !== html.slice(at, end)) { html = html.slice(0, at) + part + html.slice(end); oldSlug = d.slug; }
+        const end = Math.min(html.length, at + 6000), was = html.slice(at, end);
+        let part = was.replace(/(?:\.\.\/)*Images\/web\/dest-cards\/[^'"()\s,]+?\.(?:jpg|webp)/gi, base + '.jpg');
+        if (part === was) {                    // no card: the background photo of the banner's own tag, whatever it is
+          const close = was.indexOf('>') < 0 ? was.length : was.indexOf('>');
+          part = was.slice(0, close).replace(/(background(?:-image)?\s*:\s*url\(\s*'?)[^')]+/i, (m, a) => a + base + '.jpg') + was.slice(close);
+        }
+        if (part !== was) { html = html.slice(0, at) + part + html.slice(end); oldSlug = d.slug; }
       }
     }
     if (!oldSlug) {
-      // a banner that is not a hero-* photo (the Greece itinerary's is a country card): there is nothing
-      // to swap, and "hero updated" was shown over a page that had not changed (QA 2026-10-08)
-      alert('The picker built the hero files, but this page\'s banner is not a hero photo the editor can swap, so nothing changed. Its new files are ' + base + '.jpg and the others beside it.');
+      // a banner with no photo of its own to swap (no banner at all, or one drawn another way): "hero updated" was
+      // shown over a page that had not changed (QA 2026-10-08). Said in a notice that stays until it is closed, not
+      // an alert(): on a phone the alert was dismissed with the pick and nothing on screen said the cover was lost.
+      editorNotice('hero', '<span><b>The new cover was built, but it is not in this article.</b> This page has no banner photo the editor can swap, ' +
+        'so nothing changed. The files are ' + String(base).replace(/[<>&]/g, '') + '.jpg and the others beside it; the banner needs them put in by hand.</span>', '#8a2b1d');
       return;
     }
     const ours = sl => sl === oldSlug || sl.replace(/(?:-\d{3,4}w)+$/, '') === oldSlug;
@@ -16906,7 +16917,11 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     // is not "no hero block": the files on disk ARE the new photo, so the masthead is redrawn and there is just
     // nothing to save. It used to stop here with an alert and leave the old photo up (2026-10-24, Skopje).
     const sameText = html === before;
-    if (sameText && !ours(d.slug)) { alert('The picker built the hero files, but this page has no hero block I recognise; nothing changed.'); return; }
+    if (sameText && !ours(d.slug)) {
+      editorNotice('hero', '<span><b>The new cover was built, but it is not in this article.</b> This page has no hero block the editor recognises, so nothing changed.</span>', '#8a2b1d');
+      return;
+    }
+    editorNotice('hero', '');                 // an earlier "not in this article" notice is over: this pick is in
     if (!sameText) window.__setOriginalHTML(html);
     window.__heroBust = Date.now();           // the files kept their names: the masthead must not reuse the cached photo
     { const keep = window.__mastheadDraft && window.__mastheadDraft();     // a title being typed survives the new photo
