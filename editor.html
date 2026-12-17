@@ -9878,6 +9878,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     // stress test 2026-10-09)
     if (my !== pkLoad._gen || PK.album !== album) return;
     PK.items = d.picks || [];
+    PK.vers = {}; PK.items.forEach(p => { if (p.v) PK.vers[p.album + '/' + p.n] = p.v; });     // for sbTileUrl
     if (!PK.items.length) { $('#pk-empty').textContent = 'Nothing shortlisted in this album.'; return; }
     sbWarmThumbs(PK.album, PK.items.map(p => p.n), true);          // the picks' tiles, built ahead of the scroll
     pkLoadGeo();
@@ -10080,7 +10081,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     const root = PL.root, path = PL.path;      // what THIS call is listing
     if (retry === 2) {                          // QA 2026-10-02: the previous album stayed on screen under the new name
       $('#pl-grid').innerHTML = '<div style="padding:1.2rem .5rem;font-size:.8rem;color:#8a8f8c">Loading…</div>';
-      PL.items = []; PL.total = 0; PL.rendered = 0;
+      PL.items = []; PL.total = 0; PL.rendered = 0; PL._old = null;
     }
     try {
       d = await (await fetch(`${API}/api/browse?root=${root}&path=${encodeURIComponent(path)}`)).json();
@@ -10123,6 +10124,8 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     });
     const g = $('#pl-grid');
     g.innerHTML = '';
+    PL.vers = {}; plVers(path, d);
+    PL._old = null;                              // another folder (or the same one listed afresh): new tiles
     PL.items = d.photos;
     PL.total = d.total;
     PL.cloud = new Set(d.cloud || []);
@@ -10252,6 +10255,12 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       names.sort((a, b) => String(ph[b].dto || '').localeCompare(String(ph[a].dto || '')));
       PL.items = names; PL.total = names.length;
     }
+    // The tiles already drawn are kept, images and all, and put back where the new list wants them (plRenderMore
+    // takes them from PL._old). While a new album's photos are still being located this runs on every 2.5 s poll
+    // (plLoadGeo), and a rebuild from nothing blanked every thumbnail and loaded it again each time: the flicker
+    // "while photos are loading" (Kevin, 2026-12-17). Tiles a place leaves out wait in PL._old for "All places".
+    PL._old = PL._old || new Map();
+    g.querySelectorAll('.pl-ph').forEach(d => PL._old.set(d.dataset.root + '\u0001' + d.dataset.rel, d));
     g.innerHTML = ''; PL.rendered = 0;
     plRenderMore();
   }
@@ -10445,6 +10454,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       const key = x => x.rel || x.name || x.path || JSON.stringify(x), seen = new Set(PL.items.map(key));
       PL.items = PL.items.concat((d.photos || []).filter(x => !seen.has(key(x))));
       PL.total = d.total;
+      plVers(path, d);
       plRenderMore();
     } catch (e) { /* next click retries */ }
     finally { PL._more = false; }
@@ -10454,13 +10464,23 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   // 400 px file (/bthumb), the one the Photo Library warms for a whole album the moment it opens: the sidebar
   // used to ask /thumb for a 320 px file cut from that 400, one more write per tile, and never warmed the
   // album (Kevin, 2026-10-05: the library was much faster). Anything else still goes through /thumb.
+  // v= is the photo's version (its modification time, from the listing). The server lets the browser keep a
+  // thumbnail whose address names the current version, so a tile drawn again, here or in the Photo Library, costs
+  // no request at all; an edited photo has a new v and so a new address (2026-12-17).
   window.sbTileUrl = function (root, rel) {
     const k = (rel || '').indexOf('/');
     const backup = String(root) === String(PL.backupRoot) || (typeof PK !== 'undefined' && PK && String(root) === String(PK.root));
-    if (backup && k > 0 && rel.indexOf('/', k + 1) < 0)
-      return `${API}/bthumb?album=${encodeURIComponent(rel.slice(0, k))}&name=${encodeURIComponent(rel.slice(k + 1))}&s=400`;
+    if (backup && k > 0 && rel.indexOf('/', k + 1) < 0) {
+      const v = (PL.vers && PL.vers[rel]) || (typeof PK !== 'undefined' && PK && PK.vers && PK.vers[rel]) || '';
+      return `${API}/bthumb?album=${encodeURIComponent(rel.slice(0, k))}&name=${encodeURIComponent(rel.slice(k + 1))}&s=400` + (v ? '&v=' + v : '');
+    }
     return `${API}/thumb?root=${root}&path=${encodeURIComponent(rel)}`;
   };
+  function plVers(path, d) {                     // the versions one page of a listing brought
+    const vs = d && d.v; if (!vs) return;
+    PL.vers = PL.vers || {};
+    Object.keys(vs).forEach(n => { PL.vers[path ? path + '/' + n : n] = vs[n]; });
+  }
   // and the album's tiles get built in the background, names on screen first
   window.sbWarmThumbs = function (album, names, only) {
     if (!album) return;
@@ -10485,7 +10505,10 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   function pumpThumbs() {
     while (thumbsInFlight < 6 && (window.__thumbsLive || 0) < 5 && thumbQ.length) {
       const job = window.__nextOnScreen(thumbQ, j => j.div);
-      if (!job.div.isConnected) continue;          // tile was re-rendered away
+      if (!job.div.isConnected) {                  // tile was re-rendered away; if a place filter brings it back
+        const qi = job.div.querySelector('img'); if (qi) delete qi.dataset.queued;   // (plApplyPlace keeps tiles), it queues again
+        continue;
+      }
       thumbsInFlight++; window.__thumbsLive = (window.__thumbsLive || 0) + 1;
       const im = job.div.querySelector('img');
       im.onload = im.onerror = () => {
@@ -10573,6 +10596,17 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     const slice = PL.items.slice(PL.rendered, PL.rendered + CHUNK);
     slice.forEach(n => {
       const rel = PL.path ? PL.path + '/' + n : n;
+      const old = PL._old && PL._old.get(PL.root + '\u0001' + rel);     // drawn before this place filter was applied again
+      if (old) {
+        PL._old.delete(PL.root + '\u0001' + rel);
+        const oi = old.querySelector('img');
+        if (!(oi && oi.getAttribute('src') && oi.complete && !oi.naturalWidth)) {      // (a thumbnail that failed gets a fresh tile and another try)
+          { const gp = PL.geo && PL.geo.photos[n]; if (gp) old.title = gp.place || 'No location data'; }
+          g.appendChild(old);
+          plObserver.observe(old);
+          return;
+        }
+      }
       const div = document.createElement('div');
       div.className = 'pl-ph';
       div.draggable = true;
@@ -15808,7 +15842,7 @@ function cmpOpen() {
   const box = $('#cmp');
   ['a', 'b'].forEach((k, i) => {
     const p = CMP[i].p, pane = $('#cmp-' + k), im = pane.querySelector('img');
-    im.src = `${API}/bthumb?album=${encodeURIComponent(p.album || CUR)}&name=${encodeURIComponent(p.n)}&s=2000`;
+    im.src = thumbUrl(p, 2000);
     pane.querySelector('.cmp-n').textContent = p.n + (CULL && CULL.photos[p.n] ? ' · focus ' + Math.round(CULL.photos[p.n].sharp * 1000) / 10 : '');
   });
   CV.z = 1; CV.x = 0; CV.y = 0;
@@ -15963,7 +15997,7 @@ async function loadPhotos() {
   const photos = Array.isArray(d.photos) ? d.photos : [];
   photos.forEach(p => { p.album = album; });     // each photo knows its album: the viewer and the picks post that, never the album chosen since
   const sig = photos.map(p => [p.n, p.rating | 0, p.picked ? 1 : 0, p.note || '', p.edited ? 1 : 0,
-                               p.full ? 1 : 0, p.w, p.h].join('\u0001')).join('\n');
+                               p.full ? 1 : 0, p.w, p.h, p.v || ''].join('\u0001')).join('\n');
   if (sig !== _photosSig || _photosAlbum !== album) {
     // the 6 s tick on an idle album used to rebuild all 1082 tiles for
     // nothing: 400 ms main-thread stalls, and scrolling stuttered on every one
@@ -15980,6 +16014,7 @@ async function loadPhotos() {
       // top, which is what you saw on closing the preview (Kevin, 2026-10-05)
       photos.forEach((p, i) => {
         const o = PHOTOS[i];
+        if ((o.v || '') !== (p.v || '')) { o.v = p.v; thumbRefresh(o); }      // the photo itself changed on disk: its new thumbnail, in the same tile
         if (!!o.picked === !!p.picked && (o.note || '') === (p.note || '') && (o.rating | 0) === (p.rating | 0)) { Object.assign(o, p); return; }
         if (IDX >= 0 && VIEW[IDX] === o && document.activeElement === $('#light-note')) p.note = o.note;   // never stomp a note being typed
         Object.assign(o, p); paintTile(o); paintRating(o);
@@ -16046,6 +16081,41 @@ function libThumb(img, url) {
   img.dataset.q = url;
   _libObserver.observe(img);
 }
+// A thumbnail's address. v is the photo's version (its modification time, sent by backup_browse and picks): the
+// server lets the browser keep an address that names the current version, so a tile drawn again, or the album
+// opened again, asks for nothing; an edited photo has a new v and so a new address (2026-12-17).
+function thumbUrl(p, s) {
+  return `${API}/bthumb?album=${encodeURIComponent(p.album || CUR)}&name=${encodeURIComponent(p.n)}&s=${s}` + (p.v ? '&v=' + p.v : '');
+}
+// The grid's <img> elements, kept across rebuilds: photo name -> the img made for it in THIS album. render()
+// empties the grid and builds the tiles again (a filter, the places arriving, photos landing in an album that is
+// still downloading: every 6 s then), and with a new <img> per tile each rebuild blanked every thumbnail on screen
+// and loaded it again, four at a time: the flicker "while photos are loading" (Kevin, 2026-12-17). An img that is
+// put back keeps its picture, or its place in the queue if it has not loaded yet.
+const _tileImgs = new Map(); let _tileImgsAlbum = null;
+function tileImg(p) {
+  const url = thumbUrl(p, 400);
+  let im = _tileImgs.get(p.n);
+  // not this photo any more (edited on disk: a new v), or its load failed (a new img gets another try)
+  if (im && (im._u !== url || im._failed || (im.getAttribute('src') && im.complete && !im.naturalWidth))) im = null;
+  if (im) { if (im.dataset.q) _libObserver.observe(im); return im; }       // still waiting to scroll into view
+  im = document.createElement('img');
+  im.loading = 'lazy'; im._u = url;
+  _tileImgs.set(p.n, im);
+  libThumb(im, url);
+  return im;
+}
+// a photo that changed on disk while its tile is up: the new thumbnail in the same img (the old picture stays
+// until the new one has loaded)
+function thumbRefresh(p) {
+  const im = _tileImgs.get(p.n), url = thumbUrl(p, 400);
+  if (!im || im._u === url) return;
+  if (!im.isConnected) { _tileImgs.delete(p.n); return; }                 // filtered out: the next render makes it new
+  im._u = url; im._failed = false;
+  const job = _thumbQ.find(j => j.img === im);
+  if (job) job.url = url; else if (im.dataset.q) im.dataset.q = url;
+  else { const pre = new Image(); pre.onload = () => { if (im._u === url) im.src = url; }; pre.src = url; }   // swapped in once it is here
+}
 function _enqueueThumb(img, url) {
   _thumbQ.push({ img, url });
   // a microtask, not a direct call: renderPicks enqueues each img BEFORE
@@ -16054,20 +16124,22 @@ function _enqueueThumb(img, url) {
 }
 function _pumpThumbs() {
   while (_thumbBusy < 4 && _thumbQ.length) {
-    const job = _thumbQ.shift();
-    if (!job.img.isConnected) continue;        // grid re-rendered since queueing
+    // a tile on screen first: a fast scroll queues hundreds that have gone by (the sidebar's rule, __nextOnScreen)
+    const job = window.__nextOnScreen ? window.__nextOnScreen(_thumbQ, j => j.img) : _thumbQ.shift();
+    if (!job.img.isConnected) { job.img.dataset.q = job.url; continue; }   // not in the grid now (a filter): it queues again when it is back
     _thumbBusy++;
-    const done = () => { _thumbBusy--; _pumpThumbs(); };
-    job.img.onload = done;
-    job.img.onerror = done;
-    job.img.loading = 'eager';                 // it IS visible; lazy would re-defer
-    job.img.src = job.url;
+    const im = job.img;
+    const done = e => { _thumbBusy--; im.onload = im.onerror = null; if (e && e.type === 'error') im._failed = true; _pumpThumbs(); };
+    im.onload = done;
+    im.onerror = done;
+    im.loading = 'eager';                      // it IS visible; lazy would re-defer
+    im.src = job.url;
   }
 }
 
 function render(opts) {
-  _libObserver.disconnect();   // tiles from the previous render are gone; drop them
-  _thumbQ.length = 0;
+  _libObserver.disconnect();   // every tile is observed again below (tileImg), if it still waits for its thumbnail
+  if (_tileImgsAlbum !== CUR) { _tileImgs.clear(); _tileImgsAlbum = CUR; }   // never another album's pictures
   const g = $('#grid');
   g.classList.add('lib-bursts');
   // a rebuild the 6 s refresh asks for keeps your place in the album; a filter you change starts at the top
@@ -16091,10 +16163,7 @@ function render(opts) {
     const el = document.createElement('div');
     el.className = 'ph' + (p.rating ? ' rated' : '') + (p.picked ? ' picked' : '');
     { const g = GEO && GEO.photos[p.n]; if (g) el.title = g.place || 'No location data'; }
-    const im = document.createElement('img');
-    im.loading = 'lazy';
-    libThumb(im, `${API}/bthumb?album=${encodeURIComponent(CUR)}&name=${encodeURIComponent(p.n)}&s=400`);
-    el.appendChild(im);
+    el.appendChild(tileImg(p));     // the img this photo already has, picture and all, or a new one
     // markers, top left: what you'd want to know before picking it (2026-09-27)
     const marks = [];
     if (p.edited) marks.push(['Edited', 'Edited on your phone', '']);
@@ -16132,6 +16201,14 @@ function render(opts) {
     g.appendChild(el);
   });
   if (keepTop !== null) sc.scrollTop = keepTop;
+  // thumbnails queued for tiles this render left out wait until their tile is back; photos no longer in the
+  // album let go of their img
+  for (let i = _thumbQ.length - 1; i >= 0; i--) {
+    const j = _thumbQ[i];
+    if (!j.img.isConnected) { j.img.dataset.q = j.url; _thumbQ.splice(i, 1); }
+  }
+  if (_tileImgs.size > PHOTOS.length) { const names = new Set(PHOTOS.map(p => p.n)); _tileImgs.forEach((im, n) => { if (!names.has(n)) _tileImgs.delete(n); }); }
+  queueMicrotask(_pumpThumbs);
 }
 
 // --- Photo viewer: arrows, picking, and the note ---------------------------
@@ -16144,7 +16221,7 @@ function openLight(i) {
   // Holding an arrow key fired a 2000px build for every photo passed over,
   // and the one you stopped on came last (22 s after 109 presses). A press
   // that follows another within 250 ms only loads once the arrowing stops.
-  const url = `${API}/bthumb?album=${encodeURIComponent(p.album || CUR)}&name=${encodeURIComponent(p.n)}&s=2000`;
+  const url = thumbUrl(p, 2000);
   const now = Date.now();
   clearTimeout(_lightT);
   if (now - _lightLast > 250) $('#light-img').src = url;
@@ -16333,6 +16410,9 @@ async function renderPicks() {
     return;
   }
   $('#pick-count').textContent = PICK_N ? `(${PICK_N})` : '';
+  // the thumbnails already in the panel go back into the new rows as they are: the panel is redrawn after every
+  // pick and note, and each redraw blanked them all (2026-12-17, the same fix as the grid's tileImg)
+  const had = new Map([...body.querySelectorAll('.pk > img')].map(im => [im._u, im]));
   body.innerHTML = '';
   if (!PICKS.length) {
     body.innerHTML = SCOPE === 'album'
@@ -16363,11 +16443,14 @@ async function renderPicks() {
     const row = document.createElement('div');
     row.className = 'pk';
 
-    const im = document.createElement('img');
-    im.loading = 'lazy';
+    const url = thumbUrl(pk, 400);
+    let im = had.get(url);
+    if (im && (im._failed || (im.getAttribute('src') && im.complete && !im.naturalWidth))) im = null;   // a failed load: try again
+    if (im) had.delete(url);
+    else { im = document.createElement('img'); im.loading = 'lazy'; im._u = url; im.dataset.q = url; }
     // through the pump (bounded), but NOT the observer - the picks panel is a
     // fixed overlay outside '#app-library main', so it never "intersects" it
-    _enqueueThumb(im, `${API}/bthumb?album=${encodeURIComponent(pk.album)}&name=${encodeURIComponent(pk.n)}&s=400`);
+    if (im.dataset.q) { delete im.dataset.q; _enqueueThumb(im, url); }
     im.title = 'Open this photo';
     im.onclick = () => jumpTo(pk.album, pk.n);
     row.appendChild(im);
@@ -17354,18 +17437,20 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
   // the large image the Photo Library's viewer shows: a backup photo ("Album (2026)/IMG.HEIC") comes from
   // the same 2000px route and cache the library uses; anything else from /thumb at the same size
   function bigUrl(t) {
+    // the tile's own version (v= in its thumbnail's address) goes on the large image too, so the browser keeps it
+    const tu = t.querySelector('img') && t.querySelector('img').src || '', tm = /\/bthumb\?.*[?&]v=([0-9a-f]+)/.exec(tu), tv = tm ? '&v=' + tm[1] : '';
     if (t.classList.contains('pk-ph')) {
-      const u = t.querySelector('img') && t.querySelector('img').src || '';
+      const u = tu;
       // picks tiles are /bthumb?album=&name= now (QA 2026-10-08: parsed for path= only)
       const q = new URLSearchParams(u.split('?')[1] || '');
-      if (q.get('album') && q.get('name')) return `${API}/bthumb?album=${encodeURIComponent(q.get('album'))}&name=${encodeURIComponent(q.get('name'))}&s=2000`;
+      if (q.get('album') && q.get('name')) return `${API}/bthumb?album=${encodeURIComponent(q.get('album'))}&name=${encodeURIComponent(q.get('name'))}&s=2000` + tv;
       const path = decodeURIComponent((u.split('path=')[1] || '').split('&')[0]);
       const k = path.indexOf('/');
       if (k > 0 && path.indexOf('/', k + 1) < 0) return `${API}/bthumb?album=${encodeURIComponent(path.slice(0, k))}&name=${encodeURIComponent(path.slice(k + 1))}&s=2000`;
       return u.replace(/([?&])s=\d+&?/, '$1') + (u.includes('?') ? '&' : '?') + 's=2000';
     }
     const rel = t.dataset.rel || '', k = rel.indexOf('/');
-    if (k > 0 && rel.indexOf('/', k + 1) < 0) return `${API}/bthumb?album=${encodeURIComponent(rel.slice(0, k))}&name=${encodeURIComponent(rel.slice(k + 1))}&s=2000`;
+    if (k > 0 && rel.indexOf('/', k + 1) < 0) return `${API}/bthumb?album=${encodeURIComponent(rel.slice(0, k))}&name=${encodeURIComponent(rel.slice(k + 1))}&s=2000` + tv;
     return `${API}/thumb?root=${t.dataset.root}&path=${encodeURIComponent(rel)}&s=2000`;
   }
   // ---- Add to blog picks, from the preview (2026-09-28): the same /api/pick the library uses ----

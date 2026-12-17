@@ -1315,7 +1315,7 @@ def api_browse():
             return _browse_page(hit[2])
     except OSError:
         dir_mtime = None
-    dirs, photos = [], []
+    dirs, photos, ver = [], [], {}
     # os.scandir, not iterdir+stat: scandir returns each entry's stat data from
     # the directory walk itself. Per-file Path.stat() on a 9k-photo iCloud
     # folder of on-demand placeholders took ~7s; this is near-instant.
@@ -1336,6 +1336,7 @@ def api_browse():
                     try:
                         st = e.stat()
                         photos.append((st.st_mtime, e.name))
+                        ver[e.name] = thumb_ver(st)
                         attrs = getattr(st, "st_file_attributes", 0)
                         if attrs & RECALL or attrs & OFFLINE:
                             cloud.append(e.name)
@@ -1347,7 +1348,7 @@ def api_browse():
     # newest first: an iCloud library dump has UUID filenames, so name order is
     # meaningless while shot/added date is exactly the order you think in
     photos.sort(reverse=True)
-    payload = {"dirs": dirs, "photos": [n for _, n in photos], "cloud": cloud}
+    payload = {"dirs": dirs, "photos": [n for _, n in photos], "cloud": cloud, "ver": ver}
     if dir_mtime is not None:
         _browse_cache[str(p)] = (dir_mtime, time.time(), payload)
     return _browse_page(payload)
@@ -1361,8 +1362,10 @@ def _browse_page(payload):
     n = int(request.args.get("limit", 300))
     page = payload["photos"][off:off + n]
     cloud = set(payload.get("cloud", ()))
+    ver = payload.get("ver", {})
     return jsonify({"dirs": payload["dirs"] if off == 0 else [],
                     "photos": page,
+                    "v": {f: ver[f] for f in page if f in ver},      # each photo's version, for its /bthumb address
                     "cloud": [f for f in page if f in cloud],
                     "cloudTotal": len(cloud),
                     "total": len(payload["photos"]), "offset": off})
@@ -2393,7 +2396,12 @@ def api_backup_browse():
             continue
         m = man.get(p.name, {})
         pick = picks.get(f"{album}/{p.name}")
-        photos.append({"n": p.name, "mb": round(p.stat().st_size / 1e6, 2),
+        try:
+            st = p.stat()
+        except OSError:                                   # gone between the listing and the stat
+            continue
+        photos.append({"n": p.name, "mb": round(st.st_size / 1e6, 2),
+                       "v": thumb_ver(st),               # in the thumbnail's address, so the browser can keep it
                        "w": m.get("w"), "h": m.get("h"),
                        "edited": bool(m.get("edited")),
                        "full": m.get("full", True),
@@ -3355,18 +3363,29 @@ def api_picks():
     counts = {}
     for key, rec in picks.items():
         album, _, name = key.partition("/")
-        if not (BACKUP / album / name).is_file():
+        try:
+            if not (BACKUP / album / name).is_file():
+                continue
+            ver = thumb_ver((BACKUP / album / name).stat())
+        except OSError:
             continue
         counts[album] = counts.get(album, 0) + 1
         if only and album != only:
             continue
-        out.append({"album": album, "n": name,
+        out.append({"album": album, "n": name, "v": ver,
                     "note": rec.get("note", ""), "at": rec.get("at", 0)})
     out.sort(key=lambda x: (x["album"], -x["at"]))
     # "albums" lets a picker list every album holding picks without a second
     # round trip, and stays correct when the response itself is filtered
     return jsonify({"picks": out, "total": sum(counts.values()),
                     "albums": [{"album": k, "n": v} for k, v in sorted(counts.items())]})
+
+
+def thumb_ver(st):
+    """The version a /bthumb address carries as v=: the photo's modification time, the same number the
+    thumbnail's cache file is named after (bthumb_path), so an edited photo gets a new address. With it the
+    browser may keep a thumbnail without asking again (bthumb(), 2026-12-17)."""
+    return "%x" % st.st_mtime_ns
 
 
 def bthumb_path(p, size):
@@ -3454,7 +3473,7 @@ def _build_bthumb(p, size):
 # the library grid asks for s=400; build the missing ones the moment an album
 # is opened, on a pool of two so a big album never starves the live requests
 _lib_warm_pool = ThreadPoolExecutor(max_workers=2)
-_lib_warmed = set()
+_lib_warmed = {}                 # album -> the paths already looked at
 _lib_warm_lock = threading.Lock()
 
 
@@ -3468,11 +3487,20 @@ def _warm_library_album(album, paths):
 
 
 def warm_library(album, paths):
+    # once per PHOTO, not once per album: an album still downloading gets its new photos' thumbnails built as
+    # they land, instead of one at a time when their tiles scroll into view (2026-12-17). The 6 s refresh of an
+    # album with nothing new costs one set lookup per photo.
     with _lib_warm_lock:
-        if album in _lib_warmed:
-            return
-        _lib_warmed.add(album)
-    missing = [p for p in paths if not bthumb_path(p, 400).exists()]
+        seen = _lib_warmed.setdefault(album, set())
+        new = [p for p in paths if p not in seen]
+        seen.update(new)
+    missing = []
+    for p in new:
+        try:
+            if not bthumb_path(p, 400).exists():
+                missing.append(p)
+        except OSError:
+            pass
     if missing:
         _lib_warm_pool.submit(_warm_library_album, album, missing)
 
@@ -3756,7 +3784,18 @@ def bthumb():
             cache = _build_bthumb(p, size)
     except Exception:
         abort(415)
-    return send_file(cache, mimetype="image/jpeg")
+    resp = send_file(cache, mimetype="image/jpeg")
+    # An address that names this photo's current version (v= from backup_browse, picks or browse) can be kept by
+    # the browser for good: when the photo changes its v changes, so a stale thumbnail is never shown. Without v,
+    # or with an old one, it is "no-cache" as before (asked again each time, answered 304). "private": these are
+    # unpublished photos, so only the browser keeps them, never a shared cache on the way (2026-12-17).
+    v = request.args.get("v")
+    try:
+        if v and v == thumb_ver(p.stat()):
+            resp.headers["Cache-Control"] = "private, max-age=31536000, immutable"
+    except OSError:
+        pass
+    return resp
 
 
 def recipe_for(d):
