@@ -1,0 +1,17 @@
+# Netlify response headers (docs.netlify.com/manage/routing/headers). Kevin, 2026-12-17: "any way to
+# load photos faster too?"
+#
+# Without this every photo and font went out as "max-age=0, must-revalidate", so a browser asked the
+# server about each one again on every page view (22 round trips on a return visit to Bitola). The two
+# rules below never overlap: when two rules set the same header Netlify may join their values.
+#
+# Photos: a browser reuses its copy for a day without asking, then (Chrome, Firefox) shows that copy
+# while it checks for a new one in the background for up to a week. A photo replaced under the SAME
+# name (a new cover saved over hero-<slug>.jpg) can therefore look old to a returning visitor for up to
+# a day; a new visitor always gets the new one, because Netlify clears its own cache on every deploy.
+/Images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Fonts: a month. Most names are content hashes, but onest-cyrillic.woff2 is a plain name.
+/fonts/*
+  Cache-Control: public, max-age=2592000

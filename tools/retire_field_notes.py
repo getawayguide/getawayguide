@@ -507,6 +507,13 @@ def _finish_steps(dry, page=None, dest=None):
     head = (r.stdout or "").strip().splitlines()
     log.append(("updated_line.py: %s" % (head[0] if head else "-")) if r.returncode == 0
                else "WARN: updated_line.py failed - run it manually")
+    # 6d. the banner preload (tools/hero_preload.py; Kevin, 2026-12-17: phones started the banner last): rebuilt
+    #     from each page's hero tiers, so the guides launched here and any new cover get theirs
+    r = subprocess.run([sys.executable, str(TOOLS / "hero_preload.py"), "--root", str(ROOT)] + ([] if dry else ["--apply"]),
+                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    head = (r.stdout or "").strip().splitlines()
+    log.append(("hero_preload.py: %s" % (head[-1] if head else "-")) if r.returncode == 0
+               else "WARN: hero_preload.py failed - run it manually")
     # 7. sitemap + search
     for tool in ("gen_sitemap.py", "gen_search_index.py"):
         if not (TOOLS / tool).is_file():

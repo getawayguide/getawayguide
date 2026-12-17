@@ -310,6 +310,13 @@ for path, r in pages():
     for m in re.finditer(r"<b\b[^>]*>(?:(?!</b>).)*?<b\b", html, re.S):
         add("nested-bold", r, lineno(html, m.start()), "nested <b> (whole-line bold bug?)")
 
+    # 10. a guide's banner preload follows its hero tiers (tools/hero_preload.py; Kevin, 2026-12-17: phones
+    #     started the banner last and the top of the page sat grey). A new cover changes the tiers.
+    if not r.startswith("Drafts/") and ('id="hero-tiers"' in html or "data-hero-preload" in html):
+        import hero_preload
+        if hero_preload.apply(html)[0] != html:
+            add("hero-preload", r, 1, "banner preload missing or stale: run python tools/hero_preload.py --apply")
+
 # 6 (cont). nav drift: compare each page's set to the most common set
 # archive/ is the frozen pre-redesign site: its nav is a snapshot of what existed on
 # 2026-09-01 and must NOT follow new publishes (doing so broke 41 links for Guatemala)
@@ -329,7 +336,7 @@ if nav_lists:
 # ---- report ----
 ORDER = ["duplicate-id", "broken-link", "broken-anchor", "unpublished-asset", "missing-asset",
          "asset-case", "nav-drift", "nested-bold", "paste-artifact", "em-dash", "img-no-alt",
-         "meta", "booking-junk", "article-dates"]
+         "meta", "booking-junk", "article-dates", "hero-preload"]
 LABEL = {
     "duplicate-id": "Duplicate id attributes", "broken-link": "Broken internal file links",
     "broken-anchor": "Broken in-page anchors", "nav-drift": "Nav Field-Notes list drift",
@@ -339,6 +346,7 @@ LABEL = {
     "missing-asset": "Assets that do not exist", "asset-case": "Asset case mismatch (Linux host)",
     "booking-junk": "Booking links with ad-click tracking",
     "article-dates": "Article without its hero date / Last-updated footnote",
+    "hero-preload": "Banner preload missing or out of date (tools/hero_preload.py)",
 }
 # breaking issues that should fail CI (vs. style/quality warnings like em dashes)
 ERROR_CHECKS = {"duplicate-id", "broken-link", "broken-anchor", "nav-drift",
