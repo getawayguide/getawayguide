@@ -381,7 +381,7 @@ def ui_checks(port):
 
         def page(w, h=900):
             ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
-            ctx.add_init_script(f"window.QUEUE_API = 'http://127.0.0.1:{port}'; try {{ if (!sessionStorage.getItem('seeded')) {{ localStorage.clear(); sessionStorage.setItem('seeded', '1'); }} localStorage.setItem('editorAutosave', 'off'); }} catch (e) {{}}")
+            ctx.add_init_script(f"window.QUEUE_LAYOUT = 'classic'; window.QUEUE_API = 'http://127.0.0.1:{port}'; try {{ if (!sessionStorage.getItem('seeded')) {{ localStorage.clear(); sessionStorage.setItem('seeded', '1'); }} localStorage.setItem('editorAutosave', 'off'); }} catch (e) {{}}")
             pg = ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)[:300]) if "loadAlbums" not in str(getattr(e, "stack", "")) else None)
             pg.route("http://127.0.0.1:5003/**", lambda r: r.fulfill(status=200, json={}, headers={"Access-Control-Allow-Origin": "*"}))

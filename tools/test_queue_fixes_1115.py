@@ -291,7 +291,7 @@ try:
 
         def page(w=1440, h=900, init=""):
             ctx = br.new_context(viewport={"width": w, "height": h}, has_touch=w < 500)
-            ctx.add_init_script(f"window.QUEUE_API = '{URL}'; try {{ localStorage.clear(); {init} }} catch (e) {{}}")
+            ctx.add_init_script(f"window.QUEUE_LAYOUT = 'classic'; window.QUEUE_API = '{URL}'; try {{ localStorage.clear(); {init} }} catch (e) {{}}")
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.on("dialog", lambda d: d.dismiss())

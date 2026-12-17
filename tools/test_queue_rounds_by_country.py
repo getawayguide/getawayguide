@@ -263,7 +263,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 1440, "height": 900})
-        ctx.add_init_script(f"window.QUEUE_API = 'http://127.0.0.1:{PORT}'; try {{ if (!sessionStorage.getItem('qrt')) {{ localStorage.clear(); sessionStorage.setItem('qrt', '1'); }} }} catch (e) {{}}")
+        ctx.add_init_script(f"window.QUEUE_LAYOUT = 'classic'; window.QUEUE_API = 'http://127.0.0.1:{PORT}'; try {{ if (!sessionStorage.getItem('qrt')) {{ localStorage.clear(); sessionStorage.setItem('qrt', '1'); }} }} catch (e) {{}}")
         pg = ctx.new_page(); errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         # opened and reloaded up to DOMContentLoaded, then the drawn tab is the wait: the "load" event also waits for every flag

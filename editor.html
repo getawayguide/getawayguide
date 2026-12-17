@@ -255,7 +255,80 @@
     body.ed-start .workspace > .sidebar, body.ed-start .workspace > .side-handle{display:none !important}
     body.ed-start .workspace > .editor-wrap{height:100%}
     body.ed-start .editor-wrap > .toolbar, body.ed-start .editor-wrap > .editor-scroll, body.ed-start #rv-lines{display:none !important}
-    #ed-start .st{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+    #ed-start .st{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+    /* country drawers (Kevin, 2026-12-17, design C): Recently edited and every country in a rail, the chosen one beside it */
+    #ed-start .st-split{display:flex;flex-wrap:wrap;background:#fff;border:1px solid var(--b-medium);border-radius:14px;overflow:hidden}
+    #ed-start .st-rail{flex:0 0 280px;max-width:100%;background:#FAF9F5;border-right:1px solid rgba(28,40,33,.1);display:flex;flex-direction:column;min-width:0}
+    #ed-start .st-rh{padding:16px 16px 10px;display:flex;flex-direction:column;gap:10px}
+    #ed-start .st-rh h2{margin:0;font:700 12px/1.3 'Hanken Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+    #ed-start #st-cq{height:38px;padding:0 10px;border:1px solid rgba(28,40,33,.16);border-radius:8px;background:#fff;font:14px 'Hanken Grotesk',sans-serif;color:var(--ink);outline:0;min-width:0}
+    #ed-start #st-cq:focus{border-color:var(--terra)}
+    #ed-start .st-rl{max-height:max(560px,calc(100vh - 300px));overflow-y:auto;padding:0 8px 10px}
+    #ed-start .st-cg{display:flex;flex-direction:column;padding-top:6px}
+    #ed-start .st-cgh{font:700 11px/1.3 'Hanken Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#5c665f;padding:8px 8px 4px}
+    #ed-start .st-ci{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px;border:0;border-radius:8px;background:transparent;cursor:pointer;
+      text-align:left;font:500 14px/1.25 'Hanken Grotesk',sans-serif;color:var(--ink)}
+    #ed-start .st-ci:hover{background:#EFEEE8}
+    #ed-start .st-ci.on{background:#E6EFE9;font-weight:700}
+    #ed-start .st-ci.recent{margin-bottom:2px}
+    #ed-start .st-ci .st-cf{flex:none;width:24px;height:18px;border-radius:2px;box-shadow:0 0 0 1px rgba(28,40,33,.12);object-fit:cover;background:#E4E2DA;
+      display:flex;align-items:center;justify-content:center;font:600 10px/1 'Hanken Grotesk',sans-serif;color:#5c665f}
+    #ed-start .st-ci .st-cnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #ed-start .st-ci .st-crv{font:700 11px/1.3 'Hanken Grotesk',sans-serif;color:#2f4b78;background:#E8EEF7;border-radius:999px;padding:2px 7px}
+    #ed-start .st-ci .st-cn{font-size:12px;font-weight:500;color:#5c665f;min-width:20px;text-align:right}
+    #ed-start .st-panel{flex:999 1 480px;min-width:0;display:flex;flex-direction:column}
+    #ed-start .st-pbody{padding:22px 26px 26px;display:flex;flex-direction:column;gap:20px}
+    #ed-start .st-ban{position:relative;height:210px;background:linear-gradient(135deg,#C9B48E,#8E7A5A);overflow:hidden}
+    #ed-start .st-ban .st-ph{position:absolute;inset:0;width:auto;height:auto;background:transparent}
+    #ed-start .st-ban .st-ph .st-flag,#ed-start .st-ban .st-ph .st-ini{display:none}
+    #ed-start .st-ban::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,28,23,0) 30%,rgba(20,28,23,.72) 100%);pointer-events:none}
+    #ed-start .st-banin{position:absolute;left:26px;right:26px;bottom:20px;z-index:1;display:flex;align-items:flex-end;gap:14px;color:#fff;flex-wrap:wrap}
+    #ed-start .st-banin .st-bf{width:40px;height:30px;border-radius:3px;box-shadow:0 0 0 2px rgba(255,255,255,.85);object-fit:cover}
+    #ed-start .st-banin .st-bt{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px}
+    #ed-start .st-banin h2{margin:0;font:500 34px/1.1 'Newsreader',serif;color:#fff;letter-spacing:0;text-transform:none}
+    #ed-start .st-banin .st-bs{font-size:14px;opacity:.92}
+    #ed-start .st-banin .st-btn{background:#fff;border-color:#fff;color:var(--ink)}
+    #ed-start .st-banin .st-btn:hover{background:#F1EFE8}
+    #ed-start .st-banin .st-btn.ghost{background:transparent;border-color:rgba(255,255,255,.75);color:#fff}
+    #ed-start .st-banin .st-btn.ghost:hover{background:rgba(255,255,255,.12)}
+    #ed-start .st-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+    #ed-start .st-stat{padding:12px 14px;border-radius:10px;background:#F6F5F0;display:flex;flex-direction:column;gap:2px}
+    #ed-start .st-stat b{font:500 26px/1.1 'Newsreader',serif}
+    #ed-start .st-stat span{font-size:12px;color:#4F5852}
+    #ed-start .st-psec{display:flex;flex-direction:column}
+    #ed-start .st-psh{font:700 11px/1.3 'Hanken Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#5c665f;padding:6px 10px}
+    #ed-start .st-row.st-li{border-radius:0;border:0;border-top:1px solid rgba(28,40,33,.08);padding:8px 10px}
+    #ed-start .st-row.st-li:hover,#ed-start .st-row.st-li.sel{background:#FBFAF6;border-color:rgba(28,40,33,.08)}
+    #ed-start .st-row.st-li .st-ph{width:84px;height:56px;border-radius:6px}
+    #ed-start .st-li .st-rb{flex:1}
+    #ed-start .st-row.st-li .st-pills{flex:none;justify-content:flex-end;max-width:45%}
+    /* an article row with its status menu beside it (a <select> can't sit inside the row's <button>) */
+    #ed-start .st-liw{display:flex;align-items:center;gap:10px;border-top:1px solid rgba(28,40,33,.08)}
+    #ed-start .st-liw .st-row.st-li{border-top:0;flex:1;min-width:0}
+    #ed-start .st-liw > .st-sel{margin-right:10px}
+    #ed-start .st-liw:hover,#ed-start .st-liw:has(.st-li.sel){background:#FBFAF6}
+    #ed-start .st-liw .st-row.st-li:hover,#ed-start .st-liw .st-row.st-li.sel{background:transparent}
+    #ed-start .st-rl [hidden]{display:none}
+    /* the pills that are menus (Kevin, 2026-12-17: "set category and article status by clicking pill + drop down menu"):
+       a native <select> drawn as a pill, so the click opens the system menu and the keys work as in any menu */
+    #ed-start .st-sel{appearance:none;-webkit-appearance:none;font:600 12px/1.3 'Hanken Grotesk',sans-serif;border:0;border-radius:999px;
+      padding:4px 24px 4px 10px;cursor:pointer;white-space:nowrap;flex:none;color:#5c665f;background:#EEEDE7 no-repeat right 8px center/8px 5px;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23555'/%3E%3C/svg%3E")}
+    #ed-start .st-sel:hover{filter:brightness(.97)}
+    #ed-start .st-sel:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+    #ed-start .st-sel.s-draft{background-color:#FBEFC2;color:#5c4a12}
+    #ed-start .st-sel.s-in-progress{background-color:#E8EEF7;color:#2f4b78}
+    #ed-start .st-sel.s-finished{background-color:#EFE8F6;color:#5a3f80}
+    #ed-start .st-sel.s-live{background-color:#E3F0E8;color:#2D6B50}
+    #ed-start .st-sel.c-now{background-color:#E3F0E8;color:#2D6B50}
+    #ed-start .st-sel.c-next{background-color:#E8EEF7;color:#2f4b78}
+    #ed-start .st-sel.c-later{background-color:#EEEDE7;color:#5c665f}
+    #ed-start .st-banin .st-sel{background-color:rgba(255,255,255,.92);color:var(--ink)}
+    #ed-start .st-more{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:8px 10px;font:600 13px/1.3 'Hanken Grotesk',sans-serif;
+      color:var(--terra);cursor:pointer;border-radius:8px;text-align:left}
+    #ed-start .st-more:hover{background:#F1EFE8}
+    #ed-start .st-panel .st-grid{grid-template-columns:1fr;gap:2px}
+    #ed-start .st-ci:focus-visible,#ed-start .st-li:focus-visible{outline:2px solid var(--terra);outline-offset:-2px}
     #ed-start .st-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
     #ed-start .st-eye{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5c665f}
     #ed-start h1{margin:6px 0 0;font-family:'Newsreader',serif;font-weight:400;font-size:40px;line-height:1.1}
@@ -2208,7 +2281,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
 </script>
 <script src="launch.js?v=17092584" defer></script>
 <script src="social.js?v=4b2b72e1" defer></script>
-<script src="queue.js?v=cb05cebe" defer></script>
+<script src="queue.js?v=6118e69f" defer></script>
 <script src="review.js?v=a86efb55" defer></script>
 <!-- author avatars for the review margin (optional; review.js uses window.avatarFor when the file exists) -->
 <script src="assets/avatars/avatars.js?v=c3392044" defer onerror="this.remove()"></script>
@@ -3003,6 +3076,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     clearTimeout(ST.retryT); if (!again) ST.tries = 0;
     ST.loading = true; if (!ST.rows) stRender();
     try {
+      planLoad();                                              // the categories and statuses, beside the list (never holds it up)
       stListed((await apFetchRows()).rows);
       if (!AP.rows.length) AP.rows = ST.rows;                  // the panel opens on this list, then reads its own
     } catch (e) {
@@ -3030,8 +3104,9 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   const stTouch = r => !stLast(r) ? '' : (r.opened || 0) >= (r.modified || 0) ? 'Opened ' + stWhen(r.opened) : 'Edited ' + stWhen(r.modified);
   const stOpened = r => (AP.justOpened[r.rel] > (r.opened || 0) ? AP.justOpened[r.rel] : r.opened) || 0;
   // -> { card, rows, n, results }: the last article and the recent six, or what the search box matches
+  const stAll = () => (ST.rows || []).map(r => stOpened(r) === (r.opened || 0) ? r : Object.assign({}, r, { opened: stOpened(r) }));
   function stView() {
-    const all = (ST.rows || []).map(r => stOpened(r) === (r.opened || 0) ? r : Object.assign({}, r, { opened: stOpened(r) }));
+    const all = stAll();
     const q = ST.q.trim().toLowerCase();
     if (q) {
       const words = q.split(/\s+/);
@@ -3127,8 +3202,8 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     const h = stHeroKnown(r);
     return `<span class="st-ph" data-rel="${escHtml(r.rel)}"${extra || ''}>${h && h.img && !ST.bad[stHeroUrl(h)] ? stImg(h) : stMark(r)}</span>`;
   }
-  function stPills(r) {
-    const p = [`<span class="st-pill ${r.status === 'live' ? 'live' : 'draft'}">${r.status === 'live' ? 'Live' : 'Draft'}</span>`];
+  function stPills(r, noStatus) {
+    const st = planStatus(r), p = noStatus ? [] : [`<span class="st-pill ${st === 'live' ? 'live' : st === 'in progress' ? 'round' : 'draft'}" title="Status: change it in the country's drawer">${escHtml(PLAN_ST_NAME[st])}</span>`];
     if (r.round) p.push(`<span class="st-pill round" title="${escHtml(r.round.title || '')}">${r.round.changes} ${r.round.changes === 1 ? 'change' : 'changes'} to review</span>`);
     if (r.comments) p.push(`<span class="st-pill cm">${r.comments} comment${r.comments === 1 ? '' : 's'}</span>`);
     return p.join('');
@@ -3137,6 +3212,126 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     return `<button type="button" class="st-row st-item${i === ST.sel ? ' sel' : ''}" data-i="${i}" data-rel="${escHtml(r.rel)}" title="${escHtml(r.rel)}">${stPhoto(r)}
       <span class="st-rb"><span class="st-rt">${escHtml(r.title)}</span><span class="st-rm">${escHtml([stCountry(r), stTouch(r)].filter(Boolean).join(' · '))}</span>
       <span class="st-pills">${stPills(r)}</span></span></button>`;
+  }
+  // ---- Country drawers (Kevin, 2026-12-17: "add a section with drawers by country", design C of the mockups) ----
+  // One white section under the search: on the left "Recently edited" and every country, grouped by where its pages
+  // are (Drafts/Upcoming: working on now; Drafts/Full Articles: waiting to launch; only live pages: live; a field
+  // notes draft alone: field notes only); on the right the chosen one. Recently edited is the last article and the
+  // recent six, as before. A country shows its country page's banner, four counts, and its articles by kind, each
+  // with its own hero. Which drawer is open is kept for this tab only (ST.drawer); a new start begins on Recently edited.
+  ST.drawer = 'recent'; ST.cq = ''; ST.photoRows = null; ST.more = false;
+  // The countries are grouped the way the Queue tab groups them, from the same store (/api/plan): Working on now, Up next,
+  // Later (Kevin, 2026-12-17: "set same categories for open page, they should match when I change them"). The category
+  // is the pill on the country's banner, each article's status the pill on its row; both are menus.
+  const ST_GROUPS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later'], ['other', 'Other pages']];
+  const ST_LATER_SHOWN = 6;                                   // Later shows its six most recent; "See more" opens the rest
+  const PLAN_CATS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later']];
+  const PLAN_ST = [['draft', 'Draft'], ['in progress', 'In progress'], ['finished', 'Finished'], ['live', 'Live']];
+  const PLAN_ST_NAME = Object.fromEntries(PLAN_ST);
+  let PLAN = { countries: { tunisia: 'now', turkiye: 'next', greece: 'next' }, articles: {}, read: false };
+  const planCat = c => PLAN.countries[c] || 'later';
+  // an article nobody set: live if it is on the site, finished if it waits in Full Articles, in progress in Upcoming, else a draft
+  const planDefault = r => r.status === 'live' ? 'live' : r.rel.startsWith('Drafts/Full Articles/') ? 'finished'
+    : r.rel.startsWith('Drafts/Upcoming/') ? 'in progress' : 'draft';
+  const planStatus = r => PLAN.articles[r.rel] || planDefault(r);
+  function planTake(j) {
+    PLAN = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}), read: true };
+    if (stOn() && ST.rows) stRender();
+  }
+  async function planLoad() {
+    try { const j = await (await fetch(API + '/api/plan', { cache: 'no-store' })).json(); if (j && j.ok) planTake(j); } catch (e) {}
+  }
+  // the Queue tab set one: the same answer, passed along (queue.js sends it)
+  window.addEventListener('tb-plan', e => { const j = e.detail; if (j && j.ok && j.from !== 'start') planTake(j); });
+  async function planSet(body) {
+    if (body.country) PLAN.countries[body.country] = body.cat; else PLAN.articles[body.rel] = body.status;
+    const key = body.country || body.rel;
+    const refocus = () => { const el = stEl() && stEl().querySelector(`select[data-key="${CSS.escape(key)}"]`); if (el) el.focus({ preventScroll: true }); };
+    stRender(); refocus();                                    // at once; the answer below only confirms it
+    try {
+      const res = await fetch(API + '/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) throw new Error(j.error || 'HTTP ' + res.status);
+      planTake(j); refocus();
+      window.dispatchEvent(new CustomEvent('tb-plan', { detail: Object.assign({ from: 'start' }, j) }));
+    } catch (e) {
+      alert('Could not save that: ' + (e.message || e) + '. Nothing changed.');
+      planLoad();
+    }
+  }
+  const planSel = (kind, key, cur, opts, label) => `<select class="st-sel ${kind === 'cat' ? 'c-' : 's-'}${escHtml(cur.replace(/ /g, '-'))}" data-plan="${kind}" data-key="${escHtml(key)}" aria-label="${escHtml(label)}" title="${escHtml(label)}">${
+    opts.map(([v, n]) => `<option value="${escHtml(v)}"${v === cur ? ' selected' : ''}>${escHtml(n)}</option>`).join('')}</select>`;
+  const ST_OTHER = new Set(['media-kit', 'site-map']);
+  const ST_KINDS = [['Guides and day trips', k => k === 'guide'], ['Itinerary and top 10', k => k === 'itinerary' || k === 'top 10'],
+                    ['Field notes and country page', k => k === 'field notes' || k === 'country page']];
+  function stCountries(all) {
+    const by = new Map();
+    for (const r of all) { const c = r.country || ''; if (!by.has(c)) by.set(c, []); by.get(c).push(r); }
+    const out = [];
+    for (const [c, rows] of by) {
+      const g = !c || ST_OTHER.has(c) ? 'other' : planCat(c);
+      const f = rows.find(r => r.flag);
+      out.push({ c, g, rows, name: stCountry(rows[0]) || c, flag: f ? f.flag : '', last: Math.max(0, ...rows.map(stLast)),
+        rev: rows.filter(r => r.round).length, cm: rows.reduce((n, r) => n + (r.comments || 0), 0), live: rows.filter(r => r.status === 'live').length });
+    }
+    // the most recent first (Later's first six are the ones shown), Other pages by name
+    out.sort((a, b) => a.g === 'other' || b.g === 'other' ? a.name.localeCompare(b.name) : b.last - a.last || a.name.localeCompare(b.name));
+    return out;
+  }
+  const stFlagImg = (flag, cls) => flag ? `<img class="${cls}" src="${API}/site/Images/web/flags/${escHtml(flag)}.png" alt="" width="24" height="18">` : '';
+  function stRailHtml(cs, recentN) {
+    const on = id => ST.drawer === id ? ' on" aria-current="true' : '';
+    const btn = c => `<button type="button" class="st-ci${on(c.c)}" data-drawer="${escHtml(c.c)}" data-name="${escHtml(c.name.toLowerCase())}">${
+        stFlagImg(c.flag, 'st-cf') || `<span class="st-cf" aria-hidden="true">${escHtml(c.name.slice(0, 2).toUpperCase())}</span>`}
+        <span class="st-cnm">${escHtml(c.name)}</span>${c.rev ? `<span class="st-crv" title="${c.rev} ${c.rev === 1 ? 'article has' : 'articles have'} changes to review">${c.rev}</span>` : ''}
+        <span class="st-cn" title="${c.rows.length} ${c.rows.length === 1 ? 'article' : 'articles'}">${c.rows.length}</span></button>`;
+    return `<button type="button" class="st-ci recent${on('recent')}" data-drawer="recent">
+        <svg class="st-cf st-clock" width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="#2D6B50" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="7.5"></circle><path d="M12 5v4.2l2.8 1.8"></path></svg>
+        <span class="st-cnm">Recently edited</span><span class="st-cn">${recentN}</span></button>` +
+      ST_GROUPS.map(([g, label]) => {
+        const list = cs.filter(c => c.g === g); if (!list.length) return '';
+        // Later: six, and the rest behind "See more" (hidden rows, so the rail's filter still finds them)
+        const cut = g === 'later' && list.length > ST_LATER_SHOWN + 1;
+        const rows = list.map((c, i) => cut && i >= ST_LATER_SHOWN ? btn(c).replace('<button type="button" class="st-ci', '<button type="button" data-xtra="1" class="st-ci') : btn(c)).join('');
+        return `<div class="st-cg" data-g="${g}"><span class="st-cgh">${escHtml(label)}</span>${rows}${cut
+          ? `<button type="button" class="st-more" data-act="more" aria-expanded="${ST.more}">${ST.more ? 'See less' : 'See more · ' + (list.length - ST_LATER_SHOWN) + ' countries'}</button>` : ''}</div>`;
+      }).join('');
+  }
+  // the rail's own filter: hides names, never redraws (the box keeps its caret)
+  function stRailFilter() {
+    const host = stEl(); if (!host) return;
+    const q = ST.cq.trim().toLowerCase();
+    // a name typed finds every country; without one, Later's extra rows show only after "See more" (the open one always)
+    host.querySelectorAll('.st-rl .st-ci[data-name]').forEach(b => {
+      b.hidden = q ? !b.dataset.name.includes(q) : !!b.dataset.xtra && !ST.more && b.dataset.drawer !== ST.drawer; });
+    host.querySelectorAll('.st-rl .st-more').forEach(b => { b.hidden = !!q; });
+    host.querySelectorAll('.st-rl .st-cg').forEach(g => { g.hidden = !g.querySelector('.st-ci:not([hidden])'); });
+  }
+  function stLiHtml(r, i) {
+    return `<div class="st-liw"><button type="button" class="st-row st-li st-item${i === ST.sel ? ' sel' : ''}" data-i="${i}" data-rel="${escHtml(r.rel)}" title="${escHtml(r.rel)}">${stPhoto(r)}
+      <span class="st-rb"><span class="st-rt">${escHtml(r.title)}</span><span class="st-rm">${escHtml([r.words ? r.words.toLocaleString() + ' words' : '', stTouch(r)].filter(Boolean).join(' · '))}</span></span>
+      <span class="st-pills">${stPills(r, true)}</span></button>${planSel('status', r.rel, planStatus(r), PLAN_ST, 'Status of ' + r.title)}</div>`;
+  }
+  // -> { html, rows (in order, for the arrows), photos (whose heroes to read) }
+  function stCountryPanel(c) {
+    const rows = c.rows.slice().sort((a, b) => stLast(b) - stLast(a) || a.rel.localeCompare(b.rel));
+    const idx = rows.find(r => r.kind === 'country page' && r.status === 'live') || rows.find(r => r.kind === 'country page');
+    const next = rows.find(r => r.round);
+    const drafts = rows.length - c.live;
+    const sub = [drafts ? drafts + (drafts === 1 ? ' draft' : ' drafts') : '', c.live ? c.live + ' live' : '', rows[0] ? stTouch(rows[0]).toLowerCase() : '']
+      .filter(Boolean).join(' · ');
+    const ordered = []; let secs = '';
+    const sec = (name, list) => { if (list.length) secs += `<div class="st-psec"><span class="st-psh">${escHtml(name)}</span>${list.map(r => stLiHtml(r, ordered.push(r) - 1)).join('')}</div>`; };
+    for (const [name, test] of ST_KINDS) sec(name, rows.filter(r => test(r.kind)));
+    sec('Other', rows.filter(r => !ordered.includes(r)));
+    const stat = (v, k) => `<div class="st-stat"><b>${v}</b><span>${k}</span></div>`;
+    const html = `<div class="st-ban">${idx ? stPhoto(idx) : ''}<div class="st-banin">${stFlagImg(c.flag, 'st-bf')}
+        <div class="st-bt"><h2>${escHtml(c.name)}</h2><span class="st-bs">${c.g === 'other' ? '' : planSel('cat', c.c, c.g, PLAN_CATS, 'Category of ' + c.name) + ' '}${escHtml(sub)}</span></div>${
+        next ? `<button type="button" class="st-btn" data-act="review" data-rel="${escHtml(next.rel)}" title="${escHtml(next.title)}">Review next</button>` : ''}${
+        idx ? `<button type="button" class="st-btn${next ? ' ghost' : ''}" data-act="open" data-rel="${escHtml(idx.rel)}">Country page</button>` : ''}</div></div>
+      <div class="st-pbody"><div class="st-stats">${stat(rows.length, rows.length === 1 ? 'article' : 'articles')}${stat(c.rev, 'with changes to review')}${
+        stat(c.cm, c.cm === 1 ? 'open comment' : 'open comments')}${stat(c.live, 'live')}</div>${secs}</div>`;
+    return { html, rows: ordered, photos: (idx ? [idx] : []).concat(ordered) };
   }
   // `typing`: drawn for a key in the search box. The list filters at once; the photos of rows not on record wait until
   // the typing rests (each is the whole article file read for one thumbnail: 17 keys read 2.4 MB, item 4).
@@ -3147,16 +3342,28 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
           <button type="button" class="st-all" id="st-all">Browse all articles →</button></div>
         <label class="st-find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
           <span class="st-sr">Find an article</span>
-          <input id="st-q" type="search" placeholder="Type a country, a title, or a word from the file name…" autocomplete="off" spellcheck="false">
-          <kbd title="The full list, from anywhere">Ctrl+O</kbd></label>
+          <input id="st-q" type="search" placeholder="Type a country, a title, or a word from the file name…" autocomplete="off" spellcheck="false"></label>
         <div id="st-body"></div></div>`;
       const q = host.querySelector('#st-q');
       q.oninput = () => { ST.q = q.value; ST.sel = 0; stRender(true); };
       host.querySelector('#st-all').onclick = () => openArticles();
       const body = host.querySelector('#st-body');
       body.addEventListener('click', e => {
+        const d = e.target.closest('[data-drawer]');
+        if (d) {
+          if (ST.drawer !== d.dataset.drawer) { ST.drawer = d.dataset.drawer; ST.sel = 0; stRender(); }
+          const again = stEl().querySelector(`.st-ci[data-drawer="${CSS.escape(ST.drawer)}"]`); if (again) again.focus({ preventScroll: true });
+          return;
+        }
+        if (e.target.closest('select')) return;                // a pill menu: its change event saves
         const b = e.target.closest('[data-act]'), row = e.target.closest('.st-row');
+        if (b && b.dataset.act === 'more') { ST.more = !ST.more; stRender(); const m = stEl().querySelector('.st-more'); if (m) m.focus({ preventScroll: true }); return; }
         if (b) stOpen(b.dataset.rel, b.dataset.act === 'review'); else if (row) stOpen(row.dataset.rel);
+      });
+      body.addEventListener('change', e => {
+        const t = e.target; if (!t.dataset || !t.dataset.plan) return;
+        if (t.dataset.plan === 'cat') planSet({ country: t.dataset.key, cat: t.value });
+        else planSet({ rel: t.dataset.key, status: t.value });
       });
       body.addEventListener('error', e => {                      // a hero file that is not on the disk: the flag instead
         const im = e.target; if (!im.classList || !im.classList.contains('st-img')) return;
@@ -3169,22 +3376,32 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
           h.img = ''; h.t = Date.now(); stKeepHeroes();
         }).catch(() => {});
       }, true);
+      body.addEventListener('input', e => { if (e.target.id === 'st-cq') { ST.cq = e.target.value; stRailFilter(); } });
       body.addEventListener('mousemove', e => { const it = e.target.closest('.st-item'); if (it && +it.dataset.i !== ST.sel) stSelect(+it.dataset.i, false); });
     }
     const q = host.querySelector('#st-q'); if (q.value !== ST.q) q.value = ST.q;
     const body = host.querySelector('#st-body'), v = stView();
     host.querySelector('#st-all').textContent = ST.rows && ST.rows.length ? 'Browse all ' + ST.rows.length + ' articles →' : 'Browse all articles →';
     const n = (v.card ? 1 : 0) + v.rows.length;
-    if (ST.sel >= n) ST.sel = Math.max(0, n - 1);
-    let h = '';
+    if (ST.sel >= n && (v.results || ST.drawer === 'recent')) ST.sel = Math.max(0, n - 1);
+    let h = ''; ST.photoRows = null;
     if (!ST.rows) h = `<div class="st-empty">${ST.error ? escHtml(ST.error) : 'Reading the folder…'}</div>`;
     else if (v.results) {
       h = `<section class="st-sec" aria-label="Matching articles"><div class="st-h"><h2>Matches</h2><span>${v.n > v.rows.length ? 'The first ' + v.rows.length + ' of ' + v.n + ' · Ctrl+O lists them all' : v.n + ' of ' + ST.rows.length}</span></div>` +
         (v.rows.length ? `<div class="st-grid">${v.rows.map((r, i) => stRowHtml(r, i)).join('')}</div>` : '<div class="st-empty">Nothing matches.</div>') + '</section>';
     } else if (!v.card) h = '<div class="st-empty">No articles in the folder yet.</div>';
     else {
+      const cs = stCountries(stAll());
+      const cur = ST.drawer === 'recent' ? null : cs.find(c => c.c === ST.drawer);
+      if (!cur) ST.drawer = 'recent';
+      let panel;
+      if (cur) {
+        const cp = stCountryPanel(cur); panel = cp.html; ST.photoRows = cp.photos;
+        if (ST.sel >= cp.rows.length) ST.sel = Math.max(0, cp.rows.length - 1);
+      } else {
+      ST.photoRows = null;
       const c = v.card, rv = c.round ? c.round.changes : 0;
-      h = `<section class="st-card st-item${ST.sel === 0 ? ' sel' : ''}" data-i="0" data-rel="${escHtml(c.rel)}" aria-label="Last article">
+      panel = `<div class="st-pbody"><section class="st-card st-item${ST.sel === 0 ? ' sel' : ''}" data-i="0" data-rel="${escHtml(c.rel)}" aria-label="Last article">
           ${stPhoto(c, ' data-act="open" role="button" tabindex="-1" aria-label="Open ' + escHtml(c.title) + '"')}
           <div class="st-cbody"><span class="st-eye">${escHtml([c.opened ? 'Last open' : 'Last edited', stCountry(c)].filter(Boolean).join(' · '))}</span>
             <h2 title="${escHtml(c.rel)}">${escHtml(c.title)}</h2>
@@ -3193,11 +3410,20 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
             <div class="st-acts"><button type="button" class="st-btn go" data-act="open" data-rel="${escHtml(c.rel)}">Open</button>${rv
               ? `<button type="button" class="st-btn" data-act="review" data-rel="${escHtml(c.rel)}">Review the ${rv} ${rv === 1 ? 'change' : 'changes'}</button>` : ''}</div></div></section>` +
         (v.rows.length ? `<section class="st-sec" aria-label="Recent articles"><div class="st-h"><h2>Recent</h2><span>Opened or edited</span></div>
-          <div class="st-grid">${v.rows.map((r, i) => stRowHtml(r, i + 1)).join('')}</div></section>` : '');
+          <div class="st-grid">${v.rows.map((r, i) => stRowHtml(r, i + 1)).join('')}</div></section>` : '') + '</div>';
+      }
+      h = `<section class="st-split" aria-label="Articles by country"><nav class="st-rail" aria-label="Recently edited and countries">
+          <div class="st-rh"><h2>By country</h2><input id="st-cq" type="search" placeholder="Filter ${cs.filter(c => c.g !== 'other').length} countries" aria-label="Filter the countries" autocomplete="off" spellcheck="false" value="${escHtml(ST.cq)}"></div>
+          <div class="st-rl">${stRailHtml(cs, (v.card ? 1 : 0) + v.rows.length)}</div></nav>
+        <div class="st-panel">${panel}</div></section>`;
     }
+    const rl0 = body.querySelector('.st-rl'), railTop = rl0 ? rl0.scrollTop : 0;   // a click in the rail redraws it: it stays where it was
     body.innerHTML = h;
+    const rl = body.querySelector('.st-rl'); if (rl) rl.scrollTop = railTop;
+    stRailFilter();                                           // the filter, and Later's rows behind "See more"
     clearTimeout(ST.heroT);
-    const photos = () => { if (!stOn() || !ST.rows) return; const w = stView(); stFetchHeroes((w.card ? [w.card] : []).concat(w.rows)); };
+    const photos = () => { if (!stOn() || !ST.rows) return; const w = stView();
+      stFetchHeroes(!w.results && ST.photoRows ? ST.photoRows : (w.card ? [w.card] : []).concat(w.rows)); };
     if (typing) ST.heroT = setTimeout(photos, 300); else photos();
   }
   function stSelect(i, follow) {
@@ -3261,6 +3487,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     if (!inStart && t !== document.body) return;               // another app's field, a dialog
     if (document.getElementById('app-editor').style.display === 'none') return;
     if (stCovered()) return;                                   // a dialog or a panel is in front: its keys, not the list's
+    if (t.tagName === 'SELECT') return;                        // a pill menu: the arrows and Enter are the menu's
     // a letter typed with the focus on the page itself goes to the search box (the key's own input lands there)
     if (t === document.body && !e.isComposing && !stOpen._busy && ((e.key.length === 1 && (ST.q || /\S/.test(e.key))) || (e.key === 'Backspace' && ST.q))) {
       const q = document.getElementById('st-q'); if (q) q.focus({ preventScroll: true });

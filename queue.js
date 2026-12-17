@@ -57,6 +57,14 @@
               cgOpen: new Set(stored('cg:open')),           // "rounds/greece": the country groups he has open
               partShut: new Set(stored('cgsec:shut')),      // "rounds/back": the Upcoming / Backlog parts he folded away (Kevin, 2026-11-13)
               dev: store.get('viewer:dev', 'desktop') === 'phone' ? 'phone' : 'desktop' };
+  // the board (default) or the two columns it replaced ("Classic view"); a test pins one with window.QUEUE_LAYOUT
+  Q.layout = window.QUEUE_LAYOUT || (store.get('layout', 'board') === 'classic' ? 'classic' : 'board');
+  Q.sel = typeof store.get('board:sel', '') === 'string' ? store.get('board:sel', '') : '';   // the drawer open on the board
+  Q.more = false;                                           // Later's countries past the first four
+  // the country categories and article statuses, shared with the editor's Open page (/api/plan)
+  const PLAN_SEED = { tunisia: 'now', turkiye: 'next', greece: 'next' };
+  Q.plan = { countries: Object.assign({}, PLAN_SEED), articles: {} };
+  Q.arts = null;                                            // /api/articles: each country's pages, for the article rows
 
   // ------------------------------------------------------------------ look (the Launch tab's language, one type scale)
   const css = document.createElement('style');
@@ -465,6 +473,63 @@
   @media (max-width:820px){.qs-row{grid-template-columns:minmax(0,1fr)}}
   @media (max-width:700px){.qs-hrow{grid-template-columns:minmax(0,1fr)}.qs-hact{justify-content:flex-start}.qs-h .qs-tick{margin-left:0;flex-basis:100%}
     .qs-job{grid-template-columns:12px minmax(0,1fr);gap:1px 9px}.qs-job .w{grid-column:2}}
+  /* ---- the board (Kevin, 2026-12-17: design D, "Tunisia should be only working on now, Turkey & Greece up next then
+     everything else is later with a see more button to hide the rest and keep the design minimal"; "build queue page") */
+  .qd-board{display:flex;align-items:stretch;background:var(--qt-card);border:1px solid var(--qt-line);border-radius:14px;overflow:hidden;min-height:540px}
+  .qd-rail{flex:0 0 268px;background:#FAF9F5;border-right:1px solid var(--qt-line);padding:14px 10px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .qd-rh{font:600 11px/1 'Hanken Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--qt-faint);padding:10px 10px 6px}
+  .qd-rh:first-child{padding-top:4px}
+  .qd-ri{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:8px;padding:8px 10px;min-height:38px;cursor:pointer;
+    font:500 14px/1.25 'Hanken Grotesk',sans-serif;color:var(--qt-ink);text-align:left;box-sizing:border-box}
+  .qd-ri:hover{background:#F1EFE8} .qd-ri.on{background:var(--qt-green-bg);font-weight:600}
+  .qd-ri:focus-visible,.qd-more:focus-visible,.qd-sel:focus-visible{outline:2px solid var(--qt-green);outline-offset:-2px}
+  .qd-ri .ic{width:22px;height:16px;flex:none;display:grid;place-items:center;color:var(--qt-green)}
+  .qd-ri .ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .qd-ri img.fl,.qd-ri .fl{width:22px;height:16px;border-radius:2px;object-fit:cover;flex:none;background:#E6E4DC}
+  .qd-ri .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qd-ri .ct{font-size:12px;color:var(--qt-mute);font-variant-numeric:tabular-nums}
+  .qd-ri .ct.hot{background:var(--qt-blue-bg);color:var(--qt-blue);border-radius:999px;padding:2px 7px;font-weight:600}
+  .qd-ri[hidden]{display:none}
+  .qd-sep{height:1px;background:var(--qt-line);margin:8px 6px}
+  .qd-more{display:flex;align-items:center;gap:6px;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;font:600 13px/1.3 'Hanken Grotesk',sans-serif;color:var(--qt-green);text-align:left}
+  .qd-more:hover{background:#F1EFE8}
+  .qd-panel{flex:1;min-width:0;display:flex;flex-direction:column}
+  .qd-pb{padding:22px 26px 28px;display:flex;flex-direction:column;gap:18px;min-width:0}
+  .qd-ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .qd-ph h2{margin:0;font:400 26px/1.15 'Newsreader',Georgia,serif}
+  .qd-ph span{font-size:13px;color:var(--qt-mute)}
+  .qd-pb .qt-group{margin:6px 0 -8px}
+  .qd-pb .qt-card+.qt-card{margin-top:0}
+  .qd-ban{position:relative;height:150px;background:linear-gradient(135deg,#C9B48E,#8E7A5A);overflow:hidden;flex:none}
+  .qd-ban>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .qd-ban::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,28,23,0) 25%,rgba(20,28,23,.74) 100%);pointer-events:none}
+  .qd-banin{position:absolute;left:26px;right:22px;bottom:16px;z-index:1;display:flex;align-items:flex-end;gap:12px;color:#fff;flex-wrap:wrap}
+  .qd-banin .bf{width:34px;height:25px;border-radius:3px;box-shadow:0 0 0 2px rgba(255,255,255,.85);object-fit:cover;flex:none}
+  .qd-banin .bt{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .qd-banin h2{margin:0;font:400 30px/1.1 'Newsreader',Georgia,serif;color:#fff}
+  .qd-banin .bs{font-size:13px;opacity:.95;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .qd-banin .qt-btn{background:#fff;border-color:#fff;color:var(--qt-ink)} .qd-banin .qt-btn:hover{background:#F1EFE8;color:var(--qt-ink)}
+  /* the pills that are menus: a native <select> drawn as a pill (category, and an article's status) */
+  .qd-sel{appearance:none;-webkit-appearance:none;font:600 12px/1.3 'Hanken Grotesk',sans-serif;border:0;border-radius:999px;padding:4px 24px 4px 10px;cursor:pointer;
+    white-space:nowrap;flex:none;color:var(--qt-mute);background:#EFEFE9 no-repeat right 8px center/8px 5px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23555'/%3E%3C/svg%3E")}
+  .qd-sel.s-draft{background-color:#FBEFC2;color:#5c4a12} .qd-sel.s-in-progress{background-color:var(--qt-blue-bg);color:var(--qt-blue)}
+  .qd-sel.s-finished{background-color:#EFE8F6;color:#5a3f80} .qd-sel.s-live{background-color:var(--qt-green-bg);color:var(--qt-green)}
+  .qd-banin .qd-sel{background-color:rgba(255,255,255,.92);color:var(--qt-ink)}
+  .qd-arts{display:flex;flex-direction:column}
+  .qd-art{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--qt-line);min-width:0;flex-wrap:wrap}
+  .qd-art:first-child{border-top:0} .qd-art:hover{background:var(--qt-soft)}
+  .qd-art .t{flex:1 1 260px;min-width:0;font-weight:600;font-size:14px;color:var(--qt-ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qd-art .t:hover{color:var(--qt-green)}
+  .qd-art .ps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .qd-pill{font:600 11px/1.3 'Hanken Grotesk',sans-serif;border-radius:999px;padding:3px 8px;background:#EFEFE9;color:var(--qt-mute);white-space:nowrap}
+  .qd-pill.rv{background:var(--qt-blue-bg);color:var(--qt-blue)} .qd-pill.sq{background:var(--qt-amber-bg);color:var(--qt-amber)}
+  .qd-empty{padding:16px 12px;color:var(--qt-faint);font-size:13px}
+  .qd-pnone{display:none} #qt-push[hidden]+.qd-pnone{display:flex;flex-direction:column;gap:10px}
+  .qd-view{border:0;background:none;padding:0;font:inherit;font-size:12px;color:var(--qt-mute);text-decoration:underline;cursor:pointer}
+  .qd-view:hover{color:var(--qt-green)}
+  @media (max-width:820px){.qd-board{flex-direction:column}.qd-rail{flex:none;border-right:0;border-bottom:1px solid var(--qt-line)}
+    .qd-pb{padding:18px 14px 22px}.qd-banin{left:14px;right:14px}}
   `;
   document.head.appendChild(css);
 
@@ -515,6 +580,7 @@
   async function load(quiet) {
     if (!quiet) { Q.state = Q.queue ? Q.state : 'loading'; render(); }
     loadPush(quiet);                                      // its own request: a server without /api/push still shows the queue
+    loadPlan();                                           // the board's categories and statuses, and the pages: never hold the lists up
     // the status strip and the held-back drawer: their own request (a failure there never blocks the queue), awaited with
     // the queue so the strip is drawn in the same pass and nothing below it jumps when it arrives
     // (at most 2.5 s: a status read that hangs, as this box's loopback sometimes makes one, never holds up the queue; it
@@ -798,6 +864,11 @@
       return;
     }
     if (Q.state === 'error' && !Q.queue) { r.innerHTML = `<div class="qt-msg"><b>Could not read the queue.</b><br>${esc(Q.error)}<br><button class="qt-btn" style="margin-top:16px" data-act="reload">Try again</button></div>`; return; }
+    if (Q.layout === 'board') {
+      r.innerHTML = renderBoard();
+      mountPush(r); putDrafts(r); focusBack(r, fk); renderViewer();
+      return;
+    }
     const q = Q.queue, c = q.counts || {};
     const open = items().filter(isOpen), shown = open.filter(i => !Q.catHidden.has(i.cat)), doneAll = doneTodos(items().filter(i => !Q.catHidden.has(i.cat)));
     const work = working(), doneQ = doneQueue(), preDone = ((q.queue_pre || {}).items || []).filter(i => i.done);
@@ -809,6 +880,7 @@
         <div><span class="qt-eyebrow">Editor suite</span><h1>Queue</h1></div>
         <span class="qt-spacer"></span>
         <span class="qt-when" data-when>${Q.state === 'down' ? 'Server not answering · last read' : 'Read ' + when()}</span>
+        <button class="qt-btn" data-act="qd-layout" data-to="board" title="The board: by country, Working on now, Up next and Later">Board view</button>
         <button class="qt-btn" data-act="reload">Reload</button>
       </div>
       ${renderStatus()}
@@ -839,6 +911,178 @@
     putDrafts(r);                                          // what he typed and has not sent goes back into its box
     focusBack(r, fk);
     renderViewer();
+  }
+  // ------------------------------------------------------------------ the board
+  // One section: on the left what waits on him (the push, Claude's queue, his own to-dos, Someday) and the countries
+  // by category (Working on now, Up next, Later: four shown, "See more" for the rest); on the right the drawer picked.
+  // A country shows its banner with its category (a pill that is a menu), its articles, each with its status (a menu
+  // too), and its to-dos as the classic list draws them, so every action there works the same.
+  const QD_CATS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later']];
+  const QD_ST = [['draft', 'Draft'], ['in progress', 'In progress'], ['finished', 'Finished'], ['live', 'Live']];
+  const QD_LATER = 4;
+  const QD_NAMES = { turkiye: 'Türkiye', uk: 'United Kingdom', usa: 'United States' };
+  const qdPretty = k => QD_NAMES[k] || k.split('-').map(w => w === 'and' ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const qdCat = k => Q.plan.countries[k] || 'later';
+  const qdDefault = a => a.status === 'live' ? 'live' : a.rel.startsWith('Drafts/Full Articles/') ? 'finished' : a.rel.startsWith('Drafts/Upcoming/') ? 'in progress' : 'draft';
+  const qdStatus = a => Q.plan.articles[a.rel] || qdDefault(a);
+  const qdSomeday = it => it.cat === 'roadmap';
+  const qdCountryOf = it => !qdSomeday(it) && it.group && it.group.key && it.group.key !== '_other' ? it.group.key : null;
+  const qdMine = () => items().filter(it => isOpen(it) && !qdSomeday(it) && !qdCountryOf(it));
+  async function loadPlan() {
+    const [pl, ar] = await Promise.all([api('/api/plan').catch(() => null), Q.arts && Date.now() - (Q.artsAt || 0) < 60000 ? null : api('/api/articles').catch(() => null)]);
+    let changed = false;
+    if (pl && pl.ok) { Q.plan = { countries: Object.assign({}, pl.countries || {}), articles: Object.assign({}, pl.articles || {}) }; changed = true; }
+    if (ar && Array.isArray(ar.articles)) { Q.arts = ar.articles; Q.artsAt = Date.now(); changed = true; }
+    else if (!Q.arts) { Q.arts = []; changed = true; }          // no list (a server without /api/articles): the to-dos alone, asked again next load
+    if (changed && Q.layout === 'board' && Q.queue && !Q.drag) render();
+  }
+  // the Open page set one: the same answer, passed along (editor.html sends it)
+  window.addEventListener('tb-plan', e => { const j = e.detail; if (!j || !j.ok || j.from === 'queue') return;
+    Q.plan = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}) }; if (Q.layout === 'board' && Q.queue) render(); });
+  async function planSet(body) {
+    const old = JSON.parse(JSON.stringify(Q.plan));
+    if (body.country) Q.plan.countries[body.country] = body.cat; else Q.plan.articles[body.rel] = body.status;
+    render();
+    try {
+      const j = await api('/api/plan', body);
+      Q.plan = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}) };
+      window.dispatchEvent(new CustomEvent('tb-plan', { detail: Object.assign({ from: 'queue' }, j) }));
+      if (body.country) toast(qdPretty(body.country) + ': ' + QD_CATS.find(x => x[0] === body.cat)[1] + '.');
+    } catch (e) {
+      Q.plan = old;
+      toast(e.status === 404 ? 'The photo server needs a restart for this: re-click the Editor Suite shortcut.' : 'Not saved: ' + e.message, true);
+    }
+    render();
+  }
+  function qdCountries() {
+    const by = new Map();
+    const add = (key, name, flag) => {
+      if (!by.has(key)) by.set(key, { key, name: name || qdPretty(key), flag: flag || '', items: [], arts: [] });
+      const c = by.get(key); if (!c.flag && flag) c.flag = flag; return c;
+    };
+    for (const it of items()) { const k = qdCountryOf(it); if (k && isOpen(it)) add(k, it.group.name, it.group.flag).items.push(it); }
+    for (const [k, v] of Object.entries(Q.plan.countries)) if (v !== 'later') add(k);
+    for (const a of Q.arts || []) if (by.has(a.country)) { const c = by.get(a.country); c.arts.push(a); if (!c.flag && a.flag) c.flag = 'Images/web/flags/' + a.flag + '.png'; }
+    const out = [...by.values()];
+    for (const c of out) c.cat = qdCat(c.key);
+    out.sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name));
+    return out;
+  }
+  const qdFlag = (c, cls) => c.flag ? `<img class="${cls || 'fl'}" src="${esc(siteUrl(c.flag))}" alt="" width="22" height="16">` : `<span class="${cls || 'fl'}" aria-hidden="true"></span>`;
+  const qdSel = (kind, key, cur, opts, label, id) => `<select class="qd-sel ${kind === 'cat' ? 'c-' : 's-'}${esc(cur.replace(/ /g, '-'))}" id="${esc(id)}" data-plan="${kind}" data-key="${esc(key)}" aria-label="${esc(label)}" title="${esc(label)}">${
+    opts.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  const qdId = (p, k) => p + String(k).replace(/[^A-Za-z0-9_-]/g, '_');
+  const QD_IC = {
+    push: '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    claude: '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
+    mine: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>',
+    someday: '<svg viewBox="0 0 24 24"><path d="M4 12c2-3 4-3 6 0s4 3 6 0 4-3 4-3"/></svg>'
+  };
+  function renderBoard() {
+    const cs = qdCountries(), work = working(), mine = qdMine(), some = items().filter(it => isOpen(it) && qdSomeday(it));
+    const pc = typeof pushOpenCalls === 'function' ? pushOpenCalls() : 0;
+    const tops = [['push', 'Push and checks', pc], ['claude', "Claude's queue", work.length], ['mine', 'My to-dos', mine.length], ['someday', 'Someday', some.length]];
+    const valid = new Set(tops.map(t => t[0]).concat(cs.map(c => c.key)));
+    if (!valid.has(Q.sel)) Q.sel = (cs.find(c => c.cat === 'now') || {}).key || 'mine';
+    const btn = (sel, inner, extra) => `<button type="button" class="qd-ri${Q.sel === sel ? ' on' : ''}" id="${esc(qdId('qd-r-', sel))}" data-act="qd-sel" data-sel="${esc(sel)}"${Q.sel === sel ? ' aria-current="true"' : ''}${extra || ''}>${inner}</button>`;
+    let rail = `<span class="qd-rh">Waiting on you</span>` + tops.map(([k, n, ct]) => btn(k, `<span class="ic">${QD_IC[k]}</span><span class="nm">${esc(n)}</span><span class="ct">${ct}</span>`)).join('');
+    for (const [cat, label] of QD_CATS) {
+      const list = cs.filter(c => c.cat === cat); if (!list.length) continue;
+      const cut = cat === 'later' && list.length > QD_LATER + 1;
+      rail += `<div class="qd-sep"></div><span class="qd-rh">${esc(label)}</span>` + list.map((c, i) => {
+        const rv = c.arts.filter(a => a.round).length;
+        const hide = cut && i >= QD_LATER && !Q.more && Q.sel !== c.key;
+        return btn(c.key, `${qdFlag(c)}<span class="nm">${esc(c.name)}</span><span class="ct${c.items.length && cat !== 'later' ? ' hot' : ''}" title="${c.items.length} open">${c.items.length}</span>`, hide ? ' hidden' : '');
+      }).join('') + (cut ? `<button type="button" class="qd-more" data-act="qd-more" aria-expanded="${Q.more}">${Q.more ? 'See less' : 'See more · ' + (list.length - QD_LATER) + ' countries'}</button>` : '');
+    }
+    const c = cs.find(x => x.key === Q.sel);
+    const panel = c ? renderCountry(c) : Q.sel === 'push' ? renderPushPanel() : Q.sel === 'claude' ? renderClaudePanel(work) : Q.sel === 'someday' ? renderSomeday(some) : renderMinePanel(mine);
+    return `<div class="qt-wrap">
+      <div class="qt-top">
+        <div><span class="qt-eyebrow">Editor suite</span><h1>Queue</h1></div>
+        <span class="qt-spacer"></span>
+        <span class="qt-when" data-when>${Q.state === 'down' ? 'Server not answering · last read' : 'Read ' + when()}</span>
+        <button class="qt-btn" data-act="qd-layout" data-to="classic" title="The two columns: Claude and Mine">Classic view</button>
+        <button class="qt-btn" data-act="reload">Reload</button>
+      </div>
+      ${renderStatus()}
+      <section class="qd-board" aria-label="The queue by country"><nav class="qd-rail" aria-label="What waits on you, and the countries">${rail}</nav>
+        <div class="qd-panel">${panel}</div></section></div>`;
+  }
+  function renderPushPanel() {
+    // the push section hides itself while there is no package: the note under it shows then (CSS: #qt-push[hidden] + .qd-pnone)
+    return `<div class="qd-pb"><div id="qt-push-slot"></div><div class="qd-pnone"><div class="qd-ph"><h2>Push and checks</h2><span>nothing to push</span></div>
+      <div class="qd-empty">No push package is waiting. When Claude prepares one, its calls and checks show here.</div></div>${renderHeld()}</div>`;
+  }
+  function renderClaudePanel(work) {
+    const q = Q.queue, c = q.counts || {}, doneQ = doneQueue(), preDone = ((q.queue_pre || {}).items || []).filter(i => i.done);
+    const nOpen = c.open != null ? c.open : (c.pending || 0) + (c.running || 0) + (c.hold || 0);
+    const sub = [c.running ? c.running + ' running' : '', c.hold ? c.hold + ' held' : ''].filter(Boolean).join(' · ');
+    return `<div class="qd-pb" data-col="claude"><div class="qd-ph"><h2>Claude's queue</h2><span>${esc(nOpen ? nOpen + ' open' + (sub ? ' (' + sub + ')' : '') : 'nothing open')}</span></div>
+      <div class="qt-card" data-list="queue">${work.length ? renderWork(work) : '<div class="qt-empty">Nothing queued.</div>'}${renderQueueAdd()}</div>
+      ${renderPre(q, false)}${renderSections(q)}
+      ${doneQ.length || preDone.length ? `<details class="qt-card qt-fold qt-done" ${Q.doneOpen.queue ? 'open' : ''} data-fold="done:queue"><summary>Done <span class="n">${doneQ.length + preDone.length}</span></summary>${doneQ.map(it => renderItem(it, -1, 0, true)).join('')}${renderPre(q, true)}</details>` : ''}</div>`;
+  }
+  // a list of to-dos in his order; `arrows`: false where the list is part of a longer one (the arrows would move past rows not shown)
+  const qdList = (list, cat, cg, arrows) => `<div class="qt-card"><div data-list="todo" data-cat="${esc(cat)}"${cg ? ` data-cg="${esc(cg)}"` : ''}>${
+    list.map((it, k) => arrows ? renderTodo(it, k, list.length, false, !!cg) : renderTodo(it, 0, 1, false, !!cg)).join('')}</div></div>`;
+  function renderMinePanel(mine) {
+    const doneAll = doneTodos(items());
+    let lists = '';
+    for (const cat of cats()) {
+      const list = mine.filter(it => it.cat === cat.id); if (!list.length) continue;
+      const whole = list.length === openOf(cat.id).length && !isGrouped(cat.id);
+      lists += `<div class="qt-group">${esc(cat.name)} <span class="n">${list.length}</span></div>${qdList(list, cat.id, isGrouped(cat.id) ? '_other' : '', whole || isGrouped(cat.id))}`;
+    }
+    return `<div class="qd-pb" data-col="mine"><div class="qd-ph"><h2>My to-dos</h2><span>${mine.length} open · reviews are in their country</span></div>
+      ${renderDue(items().filter(isOpen))}
+      <div class="qt-card">${renderTodoAdd()}</div>
+      ${lists || '<div class="qt-empty">Nothing open.</div>'}
+      ${doneAll.length ? `<details class="qt-card qt-fold qt-done" ${Q.doneOpen.todo ? 'open' : ''} data-fold="done:todo"><summary>Done <span class="n">${doneAll.length}</span><button type="button" class="qt-more" data-act="todo-clear-done" title="Delete every done item">Clear</button></summary>
+        <div data-list="done">${doneAll.map((it, k) => renderTodo(it, k, doneAll.length, true)).join('')}</div></details>` : ''}</div>`;
+  }
+  function renderSomeday(some) {
+    return `<div class="qd-pb"><div class="qd-ph"><h2>Someday</h2><span>${some.length} · roadmap and ideas</span></div>
+      <div class="qt-card">${renderTodoAdd('roadmap')}</div>
+      ${some.length ? qdList(some, 'roadmap', '', true) : '<div class="qt-empty">Nothing here.</div>'}</div>`;
+  }
+  // the country page's photo, when the Open page has read it (its cache, tb:start-heroes): else the banner's gradient
+  function qdHero(c) {
+    const idx = c.arts.find(a => a.kind === 'country page' && a.status === 'live') || c.arts.find(a => a.kind === 'country page');
+    if (!idx) return '';
+    try { const h = JSON.parse(localStorage.getItem('tb:start-heroes') || '{}')[idx.rel]; if (h && h.img) return `<img class="bg" src="${esc(siteUrl(h.img))}" alt="" style="object-position:${esc(h.pos || '50% 50%')}" onerror="this.remove()">`; } catch (e) {}
+    return '';
+  }
+  // one pill for what waits in the margin: Shadow's questions and the open comments together (Kevin, 2026-12-17: "can you
+  // combine shadow questions and comments into 1 pill to reduce clutter?"); the split is in its tooltip
+  function qdTalk(a) {
+    const sh = a.shadow || 0, cm = a.comments || 0, n = sh + cm; if (!n) return '';
+    const why = [sh ? sh + ' Shadow ' + (sh === 1 ? 'question' : 'questions') : '', cm ? cm + ' ' + (cm === 1 ? 'comment' : 'comments') : ''].filter(Boolean).join(' and ');
+    return `<span class="qd-pill${sh ? ' sq' : ''}" title="${esc(why)}">${n} ${n === 1 ? 'comment' : 'comments'}</span>`;
+  }
+  function renderCountry(c) {
+    const rounds = c.items.filter(it => it.round && !it.round.applied && !it.round.gone), changes = rounds.reduce((n, it) => n + (it.round.left != null ? it.round.left : it.round.changes || 0), 0);
+    const sq = c.arts.reduce((n, a) => n + (a.shadow || 0) + (a.comments || 0), 0);
+    const sub = [c.items.length + (c.items.length === 1 ? ' to-do' : ' to-dos'), rounds.length ? rounds.length + (rounds.length === 1 ? ' round' : ' rounds') + ' (' + changes + (changes === 1 ? ' change)' : ' changes)') : '',
+      sq ? sq + (sq === 1 ? ' open comment' : ' open comments') : ''].filter(Boolean).join(' · ');
+    const arts = c.arts.slice().sort((a, b) => (b.round ? 1 : 0) - (a.round ? 1 : 0) || (b.shadow || 0) - (a.shadow || 0) || a.title.localeCompare(b.title));
+    const first = c.items.find(it => it.links && it.links.editor) || null, firstRel = first ? first.links.editor : (arts.find(a => a.round || a.shadow) || {}).rel;
+    const artRow = a => `<div class="qd-art"><a class="t" href="${esc(siteUrl(a.rel))}" data-act="open-rel" data-rel="${esc(a.rel)}" title="Open ${esc(a.rel)} in the editor">${esc(a.title)}</a>
+        <span class="ps">${a.round ? `<span class="qd-pill rv" title="${esc(a.round.title || '')}">Round · ${a.round.changes} ${a.round.changes === 1 ? 'change' : 'changes'}</span>` : ''}${
+          qdTalk(a)}
+          ${qdSel('status', a.rel, qdStatus(a), QD_ST, 'Status of ' + a.title, qdId('qd-st-', a.rel))}</span></div>`;
+    let todos = '';
+    const byCat = new Map(); for (const it of c.items) { if (!byCat.has(it.cat)) byCat.set(it.cat, []); byCat.get(it.cat).push(it); }
+    for (const [cat, list] of byCat) todos += `<div class="qt-group">${esc(catName(cat))} <span class="n">${list.length}</span></div>${qdList(list, cat, isGrouped(cat) ? c.key : '', isGrouped(cat))}`;
+    const shownArts = Q.open['qd-arts:' + c.key] ? arts : arts.slice(0, 12);
+    return `<div class="qd-ban">${qdHero(c)}<div class="qd-banin">${qdFlag(c, 'bf')}<div class="bt"><h2>${esc(c.name)}</h2>
+        <span class="bs">${qdSel('cat', c.key, c.cat, QD_CATS, 'Category of ' + c.name, qdId('qd-cat-', c.key))}<span>${esc(sub)}</span></span></div>${
+        firstRel ? `<a class="qt-btn" href="${esc(siteUrl(firstRel))}" data-act="open-rel" data-rel="${esc(firstRel)}">Start reviewing</a>` : ''}</div></div>
+      <div class="qd-pb">
+        ${arts.length ? `<div class="qt-group">Articles <span class="n">${arts.length}</span></div><div class="qt-card qd-arts">${shownArts.map(artRow).join('')}${
+          arts.length > shownArts.length ? `<div class="qd-art"><button type="button" class="qd-view" data-act="qd-arts" data-key="${esc(c.key)}">Show all ${arts.length}</button></div>` : ''}</div>` : (Q.arts ? '' : '<div class="qd-empty">Reading the articles…</div>')}
+        ${todos || '<div class="qd-empty">Nothing waiting on you here.</div>'}
+      </div>`;
   }
   // where the focus was, so a redraw gives it back: a box by its id (with the caret), a button by what it does and the row,
   // country or category it belongs to (the arrows, the status menu, a checkbox: keyboard use survives every write)
@@ -999,10 +1243,10 @@
       </section>`;
     }).join('')}</div>`;
   }
-  function renderTodoAdd() {
+  function renderTodoAdd(defCat) {
     return `<form class="qt-add" data-form="todo-add" autocomplete="off" style="border-top:0">
       <input type="text" id="qt-ta-text" class="grow" placeholder="Add a to-do…" maxlength="500" required>
-      <select id="qt-ta-cat" aria-label="Category" title="Category">${cats().map(c => `<option value="${esc(c.id)}" ${c.id === 'mine' ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+      <select id="qt-ta-cat" aria-label="Category" title="Category">${cats().map(c => `<option value="${esc(c.id)}" ${c.id === (defCat || 'mine') ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
       <input type="date" id="qt-ta-due" title="Due" aria-label="Due date">
       <input type="text" id="qt-ta-link" class="lnk" placeholder="Link" title="An article path or a URL" maxlength="500">
       <button type="submit" class="qt-btn primary">Add</button></form>`;
@@ -1280,6 +1524,11 @@
     const act = el.dataset.act;
     if (e.target.closest('a[href]') && act !== 'jump' && act !== 'open-rel') return;   // a link inside a summary is a link
     if (act === 'reload') { e.preventDefault(); load(); return; }
+    if (act === 'qd-sel') { Q.sel = el.dataset.sel; store.set('board:sel', Q.sel); render(); const b = document.getElementById(qdId('qd-r-', Q.sel)); if (b) b.focus({ preventScroll: true });
+      const p = r.querySelector('.qd-panel'); if (p && p.getBoundingClientRect().top < 0) p.scrollIntoView({ block: 'start' }); return; }
+    if (act === 'qd-more') { Q.more = !Q.more; render(); const m = r.querySelector('.qd-more'); if (m) m.focus({ preventScroll: true }); return; }
+    if (act === 'qd-arts') { Q.open['qd-arts:' + el.dataset.key] = true; render(); return; }
+    if (act === 'qd-layout') { Q.layout = el.dataset.to === 'classic' ? 'classic' : 'board'; store.set('layout', Q.layout); render(); return; }
     if (act.startsWith('qs-')) { e.preventDefault(); statusAct(el, e); return; }
     if (act === 'toggle') { const it = qItem(el.closest('.qt-item')); if (!it) return; const k = openKey(it); Q.open[k] = !Q.open[k]; render(); return; }
     if (act === 'pre-toggle') { const k = 'pre:' + el.dataset.k; Q.open[k] = !Q.open[k]; render(); return; }
@@ -1340,6 +1589,9 @@
   }
   function onChange(e) {
     const r = root(); if (!r || !r.contains(e.target)) return;
+    if (e.target.matches('select[data-plan]')) {
+      const t = e.target; planSet(t.dataset.plan === 'cat' ? { country: t.dataset.key, cat: t.value } : { rel: t.dataset.key, status: t.value }); return;
+    }
     if (e.target.matches('.qt-stsel')) { const id = e.target.closest('.qt-todo').dataset.id; todoOp({ op: 'update', id, status: e.target.value }).then(() => render()); }
     if (e.target.matches('input[type=date]')) e.target.classList.toggle('has', !!e.target.value);
   }
@@ -1988,6 +2240,7 @@
   }
   function jumpTodos(ids) {                               // open every category and country holding them, then scroll to the first
     const its = ids.map(id => items().find(x => x.id === id)).filter(Boolean); if (!its.length) return false;
+    if (Q.layout === 'board') { const k = qdCountryOf(its[0]); Q.sel = k || (qdSomeday(its[0]) ? 'someday' : 'mine'); }
     for (const it of its) { if (Q.catHidden.has(it.cat)) { Q.catHidden.delete(it.cat); store.set('cats:hidden', [...Q.catHidden]); } setCatOpen(it.cat, true); if (isGrouped(it.cat)) { setCgOpen(cgId(it.cat, gkey(it)), true); setPartShut(it.cat + '/' + partOf(gkey(it)), false); } }
     render();
     const r = root(), rows = its.map(it => r.querySelector(`.qt-todo[data-id="${CSS.escape(it.id)}"]`)).filter(Boolean);
@@ -1997,6 +2250,7 @@
   }
   function jumpPush(ids) {
     if (!P.data) return;
+    if (Q.layout === 'board' && Q.sel !== 'push') { Q.sel = 'push'; render(); }
     P.open = true; store.set('push:open', true);
     for (const id of ids) { const f = findEntry(id); if (f && f.sec) P.secOpen.add(f.sec.id); }
     store.set('push:secs', [...P.secOpen]); renderPush();
@@ -2017,6 +2271,7 @@
       return;
     }
     if (act === 'qs-job') {
+      if (Q.layout === 'board' && Q.sel !== 'claude') { Q.sel = 'claude'; render(); }
       const row = root().querySelector(`.qt-item[data-id="${CSS.escape(el.dataset.id)}"]`);
       if (row) { row.scrollIntoView({ block: 'center' }); row.style.outline = '2px solid #2B5D8A'; setTimeout(() => { row.style.outline = ''; }, 2200); }
       return;

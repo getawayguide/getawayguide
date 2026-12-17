@@ -1467,6 +1467,86 @@ def api_todo():
         return jsonify({"ok": False, "error": str(e)}), 423
 
 
+# ------------------------------------------------------------------------------------- plan
+# The country categories (Working on now / Up next / Later) and the article statuses (draft / in progress / finished / live)
+# that the Queue tab and the editor's Open page both show and both set, from one small store beside the to-do list, so a
+# change in one shows in the other (Kevin, 2026-12-17: "set same categories for open page, they should match when I change
+# them"; "let me be able to set category and article status by clicking pill + drop down menu"). Only what he set is
+# stored: a country not listed is Later, an article not listed takes its default from its folder (the pages do that).
+PLAN_CATS = ("now", "next", "later")
+PLAN_STATUSES = ("draft", "in progress", "finished", "live")
+PLAN_SEED = {"tunisia": "now", "turkiye": "next", "greece": "next"}   # his order of 2026-12-17, until he moves one
+PLAN_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
+PLAN_REL_RE = re.compile(r"^[\w .()'&,-]+(?:/[\w .()'&,-]+){0,4}\.html$")
+
+
+def plan_path():
+    return queue_dir() / "plan.json"
+
+
+def load_plan():
+    """(plan, version): {countries: {key: cat}, articles: {rel: status}}; a missing or unreadable file is the seed"""
+    p = plan_path()
+    try:
+        data = p.read_bytes()
+    except FileNotFoundError:
+        data = b""
+    try:
+        obj = json.loads(data.decode("utf-8")) if data.strip() else {}
+    except ValueError:
+        obj = {}
+    if not isinstance(obj, dict):
+        obj = {}
+    cs = obj.get("countries")
+    cs = {k: v for k, v in cs.items() if v in PLAN_CATS} if isinstance(cs, dict) else dict(PLAN_SEED)
+    arts = obj.get("articles")
+    arts = {k: v for k, v in arts.items() if v in PLAN_STATUSES} if isinstance(arts, dict) else {}
+    return {"countries": cs, "articles": arts}, version_of(data)
+
+
+def plan_payload(obj, v):
+    return {"ok": True, "version": v, "countries": obj["countries"], "articles": obj["articles"],
+            "cats": [["now", "Working on now"], ["next", "Up next"], ["later", "Later"]], "statuses": list(PLAN_STATUSES)}
+
+
+@bp.route("/api/plan", methods=["GET", "POST", "OPTIONS"])
+def api_plan():
+    """GET: the categories and statuses. POST {country, cat} or {rel, status}: set one (no version check: each write
+    names one key, and the last click wins, as a dropdown should)"""
+    if request.method == "OPTIONS":
+        return "", 204
+    if request.method == "GET":
+        obj, v = load_plan()
+        return jsonify(plan_payload(obj, v))
+    if readonly():
+        return jsonify({"ok": False, "error": "this server is read-only for the queue"}), 403
+    body = _json()
+    country, cat, rel, st = body.get("country"), body.get("cat"), body.get("rel"), body.get("status")
+    if country is not None:
+        if not isinstance(country, str) or not PLAN_KEY_RE.match(country) or cat not in PLAN_CATS:
+            return jsonify({"ok": False, "error": "a country needs its folder name and a cat: now, next or later"}), 400
+    elif rel is not None:
+        if not isinstance(rel, str) or ".." in rel or not PLAN_REL_RE.match(rel) or st not in PLAN_STATUSES + (None,):
+            return jsonify({"ok": False, "error": "an article needs its path and a status: " + ", ".join(PLAN_STATUSES)}), 400
+    else:
+        return jsonify({"ok": False, "error": "name a country (with cat) or an article rel (with status)"}), 400
+    try:
+        with FileLock(plan_path()):
+            obj, _v = load_plan()
+            if country is not None:
+                obj["countries"][country] = cat
+            elif st is None:
+                obj["articles"].pop(rel, None)               # back to the folder's default
+            else:
+                obj["articles"][rel] = st
+            data = (json.dumps({"countries": obj["countries"], "articles": dict(sorted(obj["articles"].items()))},
+                               indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+            write_bytes_atomic(plan_path(), data)
+            return jsonify(plan_payload(obj, version_of(data)))
+    except RuntimeError as e:
+        return jsonify({"ok": False, "error": str(e)}), 423
+
+
 def register(app):
     """photo_editor.py calls this: the Queue tab's API lives on the photo server, the Push package's too"""
     app.register_blueprint(bp)

@@ -113,7 +113,7 @@ def main():
         with sync_playwright() as p:
             b = p.chromium.launch()
             ctx = b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
-            ctx.add_init_script(f"window.QUEUE_API = 'http://127.0.0.1:{port}'; try {{ localStorage.clear(); localStorage.setItem('editorAutosave', 'off'); }} catch (e) {{}}")
+            ctx.add_init_script(f"window.QUEUE_LAYOUT = 'classic'; window.QUEUE_API = 'http://127.0.0.1:{port}'; try {{ localStorage.clear(); localStorage.setItem('editorAutosave', 'off'); }} catch (e) {{}}")
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]) if "loadAlbums" not in str(getattr(e, "stack", "")) else None)

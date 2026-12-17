@@ -464,7 +464,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 1440, "height": 900})
-        ctx.add_init_script(f"window.QUEUE_API = 'http://127.0.0.1:{PORT}'; try {{ if (!sessionStorage.getItem('qt-test')) {{ localStorage.clear(); sessionStorage.setItem('qt-test', '1'); }} }} catch (e) {{}}")
+        ctx.add_init_script(f"window.QUEUE_LAYOUT = 'classic'; window.QUEUE_API = 'http://127.0.0.1:{PORT}'; try {{ if (!sessionStorage.getItem('qt-test')) {{ localStorage.clear(); sessionStorage.setItem('qt-test', '1'); }} }} catch (e) {{}}")
         pg = ctx.new_page()
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -807,7 +807,7 @@ try:
         b = p.chromium.launch()
         for w, h, name in ((1440, 900, "desktop"), (393, 852, "phone")):
             ctx = b.new_context(viewport={"width": w, "height": h})
-            ctx.add_init_script(f"window.QUEUE_API = 'http://127.0.0.1:{PORT2}'; try {{ localStorage.clear(); }} catch (e) {{}}")
+            ctx.add_init_script(f"window.QUEUE_LAYOUT = 'classic'; window.QUEUE_API = 'http://127.0.0.1:{PORT2}'; try {{ localStorage.clear(); }} catch (e) {{}}")
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(EDITOR + "#queue"); pg.wait_for_selector("#app-queue:not([hidden]) .qt-cat", timeout=20000); pg.wait_for_timeout(500)

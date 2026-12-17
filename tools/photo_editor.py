@@ -4752,7 +4752,7 @@ ISO2 = {"albania": "al", "argentina": "ar", "armenia": "am", "australia": "au", 
         "japan": "jp", "kosovo": "xk", "latvia": "lv", "mexico": "mx", "montenegro": "me", "morocco": "ma",
         "netherlands": "nl", "new-zealand": "nz", "nicaragua": "ni", "north-macedonia": "mk", "peru": "pe",
         "philippines": "ph", "portugal": "pt", "serbia": "rs", "slovenia": "si", "spain": "es", "sweden": "se",
-        "switzerland": "ch", "tanzania": "tz", "thailand": "th", "turkiye": "tr", "vietnam": "vn", "uk": "gb"}
+        "switzerland": "ch", "tanzania": "tz", "thailand": "th", "tunisia": "tn", "turkiye": "tr", "vietnam": "vn", "uk": "gb"}
 
 
 def _articles_inventory():
