@@ -993,6 +993,24 @@
     t.kind = 'task'; t.status = 'sent'; t.sentAt = new Date().toISOString(); t.resolved = false; delete t.edit; delete t.edits; stamp(t);
     beforeSend(t).then(saveComments).then(pollTasks); renderAll(); toast('Sent to Claude.');
   }
+  // the cloud editor: the comments sent to Claude, answered by the cloud's answer_tasks job (worker/blog_jobs.mjs, a routine)
+  // instead of waiting for the laptop. Asked only once nothing has picked the comment up for two minutes, so a laptop that
+  // is answering it is never doubled.
+  async function cloudAnswer(id) {
+    const meta = document.querySelector('meta[name="suite-api"]'); if (!meta) return;
+    const base = (meta.getAttribute('content') || '').replace(/\/+$/, '').replace(/\/ed$/, '');
+    const rel = /^Drafts\/(Upcoming|Full Articles)\/[^<>"|?*]+\.html$/.test(state.rel || '') ? state.rel : null;
+    const jid = 'j' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+    let j = null;
+    try {
+      const r = await fetch(base + '/api/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify(Object.assign({ id: jid, kind: 'answer_tasks' }, rel ? { rel } : {})) });
+      j = await r.json();
+    } catch (e) { j = null; }
+    if (!j || !j.ok) { toast('Could not start it: ' + ((j && j.error) || 'the cloud did not answer') + '.', 6000); return; }
+    (state.cloudAsked = state.cloudAsked || {})[id] = Date.now();
+    renderAll(); toast('Claude is answering it in the cloud.');
+  }
   let _pollT = null;
   const ageSec = iso => iso ? Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000) : 0;
   const ageText = sec => sec < 60 ? Math.round(sec) + 's' : sec < 3600 ? Math.round(sec / 60) + ' min' : Math.round(sec / 360) / 10 + ' h';
@@ -1760,7 +1778,11 @@
     // (launch test 2026-12-05, #11)
     const waitNote = isTask(t) && !t.resolved && (t.status === 'sent' || !t.status) && ageSec(t.sentAt || t.created) > 120
       ? (document.querySelector('meta[name="suite-api"]')
-        ? '<div class="lbl wait-note">Nothing has picked this up yet. Send <b>Answer the comments sent to Claude</b> from <a href="/getblog/?phone=1#!jobs">Laptop jobs</a>, or say <b>answer my tasks</b> in the Claude Code session on the computer.</div>'
+        // Kevin, 2026-12-17: "can you fix all the needs PC issues?" The cloud answers it itself (the answer_tasks routine):
+        // one tap starts that job here, where the note used to send him to Laptop jobs or the computer
+        ? ((state.cloudAsked || {})[t.id]
+          ? '<div class="lbl wait-note">Claude is answering this in the cloud. It usually takes a few minutes; the edit lands here when it is ready.</div>'
+          : '<div class="lbl wait-note">Nothing has picked this up yet. <button class="wn-go" data-a="cloud-answer">Answer it in the cloud</button></div>')
         : '<div class="lbl wait-note">Nothing has picked this up yet. Claude answers from the Claude Code session (say <b>answer my tasks</b>, or run <b>/loop answer my editor tasks</b> to have it checked every minute), or on its own with an API key in .env.</div>') : '';
     d.innerHTML = `<div class="who">${av(t.author)}<b>${esc(t.author)}</b><span class="tm">${when(t.created)}${t.edited ? ' · edited' : ''}</span>${chip}
         <span class="acts">${!t.resolved && (!isTask(t) || t.status === 'failed') && t.author !== 'Shadow reviewer' ? '<button class="claude" data-a="send" title="Send to Claude: the edit lands in this text while you keep writing">' + CLAUDE_MARK + '</button>' : ''}${t.resolved ? '' : '<button class="yes" data-a="resolve" title="Resolve thread">&#10003;</button>'}
@@ -1779,6 +1801,7 @@
     const on = (a, f, once) => { const b = d.querySelector(`[data-a="${a}"]`); if (b) b.onclick = e => { e.stopPropagation(); if (once && e.detail > 1) return; f(); }; };
     on('resolve', () => resolve(t.id, true), true); on('resolve2', () => resolve(t.id, true), true); on('reopen', () => resolve(t.id, false), true); on('del', () => delThread(t.id));
     on('send', () => sendToClaude(t.id)); on('use', () => useTaskEdit(t));
+    on('cloud-answer', () => cloudAnswer(t.id), true);
     on('edit', () => editInPlace(d.querySelector(':scope > .tx'), t.text, nt => editText(t.id, null, nt)));
     d.querySelectorAll('[data-a="edit-r"]').forEach(b => b.onclick = e => { e.stopPropagation(); const rp = b.closest('.rp'); const r = t.replies.find(x => x.id === rp.dataset.rid); editInPlace(rp.querySelector('.tx'), r.text, nt => editText(t.id, r.id, nt)); });
     const ta = d.querySelector('.reply textarea');
@@ -2205,7 +2228,7 @@ body.review-open #review-pane{display:flex}
 .rv-card .chip .spin{width:9px;height:9px;border:1.5px solid #c9a94a;border-top-color:transparent;border-radius:50%;animation:rvspin .8s linear infinite;display:inline-block}
 @keyframes rvspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.rv-card .chip .spin{animation:none;border-top-color:#c9a94a;opacity:.6}}
-.rv-card .wait-note{color:#5c4a12;background:#FFF8E1;border:1px solid #F1E2A8;border-radius:4px;padding:.35rem .5rem;margin:.35rem 0 0;font-size:.72rem;line-height:1.4}.rv-card .chip.done{background:#E3F0E8;color:#2D6B50}.rv-card .chip.wait{background:#E8EEF7;color:#2f4b78}.rv-card .chip.fail{background:#F8E5E0;color:#B4553C}
+.rv-card .wait-note .wn-go{font:600 .72rem/1 'Hanken Grotesk',sans-serif;margin-left:.25rem;padding:.3rem .5rem;border:1px solid #2D6B50;background:#2D6B50;color:#fff;border-radius:4px;cursor:pointer}.rv-card .wait-note{color:#5c4a12;background:#FFF8E1;border:1px solid #F1E2A8;border-radius:4px;padding:.35rem .5rem;margin:.35rem 0 0;font-size:.72rem;line-height:1.4}.rv-card .chip.done{background:#E3F0E8;color:#2D6B50}.rv-card .chip.wait{background:#E8EEF7;color:#2f4b78}.rv-card .chip.fail{background:#F8E5E0;color:#B4553C}
 .rv-card .act .send{border-color:#b9d4c5;color:#2D6B50}
 .rv-check{display:flex;flex-wrap:wrap;gap:.25rem;padding:.3rem .6rem;border-bottom:1px solid #e6e6e2;background:#fff;min-height:0}
 .rv-check:empty{display:none}
