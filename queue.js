@@ -482,6 +482,18 @@
   .qs-confirm code{display:block;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#EFEFE9;border-radius:6px;padding:7px 9px;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
   .qs-confirm .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   @media (max-width:820px){.qs-row{grid-template-columns:minmax(0,1fr)}}
+  /* Q1, the slim strip */
+  .qs-strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px}
+  .qs-strip .qs-wait{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:0}
+  .qs-strip .qs-wtop{margin:0;align-items:baseline;gap:8px} .qs-strip .qs-big{font-size:2rem}
+  .qs-strip .qs-parts{margin:0}
+  .qs-strip .qs-run{order:2;margin-left:auto;padding:0}
+  .qs-strip .qs-run .qs-h{font:500 13px/1.3 'Hanken Grotesk',sans-serif;letter-spacing:0;text-transform:none;color:var(--qt-mute);gap:7px;flex-wrap:nowrap}
+  .qs-strip .qs-run .qs-h .n{font-weight:600;color:var(--qt-ink)}
+  .qs-strip .qs-run:has(.qs-jobs){flex-basis:100%;margin-left:0;border-top:1px solid var(--qt-line);padding-top:8px}
+  .qs-strip .qs-wlist{order:3;flex-basis:100%}
+  .qs-dot{width:7px;height:7px;border-radius:50%;background:#C9CEC9;flex:none} .qs-dot.on{background:var(--qt-green);box-shadow:0 0 0 3px rgba(45,107,80,.18)}
+  .qs-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   @media (max-width:700px){.qs-hrow{grid-template-columns:minmax(0,1fr)}.qs-hact{justify-content:flex-start}.qs-h .qs-tick{margin-left:0;flex-basis:100%}
     .qs-job{grid-template-columns:12px minmax(0,1fr);gap:1px 9px}.qs-job .w{grid-column:2}}
   /* ---- the board (Kevin, 2026-12-17: design D, "Tunisia should be only working on now, Turkey & Greece up next then
@@ -2177,7 +2189,8 @@
     if (S.state === 'old') return `<section class="qs" id="qs" aria-label="Status">${renderSystem(null)}<div class="qt-card qs-wait"><span class="qs-msg">The status strip needs the new photo server code: re-click the Editor Suite shortcut.</span></div></section>`;
     if (!S.data) return `<section class="qs qs-none" id="qs" aria-label="Status">${renderSystem(null)}</section>`;
     const d = S.data, now = parseLocal(d.now) || new Date();
-    return `<section class="qs" id="qs" aria-label="Status"><div class="qs-row">${renderWaiting(d.waiting || { total: 0, parts: [] })}${renderRunning(d, now)}</div>${renderSystem(d.system || {}, now)}</section>`;
+    // one slim strip (Kevin's picks, 2026-12-17, Q1 layout A): the count, the parts, and what runs, on one line
+    return `<section class="qs" id="qs" aria-label="Status"><div class="qt-card qs-strip">${renderWaiting(d.waiting || { total: 0, parts: [] })}${renderRunning(d, now)}</div>${renderSystem(d.system || {}, now)}</section>`;
   }
   const PART_TIP = {
     rounds: 'Review rounds with changes left (Review, by country)', push: 'Push package items that need your answer',
@@ -2190,9 +2203,8 @@
     }).join('');
     const wp = (w.parts || []).find(p => p.id === 'writer');
     const list = S.wOpen && wp && wp.n ? `<div class="qs-wlist">${(wp.articles || []).map(a => `<a href="${esc(a.rel ? siteUrl(a.rel) : '#')}" data-act="open-rel" data-rel="${esc(a.rel || '')}" title="Open ${esc(a.rel || a.stem)} in the editor"><span>${esc(a.title)}</span><span>${a.open} question${a.open === 1 ? '' : 's'}</span></a>`).join('')}${(wp.ids || []).map(id => { const it = items().find(x => x.id === id); return it ? `<a href="#" data-act="jump" data-id="${esc(id)}" data-cat="${esc(it.cat)}"><span>${esc(it.title)}</span><span>My to-do</span></a>` : ''; }).join('')}</div>` : '';
-    return `<div class="qt-card qs-wait" id="qs-wait"><div class="qs-h">Waiting on you</div>
-      <div class="qs-wtop"><span class="qs-big" data-total>${w.total}</span><span class="qs-wl">${w.total === 1 ? 'thing needs' : 'things need'} you${w.error ? ' (part of it could not be read)' : ''}</span></div>
-      <div class="qs-parts">${parts}</div>${list}</div>`;
+    return `<div class="qs-wait" id="qs-wait"><span class="qs-wtop" title="Waiting on you"><span class="qs-big" data-total>${w.total}</span><span class="qs-wl">${w.total === 1 ? 'needs' : 'need'} you${w.error ? ' (part of it could not be read)' : ''}</span></span>
+      <div class="qs-parts">${parts}</div></div>${list}`;
   }
   function renderRunning(d, now) {
     const jobs = d.running || [], lt = d.last_tick, at = lt && parseLocal(lt.at);
@@ -2202,8 +2214,9 @@
       return `<button type="button" class="qs-job" data-act="qs-job" data-id="${j.id}" title="${esc(j.group || '')}"><span class="sp" aria-hidden="true"></span><span class="t">${esc(j.title)}</span>${st && !isNaN(st)
         ? `<span class="w" title="started ${esc(j.started)}">started ${esc(stamp(j.started))}${String(j.started).length > 10 ? ' · ' + esc(span(now - st)) : ''}</span>` : '<span class="w none">start not recorded</span>'}</button>`; }).join('');
     const more = jobs.length > 5 ? `<button type="button" class="qt-more" data-act="qs-run-all">${S.runAll ? 'Show fewer' : 'Show all ' + jobs.length}</button>` : '';
-    return `<div class="qt-card qs-run" id="qs-run"><div class="qs-h">Running now <span class="n">${jobs.length}</span><span class="qs-tick" data-tick>${tick}</span></div>
-      ${jobs.length ? `<div class="qs-jobs">${rows}</div>${more}` : '<div class="qs-empty">Nothing marked running in the queue.</div>'}</div>`;
+    return `<div class="qs-run" id="qs-run" title="${esc(tick)}"><div class="qs-h"><i class="qs-dot${jobs.length ? ' on' : ''}" aria-hidden="true"></i>${jobs.length
+        ? `<span class="n">${jobs.length}</span> running` : '<span class="n" hidden>0</span>Nothing running'}<span class="qs-tick qs-vh" data-tick>${tick}</span></div>
+      ${jobs.length ? `<div class="qs-jobs">${rows}</div>${more}` : ''}</div>`;
   }
   // one settings menu (Kevin's picks, 2026-12-17, Q2): the switches, the view and Reload sit behind the gear in the top bar.
   // It is drawn with the status strip, so a toggle's redraw keeps it open (S.gear).
