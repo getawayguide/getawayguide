@@ -423,9 +423,11 @@ def ui_checks(port):
         ok("UI a job row scrolls to its queue item", pg.evaluate("() => { const r = document.querySelector('.qt-item[data-id=\"0\"]'); const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }"))
 
         # the emails toggle
+        if not pg.evaluate("() => !!document.querySelector('#qs .qs-sys.open')"): pg.click('.qt-gear')   # the switches sit behind the gear (2026-12-17)
         pg.click('#qs .qs-tg[data-op="emails"]'); pg.wait_for_timeout(700)
         on = pg.evaluate("() => document.querySelector('#qs .qs-tg[data-op=\"emails\"]').getAttribute('aria-pressed')")
         ok("UI the emails toggle turns them on: emails_off is gone", on == "true" and not (T / "emails_off").exists(), on)
+        if not pg.evaluate("() => !!document.querySelector('#qs .qs-sys.open')"): pg.click('.qt-gear')   # the switches sit behind the gear (2026-12-17)
         pg.click('#qs .qs-tg[data-op="emails"]'); pg.wait_for_timeout(700)
         ok("UI and off again: emails_off is back", (T / "emails_off").is_file())
 

@@ -206,7 +206,7 @@ def main():
         ok("T9 a second tick closes it anyway, still without recording the change as accepted", pg.evaluate(RES, "t-nomark") is True and pg.evaluate(STATE, UNMARKED) == "undecided", (pg.evaluate(RES, "t-nomark"), pg.evaluate(STATE, UNMARKED)))
 
         # T8 a real double-click (two clicks at one spot) on a comment's tick, in List view, where the next card slides up
-        pg.click("#rv-v-list"); pg.wait_for_timeout(300)
+        pg.click("#rv-more"); pg.click("#rv-v-list"); pg.wait_for_timeout(300)   # the views sit in the ⋯ menu (2026-12-17)
         box = pg.evaluate("""() => { const b = document.querySelector('.rv-card[data-cm="t-dbl1"] button[data-a="resolve"]'); if (!b) return null; b.scrollIntoView({block: 'center'});
                                      const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }""")
         pg.wait_for_timeout(200)
@@ -218,7 +218,7 @@ def main():
                                          b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 2 })); return true; }""")
         pg.wait_for_timeout(300)
         ok("T8 the second click of a double-click (detail 2) is ignored on its own", guarded and pg.evaluate(RES, "t-dbl2") is False, (guarded, pg.evaluate(RES, "t-dbl2")))
-        pg.click("#rv-v-ctx"); pg.wait_for_timeout(300)
+        pg.click("#rv-more"); pg.click("#rv-v-ctx"); pg.wait_for_timeout(300)
         posted = {}
         for d in decisions:
             posted.update(d)

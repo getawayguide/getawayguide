@@ -553,6 +553,7 @@
     #tb-dictate[data-state="rec"] { color:#C0533A; background:rgba(192,83,58,.08); }
     #tb-dictate[data-state="rec"] .tbi { animation: dict-pulse 1.1s ease-in-out infinite; }
     #tb-dictate[data-state="busy"] { opacity:.7; cursor:progress; }
+    #tb-dictate:is(:not([data-state]), [data-state=""], [data-state="idle"]) > span { display:none; }   /* A2: the mic icon alone */
     @keyframes dict-pulse { 50% { opacity:.35; } }
     #editor p.dictated { background:rgba(45,107,80,.09); transition:background 1.2s ease; }
     #tb-blocks, #tb-more { margin-left:0; }
@@ -1896,6 +1897,33 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.45rem .8rem;border-radius:3px;
   border:1px solid rgba(28,40,33,.14);background:#fff;cursor:pointer}
 </style>
+<style id="quiet-ui">
+/* ============== A QUIETER EDITOR (Kevin's picks, 2026-12-17) ==============
+   G1: sentence case. Labels and buttons in the editor's own chrome drop the spaced capitals. The article itself
+   (#editor, its masthead and eyebrows) keeps the site's look, so it is left out on purpose. */
+:is(header, .sidebar, #toolbar, #ed-start, #ap, #applist, #tb-blocks-pop, #pv-modal .bar, #app-library, #app-maps,
+    #app-launch, #app-social, #app-queue, #todo-list, #todo-head) :where(*):not(#editor *, #editor),
+:is(header, .sidebar, #toolbar) { text-transform: none !important; letter-spacing: normal !important; }
+header .btn { font-size: 13px !important; font-weight: 600 !important; }
+#ed-start :is(.st-eye, .st-rh h2, .st-cgh, .st-psh, .st-h h2) { font-size: 13px !important; font-weight: 600 !important; color: #5c665f; }
+#ed-start .st-btn { font-size: 14px !important; }
+/* G3: no Open Article and no Preview button. Ctrl+O opens the article list, and so does the file name (a phone
+   has no Ctrl+O, so the name stays on a phone too). The name is plain text, not a box; nothing shows with no article. */
+#btn-open, #btn-preview { display: none !important; }
+/* Library (Kevin's picks, 2026-12-17, L1): Blog picks once, in the bar over the photos. Live activity, Compare, Best and
+   Article are unused and hidden; their code stays (Ctrl-click two tiles still compares). */
+#app-library #pick-open, #app-library #act-open, #lib-toolbar #f-compare, #lib-toolbar #f-best, #lib-toolbar #f-send { display: none !important; }
+#file-name { background: none !important; padding: .3rem .2rem !important; font-size: 14px !important; font-weight: 600;
+  color: #F7F7F3 !important; letter-spacing: normal !important; }
+#file-name:hover { background: none !important; text-decoration: underline; text-underline-offset: 3px; }
+#file-name.no-file { display: none !important; }
+@media (max-width: 600px) { #app-editor #file-name:not(.no-file) { display: inline-block !important; max-width: 34vw; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; } }
+/* G4: the Queue count sits centered in its pill */
+header .app-tabs a .bdg { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box;
+  height: 16px; min-width: 16px; padding: 0 5px !important; line-height: 1 !important; margin-left: 2px !important; }
+header .app-tabs a .bdg[hidden] { display: none !important; }
+</style>
 </head>
 <body>
 <div id="app-editor">
@@ -1962,7 +1990,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   <div class="header-left">
     <button class="suite-logo" data-switcher aria-haspopup="true">Article&nbsp;<b>Editor</b><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <span class="file-label">—</span>
-    <span id="file-name" role="button" tabindex="0" title="Open another article (Ctrl+O)" onclick="openArticles()" onkeydown="if(event.key==='Enter')openArticles()">no file open</span>
+    <span id="file-name" class="no-file" role="button" tabindex="0" title="Open another article (Ctrl+O)" onclick="openArticles()" onkeydown="if(event.key==='Enter')openArticles()">no file open</span>
   </div>
   <div class="header-actions">
     <span id="word-count" hidden style="display:none"></span><!-- the word count in the bar is gone (Kevin, 2026-09-28); kept so the code that fills it has a target -->
@@ -2391,11 +2419,8 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       <div class="tool-divider"></div>
       <div class="tb-group" aria-label="Photos and layout">
         <!-- the Image button is gone (Kevin, 2026-10-25): photos go into the placeholders -->
-        <button class="tool-btn" onmousedown="saveSelection()" onclick="insertPair()" title="Two vertical photos side by side (the El Salvador layout). Inserts empty slots you can fill later."><svg class="tbi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/></svg><span>Pair</span></button>
-        <button class="tool-btn" onmousedown="saveSelection()" onclick="insertPhotoSlot('portrait')" title="One portrait photo placeholder (2:3) at the cursor. Saves as a [PHOTO] marker; hover it and click the ✕ to remove it."><svg class="tbi" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="1.5"/></svg><span>Portrait</span></button>
-        <button class="tool-btn" onmousedown="saveSelection()" onclick="insertPhotoSlot('landscape')" title="One landscape photo placeholder (3:2) at the cursor. Saves as a [PHOTO] marker; hover it and click the ✕ to remove it."><svg class="tbi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1.5"/></svg><span>Wide</span></button>
-        <!-- Block sits between Wide and the ⋯ (Kevin, 2026-10-24: "block should be next to wide and next to the dots") -->
-        <div class="tb-more" id="tb-blocks"><button class="tool-btn" onmousedown="saveSelection()" onclick="blocksToggle()" title="Insert one of the site's blocks (day head, tip, budget table), or one you saved">▦ Block</button><div class="tb-more-pop" id="tb-blocks-pop"></div></div>
+        <!-- One Layout menu (Kevin's picks, 2026-12-17, A2): Pair, Portrait and Wide, then the blocks; it sits next to the ⋯ -->
+        <div class="tb-more" id="tb-blocks"><button class="tool-btn" onmousedown="saveSelection()" onclick="blocksToggle()" title="Photo placeholders (pair, portrait, wide) and the site's blocks (day head, tip, budget table), or one you saved" aria-haspopup="true">Layout <span aria-hidden="true" style="font-size:.7em;opacity:.7">▾</span></button><div class="tb-more-pop" id="tb-blocks-pop"></div></div>
       </div>
           <!-- Dictate (Kevin, 2026-10-24): talk it out, edit the transcript; local Whisper, nothing leaves the laptop -->
       <button class="tool-btn" id="tb-dictate" type="button" title="Dictate a paragraph (Ctrl+Alt+D): click, talk, click again. Transcribed on this computer and put in a new paragraph after the one the cursor is in. Esc cancels."><svg class="tbi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span>Dictate</span></button>
@@ -3342,7 +3367,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
           <button type="button" class="st-all" id="st-all">Browse all articles →</button></div>
         <label class="st-find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
           <span class="st-sr">Find an article</span>
-          <input id="st-q" type="search" placeholder="Type a country, a title, or a word from the file name…" autocomplete="off" spellcheck="false"></label>
+          <input id="st-q" type="search" placeholder="Search" title="A country, a title, or a word from the file name" autocomplete="off" spellcheck="false"></label>
         <div id="st-body"></div></div>`;
       const q = host.querySelector('#st-q');
       q.oninput = () => { ST.q = q.value; ST.sel = 0; stRender(true); };
@@ -3413,7 +3438,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
           <div class="st-grid">${v.rows.map((r, i) => stRowHtml(r, i + 1)).join('')}</div></section>` : '') + '</div>';
       }
       h = `<section class="st-split" aria-label="Articles by country"><nav class="st-rail" aria-label="Recently edited and countries">
-          <div class="st-rh"><h2>By country</h2><input id="st-cq" type="search" placeholder="Filter ${cs.filter(c => c.g !== 'other').length} countries" aria-label="Filter the countries" autocomplete="off" spellcheck="false" value="${escHtml(ST.cq)}"></div>
+          <div class="st-rh"><h2>By country</h2></div>
           <div class="st-rl">${stRailHtml(cs, (v.card ? 1 : 0) + v.rows.length)}</div></nav>
         <div class="st-panel">${panel}</div></section>`;
     }
@@ -3994,7 +4019,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       const list = [..._missing];
       editorNotice('missing', '<span class="pm-text"><b>' + (list.length > 1 ? list.length + ' photos aren’t' : 'A photo isn’t') +
         ' in the site folder</b>: ' + list.slice(0, 3).map(p => pmEsc(p)).join(', ') + (list.length > 3 ? ' and more' : '') +
-        '. Re-add ' + (list.length > 1 ? 'them' : 'it') + ' from the photo sidebar.</span>', '#6b5418');
+        '. Re-add ' + (list.length > 1 ? 'them' : 'it') + ' from the photo sidebar.</span>', 'gray');
     });
   }
   function pmEsc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -4617,6 +4642,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     if (window.__clearDiskClash) window.__clearDiskClash();
 
     document.getElementById('file-name').textContent = fh.name;
+    document.getElementById('file-name').classList.remove('no-file');
     document.getElementById('btn-save').disabled = false;
 
     // Match the canvas to THIS page's published content box. Article pages set
@@ -5542,10 +5568,30 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
         'color:#fff;font-family:Hanken Grotesk,sans-serif;font-size:.8rem;line-height:1.4;box-shadow:0 8px 28px rgba(0,0,0,.22)';
       stack.appendChild(b);
     }
-    b.style.background = bg || '#191A17';
+    // 'gray': a heads-up, not an alarm (Kevin's picks, 2026-12-17, A4: "something more subtle like a grey"); the red and
+    // green ones keep their colors
+    const soft = bg === 'gray';
+    b.style.background = soft ? '#F1F1EE' : (bg || '#191A17');
+    b.style.color = soft ? '#1C2821' : '#fff';
+    b.style.border = soft ? '1px solid #DAD9D2' : '0';
+    b.style.boxShadow = soft ? '0 6px 20px rgba(28,40,33,.12)' : '0 8px 28px rgba(0,0,0,.22)';
     b.innerHTML = '<div class="notice-body" style="flex:1;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">' + html + '</div>' +
-      '<button data-notice-x title="Close" style="background:none;border:0;color:#fff;cursor:pointer;font:inherit;font-size:1.1rem;line-height:1;padding:0 .2rem">×</button>';
+      '<button data-notice-x title="Close" style="background:none;border:0;color:inherit;cursor:pointer;font:inherit;font-size:1.1rem;line-height:1;padding:0 .2rem">×</button>';
     b.querySelector('[data-notice-x]').onclick = () => b.remove();
+    // one line (A4): the bold headline shows; a long rest (the paths, the reasons) waits behind "Details"
+    const lead = b.querySelector('.notice-body > span:first-child'), head = lead && lead.firstElementChild;
+    if (head && head.tagName === 'B' && lead.firstChild === head && !/:\s*$/.test(head.textContent)) {   // "Not saved:" needs its reason in sight
+      const rest = [...lead.childNodes].slice(1);
+      if (rest.reduce((n, x) => n + x.textContent.length, 0) > 70) {
+        const more = document.createElement('span'); more.className = 'notice-more'; more.hidden = true;
+        rest.forEach(x => more.appendChild(x));
+        const det = document.createElement('button'); det.type = 'button'; det.className = 'notice-det'; det.textContent = 'Details';
+        det.setAttribute('aria-expanded', 'false');
+        det.style.cssText = 'background:none;border:0;padding:0;margin-left:.5rem;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.8';
+        det.onclick = () => { more.hidden = !more.hidden; det.setAttribute('aria-expanded', String(!more.hidden)); det.textContent = more.hidden ? 'Details' : 'Less'; };
+        lead.append(more, det);
+      }
+    }
     return b;
   };
 
@@ -5578,7 +5624,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       const esc = h => h.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
       setTimeout(() => editorNotice('local-links', '<span><b>' + localLeft.length + ' link' + (localLeft.length === 1 ? ' points' : 's point') +
         ' at this computer, not the site,</b> and will be dead once published: ' + localLeft.slice(0, 3).map(esc).join(', ') +
-        (localLeft.length > 3 ? ', …' : '') + '</span>', '#7a4a12'), 0);
+        (localLeft.length > 3 ? ', …' : '') + '</span>', 'gray'), 0);
     } else if (!localLeft.length && window.__localLinksShown) { window.__localLinksShown = ''; editorNotice('local-links', null); }
     // 0. Leftover find-marks (defensive)
     el.querySelectorAll('mark.find-hit').forEach(unwrapEl);
@@ -6596,7 +6642,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
         editorNotice('review-block', null);
         if (pc.warn && pc.warn.length) {
           const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-          editorNotice('review-warn', '<span><b>Saved, but note:</b> ' + esc(pc.warn.join('; ')) + '. Undo the accept (Ctrl+Z) to keep the link.</span>', '#7a4a12');
+          editorNotice('review-warn', '<span><b>Saved, but note:</b> ' + esc(pc.warn.join('; ')) + '. Undo the accept (Ctrl+Z) to keep the link.</span>', 'gray');
         } else editorNotice('review-warn', null);
       }
       // the disk check must not mistake this write for someone else's (it runs on a 30 s timer,
@@ -6719,7 +6765,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
   function saveOffline() {
     const st = document.getElementById('save-status');
     if (st) { st.textContent = '● Unsaved · offline, saves when the connection is back'; st.className = 'save-status unsaved'; }
-    editorNotice('offline', '<span><b>No connection.</b> Your edits are still here and save by themselves when the connection is back. Keep this tab open.</span>', '#7a4a12');
+    editorNotice('offline', '<span><b>No connection.</b> Your edits are still here and save by themselves when the connection is back. Keep this tab open.</span>', 'gray');
     if (!saveOffline._wired) {
       saveOffline._wired = true;
       window.addEventListener('online', () => {
@@ -9448,6 +9494,12 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
       if (del) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = 'Forget this block'; x.onclick = e => { e.stopPropagation(); del(); box.classList.remove('open'); }; b.appendChild(x); }
       pop.appendChild(b);
     };
+    const sec = t => { const h = document.createElement('div'); h.className = 'bk-sec'; h.textContent = t; pop.appendChild(h); };
+    sec('Photos');                                                 // the old Pair, Portrait and Wide buttons (A2, 2026-12-17)
+    item('Pair (two side by side)', () => insertPair());
+    item('Portrait photo (2:3)', () => insertPhotoSlot('portrait'));
+    item('Wide photo (3:2)', () => insertPhotoSlot('landscape'));
+    sec('Blocks');
     BLOCKS.forEach(([n, html]) => item(n, () => insertBlockHtml(html)));
     const saved = blocksSaved();
     if (saved.length) {
@@ -11709,7 +11761,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
     if (failed.length && window.editorNotice) {
       editorNotice('pending-failed', '<span><b>' + (failed.length === 1 ? 'A photo' : failed.length + ' photos') +
         ' inserted while this article was closed could not be placed.</b> ' +
-        failed.map(([p, why]) => esc(p.photo.name) + ': ' + esc(why)).join('; ') + '.</span>', '#7a4a12');
+        failed.map(([p, why]) => esc(p.photo.name) + ': ' + esc(why)).join('; ') + '.</span>', 'gray');
     }
     // still baking: another look in 4 s; the server away (the keeper restarts it within a minute): in 15 s
     if (poll || away) PEND.t = setTimeout(() => { if ((window.__articleGen || 0) === gen) pendingReplay(); }, poll ? 4000 : 15000);
@@ -17157,7 +17209,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     // built for another article (it was opened while the build ran): that hero never goes into this one
     if (d.rel && rel && d.rel !== rel) {
       editorNotice('hero', '<span><b>The new hero was built for ' + String(d.rel.split('/').pop()).replace(/[<>&]/g, '') +
-        ',</b> not the article open here, so this one was left alone. Open that article and save the pick again in Covers.</span>', '#7a4a12');
+        ',</b> not the article open here, so this one was left alone. Open that article and save the pick again in Covers.</span>', 'gray');
       return;
     }
     const depth = rel.split('/').length - 1;

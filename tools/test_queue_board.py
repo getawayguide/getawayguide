@@ -237,11 +237,11 @@ def main():
             done = [x for x in json.loads((SCRATCH / "kevin_todo.json").read_text(encoding="utf-8"))["items"] if x["id"] == "tn1"][0]
             ok("B6 a to-do in a country's drawer still works (ticked done)", done["status"] == "done", done)
 
-            pg.click('[data-act="qd-layout"][data-to="classic"]'); pg.wait_for_timeout(300)
+            pg.click('.qt-gear'); pg.click('[data-act="qd-layout"][data-to="classic"]'); pg.wait_for_timeout(300)
             ok("B7 Classic view: the two columns", pg.locator(".qt-cols").count() == 1 and pg.locator(".qd-board").count() == 0)
             pg.reload(); pg.wait_for_timeout(600); pg.evaluate("showView('queue')"); pg.wait_for_selector(".qt-cols", timeout=20000)
             ok("B7 remembered across a reload", pg.locator(".qd-board").count() == 0)
-            pg.click('[data-act="qd-layout"][data-to="board"]'); pg.wait_for_timeout(300)
+            pg.click('.qt-gear'); pg.click('[data-act="qd-layout"][data-to="board"]'); pg.wait_for_timeout(300)
             ok("B7 and back to the board", pg.locator(".qd-board").count() == 1)
 
             pg.set_viewport_size({"width": 393, "height": 850}); pg.wait_for_timeout(400)

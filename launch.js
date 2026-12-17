@@ -130,6 +130,9 @@
   .ln-s{font-size:.78rem;color:var(--ln-mute);line-height:1.45;margin-top:2px}
   .st-fail .ln-s{color:var(--ln-red)} .st-warn .ln-s{color:var(--ln-amber)}
   .ln-why{font-size:.72rem;color:var(--ln-faint);line-height:1.45;margin-top:4px}
+  .ln-tools{display:inline;margin-left:.4em}.ln-tools summary{display:inline;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px;list-style:none}
+  .ln-tools summary::-webkit-details-marker{display:none}.ln-tools[open]{display:block;margin:2px 0 0;font-family:ui-monospace,Menlo,monospace;font-size:.68rem}
+  .ln-tools[open] summary{font-family:'Hanken Grotesk',sans-serif;margin-right:.4em}
   .ln-acts{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end;max-width:260px}
   .ln-more{font:600 .6rem/1 'Hanken Grotesk',sans-serif;color:var(--ln-mute);background:none;border:0;cursor:pointer;padding:.5rem .3rem}
   .ln-more:hover{color:var(--ln-green)}
@@ -464,6 +467,11 @@
   const icon = k => `<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ICONS.guide}</svg>`;
   const defTitle = id => ((L.defs.claude.find(d => d.id === id) || {}).title || id);
 
+  // a check's "why" in plain words; the tool names behind it sit under a quiet Tools line (Kevin's picks, 2026-12-17, L3)
+  function whyHtml(why) {
+    const [plain, tools] = String(why || '').split(/\s+Tools: /);
+    return `<div class="ln-why">${esc(plain)}${tools ? `<details class="ln-tools"><summary>Tools</summary>${esc(tools)}</details>` : ''}</div>`;
+  }
   function checkRows(rel, scopeFilter) {
     const groups = [];
     for (const d of L.defs.claude) {
@@ -490,8 +498,8 @@
     const summary = st === 'run' ? 'Checking…' : v ? v.summary : L.loading.runs ? 'Loading…' : 'Not run yet.';
     return `<div class="ln-row st-${st}" data-id="${esc(d.id)}">
       <span class="ln-ic" aria-hidden="true"></span>
-      <div><div class="ln-t" title="${esc(d.why)}">${esc(d.title)}</div><div class="ln-s">${esc(summary)}</div>
-        ${open || !v || (v.status !== 'pass' && st !== 'run') ? `<div class="ln-why">${esc(d.why)}</div>` : ''}
+      <div><div class="ln-t" title="${esc(d.why.split(/\s+Tools: /)[0])}">${esc(d.title)}</div><div class="ln-s">${esc(summary)}</div>
+        ${open || !v || (v.status !== 'pass' && st !== 'run') ? whyHtml(d.why) : ''}
         ${v && v.note && (open || !items.length) ? `<div class="ln-note">${esc(v.note)}</div>` : ''}</div>
       <div class="ln-acts">${acts.join('')}</div>
       ${open && items.length ? `<div class="ln-items">${items.slice(0, 120).map(i => itemRow(d.id, i, rel, v)).join('')}${items.length > 120 ? `<div class="ln-note">${items.length - 120} more.</div>` : ''}</div>` : ''}

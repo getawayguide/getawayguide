@@ -147,6 +147,8 @@
   .so-cap .so-ib{position:absolute;right:8px;top:8px}
   .so-empty{padding:26px 16px;text-align:center;color:var(--so-mute);font-size:13px;line-height:1.55;display:flex;flex-direction:column;align-items:center;gap:12px}
   .so-msg{padding:60px 20px;text-align:center;color:var(--so-mute);font-size:.9rem;line-height:1.6;max-width:560px;margin:0 auto}
+  .so-msg .so-tools{margin-top:14px;font-size:.78rem}.so-msg .so-tools summary{cursor:pointer;color:var(--so-mute);text-decoration:underline dotted;text-underline-offset:3px;list-style:none}
+  .so-msg .so-tools summary::-webkit-details-marker{display:none}.so-msg .so-tools[open] summary{margin-bottom:6px}
   .so-msg b{color:var(--so-ink)} .so-msg code{font:.78rem/1.5 ui-monospace,Menlo,Consolas,monospace;background:#EFEFE9;border-radius:4px;padding:.1rem .35rem}
   .so-log{font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--so-mute);background:var(--so-soft);border:1px solid var(--so-line);border-radius:8px;padding:10px 12px;max-height:200px;overflow:auto;white-space:pre-wrap;margin:0 0 14px}
   .so-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1C2821;color:#fff;font:400 .8rem/1.45 'Hanken Grotesk',sans-serif;padding:.7rem 1rem;border-radius:10px;z-index:200;max-width:min(560px,90vw);box-shadow:0 8px 30px rgba(0,0,0,.18)}
@@ -510,7 +512,7 @@
     if (S.state === 'error' && !S.countries.length) { r.innerHTML = `<div class="so-msg"><b>Could not read the Social store.</b><br>${esc(S.error)}<br><button class="so-btn" style="margin-top:16px" data-act="reload">Try again</button></div>`; return; }
     const c = cur();
     if (!c) {
-      r.innerHTML = `<div class="so-msg"><b>No country has photos collected yet.</b><br>Claude runs <code>python tools/ig_post.py "&lt;Country&gt;"</code> (add <code>--drafts</code> for drafts) and the country appears here.</div>`; return;
+      r.innerHTML = `<div class="so-msg"><b>No country has photos collected yet.</b><br>Ask Claude to collect photos for a country, and it appears here.<details class="so-tools"><summary>Tools</summary><code>python tools/ig_post.py "&lt;Country&gt;"</code> (add <code>--drafts</code> for drafts)</details></div>`; return;
     }
     const rd = S.rendersFor === c.slug ? S.renders : null, job = jobOf(c.slug), T = TYPES[S.type], v = view();
     const pg = S.pgFor === c.slug && S.pg && S.pg.mode === T.mode ? S.pg : null, k = (pg && pg.counts) || {};

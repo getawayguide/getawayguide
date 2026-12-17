@@ -449,6 +449,17 @@
   @media (prefers-reduced-motion:reduce){.qs-job .sp{animation:none}}
   .qs-empty{font-size:13px;color:var(--qt-faint);padding:10px 0 2px}
   .qs-sys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+  .qt-wrap{position:relative} .qs-none{margin:0}
+  .qt-gear{padding:0;width:40px;display:inline-flex;align-items:center;justify-content:center} .qt-gear[aria-expanded="true"]{border-color:var(--qt-green);color:var(--qt-green)}
+  .qs-sys.pop{display:none;position:absolute;right:28px;top:76px;z-index:40;flex-direction:column;align-items:stretch;gap:6px;margin:0;width:300px;max-width:calc(100% - 32px);
+    background:var(--qt-card);border:1px solid var(--qt-line);border-radius:14px;padding:10px;box-shadow:0 12px 32px rgba(28,40,33,.14)}
+  .qs-sys.pop.open{display:flex} .qs-sys.pop .qs-tg,.qs-sys.pop .qs-info{justify-content:flex-start}
+  .qs-gacts{display:flex;gap:6px;border-top:1px solid var(--qt-line);padding-top:8px;margin-top:2px} .qs-gacts .qt-btn{flex:1}
+  @media (max-width:700px){.qs-sys.pop{right:16px;top:64px}}
+  /* the cloud (editor_cloud.js marks <html> .cloud-no-laptop and hides .qs-sys): Watchdog, Screen off, Emails and Credits are
+     the laptop's flags, so the menu keeps only the view and Reload there */
+  .cloud-no-laptop .qs-sys.pop.open{display:flex!important} .cloud-no-laptop .qs-sys.pop :is(.qs-tg,.qs-info){display:none}
+  .cloud-no-laptop .qs-gacts{border-top:0;padding-top:0;margin-top:0} .cloud-no-laptop .qs-sys.pop{width:240px}
   .qs-tg,.qs-info{font:500 12.5px/1.2 'Hanken Grotesk',sans-serif;border-radius:999px;padding:.4rem .75rem;border:1px solid var(--qt-line);background:var(--qt-card);color:var(--qt-ink);min-height:32px;display:inline-flex;gap:7px;align-items:center;box-sizing:border-box;max-width:100%}
   .qs-tg{cursor:pointer;padding-left:.45rem} .qs-tg:hover{border-color:var(--qt-green)} .qs-tg[disabled]{opacity:.55;cursor:default}
   .qs-tg .sw{width:26px;height:15px;border-radius:999px;background:#D5D9D6;position:relative;flex:none;transition:background .15s}
@@ -880,8 +891,7 @@
         <div><span class="qt-eyebrow">Editor suite</span><h1>Queue</h1></div>
         <span class="qt-spacer"></span>
         <span class="qt-when" data-when>${Q.state === 'down' ? 'Server not answering · last read' : 'Read ' + when()}</span>
-        <button class="qt-btn" data-act="qd-layout" data-to="board" title="The board: by country, Working on now, Up next and Later">Board view</button>
-        <button class="qt-btn" data-act="reload">Reload</button>
+        <button class="qt-btn qt-gear" data-act="qt-gear" aria-expanded="${S.gear ? 'true' : 'false'}" aria-label="Settings" title="Watchdog, emails, screen, credits, view and reload"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
       ${renderStatus()}
       <div id="qt-push-slot"></div>
@@ -1002,8 +1012,7 @@
         <div><span class="qt-eyebrow">Editor suite</span><h1>Queue</h1></div>
         <span class="qt-spacer"></span>
         <span class="qt-when" data-when>${Q.state === 'down' ? 'Server not answering · last read' : 'Read ' + when()}</span>
-        <button class="qt-btn" data-act="qd-layout" data-to="classic" title="The two columns: Claude and Mine">Classic view</button>
-        <button class="qt-btn" data-act="reload">Reload</button>
+        <button class="qt-btn qt-gear" data-act="qt-gear" aria-expanded="${S.gear ? 'true' : 'false'}" aria-label="Settings" title="Watchdog, emails, screen, credits, view and reload"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
       ${renderStatus()}
       <section class="qd-board" aria-label="The queue by country"><nav class="qd-rail" aria-label="What waits on you, and the countries">${rail}</nav>
@@ -1523,6 +1532,8 @@
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act;
     if (e.target.closest('a[href]') && act !== 'jump' && act !== 'open-rel') return;   // a link inside a summary is a link
+    if (act === 'qt-gear') { S.gear = !S.gear; el.setAttribute('aria-expanded', String(S.gear)); drawStatus(); return; }
+    if (S.gear && !e.target.closest('.qs-sys')) { S.gear = false; drawStatus(); const g = r.querySelector('.qt-gear'); if (g) g.setAttribute('aria-expanded', 'false'); }
     if (act === 'reload') { e.preventDefault(); load(); return; }
     if (act === 'qd-sel') { Q.sel = el.dataset.sel; store.set('board:sel', Q.sel); render(); const b = document.getElementById(qdId('qd-r-', Q.sel)); if (b) b.focus({ preventScroll: true });
       const p = r.querySelector('.qd-panel'); if (p && p.getBoundingClientRect().top < 0) p.scrollIntoView({ block: 'start' }); return; }
@@ -2163,8 +2174,8 @@
     if (fk) { const el = r.querySelector(`[data-act="${fk[0]}"]${fk[1] ? `[data-part="${CSS.escape(fk[1])}"],[data-act="${fk[0]}"][data-op="${CSS.escape(fk[1])}"],[data-act="${fk[0]}"][data-key="${CSS.escape(fk[1])}"]` : ''}`); if (el) el.focus(); }
   }
   function renderStatus() {
-    if (S.state === 'old') return `<section class="qs" id="qs" aria-label="Status"><div class="qt-card qs-wait"><span class="qs-msg">The status strip needs the new photo server code: re-click the Editor Suite shortcut.</span></div></section>`;
-    if (!S.data) return '';
+    if (S.state === 'old') return `<section class="qs" id="qs" aria-label="Status">${renderSystem(null)}<div class="qt-card qs-wait"><span class="qs-msg">The status strip needs the new photo server code: re-click the Editor Suite shortcut.</span></div></section>`;
+    if (!S.data) return `<section class="qs qs-none" id="qs" aria-label="Status">${renderSystem(null)}</section>`;
     const d = S.data, now = parseLocal(d.now) || new Date();
     return `<section class="qs" id="qs" aria-label="Status"><div class="qs-row">${renderWaiting(d.waiting || { total: 0, parts: [] })}${renderRunning(d, now)}</div>${renderSystem(d.system || {}, now)}</section>`;
   }
@@ -2194,7 +2205,13 @@
     return `<div class="qt-card qs-run" id="qs-run"><div class="qs-h">Running now <span class="n">${jobs.length}</span><span class="qs-tick" data-tick>${tick}</span></div>
       ${jobs.length ? `<div class="qs-jobs">${rows}</div>${more}` : '<div class="qs-empty">Nothing marked running in the queue.</div>'}</div>`;
   }
+  // one settings menu (Kevin's picks, 2026-12-17, Q2): the switches, the view and Reload sit behind the gear in the top bar.
+  // It is drawn with the status strip, so a toggle's redraw keeps it open (S.gear).
   function renderSystem(s, now) {
+    const acts = `<div class="qs-gacts">${Q.layout === 'board'
+      ? '<button class="qt-btn" data-act="qd-layout" data-to="classic" title="The two columns: Claude and Mine">Classic view</button>'
+      : '<button class="qt-btn" data-act="qd-layout" data-to="board" title="The board: by country, Working on now, Up next and Later">Board view</button>'}<button class="qt-btn" data-act="reload">Reload</button></div>`;
+    if (!s) return `<div class="qs-sys pop${S.gear ? ' open' : ''}" role="group" aria-label="Settings">${acts}</div>`;
     const w = s.watchdog || {}, e = s.emails || {}, sc = s.screen, c = s.credits || {};
     const wsub = w.on ? (w.running === true ? 'running' : w.running === false ? 'starts at the next hourly check' : '')
       : (w.running === true ? (w.stop_pending ? 'stopping' : 'still running') : '');
@@ -2202,11 +2219,12 @@
       : 'Off: no watchdog is started. Click to turn it on; the next hourly check starts one.') + (w.note && !w.on ? '\n' + w.note : '') + (w.last_log ? '\nLast log: ' + w.last_log : '');
     const nr = parseLocal(c.next), until = nr && !isNaN(nr) ? span(nr - now) : '';
     const crLabel = nr && !isNaN(nr) ? nr.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + clock(nr).replace(':00', '') : 'Fri 2 PM';
-    return `<div class="qs-sys" role="group" aria-label="System">
+    return `<div class="qs-sys pop${S.gear ? ' open' : ''}" role="group" aria-label="Settings">
       <button type="button" class="qs-tg ${w.on ? 'on' : ''}" data-act="qs-toggle" data-op="watchdog" aria-pressed="${!!w.on}" title="${esc(wtip)}" ${S.busy ? 'disabled' : ''}><span class="sw" aria-hidden="true"></span>Watchdog <b>${w.on ? 'On' : 'Off'}</b>${wsub ? `<span class="sub">· ${esc(wsub)}</span>` : ''}</button>
       <span class="qs-info" title="${esc(sc ? 'The active power plan, read with powercfg: ' + dur(sc.ac) + ' plugged in, ' + dur(sc.dc) + ' on battery. A running watchdog sets 2 min and puts yours back when it stops. Change it in Windows Settings.' : 'Not read on this server')}">Screen off after <b>${sc ? esc(dur(sc.ac)) : 'not read'}</b></span>
       <button type="button" class="qs-tg ${e.on ? 'on' : ''}" data-act="qs-toggle" data-op="emails" aria-pressed="${!!e.on}" title="${esc(e.on ? 'On: Claude emails you short updates as queue items finish. Click to stop them.' : 'Off: Claude sends no update emails. Click to turn them back on.')}" ${S.busy ? 'disabled' : ''}><span class="sw" aria-hidden="true"></span>Emails <b>${e.on ? 'On' : 'Off'}</b></button>
       <span class="qs-info" title="Your weekly credits reset Fridays at 2 PM">Credits reset <b>${esc(crLabel)}</b>${until ? `<span class="sub">· in ${esc(until)}</span>` : ''}</span>
+      ${acts}
     </div>`;
   }
   const H_STATE = { held: ['st', 'held back'], back: ['doneon', 'back on the page'], changed: ['st', 'page changed'], missing: ['plain', 'page missing'] };
