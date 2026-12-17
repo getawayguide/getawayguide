@@ -263,7 +263,7 @@
     #ed-start .st-rh h2{margin:0;font:700 12px/1.3 'Hanken Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase}
     #ed-start #st-cq{height:38px;padding:0 10px;border:1px solid rgba(28,40,33,.16);border-radius:8px;background:#fff;font:14px 'Hanken Grotesk',sans-serif;color:var(--ink);outline:0;min-width:0}
     #ed-start #st-cq:focus{border-color:var(--terra)}
-    #ed-start .st-rl{max-height:max(560px,calc(100vh - 300px));overflow-y:auto;padding:0 8px 10px}
+    #ed-start .st-rl{padding:0 8px 10px}
     #ed-start .st-cg{display:flex;flex-direction:column;padding-top:6px}
     #ed-start .st-cgh{font:700 11px/1.3 'Hanken Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#5c665f;padding:8px 8px 4px}
     #ed-start .st-ci{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px;border:0;border-radius:8px;background:transparent;cursor:pointer;
@@ -271,7 +271,7 @@
     #ed-start .st-ci:hover{background:#EFEEE8}
     #ed-start .st-ci.on{background:#E6EFE9;font-weight:700}
     #ed-start .st-ci.recent{margin-bottom:2px}
-    #ed-start .st-ci .st-cf{flex:none;width:24px;height:18px;border-radius:2px;box-shadow:0 0 0 1px rgba(28,40,33,.12);object-fit:cover;background:#E4E2DA;
+    #ed-start .st-ci .st-cf{flex:none;width:24px;height:18px;border-radius:2px;object-fit:cover;background:transparent;
       display:flex;align-items:center;justify-content:center;font:600 10px/1 'Hanken Grotesk',sans-serif;color:#5c665f}
     #ed-start .st-ci .st-cnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #ed-start .st-ci .st-crv{font:700 11px/1.3 'Hanken Grotesk',sans-serif;color:#2f4b78;background:#E8EEF7;border-radius:999px;padding:2px 7px}
@@ -283,7 +283,7 @@
     #ed-start .st-ban .st-ph .st-flag,#ed-start .st-ban .st-ph .st-ini{display:none}
     #ed-start .st-ban::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,28,23,0) 30%,rgba(20,28,23,.72) 100%);pointer-events:none}
     #ed-start .st-banin{position:absolute;left:26px;right:26px;bottom:20px;z-index:1;display:flex;align-items:flex-end;gap:14px;color:#fff;flex-wrap:wrap}
-    #ed-start .st-banin .st-bf{width:40px;height:30px;border-radius:3px;box-shadow:0 0 0 2px rgba(255,255,255,.85);object-fit:cover}
+    #ed-start .st-banin .st-bf{width:40px;height:30px;border-radius:3px;object-fit:cover}
     #ed-start .st-banin .st-bt{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px}
     #ed-start .st-banin h2{margin:0;font:500 34px/1.1 'Newsreader',serif;color:#fff;letter-spacing:0;text-transform:none}
     #ed-start .st-banin .st-bs{font-size:14px;opacity:.92}
@@ -322,8 +322,10 @@
     #ed-start .st-sel.s-live{background-color:#2D6B50;color:#FFFFFF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23fff'/%3E%3C/svg%3E")}
     #ed-start .st-sel.c-now{background-color:#E3F0E8;color:#2D6B50}
     #ed-start .st-sel.c-next{background-color:#E8EEF7;color:#2f4b78}
+    #ed-start .st-sel.c-live{background-color:#2D6B50;color:#FFFFFF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23fff'/%3E%3C/svg%3E")}
     #ed-start .st-sel.c-later{background-color:#EEEDE7;color:#5c665f}
     #ed-start .st-banin .st-sel{background-color:rgba(255,255,255,.92);color:var(--ink)}
+    #ed-start .st-banin .st-sel.c-live{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23555'/%3E%3C/svg%3E")}
     #ed-start .st-more{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:8px 10px;font:600 13px/1.3 'Hanken Grotesk',sans-serif;
       color:var(--terra);cursor:pointer;border-radius:8px;text-align:left}
     #ed-start .st-more:hover{background:#F1EFE8}
@@ -1926,13 +1928,19 @@ header .btn { font-size: 13px !important; font-weight: 600 !important; }
 #file-name { background: none !important; padding: .3rem .2rem !important; font-size: 14px !important; font-weight: 600;
   color: #F7F7F3 !important; letter-spacing: normal !important; }
 #file-name:hover { background: none !important; text-decoration: underline; text-underline-offset: 3px; }
-#file-name.no-file { display: none !important; }
-@media (max-width: 600px) { #app-editor #file-name:not(.no-file) { display: inline-block !important; max-width: 34vw; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap; } }
+/* Kevin, 2026-12-17: "remove article title djerba.html": the name is not shown at all; Ctrl+O opens the article list */
+#file-name, #file-name.no-file, #app-editor #file-name { display: none !important; }
 /* G4: the Queue count sits centered in its pill */
 header .app-tabs a .bdg { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box;
   height: 16px; min-width: 16px; padding: 0 5px !important; line-height: 1 !important; margin-left: 2px !important; }
 header .app-tabs a .bdg[hidden] { display: none !important; }
+/* G1, part 2 (Kevin, 2026-12-17: "font too small for ✓ Autosaved 12:46 and add to blog button. look for other places where
+   it is too small and return to prior size"): a label that was small spaced capitals reads tiny in sentence case, so
+   each one in the sentence-case areas is 12 to 13px now (generated from every uppercase rule under 12px; the article
+   itself keeps its capitals and its sizes). */
+:where(header, .sidebar, #toolbar, #ed-start, #ap, #applist, #tb-blocks-pop, #app-library, #app-maps, #app-launch, #app-social, #app-queue, #todo-list, #todo-head) :is(#app-library header #act-open, #pick-panel .hd button.scope, #pk-toggle, #pl-modebtn, #rv-quick .qh, #tb-blocks-pop .bk-sec, .alb .sub, .ap-chip, .ap-pub, .empty-sub, .file-label, .hold, .ln-fsel-g, .ln-grid th, .ln-group, .ln-item .go, .ln-pill, .ln-table th, .pk .drop, .pk .who, .pk-group, .pp-tg, .rv-card .alt .use, .rv-card .chip, .rv-check .ok, .rv-check button, .save-status, .saved, .sidebar-label, .so-pill, .todo-footer button, .todo-row.section .todo-text, .undo):not(:where(#editor, #editor *)) { font-size: 12px !important; }
+:where(header, .sidebar, #toolbar, #ed-start, #ap, #applist, #tb-blocks-pop, #app-library, #app-maps, #app-launch, #app-social, #app-queue, #todo-list, #todo-head) :is(#app-heroes header .stat, #heroes-offline button, #lib-toolbar, #pl-libbtn, #pl-placebar label.follow-tg, #proof-pop button, #review-pane .rv-btn, #review-pane .rv-dd button, #review-pane .rv-seg button, #review-pane .rv-switch button, #so-lib .btn, #th-panel .th-edit, #xm-panel .th-edit, #xm-panel .xm-kind, .act-btn, .act-card h3, .ap-btn, .ln-btn, .ln-eyebrow, .pick-btn, .pp-diff .lb, .pp-opt .rec, .pp-pill, .pp-shot figcaption, .pp-wasnow .lb, .qt-btn, .qt-eyebrow, .qt-more, .qt-st, .qt-stsel, .qv-pair figcaption, .qv-seg button, .rv-chips button, .rv-cm button, .rv-dec-h, .rv-done .act button, .so-btn, .so-eyebrow, .so-frow .open, header .stat):not(:where(#editor, #editor *)) { font-size: 12.5px !important; }
+:where(header, .sidebar, #toolbar, #ed-start, #ap, #applist, #tb-blocks-pop, #app-library, #app-maps, #app-launch, #app-social, #app-queue, #todo-list, #todo-head) :is(#ap .ap-btn, #app-editor > header .btn, #app-library > header #act-open, #cmp .cmp-bar button, #crop-actions button, #lib-toolbar button, #pk-toggle, #pl-libbtn, #pl-placebar label.follow-tg, #pub-modal .pb button, #review-pane .rv-btn, #review-pane .rv-chips button, #review-pane .rv-switch button, #sb-light .sbl-bar button, #seo-panel .gprev .gh, #seo-panel .sf-actions button, #th-toggle, .hold, .ln-col>h2, .pp-sub, .qd-rh, .qs-h, .qt-cgsec, .qt-col>h2, .qt-fold summary, .qt-group, .qt-note b, .so-group, .so-look-h, .undo):not(:where(#editor, #editor *)) { font-size: 13px !important; }
 </style>
 </head>
 <body>
@@ -3255,11 +3263,14 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   // notes draft alone: field notes only); on the right the chosen one. Recently edited is the last article and the
   // recent six, as before. A country shows its country page's banner, four counts, and its articles by kind, each
   // with its own hero. Which drawer is open is kept for this tab only (ST.drawer); a new start begins on Recently edited.
-  ST.drawer = 'recent'; ST.cq = ''; ST.photoRows = null; ST.more = false;
+  ST.drawer = 'recent'; ST.cq = ''; ST.photoRows = null; ST.more = {};
   // The countries are grouped the way the Queue tab groups them, from the same store (/api/plan): Working on now, Up next,
   // Later (Kevin, 2026-12-17: "set same categories for open page, they should match when I change them"). The category
   // is the pill on the country's banner, each article's status the pill on its row; both are menus.
-  const ST_GROUPS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later'], ['other', 'Other pages']];
+  // Live (Kevin, 2026-12-17: "add a live section for side bar for countries already up"): a country with a page on the site
+  // that he has not put in a group himself; picking a group for it in its drawer moves it there
+  const ST_GROUPS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later'], ['live', 'Live'], ['other', 'Other pages']];
+  const ST_FOLD = new Set(['later', 'live']);                 // groups that show six, then "See more"
   const ST_LATER_SHOWN = 6;                                   // Later shows its six most recent; "See more" opens the rest
   const PLAN_CATS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later']];
   const PLAN_ST = [['draft', 'Draft'], ['in progress', 'In progress'], ['finished', 'Finished'], ['live', 'Live']];
@@ -3305,7 +3316,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     for (const r of all) { const c = r.country || ''; if (!by.has(c)) by.set(c, []); by.get(c).push(r); }
     const out = [];
     for (const [c, rows] of by) {
-      const g = !c || ST_OTHER.has(c) ? 'other' : planCat(c);
+      const g = !c || ST_OTHER.has(c) ? 'other' : !PLAN.countries[c] && rows.some(r => r.status === 'live') ? 'live' : planCat(c);
       const f = rows.find(r => r.flag);
       out.push({ c, g, rows, name: stCountry(rows[0]) || c, flag: f ? f.flag : '', last: Math.max(0, ...rows.map(stLast)),
         rev: rows.filter(r => r.round).length, cm: rows.reduce((n, r) => n + (r.comments || 0), 0), live: rows.filter(r => r.status === 'live').length });
@@ -3327,10 +3338,10 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       ST_GROUPS.map(([g, label]) => {
         const list = cs.filter(c => c.g === g); if (!list.length) return '';
         // Later: six, and the rest behind "See more" (hidden rows, so the rail's filter still finds them)
-        const cut = g === 'later' && list.length > ST_LATER_SHOWN + 1;
-        const rows = list.map((c, i) => cut && i >= ST_LATER_SHOWN ? btn(c).replace('<button type="button" class="st-ci', '<button type="button" data-xtra="1" class="st-ci') : btn(c)).join('');
+        const cut = ST_FOLD.has(g) && list.length > ST_LATER_SHOWN + 1, more = !!ST.more[g];
+        const rows = list.map((c, i) => cut && i >= ST_LATER_SHOWN ? btn(c).replace('<button type="button" class="st-ci', `<button type="button" data-xtra="${g}" class="st-ci`) : btn(c)).join('');
         return `<div class="st-cg" data-g="${g}"><span class="st-cgh">${escHtml(label)}</span>${rows}${cut
-          ? `<button type="button" class="st-more" data-act="more" aria-expanded="${ST.more}">${ST.more ? 'See less' : 'See more · ' + (list.length - ST_LATER_SHOWN) + ' countries'}</button>` : ''}</div>`;
+          ? `<button type="button" class="st-more" data-act="more" data-g="${g}" aria-expanded="${more}">${more ? 'See less' : 'See more · ' + (list.length - ST_LATER_SHOWN) + ' countries'}</button>` : ''}</div>`;
       }).join('');
   }
   // the rail's own filter: hides names, never redraws (the box keeps its caret)
@@ -3339,7 +3350,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     const q = ST.cq.trim().toLowerCase();
     // a name typed finds every country; without one, Later's extra rows show only after "See more" (the open one always)
     host.querySelectorAll('.st-rl .st-ci[data-name]').forEach(b => {
-      b.hidden = q ? !b.dataset.name.includes(q) : !!b.dataset.xtra && !ST.more && b.dataset.drawer !== ST.drawer; });
+      b.hidden = q ? !b.dataset.name.includes(q) : !!b.dataset.xtra && !ST.more[b.dataset.xtra] && b.dataset.drawer !== ST.drawer; });
     host.querySelectorAll('.st-rl .st-more').forEach(b => { b.hidden = !!q; });
     host.querySelectorAll('.st-rl .st-cg').forEach(g => { g.hidden = !g.querySelector('.st-ci:not([hidden])'); });
   }
@@ -3362,7 +3373,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     sec('Other', rows.filter(r => !ordered.includes(r)));
     const stat = (v, k) => `<div class="st-stat"><b>${v}</b><span>${k}</span></div>`;
     const html = `<div class="st-ban">${idx ? stPhoto(idx) : ''}<div class="st-banin">${stFlagImg(c.flag, 'st-bf')}
-        <div class="st-bt"><h2>${escHtml(c.name)}</h2><span class="st-bs">${c.g === 'other' ? '' : planSel('cat', c.c, c.g, PLAN_CATS, 'Category of ' + c.name) + ' '}${escHtml(sub)}</span></div>${
+        <div class="st-bt"><h2>${escHtml(c.name)}</h2><span class="st-bs">${c.g === 'other' ? '' : planSel('cat', c.c, c.g, c.g === 'live' ? [['live', 'Live']].concat(PLAN_CATS) : PLAN_CATS, 'Category of ' + c.name) + ' '}${escHtml(sub)}</span></div>${
         next ? `<button type="button" class="st-btn" data-act="review" data-rel="${escHtml(next.rel)}" title="${escHtml(next.title)}">Review next</button>` : ''}${
         idx ? `<button type="button" class="st-btn${next ? ' ghost' : ''}" data-act="open" data-rel="${escHtml(idx.rel)}">Country page</button>` : ''}</div></div>
       <div class="st-pbody"><div class="st-stats">${stat(rows.length, rows.length === 1 ? 'article' : 'articles')}${stat(c.rev, 'with changes to review')}${
@@ -3393,12 +3404,12 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
         }
         if (e.target.closest('select')) return;                // a pill menu: its change event saves
         const b = e.target.closest('[data-act]'), row = e.target.closest('.st-row');
-        if (b && b.dataset.act === 'more') { ST.more = !ST.more; stRender(); const m = stEl().querySelector('.st-more'); if (m) m.focus({ preventScroll: true }); return; }
+        if (b && b.dataset.act === 'more') { const g = b.dataset.g || 'later'; ST.more[g] = !ST.more[g]; stRender(); const m = stEl().querySelector(`.st-more[data-g="${g}"]`); if (m) m.focus({ preventScroll: true }); return; }
         if (b) stOpen(b.dataset.rel, b.dataset.act === 'review'); else if (row) stOpen(row.dataset.rel);
       });
       body.addEventListener('change', e => {
         const t = e.target; if (!t.dataset || !t.dataset.plan) return;
-        if (t.dataset.plan === 'cat') planSet({ country: t.dataset.key, cat: t.value });
+        if (t.dataset.plan === 'cat') { if (t.value !== 'live') planSet({ country: t.dataset.key, cat: t.value }); }
         else planSet({ rel: t.dataset.key, status: t.value });
       });
       body.addEventListener('error', e => {                      // a hero file that is not on the disk: the flag instead
@@ -9496,9 +9507,15 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     const box = document.getElementById('tb-blocks'), pop = document.getElementById('tb-blocks-pop');
     if (box.classList.contains('open')) { box.classList.remove('open'); return; }
     pop.innerHTML = '';
-    const item = (label, fn, del) => {
+    // each option with its icon (Kevin, 2026-12-17: "the layout drop down menu should have the old icons next to each option")
+    const ICO = { pair: '<rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/>',
+      portrait: '<rect x="7" y="3" width="10" height="18" rx="1.5"/>', wide: '<rect x="2" y="6" width="20" height="12" rx="1.5"/>',
+      block: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+      saved: '<path d="M6 3h12v18l-6-4-6 4z"/>', add: '<path d="M12 5v14M5 12h14"/>' };
+    const item = (label, fn, del, ico) => {
       const b = document.createElement('button'); b.className = 'bk'; b.type = 'button';
-      b.textContent = label;
+      b.innerHTML = '<svg class="tbi" viewBox="0 0 24 24" aria-hidden="true">' + (ICO[ico || 'block'] || '') + '</svg>';
+      b.appendChild(document.createTextNode(label));
       b.onmousedown = e => e.preventDefault();
       b.onclick = () => { box.classList.remove('open'); fn(); };
       if (del) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; x.title = 'Forget this block'; x.onclick = e => { e.stopPropagation(); del(); box.classList.remove('open'); }; b.appendChild(x); }
@@ -9506,18 +9523,18 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     };
     const sec = t => { const h = document.createElement('div'); h.className = 'bk-sec'; h.textContent = t; pop.appendChild(h); };
     sec('Photos');                                                 // the old Pair, Portrait and Wide buttons (A2, 2026-12-17)
-    item('Pair (two side by side)', () => insertPair());
-    item('Portrait photo (2:3)', () => insertPhotoSlot('portrait'));
-    item('Wide photo (3:2)', () => insertPhotoSlot('landscape'));
+    item('Pair (two side by side)', () => insertPair(), null, 'pair');
+    item('Portrait photo (2:3)', () => insertPhotoSlot('portrait'), null, 'portrait');
+    item('Wide photo (3:2)', () => insertPhotoSlot('landscape'), null, 'wide');
     sec('Blocks');
     BLOCKS.forEach(([n, html]) => item(n, () => insertBlockHtml(html)));
     const saved = blocksSaved();
     if (saved.length) {
       const h = document.createElement('div'); h.className = 'bk-sec'; h.textContent = 'Saved'; pop.appendChild(h);
-      saved.forEach((b, i) => item(b.n, () => insertBlockHtml(b.html), () => { const l = blocksSaved(); l.splice(i, 1); blocksStore(l); }));
+      saved.forEach((b, i) => item(b.n, () => insertBlockHtml(b.html), () => { const l = blocksSaved(); l.splice(i, 1); blocksStore(l); }, 'saved'));
     }
     const h2 = document.createElement('div'); h2.className = 'bk-sec'; h2.textContent = 'This selection'; pop.appendChild(h2);
-    item('Save selection as block…', blockSaveSelection);
+    item('Save selection as block…', blockSaveSelection, null, 'add');
     box.classList.add('open');
   };
   window.__blockNames = () => BLOCKS.map(b => b[0]).concat(blocksSaved().map(b => b.n));     // the command palette lists each block

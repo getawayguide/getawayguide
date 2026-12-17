@@ -194,7 +194,8 @@
     if (e.repeat) return 'hold';
     return e.shiftKey ? 'claude' : 'send';
   }
-  const keyHint = verb => `<div class="kh">Enter ${verb} · Shift+Enter for a new line</div>`;
+  // Kevin, 2026-12-17: "remove 'enter posts and...' instructions in comments": the keys are unchanged, the line is gone
+  const keyHint = () => '';
   function plain(h) { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent; }
   function dirty() { ed().dispatchEvent(new Event('input', { bubbles: true })); if (window.setDirty) try { window.setDirty(true); } catch (e) {} }
   const H = () => window.__History;

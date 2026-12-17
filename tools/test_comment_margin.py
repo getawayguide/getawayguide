@@ -440,8 +440,8 @@ def t_M10(pg, posts):
     val = pg.input_value(ta)
     pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
     a = th(tid)
-    ok("M10 a reply: the hint shows on focus; Shift+Enter is a new line; Enter posts it once with the break kept",
-       hint and "Enter posts" in hint and "Shift+Enter" in hint and val == "first line\nsecond line" and a["n"] == b0["n"] + 1 and a["last"] == "first line\nsecond line" and saves() > s0,
+    ok("M10 a reply: no key hint (Kevin, 2026-12-17); Shift+Enter is a new line; Enter posts it once with the break kept",
+       hint is None and val == "first line\nsecond line" and a["n"] == b0["n"] + 1 and a["last"] == "first line\nsecond line" and saves() > s0,
        (hint, val, b0, a, saves() - s0))
     tid = pg.evaluate(pick) or tid
     ta = f'#rv-canvas > .rv-card[data-cm="{tid}"] .reply textarea'
@@ -468,8 +468,8 @@ def t_M10(pg, posts):
     if have:
         pg.focus(dta); pg.keyboard.type("draft one"); pg.keyboard.press("Shift+Enter"); pg.keyboard.type("draft two"); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
     nt = pg.evaluate("window.review.state.comments.threads.slice(-1)[0]")
-    ok("M10 a new comment: Shift+Enter is a new line, Enter posts it (once) with the break kept, the hint shows",
-       have and dh and "Enter posts" in dh and pg.evaluate("window.review.state.comments.threads.length") == n0 + 1 and nt["text"] == "draft one\ndraft two"
+    ok("M10 a new comment: Shift+Enter is a new line, Enter posts it (once) with the break kept, no key hint",
+       have and dh is None and pg.evaluate("window.review.state.comments.threads.length") == n0 + 1 and nt["text"] == "draft one\ndraft two"
        and not pg.evaluate("window.review.state.draft"), (have, dh, n0, nt and nt.get("text")))
     # edit in place: the new comment is his
     if nt and nt.get("text") == "draft one\ndraft two":
@@ -482,7 +482,7 @@ def t_M10(pg, posts):
             pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
         else:
             eh = None
-        ok("M10 editing a comment: Shift+Enter is a new line, Enter saves it with the break kept", th(nt["id"])["text"] == "edited\ntwice" and eh and "Enter saves" in eh, (th(nt["id"]), eh))
+        ok("M10 editing a comment: Shift+Enter is a new line, Enter saves it with the break kept", th(nt["id"])["text"] == "edited\ntwice" and eh is None, (th(nt["id"]), eh))
     ok("M10 none of these keys changed the article's text", pg.evaluate("document.getElementById('editor').innerText") == text0 and pg.evaluate("window.__writes") == 0, "")
 
 
