@@ -196,7 +196,7 @@
   }
   // Kevin, 2026-12-17: "remove 'enter posts and...' instructions in comments": the keys are unchanged, the line is gone
   const keyHint = () => '';
-  function plain(h) { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent; }
+  function plain(h) { const t = document.createElement('template'); t.innerHTML = h || ''; return t.content.textContent; }   // security (stress 2026-12-18, test 3): an inert <template>, never a live <div>, so an <img onerror> in untrusted change text cannot run while we read its text
   function dirty() { ed().dispatchEvent(new Event('input', { bubbles: true })); if (window.setDirty) try { window.setDirty(true); } catch (e) {} }
   const H = () => window.__History;
 
@@ -427,6 +427,17 @@
     }
     return !stack.length;
   }
+  // security (stress 2026-12-18, test 3): a change's `replace`/`html` is raw markup from a round proposal or a Claude thread
+  // edit (.tmp/redline/...), which the server draft guard never scans (it only scans a draft's article body). Wrapped live
+  // into the editor it would run an <img onerror> / javascript: link on the Access origin. Clean it in an inert <template>
+  // (no load, no script runs there) with the editor's own neutralize rules BEFORE it goes into the DOM, so nothing executes.
+  function rvClean(html) {
+    if (!html || !/[<&]/.test(html) || !window.__edNeutralize) return html == null ? '' : html;
+    const t = document.createElement('template');
+    t.innerHTML = String(html);
+    try { window.__edNeutralize(t.content); } catch (x) {}
+    return t.innerHTML;
+  }
   function markHtml(c, oldHtml, n) {
     const ce = ' contenteditable="false"';
     // A change that crosses a block boundary is not wrapped at all. The original stays
@@ -435,9 +446,9 @@
     if (c.struct)
       return `<ins class="rl ed struct" data-id="${c.id}"${ce}></ins><sup class="rl-n" data-id="${c.id}"${ce}>${n}</sup>${oldHtml}`;
     if (c.kind === 'insert')
-      return `<ins class="rl ed blk" data-id="${c.id}"${ce}>${c.html}</ins><sup class="rl-n" data-id="${c.id}"${ce}>${n}</sup>`;
+      return `<ins class="rl ed blk" data-id="${c.id}"${ce}>${rvClean(c.html)}</ins><sup class="rl-n" data-id="${c.id}"${ce}>${n}</sup>`;
     if (c.kind === 'grammar')
-      return `<del class="rl ed" data-id="${c.id}"${ce}>${oldHtml}</del><ins class="rl ed" data-id="${c.id}"${ce}>${c.replace}</ins><sup class="rl-n" data-id="${c.id}"${ce}>${n}</sup>`;
+      return `<del class="rl ed" data-id="${c.id}"${ce}>${oldHtml}</del><ins class="rl ed" data-id="${c.id}"${ce}>${rvClean(c.replace)}</ins><sup class="rl-n" data-id="${c.id}"${ce}>${n}</sup>`;
     const cls = c.dest_file ? 'mv' : 'rm';
     return `<del class="rl ${cls}" data-id="${c.id}"${ce}>${oldHtml}</del>` +
            (c.bridge_before ? `<ins class="rl ${cls}" data-id="${c.id}"${ce}>${esc(c.bridge_before)}</ins>` : '') +
@@ -545,7 +556,7 @@
           if (flat(ed().innerHTML).includes(flat(g.replace))) v = true;            // went in with the new text
           else {                                                                  // it only overlapped the passage: apply it where it now stands
             const h = ed().innerHTML.replace(/ class=""/g, ''), k = locate(h, g.find);
-            if (k && h.indexOf(k) === h.lastIndexOf(k)) { ed().innerHTML = h.replace(k, () => g.replace); v = true; }
+            if (k && h.indexOf(k) === h.lastIndexOf(k)) { ed().innerHTML = h.replace(k, () => rvClean(g.replace)); v = true; }
           }
         }
         state.st[i] = v; state.last[i] = v; posted[i] = v;
@@ -661,8 +672,30 @@
   function syncFromDom() {                   // after undo/redo the DOM is the truth
     // marks of a change this round no longer tracks (it was accepted, saved and committed): an undo
     // brought them back, but the file already has the change, so it stays applied here too
-    const orphan = [...ed().querySelectorAll('[data-id]')].filter(m => (m.matches('ins.rl,del.rl,sup.rl-n')) && !byId(m.dataset.id));
-    if (orphan.length) {
+    const orphans = () => [...ed().querySelectorAll('[data-id]')].filter(m => (m.matches('ins.rl,del.rl,sup.rl-n')) && !byId(m.dataset.id));
+    // a whole-passage (layout) change is drawn as a chip in front of the OLD passage, untouched: taking the chip off left the
+    // old words in the page under a toast saying the change stays, and the next save wrote them back over a change that
+    // decisions.json and progress.json both call accepted (stress test 2026-12-18). Its new text is put in again, as decide() does.
+    let put = 0;
+    for (const chip of orphans().filter(m => m.matches('ins.rl.struct'))) {
+      const id = chip.dataset.id, d = state.decided.find(x => x.id === id && x.accepted && x.find);
+      if (!d || !/^[A-Za-z0-9_-]+$/.test(id)) continue;
+      ed().querySelectorAll('mark.cm:not(.draft), mark.lint').forEach(unwrap); ed().normalize();
+      const e = ed(), h = e.innerHTML.replace(/ class=""/g, '');
+      const cm = new RegExp('<ins class="rl ed struct[^"]*" data-id="' + id + '"').exec(h), cs = cm ? cm.index : -1;
+      const se = cs >= 0 ? h.indexOf('</sup>', cs) : -1, fs = se >= 0 ? se + 6 : -1;
+      if (fs < 0) continue;
+      const tail = h.slice(fs), k = locate(tail, d.find), off = k ? tail.indexOf(k) : -1;
+      if (off < 0) continue;
+      const t = document.createElement('template'); t.innerHTML = tail.slice(0, off);
+      t.content.querySelectorAll('[data-chrome]').forEach(x => x.remove());
+      if (t.innerHTML.trim()) continue;
+      e.innerHTML = h.slice(0, cs) + rvClean(d.replace) + h.slice(fs + off + k.length);
+      if (window.setDirty) try { window.setDirty(true); } catch (err) {}
+      put++;
+    }
+    const orphan = orphans();
+    if (orphan.length || put) {
       for (const m of orphan) { if (m.tagName === 'DEL') m.remove(); else if (m.tagName === 'INS') unwrap(m); else m.remove(); }
       toast('That change is already saved and committed, so it stays. To take it back, open List, show the decided changes and choose Reject instead.', 7000);
     }
@@ -798,12 +831,19 @@
     { const b = $('rv-banner'); if (b && /changed on disk/.test(b.textContent)) b.style.display = 'none'; }   // the save merged it
     if (Object.keys(decFails).length) retryDecisions();   // A-m6: a save went through, so the server answers again
     if (!state.slug) return;
-    const accepted = Object.keys(state.st).filter(id => state.st[id] === true);
-    if (!accepted.length) return;
+    const sent = Object.keys(state.st).filter(id => state.st[id] === true);
+    if (!sent.length) return;
     try {
-      const r = await (await fetch(API + `/review/${state.slug}/commit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accepted }) })).json();
+      const r = await (await fetch(API + `/review/${state.slug}/commit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accepted: sent }) })).json();
+      // accepted changes the server did not record (their new words are not in the saved page as the round wrote them): they
+      // were dropped here as committed, never sent again, and the round stayed open with no card to show why (r4 g01 and g05,
+      // r5 g06; stress test 2026-12-18). They stay accepted in the margin and are sent again with the next save.
+      const left = new Set(Array.isArray(r.unrecorded) ? r.unrecorded : []);
+      const accepted = sent.filter(id => !left.has(id));
+      if (r.ok && left.size) toast(left.size + ' accepted change(s) could not be confirmed in the saved article (' + sent.filter(id => left.has(id)).map(id => { const c = byId(id); return c && c.n ? '#' + c.n : id; }).join(', ') +
+        '): the round stays open. Reject them if you rewrote those words yourself.', 12000);
       if (r.ok) {
-        toast(`Saved. ${r.applied} accepted change(s) committed` + (r.destination_writes ? `, ${r.destination_writes} sentence(s) written into supporting articles.` : '.'), 6000);
+        if (!left.size) toast(`Saved. ${r.applied} accepted change(s) committed` + (r.destination_writes ? `, ${r.destination_writes} sentence(s) written into supporting articles.` : '.'), 6000);
         // a saved decision stays reversible under Decided (in List) instead of vanishing with its card:
         // Kevin, 2026-09-30, could not reject #15 once the autosave had committed it
         const slug = state.slug, keep = (c, v) => { if (c && c.kind === 'grammar' && !state.decided.some(x => x.round === slug && x.id === c.id))
@@ -1231,9 +1271,9 @@
     const own = locate(bare, t.edit.find);
     if (own && soleSpot(bare, own)) {
       marks.forEach(unwrap); ed().normalize();
-      ed().innerHTML = ed().innerHTML.replace(/ class=""/g, '').replace(own, () => t.edit.replace);
+      ed().innerHTML = ed().innerHTML.replace(/ class=""/g, '').replace(own, () => rvClean(t.edit.replace));
     } else if (marks.length) {
-      marks[0].innerHTML = t.edit.replace; marks.slice(1).forEach(m => { m.textContent = ''; }); marks.forEach(unwrap);
+      marks[0].innerHTML = rvClean(t.edit.replace); marks.slice(1).forEach(m => { m.textContent = ''; }); marks.forEach(unwrap);
     } else { toast('The passage is no longer in the text; paste it by hand from the card.'); return; }
     if (window.adoptPlaceholders) window.adoptPlaceholders(ed());
     if (window.restoreSlotButtons) window.restoreSlotButtons(ed());
@@ -1725,7 +1765,7 @@
       return;
     }
     if (H()) H().checkpoint();
-    e.innerHTML = h.replace(key, () => accept ? x.replace : x.find);    // a function: "$" in the text is literal
+    e.innerHTML = h.replace(key, () => accept ? rvClean(x.replace) : x.find);    // a function: "$" in the text is literal
     if (window.adoptPlaceholders) window.adoptPlaceholders(e);
     if (window.restoreSlotButtons) window.restoreSlotButtons(e);
     if (window.restoreMapButtons) window.restoreMapButtons(e);

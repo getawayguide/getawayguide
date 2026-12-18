@@ -6002,6 +6002,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
         if (n.nodeType === 3) { const x = n.textContent.replace(/\s+/g, ''); if (x) out += '\u0001' + x; }
         else if (n.nodeType === 1) out += '\u0002' + n.tagName + '#' + n.id + '\u0003' + bodyRefs(n);
       });
+      t.content.querySelectorAll('source').forEach(x => x.remove());     // a dropped tree with <source>s is never freed
       return out;
     };
   })();
@@ -6076,6 +6077,9 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     const tdoc = assembleDocument._doc || document, t = tdoc.createElement('template'), f = tdoc.createElement('template');
     t.innerHTML = out; f.innerHTML = unparkSources(full);
     const want = bodyRefs(f.content), got = bodyRefs(t.content);
+    // a dropped tree with <source>s is never freed (as in assembleAround): each save of an edited article with photos
+    // kept both of these copies of the whole body for good, ~3,700 nodes a save on Djerba (stress test 2026-12-18)
+    t.content.querySelectorAll('source').forEach(s => s.remove()); f.content.querySelectorAll('source').forEach(s => s.remove());
     if (got !== want) { console.debug('W13: kept blocks do not read as the print; the full print is written'); return null; }
     return out;
   }
@@ -6712,7 +6716,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       setTimeout(() => { window.__saving = false; }, 1500);
       // written into its own file; if another article is on screen by now, none of what follows is about it
       if (moved()) return;
-      editorNotice('offline', null);
+      editorNotice('offline', null); editorNotice('save-fail', null);
       // after a merge the editor still shows only its own side. The base stays at that side, so
       // the next save merges the outside change in again instead of reading as its undo
       diskBase = merged ? newHTML : toWrite;
@@ -6775,6 +6779,18 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       // by itself once the sign-in is back (the banner goes, the next autosave tick saves).
       if (window.__signedOutActive) return;
       if (isOfflineError(e)) { if (!moved()) saveOffline(); return; }
+      // an autosave nobody asked for must not stop the typing: with the server answering 500 (or 409 after its retries) this
+      // alert came up on every 30 s tick, in the middle of a sentence (stress test 2026-12-18). The words stay in the editor
+      // and the next tick tries again; Ctrl+S still says it in an alert.
+      if (!manual) {
+        if (!moved()) {
+          const stF = document.getElementById('save-status');
+          if (stF) { stF.textContent = '● Unsaved · the save failed, trying again'; stF.className = 'save-status unsaved'; }
+          const escF = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+          editorNotice('save-fail', '<span><b>Not saved yet:</b> ' + escF(e && e.message || e) + '. Your edits are still here and the save runs again by itself. Keep this tab open.</span>', '#8a2f24');
+        }
+        return;
+      }
       alert('Save failed: ' + e.message);
     }
   }
@@ -8408,7 +8424,12 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       // comment and lint highlights are drawn from anchors (review.js redraws them after every
       // restore via syncFromDom), so they are chrome too: with them in the snapshot, a save that
       // redrew them made the next Ctrl+Z 'undo' only the redraw and look like it did nothing
-      const html = noFlash(e.innerHTML.replace(/<mark class="(?:cm|lint|find-hit)\b[^>]*>([\s\S]*?)<\/mark>/g, '$1')
+      // a comment anchored inside another comment's words is a mark inside a mark: one pass took the outer one's opening tag
+      // and the INNER one's closing tag, so a mark stayed in the snapshot, the text never equalled its own snapshot again and
+      // Ctrl+Z stepped back onto the same state for good (stress test 2026-12-18). Repeated until none is left.
+      let raw = e.innerHTML, was;
+      do { was = raw; raw = raw.replace(/<mark class="(?:cm|lint|find-hit)\b[^>]*>([\s\S]*?)<\/mark>/g, '$1'); } while (raw !== was);
+      const html = noFlash(raw
         .replace(TRANSIENT, '')).replace(/ (?:class|style)=""/g, '').replace(/ data-swap-ref="[^"]*"/g, '')
         .replace(/<div class="ed-toc[^"]*"[^>]*>(?:(?!<\/?div)[\s\S])*<\/div>/g, '');     // the drawn table of contents (spans only)
       return { html, sel: captureSel(e) };
@@ -8767,6 +8788,11 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   }
   function startAutosave() { clearInterval(autosaveTimer); autosaveTimer = setInterval(autosaveTick, 30000); }
   startAutosave();
+  // the tab going to the background saves at once, not at the next 30 s tick: on a phone, switching apps or locking the screen
+  // freezes the page and may never bring it back, there is no "leave site?" question there, and up to 30 s of typing was
+  // never sent (stress test 2026-12-18). A tab closed outright can still cut the save short: the question above covers the desktop.
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') autosaveTick(); });
+  window.addEventListener('pagehide', autosaveTick);
 
   (function addAutosaveToggle() {
     const btn = document.createElement('button');
