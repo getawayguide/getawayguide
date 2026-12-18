@@ -98,6 +98,7 @@ class World:
         h = self.home / "Projects" / "Travel Blog" / "Drafts" / ".git" / "hooks" / "pre-push"
         h.parent.mkdir(parents=True, exist_ok=True)
         h.write_text("#!/bin/sh\n# Drafts pre-push guard\n", encoding="utf-8")
+        h.chmod(0o755)   # the real --install-hook makes it executable, and hook_ok checks that
 
     def run(self, argv, **kw):
         self.calls.append(argv)

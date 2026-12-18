@@ -318,6 +318,29 @@ def photo_blobs(ents):
     return {blob: path for _c, path, _mode, blob in ents if PHOTO.search(path) and blob != "0" * 40}
 
 
+LINK_ATTR = re.compile(r"""\b(href|src|srcset|poster|data-src)\s*=\s*["']([^"']+)["']""", re.I)
+
+
+def page_link_problems(path, text):
+    """stress 2026-12-18 (publish G5/P5): a LIVE page (.html outside Drafts/ and archive/) that links into Drafts/, or climbs
+    above the site with more ../ than it is deep (a draft's ../../../ left in a launched page), is refused: on the site those
+    are broken styles, photos and links. The Worker's pageLinkProblems (worker/blog_push_gh.mjs in get-apps) is the same rule.
+    -> the offending addresses (empty = fine)"""
+    if not re.search(r"\.html?$", path, re.I) or re.match(r"(Drafts|archive)/", path, re.I):
+        return []
+    depth, bad = path.count("/"), []
+    for m in LINK_ATTR.finditer(text):
+        urls = [x.strip().split()[0] for x in m.group(2).split(",") if x.strip()] if m.group(1).lower() == "srcset" else [m.group(2).strip()]
+        for u in urls:
+            if not u or re.match(r"(?:[a-z][a-z0-9+.-]*:|//|#)", u, re.I):
+                continue
+            q = u.split("#")[0].split("?")[0]
+            ups = len(re.match(r"(?:\./)*((?:\.\./)*)", q).group(1)) // 3
+            if (re.search(r"(?:^|/)Drafts/", q) or (not q.startswith("/") and ups > depth)) and u not in bad:
+                bad.append(u)
+    return bad
+
+
 def new_objects(repo, base, sha):
     """the blob and commit ids that base..sha makes public (everything reachable from sha and not from base)"""
     out = git(repo, "rev-list", "--objects", "--no-object-names", "%s..%s" % (base, sha)).decode()
@@ -371,13 +394,21 @@ def scan(repo, base, sha, allow_protected=False, secrets="load", worker=None):
     sc = Scanner(sec) if sec else None
     hit = False
     photos, gps = photo_blobs(ents), []
+    pages = {blob: path for _c, path, _mode, blob in ents if re.search(r"\.html?$", path, re.I) and blob != "0" * 40}
+    links = []
     for oid, data in read_objects(repo, ids):
         if oid in photos and has_gps(data):
             gps.append(photos[oid])
+        if oid in pages:
+            bad = page_link_problems(pages[oid], data.decode("utf-8", "replace"))
+            if bad:
+                links.append("%s (%s)" % (pages[oid], ", ".join(bad[:3])))
         flat = data.translate(None, NONPRINT)
         shapes |= shapes_in(flat, oid)
         if sc and not hit and sc.hit(data, flat):
             hit = True
+    for ln in links[:5]:
+        probs.append("a live page links into the drafts or above the site: " + ln)
     if gps:
         probs.append("a photo with its GPS position in it (%d): %s" % (len(gps), ", ".join(gps[:3])))
     for what in sorted(shapes):

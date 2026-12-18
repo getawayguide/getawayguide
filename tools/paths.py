@@ -62,7 +62,10 @@ def _onedrive_default():
         return plain                        # the XPS: ~/OneDrive, as every tool had it
     cs = HOME / "Library" / "CloudStorage"
     if IS_MAC and cs.is_dir():
-        hits = sorted(p for p in cs.iterdir() if p.name.startswith("OneDrive"))
+        try:      # macOS privacy settings can refuse a listing of CloudStorage (PermissionError): fall back, never crash
+            hits = sorted(p for p in cs.iterdir() if p.name.startswith("OneDrive"))
+        except OSError:
+            hits = []
         if hits:
             return hits[0]
     return plain
