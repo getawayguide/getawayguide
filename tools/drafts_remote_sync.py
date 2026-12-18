@@ -205,6 +205,26 @@ def clear_alert():
         log("alert cleared")
 
 
+def refresh_hook(hook):
+    """2026-12-18 (F21): an OLDER copy of the guard (hooks are copies, never updated by a pull) is replaced by the canonical
+    one, so a fix to the guard reaches every clone at its next sync. Only a hook that already is the guard is touched."""
+    try:
+        want = HOOK_SRC.read_bytes().replace(b"\r\n", b"\n")
+        have = hook.read_bytes()
+        # an older copy of the guard as installed: it names the private repo itself (a test's or a person's own variant,
+        # with another URL, is left as it is)
+        canon_url = b'ALLOWED_URL="https://github.com/getawayguide/getawayguide-drafts.git"'
+        if have.replace(b"\r\n", b"\n") != want and HOOK_MARK.encode() in have and canon_url in have and b"(F21)" not in have:
+            hook.write_bytes(want)
+            try:
+                os.chmod(hook, 0o755)
+            except OSError:
+                pass
+            log("pre-push guard updated from %s" % HOOK_SRC.name)
+    except OSError:
+        pass
+
+
 def install_hook():
     dst = Path(out("rev-parse", "--absolute-git-dir")) / "hooks" / "pre-push"
     if dst.exists() and HOOK_MARK not in dst.read_text(encoding="utf-8", errors="replace"):
@@ -233,6 +253,7 @@ def preflight():
     hook = Path(out("rev-parse", "--absolute-git-dir")) / "hooks" / "pre-push"
     if not hook.exists() or HOOK_MARK not in hook.read_text(encoding="utf-8", errors="replace"):
         raise Problem("Drafts/.git/hooks/pre-push is missing the privacy guard. Run: python tools/drafts_remote_sync.py --install-hook")
+    refresh_hook(hook)
     check_driver()
     gd = Path(out("rev-parse", "--absolute-git-dir"))
     busy = [n for n in ("index.lock", "rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD")

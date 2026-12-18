@@ -71,12 +71,18 @@ def _hm(s):
     return int(h), int(m)
 
 
+MAC_PATH = "/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+
 def plist(job):
     argv, cwd = expand(job)
     sch = job["schedule"]
     d = {"Label": LABEL + job["name"], "ProgramArguments": argv, "WorkingDirectory": cwd,
          "StandardOutPath": str(LOGS / (job["name"] + ".log")), "StandardErrorPath": str(LOGS / (job["name"] + ".err")),
-         "ProcessType": "Background"}
+         "ProcessType": "Background",
+         # laptop stress test 2026-12-18 (F21): launchd starts a job with PATH=/usr/bin:/bin:/usr/sbin:/sbin, so Homebrew's
+         # tools (gh, git-lfs, node) were not found and the pre-push guard's private-repo check was skipped without a word
+         "EnvironmentVariables": {"PATH": MAC_PATH}}
     if "every_minutes" in sch:
         d["StartInterval"] = int(sch["every_minutes"]) * 60
     if "daily" in sch:

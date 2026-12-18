@@ -1999,6 +1999,15 @@ def _sweep_stale_temps():
                     f.unlink()
             except OSError:
                 pass
+        # laptop stress test 2026-12-18 (E3f): a page save killed before its rename (editor_remote's fs write)
+        drafts = ROOT / "Drafts"
+        if drafts.is_dir():
+            for f in drafts.rglob("*.part"):
+                try:
+                    if re.search(r"\.html?\.\d+\.\d+\.part$", f.name, re.I) and f.stat().st_mtime < cut:
+                        f.unlink()
+                except OSError:
+                    pass
         for d in Path(tempfile.gettempdir()).glob("merge3-*"):
             try:
                 if d.is_dir() and d.stat().st_mtime < cut:

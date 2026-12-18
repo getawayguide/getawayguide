@@ -744,6 +744,7 @@ def register(app, site_denied):
                         tmp.unlink(missing_ok=True)
                         raise
                     time.sleep(0.05 * (i + 1))
+            _sweep_parts(p)
         return jsonify({"ok": True, "rel": rel, "size": len(data), "sha": hashlib.sha256(data).hexdigest()})
 
     app.add_url_rule("/api/fs/stat", "fs_stat", fs_stat)
@@ -833,6 +834,29 @@ def start(app, port):
 
 
 # ------------------------------------------------------------------------------------------------ CLI
+_PART_RE = re.compile(r"\.\d+\.\d+\.part$")
+
+
+def _sweep_parts(p, older=120):
+    """laptop stress test 2026-12-18 (E3f): a save killed between its write and its rename left <page>.<pid>.<tid>.part beside
+    the page (about 1 run in 3). The page is always whole; the leftover was litter a `git add -A` would commit. Each save of a
+    page now removes its own leftovers that are over two minutes old (a save in flight is never that old)."""
+    cut = time.time() - older
+    try:
+        for f in p.parent.glob(glob_escape(p.name) + ".*.part"):
+            try:
+                if _PART_RE.search(f.name[len(p.name):]) and f.stat().st_mtime < cut:
+                    f.unlink()
+            except OSError:
+                pass
+    except Exception:
+        pass
+
+
+def glob_escape(name):
+    return re.sub(r"([*?\[])", r"[\1]", name)
+
+
 def main(argv):
     sys.stdout.reconfigure(encoding="utf-8")
     cmd = argv[1] if len(argv) > 1 else "status"

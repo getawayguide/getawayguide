@@ -21,6 +21,10 @@
 #   4. no ref is deleted and nothing is force-pushed (every update must be a
 #      fast-forward of what the remote has)
 
+# laptop stress test 2026-12-18 (F21): launchd runs the sync with PATH=/usr/bin:/bin:/usr/sbin:/sbin, where Homebrew's gh
+# is not found, so step 3 below was skipped without a word. Homebrew's folders are looked in too.
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"; export PATH
+
 ALLOWED_URL="https://github.com/getawayguide/getawayguide-drafts.git"
 API_URL="https://api.github.com/repos/getawayguide/getawayguide-drafts"
 REPO_SLUG="getawayguide/getawayguide-drafts"
