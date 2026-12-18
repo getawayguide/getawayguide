@@ -75,7 +75,7 @@ def encode(jpg, force=False):
     dropping it on mobile is what made the two tiers look different on the same page.
     """
     webp = os.path.splitext(jpg)[0] + ".webp"
-    if os.path.exists(webp) and not force:
+    if os.path.exists(webp) and os.path.getsize(webp) and not force:   # an empty file is a crash's leftover: cut again
         return False, 0
     if DRY:
         return True, 0
@@ -90,7 +90,8 @@ def encode(jpg, force=False):
         src = Image.open(jpg)
         icc = src.info.get("icc_profile")
         im = src.convert("RGB")
-    im.save(webp, "WEBP", quality=QUALITY, method=6, icc_profile=icc)
+    im.save(webp + ".part", "WEBP", quality=QUALITY, method=6, icc_profile=icc)   # never half a file under the tier's name
+    os.replace(webp + ".part", webp)
     return True, (os.path.getsize(jpg) - os.path.getsize(webp)) / 1024
 
 

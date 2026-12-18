@@ -77,7 +77,9 @@ def make_variant(orig, dest):
     kw = {"quality": QUALITY}
     if icc:
         kw["icc_profile"] = icc
-    out.save(dest, "JPEG", **kw)
+    part = dest.with_name(dest.name + ".part")   # never a half-written file under the photo's name (2026-12-18)
+    out.save(part, "JPEG", **kw)
+    part.replace(dest)
     return nw, nh
 
 
@@ -104,7 +106,7 @@ def main():
                 continue
             stem = Path(rel)
             dest = WEB / stem.parent / (stem.stem + "-mob-2x.jpg")
-            if not dest.exists():
+            if not dest.exists() or not dest.stat().st_size:   # an empty file is a crash's leftover: cut again
                 if DRY:
                     print(f"  would create {dest.relative_to(BASE)}")
                 else:

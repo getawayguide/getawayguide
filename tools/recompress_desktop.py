@@ -25,7 +25,7 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import unquote
-from PIL import Image
+from PIL import Image, ImageOps
 
 BASE    = Path(__file__).resolve().parent.parent
 IMAGES  = BASE / 'Images'
@@ -57,8 +57,11 @@ def find_original(orig_dir, stem):
 def compress(src_path, dst_path):
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(src_path) as img:
-        w, h = img.size
         icc = img.info.get('icc_profile')
+        # a JPEG the camera marked as rotated (Exif Orientation) is copied in as it is: turn the pixels, as every other
+        # tier tool does, or the desktop file is the one sideways tier (2026-12-18)
+        img = ImageOps.exif_transpose(img)
+        w, h = img.size
         if h > w:   box = (600, 900)
         elif w > h: box = (1200, 800)
         else:       box = (900, 900)
@@ -66,7 +69,9 @@ def compress(src_path, dst_path):
         img.thumbnail(box, Image.LANCZOS)
         kw = {'format': 'JPEG', 'quality': 90, 'optimize': True}
         if icc: kw['icc_profile'] = icc
-        img.save(dst_path, **kw)
+        part = dst_path.with_name(dst_path.name + '.part')   # never a half-written file under the photo's name
+        img.save(part, **kw)
+        os.replace(part, dst_path)
     return src_path.stat().st_size // 1024, dst_path.stat().st_size // 1024
 
 
@@ -119,8 +124,8 @@ for page in ([BASE / PAGE] if PAGE else sorted(BASE.glob('*/*.html'))):
             continue
         rel_path = Path(unquote(relfile))
         web_file = WEB / country / rel_path.parent / (rel_path.stem + '.jpg')
-        if web_file.exists():
-            continue   # pass A already refreshed it
+        if web_file.exists() and web_file.stat().st_size:
+            continue   # pass A already refreshed it (an EMPTY file is a crash's leftover: cut again, 2026-12-18)
         orig = find_original(IMAGES / country / rel_path.parent, rel_path.stem)
         if not orig:
             print(f'  MISSING original: {country}/{rel_path} (referenced by {page.name})')

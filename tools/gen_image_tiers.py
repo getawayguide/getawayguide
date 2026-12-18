@@ -98,11 +98,21 @@ def save(img, dest: Path, icc, dry):
         return 1
     dest.parent.mkdir(parents=True, exist_ok=True)
     kw = {"icc_profile": icc} if icc else {}
+    part = dest.with_name(dest.name + ".part")    # never a half-written file under a tier's name (2026-12-18)
     if dest.suffix == ".webp":
-        img.save(dest, "WEBP", quality=WEBP_Q, method=6, **kw)
+        img.save(part, "WEBP", quality=WEBP_Q, method=6, **kw)
     else:
-        img.save(dest, "JPEG", quality=JPG_Q, optimize=True, progressive=True, **kw)
+        img.save(part, "JPEG", quality=JPG_Q, optimize=True, progressive=True, **kw)
+    os.replace(part, dest)
     return 1
+
+
+def there(p: Path):
+    """the file exists AND has bytes: an empty one is what a run that died left, and is cut again (2026-12-18)"""
+    try:
+        return p.stat().st_size > 0
+    except OSError:
+        return False
 
 
 def main():
@@ -125,7 +135,7 @@ def main():
         with Image.open(web) as im:
             dw, dh = im.size                      # desktop 3x anchor
         mob2 = Path(str(stem) + "-mob-2x.jpg")
-        if mob2.exists():
+        if there(mob2):
             with Image.open(mob2) as im:
                 mw, mh = im.size                  # mobile 2x anchor
         else:
@@ -139,7 +149,7 @@ def main():
 
         todo = [(suf, wh) for suf, wh in targets.items()
                 for ext in (".jpg", ".webp")
-                if a.force or not Path(str(stem) + suf + ext).exists()]
+                if a.force or not there(Path(str(stem) + suf + ext))]
         if not todo:
             skipped += 1
             continue
@@ -151,7 +161,7 @@ def main():
         for suf, (w, h) in targets.items():
             for ext in (".jpg", ".webp"):
                 dest = Path(str(stem) + suf + ext)
-                if dest.exists() and not a.force:
+                if there(dest) and not a.force:
                     continue
                 made += save(rgb.resize((max(w, 1), max(h, 1)), Image.LANCZOS),
                              dest, icc, a.dry_run)

@@ -12722,8 +12722,17 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     // throws SecurityError, and the whole GPU preview (plus histogram, Auto
     // and the eyedropper, which read pixels) silently dies.
     full.crossOrigin = 'anonymous';
-    full.onload = () => {
+    // 2026-12-18 (photo stress run): in the cloud a photo still on its way up answers a labelled picture (X-Placeholder: 1)
+    // instead of an error, so the <img> in the article shows something. Never open the crop on that picture.
+    const pending = fetch(src, { method: 'HEAD', cache: 'no-store' }).then(r => !!r.headers.get('X-Placeholder')).catch(() => false);
+    full.onload = async () => {
       if (gen !== openStage._gen) return;
+      if (await pending) {
+        if (gen !== openStage._gen) return;
+        cropOpening(false);
+        alert('This photo is still on its way to the cloud, so it cannot be cropped yet. It shows in the article by itself in a moment; open it again then.');
+        return;
+      }
       const natW = full.naturalWidth, natH = full.naturalHeight;
       const maxW = window.innerWidth - 320 - 96;   // side panel + padding
       const maxH = window.innerHeight - 64;

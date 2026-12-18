@@ -702,7 +702,14 @@ def clean_name(stem):
     # tier tools do not escape it (El Camino Pub & Hostel.jpg, 2026-10-19)
     s = re.sub(r'[<>:"/\\|?*%#&+' + "']", "", s)
     s = re.sub(r"\s{2,}", " ", s).strip()[:80].strip() or "photo"   # with -N and tier suffixes a long stem passed Windows' path limit
+    # a stem that ends like a tier (pic-mob, IMG_1234-2x, x-100w) shares file names with ANOTHER photo's tiers (pic-mob-2x.jpg
+    # is both pic's phone file and pic-mob's desktop file) and the Worker's photoTier reads it as that photo (2026-12-18)
+    while TIER_LIKE.search(s):
+        s += "_"
     return s
+
+
+TIER_LIKE = re.compile(r"-(?:mob(?:-[123]x)?|[123]x|\d{2,4}w)$", re.I)
 
 
 # ---------------------------------------------------------------- AI eraser
