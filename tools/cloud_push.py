@@ -147,9 +147,28 @@ def prepare(a):
             for ln in landed:
                 say("  " + ln[:300])
     if "spelling" not in skip:
-        res.append(run_check(repo, "spelling", [os.path.join("tools", "americanize.py"), "--dry-run", "--live"]))
+        r = run_check(repo, "spelling", [os.path.join("tools", "americanize.py"), "--dry-run", "--live"])
+        # 2026-12-18 (stress test): americanize exits 0 whatever it finds, so this check said ok with British spellings on
+        # the pages. Its last line says how many it would change; more than none is a failed check.
+        m = re.search(r"would change (\d+) spelling", r["tail"])
+        if r["ok"] and (not m or int(m.group(1)) > 0):
+            r["ok"] = False
+        res.append(r)
     if "prose" not in skip and pages:
-        res.append(run_check(repo, "prose", [os.path.join("tools", "prose_check.py")] + pages))
+        # prose_check.py reads ONE page (its first argument) and exits 0 whatever it finds: every changed page is run, and
+        # the line says how many pages and findings (a finding is a note for Kevin, not a refusal: the check stays reported)
+        t, tails, nfind = time.time(), [], 0
+        ok = True
+        for pg in pages[:80]:
+            r = run_check(repo, "prose", [os.path.join("tools", "prose_check.py"), pg], timeout=300)
+            ok = ok and r["ok"]
+            m = re.search(r"(\d+) finding\(s\)", r["tail"])
+            n = int(m.group(1)) if m else 0
+            nfind += n
+            if n or not r["ok"]:
+                tails.append("%s: %s" % (pg, r["tail"][-300:]))
+        tails.append("%d finding(s) on %d of %d pages" % (nfind, len(tails), len(pages[:80])))
+        res.append({"name": "prose", "ok": ok, "secs": round(time.time() - t, 1), "tail": "\n".join(tails)[-1500:]})
     if "lint" not in skip:
         res.append(run_check(repo, "lint", [os.path.join("tools", "lint_site.py")]))
     if a.full and "launch" not in skip:

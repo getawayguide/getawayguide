@@ -52,6 +52,10 @@ BLOCK = [
     (re.compile(r"(^|/)id_(rsa|dsa|ed25519|ecdsa)(\.pub)?$", I), "an ssh key"),
     (re.compile(r"(^|/)[^/]*(credential|client_secret|service[-_]account)[^/]*\.json", I), "a credentials file"),
     (re.compile(r"(^|/)token\.json", I), "a credentials file"),
+    # 2026-12-18 (stress test): the private drafts repo's OWN top folders (a cloud session has both repos side by side; a file
+    # copied with the drafts repo's path has no Drafts/ in front), and an archive of drafts or journals
+    (re.compile(r"^(upcoming|full articles|field notes|\.archive)/", I), "a draft (the drafts repo's own folder)"),
+    (re.compile(r"(draft|journal|diary)[^/]*\.(zip|tar|tgz|gz|bz2|xz|7z|rar|bak)$", I), "an archive of drafts or journals"),
 ]
 # changes that need Kevin's explicit yes on the approval: what checks pushes, and how they are made
 PROTECTED = [re.compile(r"^\.github/", I), re.compile(r"^tools/push_gate\.py$", I), re.compile(r"^tools/cloud_push\.py$", I)]
@@ -278,6 +282,42 @@ def shapes_in(flat, oid=None):
     return found
 
 
+PHOTO = re.compile(r"\.(jpe?g|png|webp|avif|heic|heif|tiff?|gif)$", I)
+
+
+def has_gps(data):
+    """does a picture carry a place? An Exif GPS block with a latitude or longitude (JPEG, WebP, PNG and HEIC all store a TIFF
+    block), or XMP's GPSLatitude. Looks at the first 4 MB. (2026-12-18, stress test: the same rule as the Worker's hasGps)"""
+    d = data[:4 * 1048576]
+    n = len(d)
+    for magic, bo in ((b"II*\0", "little"), (b"MM\0*", "big")):
+        t = d.find(magic)
+        while t >= 0:
+            u = lambda o, k: int.from_bytes(d[o:o + k], bo)
+            ifd0 = t + u(t + 4, 4)
+            if ifd0 + 2 <= n:
+                cnt = u(ifd0, 2)
+                for k in range(cnt if cnt <= 400 else 0):
+                    e = ifd0 + 2 + k * 12
+                    if e + 12 > n:
+                        break
+                    if u(e, 2) != 0x8825:
+                        continue
+                    gp = t + u(e + 8, 4)
+                    if gp + 2 > n:
+                        return True
+                    for q in range(min(u(gp, 2), 64)):
+                        if u(gp + 2 + q * 12, 2) in (2, 4):
+                            return True
+            t = d.find(magic, t + 1)
+    return b"GPSLatitude" in d or b"GPSLongitude" in d
+
+
+def photo_blobs(ents):
+    """blob id -> path, for the pictures the range adds or changes"""
+    return {blob: path for _c, path, _mode, blob in ents if PHOTO.search(path) and blob != "0" * 40}
+
+
 def new_objects(repo, base, sha):
     """the blob and commit ids that base..sha makes public (everything reachable from sha and not from base)"""
     out = git(repo, "rev-list", "--objects", "--no-object-names", "%s..%s" % (base, sha)).decode()
@@ -330,11 +370,16 @@ def scan(repo, base, sha, allow_protected=False, secrets="load", worker=None):
     shapes = set()
     sc = Scanner(sec) if sec else None
     hit = False
+    photos, gps = photo_blobs(ents), []
     for oid, data in read_objects(repo, ids):
+        if oid in photos and has_gps(data):
+            gps.append(photos[oid])
         flat = data.translate(None, NONPRINT)
         shapes |= shapes_in(flat, oid)
         if sc and not hit and sc.hit(data, flat):
             hit = True
+    if gps:
+        probs.append("a photo with its GPS position in it (%d): %s" % (len(gps), ", ".join(gps[:3])))
     for what in sorted(shapes):
         probs.append("the range holds %s" % what)
     if hit:

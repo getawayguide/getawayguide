@@ -914,7 +914,13 @@
     kind = kind || 'cm';
     const walker = document.createTreeWalker(rootOf(range.startContainer), NodeFilter.SHOW_TEXT);
     const nodes = []; let n, first = null;
-    while ((n = walker.nextNode())) if (range.intersectsNode(n) && n.nodeValue.trim() && !n.parentElement.closest('sup.rl-n')) nodes.push(n);
+    const keep = x => range.intersectsNode(x) && x.nodeValue.trim() && !x.parentElement.closest('sup.rl-n');
+    // stress test 2026-12-18 (scale): every text node of the article was tested for EACH highlight (850 open comments on a
+    // 1.4 MB page froze the editor for 18 s on open). A range between two text nodes is walked from its first to its last only.
+    if (range.startContainer.nodeType === 3 && range.endContainer.nodeType === 3) {
+      walker.currentNode = range.startContainer;
+      for (n = range.startContainer; n; n = walker.nextNode()) { if (keep(n)) nodes.push(n); if (n === range.endContainer) break; }
+    } else while ((n = walker.nextNode())) if (keep(n)) nodes.push(n);
     for (let t of nodes) {
       const s0 = t === range.startContainer ? range.startOffset : 0, e0 = t === range.endContainer ? range.endOffset : t.nodeValue.length;
       if (e0 <= s0) continue;
@@ -1204,7 +1210,7 @@
       fresh.push({ id: cid, kind: 'grammar', section: 'Claude', find: key, replace: x.replace, count: 1, task: t.id,
                    note: i ? '' : ((t.replies || []).filter(r => r.author === 'Claude').map(r => r.text).pop() || '') });
     });
-    for (const f of state.lint) { if (!f.anchor) continue; const rg = findRange(f.anchor); if (rg) wrapRange(rg, f.id, false, 'lint'); }
+    anchorLint(false);
     if (!fresh.length) { t.status = 'offered'; stamp(t); t.edit = t.edits[0]; toast("Claude's edit no longer matches the text here; it is on the card with a Use button.", 7000); return true; }
     if (H() && H().label) { H().label('Claude proposed: ' + t.text.slice(0, 48)); H().checkpoint(); }
     state.changes.push(...fresh); injectMarks(fresh);
@@ -1225,7 +1231,7 @@
     const keep = caretCtx(e);
     const h = e.innerHTML.replace(/ class=""/g, '');
     const key0 = locate(h, t.edit.find), key = key0 && soleSpot(h, key0) ? key0 : null;
-    const relint = () => { for (const f of state.lint) { if (!f.anchor) continue; const rg = findRange(f.anchor); if (rg) wrapRange(rg, f.id, false, 'lint'); } };
+    const relint = () => anchorLint(false);
     if (key) {
       // the answer goes in as a TRACKED CHANGE: old text struck, new text underlined, a tick
       // and a cross on its card, exactly like a review round. Nothing is applied until
@@ -1316,10 +1322,14 @@
   }
   function anchorComments() {               // find each unresolved thread's quote in the text and highlight it
     cmQA('mark.cm:not(.draft)').forEach(unwrap);
+    const open = [];
     for (const t of state.comments.threads) {
       t.unanchored = false; if (t.resolved || isGeneral(t.anchor)) continue;
-      const r = findRange(t.anchor); if (r) wrapRange(r, t.id, false); else t.unanchored = true;
+      open.push(t);
     }
+    if (open.length < 8) { for (const t of open) { const r = findRange(t.anchor); if (r) wrapRange(r, t.id, false); else t.unanchored = true; } return; }
+    const missed = anchorMany(open.map(t => ({ anchor: t.anchor, id: t.id })));        // the text read once for all of them (2026-12-18)
+    for (const t of open) if (missed.has(t.id)) t.unanchored = true;
   }
   function anchorBanner() {                // the banner was redrawn (a save, a new hero photo): its highlights are gone, put them back
     if (!state.comments || !state.comments.threads) return;
@@ -1330,13 +1340,16 @@
     }
     queueLayout();
   }
-  function findRange(anchor) {
-    const root = anchor.where ? mhZone(anchor.where) : ed();      // a title/subtitle thread is looked for in the banner only
-    if (!root) return null;
+  // the article's text as findRange() reads it: every text node with where its text starts (sup.rl-n and ins.rl left out)
+  function textIndex(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = []; let text = ''; let n;
     while ((n = walker.nextNode())) { if (n.parentElement.closest('sup.rl-n,ins.rl')) continue; nodes.push([n, text.length]); text += n.nodeValue; }
-    if (!anchor.quote) return null;
+    return { nodes, text };
+  }
+  // where the anchor's quote is in that text: its start offset, or -1
+  function findHit(text, anchor) {
+    if (!anchor.quote) return -1;
     // every place the quote occurs, scored by how much of the stored context before AND after it agrees; the best
     // wins. It used to key on 12 characters before the quote and otherwise take the FIRST occurrence anywhere, which
     // put a comment on "the old town" in the Struga paragraph on the first "the old town" of the page, and a comment
@@ -1344,7 +1357,7 @@
     // occurrences none of which match it, nothing is anchored (the card says the text moved) rather than a guess.
     const before = anchor.before || '', after = anchor.after || '';
     const hits = []; for (let k = text.indexOf(anchor.quote); k >= 0; k = text.indexOf(anchor.quote, k + 1)) hits.push(k);
-    if (!hits.length) return null;
+    if (!hits.length) return -1;
     const agree = (a, b, fromEnd) => { let n = 0; const L = Math.min(a.length, b.length); while (n < L && (fromEnd ? a[a.length - 1 - n] === b[b.length - 1 - n] : a[n] === b[n])) n++; return n; };
     let i = -1;
     if (hits.length === 1) i = hits[0];
@@ -1354,11 +1367,61 @@
       scored.sort((a, b) => b.s - a.s || a.k - b.k);
       if (scored[0].s >= 4 && (scored.length === 1 || scored[0].s > scored[1].s)) i = scored[0].k;
     }
-    if (i < 0) return null;
-    const e = i + anchor.quote.length;
-    const at = off => { for (let k = nodes.length - 1; k >= 0; k--) if (nodes[k][1] <= off) return [nodes[k][0], off - nodes[k][1]]; return [nodes[0][0], 0]; };
+    return i;
+  }
+  function rangeAt(nodes, i, e) {
+    const at = off => { let lo = 0, hi = nodes.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (nodes[mid][1] <= off) lo = mid; else hi = mid - 1; } return [nodes[lo][0], Math.max(0, off - nodes[lo][1])]; };
     const [sn, so] = at(i), [en, eo] = at(e);
     const r = document.createRange(); r.setStart(sn, so); r.setEnd(en, eo); return r;
+  }
+  function findRange(anchor) {
+    const root = anchor.where ? mhZone(anchor.where) : ed();      // a title/subtitle thread is looked for in the banner only
+    if (!root) return null;
+    const ix = textIndex(root);
+    if (!ix.nodes.length) return null;
+    const i = findHit(ix.text, anchor);
+    if (i < 0) return null;
+    return rangeAt(ix.nodes, i, i + anchor.quote.length);
+  }
+  /* stress test 2026-12-18 (scale): many highlights in the article at once. findRange() read every text node of the article
+     again for each one (and wrapRange() did too), so the cost grew with comments x page size: 170 open comments on Djerba cost
+     0.34 s on open, 340 cost 0.8 s, 850 on a 1.4 MB page 18.7 s with the page frozen. Wrapping changes no text, only where the
+     text nodes split, so the text is read ONCE: every anchor's place is found in it, the ones that overlap no other are wrapped
+     from the last to the first (a wrap only splits nodes at or after its own start, so the nodes before it are still as read),
+     and only the overlapping ones go the old way, one read each, in their own order, exactly as before.
+     items: [{anchor, id, kind}]; -> the Set of ids that found no place. */
+  function anchorLint(dropMissing) {         // the prose check's marks, the same way
+    const list = (state.lint || []).filter(f => f.anchor);
+    if (list.length < 8) { for (const f of list) { const rg = findRange(f.anchor); if (rg) wrapRange(rg, f.id, false, 'lint'); else if (dropMissing) f.anchor = null; } return; }
+    const missed = anchorMany(list.map(f => ({ anchor: f.anchor, id: f.id, kind: 'lint' })));
+    if (dropMissing) for (const f of list) if (missed.has(f.id)) f.anchor = null;
+  }
+  function anchorMany(items) {
+    const missed = new Set(), slow = [];
+    const root = ed(); const ix = root ? textIndex(root) : null;
+    const hits = [];
+    for (const it of items) {
+      if (!ix || !ix.nodes.length || !it.anchor || it.anchor.where) { slow.push(it); continue; }   // the banner's threads: its own text
+      const i = findHit(ix.text, it.anchor);
+      if (i < 0) { missed.add(it.id); continue; }
+      hits.push({ it, i, e: i + it.anchor.quote.length });
+    }
+    hits.sort((a, b) => a.i - b.i || a.e - b.e);
+    let reach = -1, far = -1;                                  // the furthest end so far, and whose it is
+    for (let k = 0; k < hits.length; k++) {                    // overlapping (or touching) another: the old way, in the list's order
+      if (hits[k].i <= reach) { hits[k].slow = true; hits[far].slow = true; }
+      if (hits[k].e > reach) { reach = hits[k].e; far = k; }
+    }
+    for (let k = hits.length - 1; k >= 0; k--) {
+      const h = hits[k]; if (h.slow) continue;
+      wrapRange(rangeAt(ix.nodes, h.i, h.e), h.it.id, false, h.it.kind);
+    }
+    const slowIds = new Set(hits.filter(h => h.slow).map(h => h.it));
+    for (const it of items) {
+      if (!slowIds.has(it) && !slow.includes(it)) continue;
+      const r = findRange(it.anchor); if (r) wrapRange(r, it.id, false, it.kind); else missed.add(it.id);
+    }
+    return missed;
   }
   function focusThread(id, fromDoc) {
     state.active = id; if (state.filter === 'changes') setFilter('all'); toggle(true);
@@ -2110,7 +2173,7 @@
     let r; try { r = await (await fetch(API + '/review/lint', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html: ed().innerHTML }) })).json(); }
     catch (e) { toast('Server not reachable'); b.disabled = false; b.textContent = 'Prose check'; return; }
     state.lint = r.findings || [];
-    for (const f of state.lint) { if (!f.anchor) continue; const rg = findRange(f.anchor); if (rg) wrapRange(rg, f.id, false, 'lint'); else f.anchor = null; }
+    anchorLint(true);
     state.voice = null;                       // the Voice line is off (2026-09-27); the word cards stay
     b.disabled = false; b.textContent = 'Prose check';
     if (state.filter === 'changes') setFilter('all');

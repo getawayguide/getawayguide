@@ -136,10 +136,16 @@ def measure(rel, html_text):
     import hashlib, json
     cache = ROOT / ".tmp" / "bgfit_cache" / (hashlib.sha1((html_text + repr(BANDS) + repr(PHONE_BANDS)).encode("utf-8")).hexdigest()[:16] + ".json")
     if cache.exists():
-        return {int(k): v for k, v in json.loads(cache.read_text(encoding="utf-8")).items()}
+        try:
+            return {int(k): v for k, v in json.loads(cache.read_text(encoding="utf-8")).items()}
+        except (ValueError, AttributeError, OSError):
+            pass        # a cut-short cache file (a run killed mid-write; the editor box carries it across sleeps): measure again
     out = _measure(rel, html_text)
     cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(out), encoding="utf-8")
+    tmp = cache.with_name(cache.name + ".part")     # whole or absent, never half (box_cache.py skips *.part)
+    tmp.write_text(json.dumps(out), encoding="utf-8")
+    import os
+    os.replace(tmp, cache)
     return out
 
 

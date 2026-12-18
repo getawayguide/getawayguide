@@ -401,8 +401,17 @@ def sync(status_only=False):
             if out("rev-parse", BRANCH) != local:
                 drop_copies(aside)
                 raise Skip("main moved while rebasing (someone committed); next run")
+            # recovery drill 2026-12-18 (P5): the list is written BEFORE main moves. A sync killed between the two (the lid
+            # closed) left the PC's text in conflicts/ with nothing listing it, and the next sync was clean: a dropped
+            # change nobody was told about. Listed first, a kill leaves at worst an entry for a move that did not happen,
+            # which the next sync makes again.
+            before_pending = load_pending()
+            if aside:
+                save_pending(before_pending + aside)
             r = git("reset", "--keep", new, check=False)
             if r.returncode != 0:
+                if aside:
+                    save_pending(before_pending)
                 drop_copies(aside)
                 raise Problem("rebased%s, but GitHub's changes touch files with uncommitted edits on the PC, so "
                               "main was left as it was: %s" % (" (setting %d file(s) aside)" % len(aside) if aside else " cleanly",
@@ -411,7 +420,6 @@ def sync(status_only=False):
             if prev != local:
                 raise Problem("main moved during the sync; commit %s may need re-applying (git cherry-pick %s)" % (prev, prev))
             if aside:
-                save_pending(load_pending() + aside)
                 for rec in aside:
                     log("SET ASIDE %s: the PC's change clashed with GitHub's; GitHub's text kept in the file, the PC's in "
                         ".tmp/drafts_remote/conflicts/%s (commit %s %s)" % (rec["path"], rec.get("laptop") or "(deleted on the PC)",
