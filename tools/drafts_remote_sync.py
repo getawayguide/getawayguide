@@ -416,6 +416,37 @@ def commit_editor_state():
             pass
 
 
+def mac_twins(names):
+    """groups of tracked names that are the same file on a Mac (APFS ignores case and Unicode form: "T\u00fcrkiye" typed
+    composed and decomposed, or "Istanbul.html" and "istanbul.html", are ONE file there), each group sorted"""
+    import unicodedata
+    groups = {}
+    for n in names:
+        if n:
+            groups.setdefault(unicodedata.normalize("NFC", n).casefold(), []).append(n)
+    return [sorted(g) for g in groups.values() if len(g) > 1]
+
+
+def mac_twins_guard():
+    """2026-12-18 (laptop stress test F7, S21): nothing refused two tracked names that are the same file on a Mac. Both reached
+    GitHub, and on the Mac one file held both: git status never settled there. The push stops when it would ADD such a twin
+    (a name origin does not have yet); a twin already on GitHub is logged, not blocked, so the sync keeps working while it is
+    renamed by hand."""
+    def tree(ref):
+        r = git("ls-tree", "-r", "--name-only", "-z", ref, check=False)
+        return set((r.stdout or "").split("\0")) - {""} if r.returncode == 0 else set()
+    mine, theirs = tree(BRANCH), tree("origin/" + BRANCH)
+    twins = mac_twins(mine)
+    new = [g for g in twins if any(n not in theirs for n in g)]
+    for g in twins:
+        if g not in new:
+            log("WARNING: GitHub's Drafts holds names that are the same file on a Mac: %s (rename one)" % ", ".join(ascii(n) for n in g))
+    if new:
+        raise Problem("not pushed: these names are the same file on a Mac (case or accents written two ways): %s. "
+                      "Rename one with git mv so only one is tracked, commit, and the next sync pushes"
+                      % "; ".join(" and ".join(ascii(n) for n in g) for g in new[:5]))
+
+
 def sync(status_only=False):
     preflight()
     if not status_only:
@@ -472,6 +503,7 @@ def sync(status_only=False):
                 ahead, behind, local[:8], new[:8], ("; %d file(s) set aside" % len(aside)) if aside else ""))
         ahead, behind = counts()
     if ahead:
+        mac_twins_guard()
         r = git("push", "--quiet", "origin", "%s:refs/heads/%s" % (BRANCH, BRANCH), check=False, timeout=600)
         if r.returncode != 0:
             raise Problem("push refused or failed: " + (r.stderr or r.stdout).strip()[-600:])

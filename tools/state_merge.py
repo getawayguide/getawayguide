@@ -105,9 +105,61 @@ def _load(text, default):
 
 
 # ------------------------------------------------------------------------------------------------ the merges
+THREAD_FIELDS = ("text", "resolved", "resolved_by", "status", "anchor", "kind", "edit", "edits", "unanchored", "sentAt")
+
+
+def three_way_threads(base, a, b):
+    """the Worker's threeWayThreads (blog_git.mjs): for each thread all three copies hold, a field or a reply that only one
+    side changed since the common copy is set to that side's value on both a and b. What both changed is left to the
+    thread-level rule. Mutates a and b; returns how many values moved."""
+    canon = lambda v: json.dumps(v, sort_keys=True, ensure_ascii=False)
+    eq = lambda x, y: canon(x) == canon(y)
+
+    def threads(obj):
+        lst = obj.get("threads") if isinstance(obj, dict) else None
+        return {t["id"]: t for t in (lst if isinstance(lst, list) else []) if isinstance(t, dict) and t.get("id")}
+
+    def put(t, k, v):
+        if v is None and k not in t:
+            return
+        if v is None:
+            t.pop(k, None)
+        else:
+            t[k] = json.loads(json.dumps(v))
+
+    bt, at, yt = threads(base), threads(a), threads(b)
+    moved = 0
+    for tid, t0 in bt.items():
+        x, y = at.get(tid), yt.get(tid)
+        if x is None or y is None:
+            continue
+        for k in THREAD_FIELDS:
+            xv, yv, bv = x.get(k), y.get(k), t0.get(k)
+            if eq(xv, yv):
+                continue
+            if eq(xv, bv):
+                put(x, k, yv); moved += 1
+            elif eq(yv, bv):
+                put(y, k, xv); moved += 1
+        reps = lambda t: {r["id"]: r for r in (t.get("replies") or []) if isinstance(r, dict) and r.get("id")}
+        r0, rx, ry = reps(t0), reps(x), reps(y)
+        for rid, br in r0.items():
+            p, q = rx.get(rid), ry.get(rid)
+            if p is None or q is None or eq(p, q):
+                continue
+            if eq(p, br):
+                p.clear(); p.update(json.loads(json.dumps(q))); moved += 1
+            elif eq(q, br):
+                q.clear(); q.update(json.loads(json.dumps(p))); moved += 1
+    return moved
+
+
 def merge_comments(base, ours, theirs):
-    """redline.comments_save(key, theirs) over ours, in a scratch store: the editor's thread-level rule, unchanged.
-    (The base is not needed: the store records its deletions, so a thread missing on one side is not a deletion.)"""
+    """redline.comments_save(key, theirs) over ours, in a scratch store: the editor's thread-level rule.
+    (The store records its deletions, so a thread missing on one side is not a deletion.)
+    2026-12-18 (laptop stress test F6/C04, the twin of the Worker's concurrency F3 fix, blog_git.threeWayThreads): first each
+    field and each reply is settled against the common copy, so a value only ONE side changed is that side's whatever the
+    `at` stamps say. The laptop's edit of a comment's text and the cloud's Resolve of it both survive."""
     os.environ["BLOG_STATE"] = "tmp"               # this process only: redline's import must not look for _state
     sys.path.insert(0, str(HERE))
     try:
@@ -117,6 +169,13 @@ def merge_comments(base, ours, theirs):
     d = _load(theirs, {"threads": []})
     if not isinstance(d, dict) or not isinstance(d.get("threads"), list):
         raise Clash("their copy is not a comment store")
+    try:
+        b = _load(base, None)
+        o = _load(ours, None)
+    except ValueError:
+        b = o = None
+    if isinstance(b, dict) and isinstance(o, dict) and isinstance(o.get("threads"), list) and three_way_threads(b, o, d):
+        ours = json.dumps(o, ensure_ascii=False, indent=1)
     with tempfile.TemporaryDirectory(prefix="statemerge-") as td:
         saved = redline.COMMENTS
         redline.COMMENTS = Path(td)
