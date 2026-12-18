@@ -80,7 +80,8 @@ class _flock:
                 # Windows answers EACCES, not EEXIST, for a lock file another process is deleting at that
                 # moment: 2 of 250 concurrent saves raised straight through (stress test 2026-10-15)
                 try:
-                    if time.time() - self.path.stat().st_mtime > 60:
+                    age = time.time() - self.path.stat().st_mtime
+                    if age > 60 or (age > 1 and self._owner_dead()):
                         self.path.unlink()
                         continue
                 except OSError:
@@ -88,6 +89,22 @@ class _flock:
                 if time.time() - t0 > 15:
                     raise TimeoutError("the store %s is locked by another process" % self.path.name)
                 time.sleep(0.02 + 0.03 * ((time.time() * 1000) % 3))
+
+    def _owner_dead(self):
+        """the lock names its owner's pid: when that process is gone (the photo server was killed inside a save) the lock is
+        nobody's. It used to block every save of that store for a minute, and the save gave up after 15 s with a 500
+        (stress test 2026-12-18, E4: 4 of 6 kills left one). An unreadable or empty lock is left to the 60 s rule."""
+        try:
+            pid = int(self.path.read_text(encoding="ascii", errors="replace").strip() or 0)
+        except (OSError, ValueError):
+            return False
+        if pid <= 0 or pid == os.getpid():
+            return False
+        try:
+            import xplat
+            return not xplat.pid_alive(pid)
+        except Exception:
+            return False
 
     def __exit__(self, *a):
         try:
@@ -315,11 +332,14 @@ def slug_for(rel):
     # served in place of the round written after it: the new tab showed two stale changes and
     # none of the new ones. A round a newer one replaces should be closed, but the newest must
     # win even when it is not.
+    # stress test 2026-12-18 (routines D1): a clone gives every file the checkout's time, so two open rounds tied and the first in
+    # directory order won (r9 before r10). The round number in the slug (-rN) decides first; the file time only among equals.
     best = None
     for d in STORE.glob("*/proposal.json"):
         p = json.loads(d.read_text(encoding="utf-8"))
         if p["article_dir"] + "/" + p["article"] == rel and not (d.parent / "applied.json").exists():
-            m = d.stat().st_mtime
+            n = re.search(r"-r(\d+)$", p["slug"])
+            m = (int(n.group(1)) if n else 0, d.stat().st_mtime)
             if best is None or m > best[0]:
                 best = (m, p["slug"])
     return best[1] if best else None

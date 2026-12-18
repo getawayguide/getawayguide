@@ -242,10 +242,17 @@ def gate_url():
     return (os.environ.get("GATE_URL") or worker_url()).rstrip("/")
 
 
+GATE_SAID = {"why": "the Worker did not answer"}      # why gate_info() had no answer, for the refusal's one line
+
+
 def gate_info(sha):
     """the Worker's answer for this sha: {approved, allow_protected, mover, ...}, or None when it does not answer"""
     code, j = worker_call("push_gate", query="&sha=" + sha, timeout=30, base=gate_url())
     if code == 0 or not isinstance(j, dict) or "approved" not in j:
+        # 401/403: this computer sent no key or a wrong one (BLOG_SYNC_KEY is not in a launchd job's environment unless the
+        # job sets it). It used to read "did not answer", like a Mac that is offline (stress test 2026-12-18, P06)
+        GATE_SAID["why"] = ("the Worker did not answer (offline, or WORKER_URL / GATE_URL is wrong)" if code == 0 else
+                            "the Worker answered HTTP %d%s" % (code, ": this computer's key (BLOG_SYNC_KEY or PUSH_GATE_KEY) is missing or wrong" if code in (401, 403) else ""))
         return None
     return j
 
@@ -311,8 +318,16 @@ def push(a):
         say("cloud_push: REFUSED, Kevin has not approved %s (%s)" % (sha[:12], info.get("why") or info.get("error") or ""))
         return 4
     if mode == "app" and info is None:
-        say("cloud_push: REFUSED, the Worker did not answer, and only the Worker moves main (app)")
+        say("cloud_push: REFUSED, %s, and only the Worker moves main (app)" % GATE_SAID["why"])
         return 9
+    if mode == "ruleset" and info is None:
+        # nothing between here and main asks for Kevin's approval in this mode: the remote's rule cannot know it. With no
+        # answer the push used to go on, and against a remote without the rule an unapproved commit moved main (stress
+        # test 2026-12-18, P05r)
+        say("cloud_push: REFUSED, %s, so Kevin's approval of %s could not be checked" % (GATE_SAID["why"], sha[:12]))
+        return 4
+    if mode == "github" and info is None:
+        say("cloud_push: note, %s; going on, because the push-gate check on GitHub asks it again and decides" % GATE_SAID["why"])
     gate_ref = "refs/heads/gate/" + sha[:12]
     if mode in ("github", "app"):
         r = git(repo, "push", "--quiet", a.remote, sha + ":" + gate_ref, check=False)
@@ -342,7 +357,8 @@ def push(a):
         say("cloud_push: waiting for push-gate on %s" % sha[:12])
         if not wait_check(a.github_api, a.slug, sha, os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"), a.wait_min):
             git(repo, "push", "--quiet", a.remote, ":" + gate_ref, check=False)
-            say("cloud_push: REFUSED, push-gate did not pass on %s" % sha[:12])
+            say("cloud_push: REFUSED, push-gate did not pass on %s within %d min%s" % (
+                sha[:12], a.wait_min, "" if info is not None else " (%s, so the approval was never confirmed)" % GATE_SAID["why"]))
             return 6
     # CLOUD_PUSH_SHA (2026-12-04, Kevin: "unblock"): a cloud session's pre-push hook (Drafts/cloud/setup.sh) lets a push to
     # main through only when it comes from here, after the approval check and push-gate above, and only for this exact sha

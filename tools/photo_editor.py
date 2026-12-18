@@ -701,6 +701,9 @@ def clean_name(stem):
     # & + ' are out too: a file name reaches the page inside href/srcset, where an & must be escaped and the
     # tier tools do not escape it (El Camino Pub & Hostel.jpg, 2026-10-19)
     s = re.sub(r'[<>:"/\\|?*%#&+' + "']", "", s)
+    # control characters (a tab or a line break inside a name), and a leading dot or dash: the archive file would be
+    # hidden (.x.jpg, and ._x.jpg reads as macOS's AppleDouble twin) or read as an option by a command line (2026-12-18)
+    s = re.sub(r"[\x00-\x1f\x7f\u200e\u200f\u202a-\u202e\u2066-\u2069]", " ", s).lstrip(".-_ ")
     s = re.sub(r"\s{2,}", " ", s).strip()[:80].strip() or "photo"   # with -N and tier suffixes a long stem passed Windows' path limit
     # a stem that ends like a tier (pic-mob, IMG_1234-2x, x-100w) shares file names with ANOTHER photo's tiers (pic-mob-2x.jpg
     # is both pic's phone file and pic-mob's desktop file) and the Worker's photoTier reads it as that photo (2026-12-18)
@@ -1112,6 +1115,8 @@ def import_photo(src, country_dir, city, rot=0, flip=None, dev=None, name_hint=N
             fd = os.open(dest, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.close(fd)
             break
         except FileExistsError:
+            if _dead_reservation(dest):
+                continue                          # the same name again: it is free now
             dest, n = dest_dir / f"{base}-{n}{ext}", n + 1
     try:
         _import_write(src, dest, reencode, rot, flip, angle, dev, masks, recipe)
@@ -1119,6 +1124,27 @@ def import_photo(src, country_dir, city, rot=0, flip=None, dev=None, name_hint=N
         dest.unlink(missing_ok=True)              # a truncated or unreadable source leaves nothing behind
         raise ValueError("the source could not be imported: %s" % str(e)[:120]) from e
     return dest
+
+
+_SERVER_STARTED = time.time()
+
+
+def _dead_reservation(dest, older=600):
+    """an EMPTY archive file left by an import that never finished (the server was killed between reserving the name and
+    writing the photo; stress test 2026-12-18, E3: Images/<Country>/<City>/huge.jpg stayed at 0 bytes for good and the
+    retry became huge-2.jpg). A live import holds its empty file for seconds, so only one from before this server
+    started, or untouched for ten minutes, is taken away. It is renamed first: of two imports that find it, one rename wins and the other just sees the name free."""
+    try:
+        st = dest.stat()
+        # ...or one from before this server started: nothing of this process can still be writing it
+        if st.st_size != 0 or not (st.st_mtime < _SERVER_STARTED - 2 or time.time() - st.st_mtime >= older):
+            return False
+        gone = dest.with_name("%s.dead-%d-%d" % (dest.name, os.getpid(), threading.get_ident()))
+        os.rename(dest, gone)
+        gone.unlink()
+        return True
+    except OSError:
+        return False
 
 
 def _import_write(src, dest, reencode, rot, flip, angle, dev, masks, recipe):
@@ -4204,6 +4230,21 @@ def api_import():
     d = request.get_json(force=True) or {}
     cid = d.get("cid") if isinstance(d, dict) else None
     cid = cid if isinstance(cid, str) and _CID_RE.match(cid) else None
+    if not cid:
+        body, status = _import_run(d)
+        return jsonify(body), status
+    # one insert at a time per id: two tabs (or a retry over a slow first try) sending the same cid together each saw
+    # "not done yet" and archived the photo twice, as x.jpg and x-2.jpg (stress test 2026-12-18, E2e)
+    with _CID_LOCKS_GUARD:
+        lock = _CID_LOCKS.setdefault(cid, threading.Lock())
+    with lock:
+        return _import_with_cid(d, cid)
+
+
+_CID_LOCKS, _CID_LOCKS_GUARD = {}, threading.Lock()
+
+
+def _import_with_cid(d, cid):
     if cid:
         with _IR_LOCK:
             prev = _ir_load().get(cid)

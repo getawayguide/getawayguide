@@ -1356,7 +1356,10 @@ def statuses(pkg, store, done):
     return {e["id"]: item_status(kind, e, A.get(e["id"]), log_for(e["id"])) for kind, e in _entries_with_kind(pkg)}
 
 
-def mark_done(iid, text, pkg=None):
+def mark_done(iid, text, pkg=None, rev=None):
+    """rev: the answer revision the work was done FOR (`todo` prints it). Stress test 2026-12-18 (routines B1): without it the
+    revision is read when `done` runs, so an answer he changed while Claude worked (the session pulls before it commits) was
+    settled unread. With it, a newer answer stays "working" and comes round again."""
     pkg = pkg or load_package()[0]
     kinds = {e["id"]: k for k, e in _entries_with_kind(pkg)}
     if iid not in kinds:
@@ -1364,7 +1367,10 @@ def mark_done(iid, text, pkg=None):
     with FileLock(done_path()):
         store, _old = load_answers(pkg["id"])
         done = load_done(pkg["id"])
-        done["items"][iid] = {"text": _clean(text, 400), "rev": work_rev(kinds[iid], store["answers"].get(iid)), "at": now_iso()}
+        now_rev = work_rev(kinds[iid], store["answers"].get(iid))
+        done["items"][iid] = {"text": _clean(text, 400), "rev": now_rev if rev is None else min(int(rev), now_rev), "at": now_iso()}
+        if rev is not None and int(rev) < now_rev:
+            done["items"][iid]["newer"] = now_rev             # said by `done`: his answer changed since; it is still to do
         write_json_atomic(done_path(), done)
     cloud_kick()                                        # settled now: its screenshots go from R2
     return done["items"][iid]
@@ -1968,12 +1974,17 @@ def main(argv):
             ids = [i for i, s in st.items() if s["state"] == state]
             out(f"{state}: {len(ids)}")
             for i in ids:
-                out(f"  {i}  {titles[i][:70]}" + (f"\n      his answer: {st[i]['answer']}" if st[i]["answer"] else "")
+                kinds_ = {e["id"]: k for k, e in _entries_with_kind(pkg)}
+                out(f"  {i}  {titles[i][:70]}" + (f"\n      his answer (revision {work_rev(kinds_[i], store['answers'].get(i))}): {st[i]['answer']}" if st[i]["answer"] else "")
                     + (f"\n      done: {st[i]['text']}" if state == "settled" and cmd == "status" else ""))
         return 0
     if cmd == "done":
-        d = mark_done(rest[0], " ".join(rest[1:]))
-        out(f"{rest[0]}: settled at answer revision {d['rev']}")
+        rev = None
+        if "--rev" in rest:                                 # the revision `todo` showed when the answer was read
+            k = rest.index("--rev")
+            rev = int(rest[k + 1]); rest = rest[:k] + rest[k + 2:]
+        d = mark_done(rest[0], " ".join(rest[1:]), rev=rev)
+        out(f"{rest[0]}: settled at answer revision {d['rev']}" + (f"; his answer has changed since (revision {d['newer']}): still to do, read it again with `todo`" if d.get("newer") else ""))
         return 0
     if cmd == "watch":                                  # for a Monitor: one line each time an item starts needing work
         every = float(rest[rest.index("--every") + 1]) if "--every" in rest else 15

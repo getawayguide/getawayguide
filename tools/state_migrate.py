@@ -48,6 +48,9 @@ GITIGNORE = """# tools/state_migrate.py: what in _state/ is never committed
 *.Fswap
 .cloudsync-*
 __pycache__/
+# macOS litter (Finder's folder settings, the ._ twins it writes on exFAT and network volumes)
+.DS_Store
+._*
 # the editor's repair copies of a torn store, and the merge driver's clash copies: local only
 *.corrupt-*
 conflicts/

@@ -210,7 +210,9 @@ def watchdog_running(fresh=False):
     def read():
         if sys.platform == "darwin":   # the Mac's watchdog is tools/sleep_watchdog.py (2026-12-12, the XPS's reply 3)
             try:
-                r = subprocess.run(["pgrep", "-f", r"sleep_watchdog\.py"], capture_output=True, timeout=10)
+                # the script itself, as a path's last part or a word: tools/test_sleep_watchdog.py (and anything else whose
+                # command line merely contains the name) read as "running" (stress test 2026-12-18, W4d)
+                r = subprocess.run(["pgrep", "-f", r"(^|[ /])sleep_watchdog\.py( |$)"], capture_output=True, timeout=10)
                 return r.returncode == 0 if r.returncode in (0, 1) else None   # 1 = no match; anything else = unknown
             except Exception:
                 return None

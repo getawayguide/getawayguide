@@ -60,10 +60,21 @@ def env_key(name):
     return os.environ.get(name, "")
 
 
-def write_answer(key, tid, reply, find=None, replace=None, status="answered", extra=None):
+class NotWaiting(SystemExit):
+    """the thread no longer waits for Claude (answered, applied, resolved): nothing was written"""
+
+
+def write_answer(key, tid, reply, find=None, replace=None, status="answered", extra=None, force=False):
     data = redline.comments_load(key)
     for t in data.get("threads", []):
         if t["id"] == tid:
+            # stress test 2026-12-18 (routines A1, A2): only a thread that still waits is answered. Two answer runs on one
+            # thread (the Worker's own and "Answer it in the cloud", or a Retry) each added a reply and the second replaced
+            # the first edit under him; a thread he had resolved, or whose answer he had already applied, was answered again
+            # and went back to "answered". The routine's prompt says "only if its status is still sent"; this is that check.
+            if not force and (t.get("resolved") or t.get("status") not in (None, "", "sent")):
+                raise NotWaiting("%s in %s no longer waits for Claude (%s): nothing written. --force answers it anyway."
+                                 % (tid, key, "resolved" if t.get("resolved") else "status " + str(t.get("status"))))
             t.setdefault("replies", []).append({"author": "Claude", "created": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()),   # UTC like the editor's, so replies sort in order
                                                 "id": "re" + format(int(time.time() * 1000), "x"), "text": reply})
             t["status"] = status
@@ -290,6 +301,7 @@ if __name__ == "__main__":
     ap.add_argument("--reply", default=""); ap.add_argument("--find-file"); ap.add_argument("--replace-file")
     ap.add_argument("--ask", action="store_true", help="ask the Claude API (needs ANTHROPIC_API_KEY in .env)")
     ap.add_argument("--cli", action="store_true", help="ask through the bundled Claude Code CLI (Kevin's login)")
+    ap.add_argument("--force", action="store_true", help="answer a thread that no longer waits (already answered, applied or resolved)")
     a = ap.parse_args()
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -309,5 +321,5 @@ if __name__ == "__main__":
                 html = f                                 # a test store with no article: nothing to check against
             if html.count(f) != 1:
                 print("warning: find occurs %d times in the file on disk (the editor matches its own copy)" % html.count(f))
-        t = write_answer(a.key, a.thread, a.reply or "Done.", f, r)
+        t = write_answer(a.key, a.thread, a.reply or "Done.", f, r, force=a.force)
     print("answered %s: status %s%s" % (t["id"], t.get("status"), ", edit attached" if t.get("edit") else ""))

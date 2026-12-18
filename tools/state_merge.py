@@ -79,6 +79,10 @@ def dump_like(obj, sample_text):
     bom = "﻿" if (sample_text or "").startswith("﻿") else ""
     if bom:
         return bom + dump_like(obj, sample_text[1:])
+    if "\r\n" in (sample_text or "") and "\n" not in sample_text.replace("\r\n", ""):
+        # a store written on the XPS (1,402 of the real _state/*.json, 2026-12-18): matched and written back with its
+        # own line ends, instead of falling through to the default format and turning the whole file LF
+        return dump_like(obj, sample_text.replace("\r\n", "\n")).replace("\n", "\r\n")
     try:
         cur = json.loads(sample_text)
     except ValueError:
@@ -189,6 +193,10 @@ def _merge_value(b, o, t, path, sets=False):
     if isinstance(o, list) and isinstance(t, list):
         bl = b if isinstance(b, list) else []
         oi, ti, bi = _ids(o), _ids(t), (_ids(bl) if bl else [])
+        if bi:
+            # a side that emptied a list of {id} records (the last to-do ticked off) is still a list of records: its
+            # deletions merge with the other side's additions instead of clashing on the whole file (2026-12-18)
+            oi, ti = ([] if not o else oi), ([] if not t else ti)
         if oi is not None and ti is not None and bi is not None:
             om, tm, bm = ({x["id"]: x for x in L} for L in (o, t, bl))
             out = []
@@ -197,7 +205,13 @@ def _merge_value(b, o, t, path, sets=False):
                 if v is not _MISSING:
                     out.append(v)
             return out
+    if isinstance(o, list) and isinstance(t, list) and isinstance(b, list) and b and o[:len(b)] == b and t[:len(b)] == b:
+        # both sides only ADDED to the end of a list (a round's applied.json: `ids`, and `log`, whose entries have no id):
+        # the common part, our additions, then theirs that we do not already have (2026-12-18)
+        return o + [x for x in t[len(b):] if x not in o[len(b):]]
     key = path[-1] if path else None
+    if key in MAX_KEYS and isinstance(o, str) and isinstance(t, str) and o.isdigit() and t.isdigit():
+        return o if int(o) >= int(t) else t          # a counter kept as text: "10" is later than "9"
     if key in MAX_KEYS and all(isinstance(x, (str, int, float)) and not isinstance(x, bool) for x in (o, t)) \
             and type(o) is type(t):
         return max(o, t)
@@ -349,6 +363,15 @@ def keep_clash(path, base, ours, theirs, why):
     d.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     flat = re.sub(r"[^A-Za-z0-9._-]+", "__", (path or "file").replace("\\", "/"))
+    # the same clash again (a sync that cannot land redoes its rebase every 5 minutes): the copies are already here.
+    # Without this the folder grew by three files per stuck store per tick, for as long as the sync was stuck (2026-12-18)
+    want = {side: (text or "").encode("utf-8", "surrogateescape") for side, text in (("ours", ours), ("theirs", theirs))}
+    for prev in sorted(d.glob(flat + ".*.ours"), reverse=True)[:20]:
+        try:
+            if prev.read_bytes() == want["ours"] and prev.with_suffix(".theirs").read_bytes() == want["theirs"]:
+                return d
+        except OSError:
+            pass
     for side, text in (("ours", ours), ("theirs", theirs), ("base", base)):
         with open(d / ("%s.%s.%s" % (flat, stamp, side)), "wb") as f:
             f.write((text or "").encode("utf-8", "surrogateescape"))

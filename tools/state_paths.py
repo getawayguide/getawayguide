@@ -416,7 +416,9 @@ def commit_state(repo=None, message=None):
     except ValueError:
         raise StateNotReady("the state folder %s is not inside the drafts repo %s; nothing committed" % (st, repo))
     for i in range(4):          # "unable to index file": a file a scanner still holds right after it was written; again
-        r = _git("add", "-A", "--", rel, cwd=repo)
+        # Finder's .DS_Store and the ._* twins macOS writes on an exFAT or network volume are never state: they were
+        # committed to the private repo with the editor's stores (stress test 2026-12-18, S11)
+        r = _git("add", "-A", "--", rel, ":(exclude,glob)**/.DS_Store", ":(exclude,glob)**/._*", cwd=repo)
         if not r.returncode:
             break
         import time
@@ -430,6 +432,17 @@ def commit_state(repo=None, message=None):
     if r.returncode:
         raise RuntimeError("git commit failed: %s" % (r.stderr or r.stdout).strip()[-300:])
     return _git("rev-parse", "--short", "HEAD", cwd=repo).stdout.strip()
+
+
+def driver_ok(drv):
+    """a merge.blogstate.driver line whose python and state_merge.py both exist HERE (a Drafts folder copied from another
+    computer keeps that computer's paths, and git then merges nothing; 2026-12-18)"""
+    import shlex
+    try:
+        words = [w for w in shlex.split(drv or "")[:2] if not w.startswith("%")]
+    except ValueError:
+        return False
+    return len(words) == 2 and "state_merge.py" in words[1] and all(os.path.exists(w) for w in words)
 
 
 def readiness():
@@ -447,7 +460,7 @@ def readiness():
     tracked = _git("ls-files", "--error-unmatch", "_state/" + MARKER, cwd=drafts).returncode == 0 if inside else False
     out.append(("_state/ committed in the drafts repo", tracked, "git add _state; commit (morning.md step 4)"))
     drv = _git("config", "--get", "merge.blogstate.driver", cwd=drafts).stdout.strip()
-    out.append(("merge driver installed in Drafts", "state_merge.py" in drv, drv or "python tools/state_migrate.py --install-driver Drafts"))
+    out.append(("merge driver installed in Drafts", driver_ok(drv), (drv + ("" if driver_ok(drv) or not drv else "  <- names files that are not on this computer: python tools/state_migrate.py --install-driver Drafts")) or "python tools/state_migrate.py --install-driver Drafts"))
     ga = ROOT.parent / "get apps" / "tools"
     for f, needle in (("blog_cloud_sync.py", "state_disk"), ("blog_jobs.py", "state_dir(root, \"comments\""),
                       ("blog_inbox.py", "QUEUE_TAB_STATE"), ("blog_voice.py", "state_dir(root, \"comments\"")):

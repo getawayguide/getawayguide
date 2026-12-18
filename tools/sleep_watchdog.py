@@ -168,8 +168,21 @@ class Mac:
         return "; ".join(warn)
 
 
+def is_watchdog(pid):
+    """is that pid a sleep watchdog? None when ps cannot say. A pid file outlives a watchdog that died without cleaning up
+    (power loss, kill -9), and after a restart its number belongs to some other program (stress test 2026-12-18, W2)."""
+    try:
+        r = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True, timeout=10)
+    except Exception:
+        return None
+    if r.returncode != 0 and not r.stdout.strip():
+        return False
+    return "sleep_watchdog" in r.stdout
+
+
 def other_watchdogs(tmp):
-    """live watchdogs of this repo: each one keeps .tmp/sleep_watchdog-<pid>.pid while it runs (dead ones' files go)"""
+    """live watchdogs of this repo: each one keeps .tmp/sleep_watchdog-<pid>.pid while it runs (dead ones' files go,
+    and so does one whose pid is some other program now)"""
     out = []
     for f in tmp.glob("sleep_watchdog-*.pid"):
         try:
@@ -180,11 +193,15 @@ def other_watchdogs(tmp):
             continue
         try:
             os.kill(pid, 0)
-            out.append(pid)
         except ProcessLookupError:
             f.unlink(missing_ok=True)
+            continue
         except PermissionError:
-            out.append(pid)
+            pass
+        if is_watchdog(pid) is False:
+            f.unlink(missing_ok=True)
+            continue
+        out.append(pid)
     return out
 
 
@@ -207,6 +224,17 @@ class Watchdog:
     def log(self, m):
         with open(self.logf, "a", encoding="utf-8") as f:
             f.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {m}\n")
+
+    def take_stop(self):
+        """the stop file is an order to EVERY watchdog. The first one to see it used to delete it, so a second one (two
+        `awake on`, or the runbook's overlap at the end of a rest) never saw it and kept the Mac awake (stress test
+        2026-12-18, W1). Now each one gives up its own pid file first and the last one out removes the stop file."""
+        try:
+            self.pidf.unlink(missing_ok=True)
+        except (AttributeError, OSError):
+            pass
+        if not other_watchdogs(self.tmp):
+            self.take(self.stop)
 
     def take(self, p):
         """True (and the file removed) if the flag is there"""
@@ -304,6 +332,17 @@ class Watchdog:
                  + (f"; WARNING: {warn}" if warn else ""))
         if warn:
             print("WARNING:", warn)
+        def _term(signum, frame):
+            # `kill <pid>`, a logout or launchd: without this Python died on the spot, the pid file stayed and the log
+            # never said the watchdog had stopped (stress test 2026-12-18, W3)
+            self.log("signal %d: hold released; exiting" % signum)
+            raise SystemExit(0)
+        try:
+            import signal
+            signal.signal(signal.SIGTERM, _term)
+            signal.signal(signal.SIGHUP, _term)
+        except (ValueError, AttributeError, OSError):       # not the main thread (a test), or no such signal
+            pass
         try:
             return self._loop()
         finally:
@@ -317,14 +356,14 @@ class Watchdog:
         last_reason = ""
         while True:
             if self.wait(a.tick):
-                self.take(self.stop)
+                self.take_stop()
                 self.log("stop file seen; hold released; exiting")
                 return 0
             done_now = False
             if self.take(self.sleep_now):
                 self.log(f"sleep_now seen: Claude is done; resting in {a.grace_sec:g} s")
                 if self.wait(a.grace_sec):
-                    self.take(self.stop)
+                    self.take_stop()
                     self.log("stop file seen; hold released; exiting")
                     return 0
                 done_now = True
@@ -364,7 +403,7 @@ class Watchdog:
         why_end = f"{a.rest_max_hours:g} h cap"
         while time.time() - t0 < a.rest_max_hours * 3600:
             if self.wait(a.rest_check, screen=False):
-                self.take(self.stop)
+                self.take_stop()
                 why_end = "stop file"
                 break
             if self.take(self.rest_end):

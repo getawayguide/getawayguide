@@ -127,7 +127,17 @@ def out(*args, cwd=None):
 
 
 def notify(title, text):
-    """a Windows toast through PowerShell's built-in WinRT API; silently nothing elsewhere"""
+    """a Windows toast through PowerShell's built-in WinRT API; on a Mac a Notification Center banner through
+    osascript (2026-12-18: an alert used to reach nobody at the Mac, only ALERT.txt and the phone's health line);
+    silently nothing elsewhere"""
+    if sys.platform == "darwin":
+        q = lambda x: '"' + x.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")[:220] + '"'
+        try:
+            subprocess.run(["osascript", "-e", "display notification %s with title %s" % (q(text), q(title))],
+                           capture_output=True, timeout=15)
+        except Exception:
+            pass
+        return
     if sys.platform != "win32":
         return
     safe = lambda s: s.replace("'", "''").replace("\n", " ")[:220]
@@ -223,6 +233,7 @@ def preflight():
     hook = Path(out("rev-parse", "--absolute-git-dir")) / "hooks" / "pre-push"
     if not hook.exists() or HOOK_MARK not in hook.read_text(encoding="utf-8", errors="replace"):
         raise Problem("Drafts/.git/hooks/pre-push is missing the privacy guard. Run: python tools/drafts_remote_sync.py --install-hook")
+    check_driver()
     gd = Path(out("rev-parse", "--absolute-git-dir"))
     busy = [n for n in ("index.lock", "rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD")
             if (gd / n).exists()]
@@ -233,6 +244,37 @@ def preflight():
     head = git("symbolic-ref", "-q", "HEAD", check=False).stdout.strip()
     if head != "refs/heads/" + BRANCH:
         raise Skip("Drafts HEAD is %s, not %s" % (head or "detached", BRANCH))
+
+
+def driver_paths(cmd):
+    """the program and script a `merge.blogstate.driver` line names (its first two words, quoted or not)"""
+    import shlex
+    try:
+        words = shlex.split(cmd)
+    except ValueError:
+        return []
+    return [w for w in words[:2] if not w.startswith("%")]
+
+
+def check_driver():
+    """The editor's merge driver is set per clone, as two absolute paths (the python and tools/state_merge.py). A Drafts
+    folder copied from another computer (the Mac's came from the XPS's backup drive, .git included) still names that
+    computer's paths: git then cannot run the driver, treats every store both sides changed as a conflict, and each one
+    is set aside instead of merged (stress test 2026-12-18, S10). A missing or dead driver is pointed at this checkout's
+    own state_merge.py, with this python: the same two settings `state_migrate.py --install-driver` writes."""
+    if not (DRAFTS / "_state" / ".gitattributes").is_file():
+        return                                              # no state in this repo: nothing asks for the driver
+    cur = git("config", "--get", "merge.blogstate.driver", check=False).stdout.strip()
+    parts = driver_paths(cur)
+    if cur and len(parts) == 2 and all(os.path.exists(x) for x in parts):
+        return
+    tool = Path(__file__).resolve().parent / "state_merge.py"
+    if not tool.is_file():
+        return
+    cmd = '"%s" "%s" %%O %%A %%B %%P' % (Path(sys.executable).as_posix(), tool.as_posix())
+    git("config", "merge.blogstate.name", "editor state merge (tools/state_merge.py)")
+    git("config", "merge.blogstate.driver", cmd)
+    log("merge driver %s: now %s" % ("was not installed" if not cur else "named files that are not on this computer (%s)" % cur[:160], cmd))
 
 
 def counts():
@@ -382,7 +424,9 @@ def sync(status_only=False):
         if status_only:
             log("origin has no %s yet" % BRANCH)
             return
-        raise Problem("origin has no %s branch yet; run tools/drafts_remote_setup.ps1 for the first push" % BRANCH)
+        raise Problem("origin has no %s branch yet; the first push is done by hand%s" % (
+            BRANCH, " (tools/drafts_remote_setup.ps1)" if sys.platform == "win32" else
+            ": check the repo is private, then `git -C Drafts push -u origin main`"))
     fetch()
     ahead, behind = counts()
     log("main is %d ahead / %d behind origin/main" % (ahead, behind))
@@ -439,8 +483,10 @@ def settled(which):
     """--settled PATH|all: Kevin (or an agent) merged a set-aside file's PC text back by hand; it leaves the list (its
     copies stay in conflicts/)"""
     pending = load_pending()
-    which = (which or "").replace("\\", "/")
-    keep = [] if which == "all" else [p for p in pending if p["path"] != which]
+    import unicodedata
+    nfc = lambda x: unicodedata.normalize("NFC", x or "")
+    which = nfc((which or "").replace("\\", "/"))        # a Mac shell hands a typed or completed name over decomposed (NFD)
+    keep = [] if which == "all" else [p for p in pending if nfc(p["path"]) != which]
     if len(keep) == len(pending):
         print("nothing set aside for %s (%d waiting: %s)" % (which, len(pending), ", ".join(p["path"] for p in pending) or "none"))
         return 1

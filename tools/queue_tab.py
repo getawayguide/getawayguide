@@ -1601,20 +1601,30 @@ if __name__ == "__main__":
         # it did in replies_done.json beside the store (his reply field stays his; a changed reply shows up again).
         side = queue_dir() / "todo_replies_done.json"
         done = json.loads(side.read_text(encoding="utf-8")) if side.is_file() else {}
+        import hashlib as _hl
+        _tag = lambda s: _hl.sha1(s.encode("utf-8")).hexdigest()[:8]
         if "--replied" in sys.argv:
+            # stress test 2026-12-18 (routines B2): --tag is the tag `--replies` printed beside the reply that was READ. Without it
+            # the reply was recorded as it is when this runs, so one he changed while Claude worked was logged as handled, unread.
+            want = None
+            if "--tag" in sys.argv:
+                k = sys.argv.index("--tag")
+                want = sys.argv[k + 1]; del sys.argv[k:k + 2]
             i = sys.argv.index("--replied")
             iid, text = sys.argv[i + 1], " ".join(sys.argv[i + 2:])
             obj, _v = load_todo()
             it = next((x for x in obj["items"] if x["id"] == iid), None)
             if not it or not it.get("reply"):
                 sys.exit(f"no item {iid!r} with a reply")
+            if want is not None and _tag(it["reply"]) != want:
+                sys.exit(f"{iid}: his reply has changed since you read it (tag {_tag(it['reply'])} now); nothing recorded. Read it again with --replies.")
             done[iid] = {"reply": it["reply"], "did": text, "at": datetime.now().isoformat(timespec="seconds")}
             side.write_text(json.dumps(done, indent=1, ensure_ascii=False), encoding="utf-8")
             print(f"{iid}: recorded")
         else:
             obj, _v = load_todo()
             new = [x for x in obj["items"] if x.get("reply") and (done.get(x["id"]) or {}).get("reply") != x["reply"]]
-            out_ = [f"{len(new)} replies waiting"] + [f"  {x['id']} [{x.get('cat')}/{x.get('kind')}, {x.get('status')}] {x.get('title', '')[:70]}\n      reply: {x['reply'].replace(chr(10), chr(10) + ' ' * 13)}" for x in new]
+            out_ = [f"{len(new)} replies waiting"] + [f"  {x['id']} [{x.get('cat')}/{x.get('kind')}, {x.get('status')}] {x.get('title', '')[:70]}\n      reply (tag {_tag(x['reply'])}): {x['reply'].replace(chr(10), chr(10) + ' ' * 13)}" for x in new]
             sys.stdout.buffer.write(("\n".join(out_) + "\n").encode("utf-8"))
     elif "--repair-cats" in sys.argv:
         dry = "--dry-run" in sys.argv
