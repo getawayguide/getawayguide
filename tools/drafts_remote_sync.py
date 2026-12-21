@@ -372,6 +372,30 @@ def set_aside(path, stamp, commit):
     return rec
 
 
+# Files where GitHub's side always wins a clash, with no copy set aside and no alert (Kevin, 2026-12-21: "yes"). The to-do
+# list is rebuilt from the rounds by whichever editor saves next (round counts, seen/done stamps), and both the Mac's editor
+# and the cloud editor write it, so it clashed on most days: 4 of the 7 files set aside by 12-21 were this file, and none held
+# anything to merge back. Only files whose content is DERIVED belong here, never a draft or a comment store.
+GITHUB_WINS = {"_state/queue/kevin_todo.json"}
+
+
+def take_github(path):
+    """a GITHUB_WINS file in a stopped rebase: GitHub's text (index stage 2), or its deletion, resolves it"""
+    sha = None
+    for rec in git("ls-files", "-u", "-z", "--", path, cwd=WT).stdout.split("\0"):
+        meta, _, _p = rec.partition("\t")
+        if rec and meta.split()[2] == "2":
+            sha = meta.split()[1]
+    if sha:
+        f = WT / path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(gitb("cat-file", "--filters", "--path=" + path, sha, cwd=WT))
+        git("add", "--", path, cwd=WT)
+    else:
+        git("rm", "-q", "--force", "--", path, cwd=WT)
+    log("clash on %s: GitHub's side kept (rebuilt by the editor; nothing set aside)" % path)
+
+
 def rebase_onto_remote(local):
     """main's own commits replayed onto origin/main in a throwaway worktree; returns (the new tip, the files set aside)"""
     if WT.exists():
@@ -396,7 +420,10 @@ def rebase_onto_remote(local):
                               % (r.stderr or r.stdout).strip()[-300:])
             commit = git("rev-parse", "-q", "--verify", "REBASE_HEAD", cwd=WT, check=False).stdout.strip()
             for p in conflicted:
-                aside.append(set_aside(p, stamp, commit))
+                if p in GITHUB_WINS:
+                    take_github(p)
+                else:
+                    aside.append(set_aside(p, stamp, commit))
             if git("diff", "--cached", "--quiet", cwd=WT, check=False).returncode == 0:
                 r = git(*IDENT, "rebase", "--skip", cwd=WT, check=False, timeout=300)          # nothing of it left
             else:
