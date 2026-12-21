@@ -773,6 +773,12 @@ def _save_locked():
                         # live in Images/web/Turkiye, so the hero 404'd and showed blank (Kevin, 2026-10-10)
                         "web": "Images/web/" + web.name,
                         "log": "\n".join((r.stdout or r.stderr or "").strip().splitlines()[-4:])})
+        else:
+            # the photo is not on this server (an album file that is gone, a developed copy that never arrived): nothing
+            # was built, and with no "built" in the answer Covers just said "Pick saved." (Kevin, 2026-12-21)
+            out.update({"built": False, "slug": slug, "web": "Images/web/" + web.name,
+                        "log": ("the photo %s is not on the server: the hero was not built" % (body["path"].split("/")[-1] or "(none)"))
+                               if slug else "this article has no hero name: the hero was not built"})
     return jsonify(out)
 
 

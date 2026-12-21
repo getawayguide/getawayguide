@@ -11363,12 +11363,28 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   // Covers' ✎ Develop (Kevin, 2026-10-24): the photo on Covers' stage went through this develop window; bake it
   // into the archive like an article photo (Images/<Country>/<City>/, recipe inside, so Develop again reopens it
   // with everything) and hand the copy back to Covers to frame. Nothing is placed in the article.
+  // The crop a cover's develop bakes in (Kevin, 2026-12-21: "when I develop a cover, it doesn't update the actual
+  // cover in the 3 up view": the crop was never sent, the copy came back whole and Covers, which only slides, could
+  // not cut the factory out of Takrouna's phone crop). The rectangle as fractions of the photo as shown (rotated,
+  // flipped and straightened), or null for the whole photo: "Original", a rectangle that covers it all, or one
+  // still where the window opened it and not locked, so a slider-only develop returns the whole photo as before.
+  function heroCropFrac() {
+    if (CM.noCrop || !CM.dispW || !CM.dispH) return null;
+    const st = CM.cropLock || rectState();
+    const f = { x: st.x / CM.dispW, y: st.y / CM.dispH, w: st.w / CM.dispW, h: st.h / CM.dispH };
+    if (![f.x, f.y, f.w, f.h].every(isFinite)) return null;
+    if (f.w >= .995 && f.h >= .995) return null;
+    const es = CM.editStart && CM.editStart.frac;
+    const unmoved = !!(es && ['x', 'y', 'w', 'h'].every(k => Math.abs(f[k] - es[k]) < .004));
+    if (unmoved && !CM.cropLock) return null;
+    return f;
+  }
   async function heroDevelopInsert(photo, drop, country, city) {
     const go = $('#crop-go');
     let lastdev = null; try { lastdev = { dev: CM.dev, angle: CM.angleDeg || 0, stats: devStats() }; } catch (e) {}
     const body = JSON.stringify({ root: photo.root, path: photo.path, country, city,
           rot: CM.rot || 0, flip: CM.flip || null, angle: CM.angleDeg || 0, token: CM.eraseToken || null,
-          masks: masksForImport(), dev: CM.dev, recipe: { erases: CM.erases || [] } });
+          masks: masksForImport(), dev: CM.dev, crop: heroCropFrac(), recipe: { erases: CM.erases || [] } });
     const job = window.__jobs ? window.__jobs.local('Developing ' + photo.name + ' for Covers') : null;
     closeCropModal();
     go.disabled = false;
@@ -14140,6 +14156,12 @@ void main(){
       delete m.png;
     }
     CM.erases = (rec.erases || []).map(e => ({ ...e }));
+    // Develop again on a cover: the crop baked into the copy comes back as a free rectangle (Kevin, 2026-12-21)
+    const rc = rec.crop;
+    if (rc && CM.pending && CM.pending.drop && CM.pending.drop.where === 'hero' && [rc.x, rc.y, rc.w, rc.h].every(isFinite)) {
+      CM.noCrop = false; CM.free = true; CM.aspect = (rc.w * CM.dispW) / (rc.h * CM.dispH);
+      placeRect(rc.x * CM.dispW, rc.y * CM.dispH, rc.w * CM.dispW, rc.h * CM.dispH);
+    }
     devSyncSliders(); buildMix(); buildGrade(); buildMasks(); brushUpload(); devRender(true); goLabel(); sideDots();
     if (CM.erases.length) {
       $('#erase-status').textContent = 're-applying ' + CM.erases.length + ' erase' + (CM.erases.length > 1 ? 's' : '') + '…';
@@ -15414,6 +15436,9 @@ void main(){
       devInit('bake', null, prevDev);
       if (keep && prevLock) relockFrom(prevLock, prevDisp);
       setRectFrom(.5, .5, 1);
+      // Covers' develop: where the rectangle starts, as fractions of the photo, so heroCropFrac can tell a crop he
+      // made from the one the window opened with (Kevin, 2026-12-21)
+      const heroStart = drop.where === 'hero' ? (r0 => ({ x: r0.x / dispW, y: r0.y / dispH, w: r0.w / dispW, h: r0.h / dispH }))(rectState()) : null;
       if (!keep && window.__recipeFor && window.__recipeFor.path === photo.path) recipeApply(window.__recipeFor.recipe, photo);
       // ✎ Edit of a framed photo opens at the framing it has (object-position + zoom), and Apply without moving the
       // rectangle keeps it exactly (it opened centered at 1x and every caption fix re-centered the crop; Kevin, 2026-10-19)
@@ -15425,6 +15450,7 @@ void main(){
         setRectFrom(ex, ey, ez);
         CM.editStart = { posX: ex, posY: ey, zoom: ez };
       }
+      if (heroStart) CM.editStart = { posX: .5, posY: .5, zoom: 1, frac: heroStart };
       loadPlanes(CM.eraseToken ? `${API}/api/planes?token=${CM.eraseToken}&s=2200`
                                : `${API}/api/planes?root=${photo.root}&path=${encodeURIComponent(photo.path)}&s=2000&rot=${rot}${flip ? '&flip=' + flip : ''}`);
       // land the keyboard in the first field so Tab-through covers the rest

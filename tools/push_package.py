@@ -1388,6 +1388,8 @@ SUITES = [
                                       "test_covers_narrow.py",
                                       # 2026-12-16: a Covers pick reaches a page whose banner is still a placeholder (Bizerte, Djerba)
                                       "test_editor_hero_placeholder.py",
+                                      # 2026-12-21: a cover's develop bakes its crop; a save whose photo is missing says so
+                                      "test_cover_develop_crop.py",
                                       # stress 2026-12-10 B M1: the 12-09 fixes (stress D, the sign-in run's words and decision retry)
                                       "test_stress1209d.py"]),
     ("tests-site", "Site tool tests", ["test_links.py", "test_affiliate_links.py", "test_currency_widget.py", "test_launch_steps.py",

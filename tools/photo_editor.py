@@ -1084,8 +1084,25 @@ def read_recipe(path):
         return None
 
 
+def _crop_frac(crop):
+    """A crop as the develop window sends it: {x, y, w, h}, each a fraction (0..1) of the photo AS SHOWN there, that
+    is upright, rotated, flipped and straightened. Returns the clamped (x, y, w, h), or None for no crop: anything
+    unreadable, a sliver (a side under 5%) or the whole frame (both sides 99.5% or more). (Kevin, 2026-12-21)"""
+    try:
+        x, y, w, h = (float(crop[k]) for k in ("x", "y", "w", "h"))
+    except (TypeError, KeyError, ValueError):
+        return None
+    if not all(v == v and abs(v) != float("inf") for v in (x, y, w, h)):
+        return None
+    x, y = max(0.0, min(1.0, x)), max(0.0, min(1.0, y))
+    w, h = max(0.0, min(1.0 - x, w)), max(0.0, min(1.0 - y, h))
+    if w < 0.05 or h < 0.05 or (w >= 0.995 and h >= 0.995):
+        return None
+    return x, y, w, h
+
+
 def import_photo(src, country_dir, city, rot=0, flip=None, dev=None, name_hint=None,
-                 angle=0, masks=None, recipe=None):
+                 angle=0, masks=None, recipe=None, crop=None):
     """Copy a library photo into the Images/ archive. HEIC becomes JPEG
     (quality 95, ICC + EXIF preserved); untouched non-HEIC files are copied
     byte-for-byte. Rotation/flip/develop re-encode the archive COPY only —
@@ -1102,10 +1119,14 @@ def import_photo(src, country_dir, city, rot=0, flip=None, dev=None, name_hint=N
     flip = flip if flip in ("h", "v", "hv", "vh") else None
     dev = {k: v for k, v in (dev or {}).items() if k in DEV_KEYS and abs(float(v)) > 1e-4}
     masks = masks or []
+    # Covers' develop window sends its crop rectangle (Kevin, 2026-12-21: "when I develop a cover, it doesn't update
+    # the actual cover in the 3 up view"; the copy came back as the whole photo and Covers has no zoom to cut the
+    # factory out of Takrouna's phone crop). None, as every article insert sends it, leaves the photo whole.
+    crop = _crop_frac(crop)
     # anything that is not a JPEG is re-encoded to one (ICC kept): a .png/.webp copied as it was had no tiers
     # cut for it, since the tier tools only know jpg/heic originals (Blue Cruise's Mr Ceyhun photos, 2026-10-16)
     reencode = (src.suffix.lower() not in (".jpg", ".jpeg") or rot or flip or dev
-                or abs(angle) > 1e-3 or masks)
+                or abs(angle) > 1e-3 or masks or crop)
     base = clean_name((name_hint or src).stem if hasattr(name_hint or src, "stem")
                       else str(name_hint))
     ext = ".jpg" if reencode else src.suffix
@@ -1119,7 +1140,7 @@ def import_photo(src, country_dir, city, rot=0, flip=None, dev=None, name_hint=N
                 continue                          # the same name again: it is free now
             dest, n = dest_dir / f"{base}-{n}{ext}", n + 1
     try:
-        _import_write(src, dest, reencode, rot, flip, angle, dev, masks, recipe)
+        _import_write(src, dest, reencode, rot, flip, angle, dev, masks, recipe, crop)
     except Exception as e:
         dest.unlink(missing_ok=True)              # a truncated or unreadable source leaves nothing behind
         raise ValueError("the source could not be imported: %s" % str(e)[:120]) from e
@@ -1147,7 +1168,7 @@ def _dead_reservation(dest, older=600):
         return False
 
 
-def _import_write(src, dest, reencode, rot, flip, angle, dev, masks, recipe):
+def _import_write(src, dest, reencode, rot, flip, angle, dev, masks, recipe, crop=None):
     if reencode:
         im = ImageOps.exif_transpose(Image.open(src))
         icc = im.info.get("icc_profile")           # grab BEFORE convert()
@@ -1157,6 +1178,13 @@ def _import_write(src, dest, reencode, rot, flip, angle, dev, masks, recipe):
         im = straighten(im, angle)
         if dev or masks:
             im = develop(im, dev, brush_alphas(masks, im.size))
+        if crop:
+            # LAST: the masks are drawn on the whole frame, and the rectangle was measured on the photo as the develop
+            # window shows it, which is already rotated, flipped and straightened (Kevin, 2026-12-21)
+            x, y, w, h = crop
+            left, top = int(round(x * im.width)), int(round(y * im.height))
+            im = im.crop((left, top, min(im.width, left + max(1, int(round(w * im.width)))),
+                          min(im.height, top + max(1, int(round(h * im.height))))))
         kw = {"quality": 95}
         if icc:
             kw["icc_profile"] = icc
@@ -1187,6 +1215,7 @@ def _recipe_point_at_archive(dest, d):
     # so a recipe that still carried them made Edit apply them a second time (stress test 2026-10-23: a photo
     # rotated once came back sideways, exposure +60 came back at 227 mean brightness)
     rec.update({"rot": 0, "flip": None, "angle": 0.0, "dev": {}, "masks": [], "erases": []})
+    rec.pop("crop", None)
     b = dest.read_bytes()
     if b[:2] != b"\xff\xd8":
         return
@@ -3849,10 +3878,14 @@ def recipe_for(d):
     except (KeyError, ValueError, IndexError, TypeError):
         label = ""
     r = d.get("recipe") or {}
-    return {"v": 1, "src": {"label": label, "path": d["path"]},
-            "rot": int(d.get("rot", 0) or 0), "flip": d.get("flip") or None, "angle": float(d.get("angle", 0) or 0),
-            "dev": {k: v for k, v in (d.get("dev") or {}).items() if abs(float(v or 0)) > 1e-4},
-            "masks": d.get("masks") or [], "erases": r.get("erases") or []}
+    rec = {"v": 1, "src": {"label": label, "path": d["path"]},
+           "rot": int(d.get("rot", 0) or 0), "flip": d.get("flip") or None, "angle": float(d.get("angle", 0) or 0),
+           "dev": {k: v for k, v in (d.get("dev") or {}).items() if abs(float(v or 0)) > 1e-4},
+           "masks": d.get("masks") or [], "erases": r.get("erases") or []}
+    crop = _crop_frac(d.get("crop"))
+    if crop:                # a cover's baked crop (Kevin, 2026-12-21), so Develop again opens with the rectangle where it was
+        rec["crop"] = dict(zip("xywh", (round(v, 5) for v in crop)))
+    return rec
 
 
 def _source_index(label):
@@ -3991,10 +4024,11 @@ def api_sync_look():
                 if icc:
                     kw["icc_profile"] = icc
                 im.save(tmp, "JPEG", **kw)
-                dest = import_photo(tmp, country_dir(country), city, dev=dev, masks=tr.get("masks"), name_hint=srcp, recipe=tr)
+                dest = import_photo(tmp, country_dir(country), city, dev=dev, masks=tr.get("masks"), name_hint=srcp, recipe=tr,
+                                    crop=tr.get("crop"))     # a cover's baked crop stays through a Sync (2026-12-21)
             else:
                 dest = import_photo(srcp, country_dir(country), city, rot=tr.get("rot", 0), flip=tr.get("flip"), dev=dev,
-                                    angle=tr.get("angle", 0), masks=tr.get("masks"), recipe=tr)
+                                    angle=tr.get("angle", 0), masks=tr.get("masks"), recipe=tr, crop=tr.get("crop"))
             out.append({"ref": ref, "src": dest.relative_to(ROOT).as_posix()})
         except Exception as e:
             out.append({"ref": ref, "skipped": str(e)})
@@ -4346,11 +4380,13 @@ def _import_run(d):
         if not erased_src.exists():
             return {"ok": False, "error": "erase session expired"}, 410
         dest = import_photo(erased_src, country_dir(d["country"]), d.get("city", "").strip(),
-                            dev=d.get("dev"), masks=d.get("masks"), name_hint=src, recipe=recipe_for(d))
+                            dev=d.get("dev"), masks=d.get("masks"), name_hint=src, recipe=recipe_for(d),
+                            crop=d.get("crop"))
     else:
         dest = import_photo(src, country_dir(d["country"]), d.get("city", "").strip(),
                             rot=d.get("rot", 0), flip=d.get("flip"), dev=d.get("dev"),
-                            angle=d.get("angle", 0), masks=d.get("masks"), recipe=recipe_for(d))
+                            angle=d.get("angle", 0), masks=d.get("masks"), recipe=recipe_for(d),
+                            crop=d.get("crop"))
         if abs(float(d.get("angle", 0) or 0)) > 1e-3:
             straighten_record(dest, d["root"], d["path"], d.get("angle", 0))
     if from_upload:
