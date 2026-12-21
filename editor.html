@@ -12882,7 +12882,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
         } catch (e) { /* no record: the slider stays at 0 */ }
       })();
       $('#crop-dropmode').style.display = 'none';
-      $('#crop-go').textContent = 'Apply';
+      { const go = $('#crop-go'); go.textContent = go.dataset.base = 'Apply'; }
       // Straighten, rotate and flip all need the SOURCE pixels, and this mode
       // only rewrites CSS on the photo already in the page - so the controls
       // were sitting there live and doing nothing at all. Turn them off and
@@ -15392,7 +15392,10 @@ void main(){
       $('#crop-angle-name').style.opacity = '';
       $('#crop-angle-name').title = 'Double-click to reset';
       resetLockUI(true);
-      $('#crop-go').textContent = drop && drop.hero ? 'Use in Covers' : 'Insert';
+      // dataset.base too (2026-12-21, Kevin: "sometimes the photo button in the developer says 'use in covers' when it
+      // isn't a cover, but a body photo"): goLabel() keeps the label without the angle in data-base, and a base left by
+      // Covers' Develop came back on the next photo as soon as its angle moved or its straighten record loaded
+      { const go = $('#crop-go'); go.textContent = go.dataset.base = drop && drop.hero ? 'Use in Covers' : 'Insert'; }
       if (!keep && drop && drop.edit && drop.el) {
         // ✎ Edit: the alt and caption the photo already has (they were replaced by a fresh Claude alt and an
         // empty caption field; stress test 2026-10-15)

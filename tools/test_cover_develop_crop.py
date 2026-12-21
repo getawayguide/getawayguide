@@ -23,6 +23,8 @@ built: False, so its "did not build" message shows instead of a bare "Pick saved
       sends null; a recipe's crop puts the rectangle back (Develop again) and is sent again. /api/import is played
       by the test and the photo API is tools/editor_stub_server.py's stand-in. Skipped, and said so, where
       Playwright or its Chromium is missing.
+  K10 the develop button's label: a body photo opened after Covers' Develop says Insert, also once its angle moves (the
+      label without the angle, kept in data-base, held Use in Covers); Covers' Develop after it says Use in Covers
 
 Everything is written under a temp folder that is deleted at the end; the picks store is pointed there too.
 
@@ -174,6 +176,27 @@ def browser_checks():
         open_()
         g, bd = pg.evaluate(GEO), go()
         ok("K9 Develop again: the recipe's crop puts the rectangle back, and it is sent again", same(g, want) and same(bd.get("crop"), want), (g, bd.get("crop")))
+        # K10 (2026-12-21, Kevin: "sometimes the photo button in the developer says 'use in covers' when it isn't a cover,
+        # but a body photo"): goLabel() kept Covers' label in data-base, so a body photo's button read Use in Covers as soon
+        # as its angle moved
+        ANG = "v => { const a = document.getElementById('crop-angle'); a.value = v; a.dispatchEvent(new Event('input', { bubbles: true })); }"
+        LBL = "document.getElementById('crop-go').textContent"
+        open_()
+        pg.evaluate(ANG, 2)
+        hero_lbl = pg.evaluate(LBL)
+        body = {"root": 5, "path": "Testland/IMG_7018.jpg", "name": "IMG_7018.jpg"}
+        pg.evaluate("ph => window.openCropForPhoto(ph, { where: 'end', el: null })", body)
+        pg.wait_for_function("document.getElementById('crop-go').textContent.indexOf('Covers') < 0", timeout=30000)
+        pg.wait_for_timeout(1200)
+        pg.evaluate(ANG, 3)
+        body_lbl = pg.evaluate(LBL)
+        ok("K10 a body photo opened after Covers' Develop: the button says Insert, also once its angle moves",
+           hero_lbl.startswith("Use in Covers") and body_lbl.startswith("Insert") and "Covers" not in body_lbl, (hero_lbl, body_lbl))
+        pg.evaluate("ph => window.openCropForPhoto(ph, { where: 'hero', el: null, hero: true, thumb: false })", pho)
+        pg.wait_for_function("document.getElementById('crop-go').textContent.indexOf('Covers') >= 0", timeout=30000)
+        pg.wait_for_timeout(1200)
+        pg.evaluate(ANG, 1)
+        ok("K10 ...and Covers' Develop after it says Use in Covers again", pg.evaluate(LBL).startswith("Use in Covers"), pg.evaluate(LBL))
         ok("K9 no page errors", not errs, errs[:3])
         b.close()
     name, good, info = guard.check()
