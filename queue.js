@@ -945,7 +945,9 @@
   const QD_NAMES = { turkiye: 'Türkiye', uk: 'United Kingdom', usa: 'United States' };
   const qdPretty = k => QD_NAMES[k] || k.split('-').map(w => w === 'and' ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   const qdCat = k => Q.plan.countries[k] || 'later';
-  const qdDefault = a => a.status === 'live' ? 'live' : a.rel.startsWith('Drafts/Full Articles/') ? 'finished' : a.rel.startsWith('Drafts/Upcoming/') ? 'in progress' : 'draft';
+  // an article nobody set: live, finished (Full Articles), else a draft. Upcoming defaulted to "in progress" until Kevin's
+  // 2026-12-24 rule: "only sahara should be in progress. Everything else that isn't live or finished should be a draft"
+  const qdDefault = a => a.status === 'live' ? 'live' : a.rel.startsWith('Drafts/Full Articles/') ? 'finished' : 'draft';
   const qdStatus = a => Q.plan.articles[a.rel] || qdDefault(a);
   const qdSomeday = it => it.cat === 'roadmap';
   const qdCountryOf = it => !qdSomeday(it) && it.group && it.group.key && it.group.key !== '_other' ? it.group.key : null;

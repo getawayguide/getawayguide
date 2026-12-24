@@ -4914,10 +4914,73 @@ def api_articles():
             finally:
                 _articles_cache["busy"] = False
         threading.Thread(target=_refresh, daemon=True, name="articles-refresh").start()
-    return jsonify({"articles": _articles_cache["rows"], "root": str(ROOT)})
+    return jsonify({"articles": _articles_cache["rows"], "root": str(ROOT), "archived": _archived_rows()})
 
 
 _articles_cache = {"at": 0, "rows": []}
+_ARCHIVE_DATE = re.compile(r"-\d{4}-\d{2}(?:-\d{2})?$")
+
+
+def _archived_rows():
+    """the retired pages in Drafts/.Archive/<folder>/, for the start screen's Archived drawer under Other pages (Kevin,
+    2026-12-24: "add a section under 'other pages' for archived articles"). Kept apart from `articles`, so the Articles
+    panel, the Queue tab and the country drawers never count them. A dated folder (tunisia-2026-11-21) is listed as it is,
+    with the country it belongs to for its flag. Titles only: no word count, no review state."""
+    import draft_paths as _dp
+    flags = _country_flags()
+    out = []
+    for p in _dp.draft_pages(folders=(".Archive",)):
+        try:
+            html = p.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            continue
+        t = _TITLE_RE.search(html); h = _H1_RE.search(html)
+        title = re.sub(r"\s+", " ", _TAG_RE.sub("", h.group(1) if h else (t.group(1) if t else p.name))).strip()
+        title = title.replace("&mdash;", "\u2014").replace("&amp;", "&")
+        folder = p.parent.name
+        country = _ARCHIVE_DATE.sub("", folder)
+        out.append({"rel": p.relative_to(ROOT).as_posix(), "title": title[:120] or p.name, "folder": folder, "country": country,
+                    "flag": flags.get(country, ""), "kind": _article_kind(p.name), "status": "archived", "modified": p.stat().st_mtime})
+    out.sort(key=lambda r: (-r["modified"], r["rel"]))
+    return out
+
+
+@app.route("/api/archive", methods=["POST", "OPTIONS"])
+def api_archive():
+    """Archive a draft: Drafts/<Upcoming|Full Articles|Field Notes>/<c>/<p>.html -> Drafts/.Archive/<c>/<p>.html, the
+    start screen's status menu (Kevin, 2026-12-24: "The drop downs for the article statuses should have an Archive
+    option"). A live page is never archived from here (taking a page off the site is a launch step), nor a page whose
+    name is already taken in the archive. The status set for the old path is dropped; the comment store stays as it is."""
+    if request.method == "OPTIONS":
+        return "", 204
+    import draft_paths as _dp
+    d = request.get_json(force=True, silent=True) or {}
+    rel = str(d.get("rel") or "").replace("\\", "/")
+    folder, country, page = _dp.split(rel)
+    if ".." in rel or folder not in _dp.WORK or not country or "/" in page or not page.endswith(".html"):
+        return jsonify({"ok": False, "error": "only a draft in Upcoming, Full Articles or Field Notes can be archived"}), 400
+    src = _dp.DRAFTS / folder / country / page
+    if not src.is_file():
+        return jsonify({"ok": False, "error": "no such draft: " + rel}), 404
+    dest = _dp.ARCHIVE / country / page
+    if dest.exists():
+        return jsonify({"ok": False, "error": "the archive already has " + country + "/" + page + "; nothing was moved"}), 409
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(src), str(dest))
+    try:
+        src.parent.rmdir()                                 # an emptied country folder goes too (nothing else is ever removed)
+    except OSError:
+        pass
+    try:                                                   # the status set for the old path means nothing now
+        with _queue_tab.FileLock(_queue_tab.plan_path()):
+            obj, _v = _queue_tab.load_plan()
+            if obj["articles"].pop(rel, None) is not None:
+                _queue_tab.write_bytes_atomic(_queue_tab.plan_path(), (json.dumps(
+                    {"countries": obj["countries"], "articles": dict(sorted(obj["articles"].items()))}, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+    except Exception:
+        pass
+    _articles_cache["at"] = 0; _articles_cache["rows"] = []
+    return jsonify({"ok": True, "rel": rel, "archived": dest.relative_to(ROOT).as_posix()})
 
 
 def find_card(h, name):

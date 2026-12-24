@@ -2755,9 +2755,19 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     const r = await res.json();
     if (!r || !Array.isArray(r.articles)) throw new Error('articles: not a list');
     const str = v => v == null ? '' : String(v), num = v => +v > 0 && isFinite(+v) ? +v : 0;
-    const rows = [];
+    const rows = [], archived = [];
+    // the retired pages (Drafts/.Archive/<folder>/): the server lists them apart (r.archived); a server that puts them in
+    // the main list (the cloud's, before it knows the key) has them moved there, so no active list ever counts one
+    for (const a of (Array.isArray(r.archived) ? r.archived : []).concat(r.articles.filter(a => a && typeof a.rel === 'string' && a.rel.startsWith('Drafts/.Archive/')))) {
+      if (!a || typeof a !== 'object' || typeof a.rel !== 'string' || !a.rel.startsWith('Drafts/.Archive/') || archived.some(x => x.rel === a.rel)) continue;
+      const folder = str(a.folder) || a.rel.split('/')[2] || '';
+      archived.push({ rel: a.rel, title: str(a.title) || a.rel.split('/').pop(), folder, country: str(a.country) || folder.replace(/-\d{4}-\d{2}(?:-\d{2})?$/, ''),
+                      flag: str(a.flag), kind: str(a.kind), status: 'archived', modified: num(a.modified), opened: 0, words: 0, comments: 0, round: null });
+    }
+    AP.archived = archived;
     for (const a of r.articles) {
       if (!a || typeof a !== 'object' || typeof a.rel !== 'string' || !a.rel) continue;
+      if (a.rel.startsWith('Drafts/.Archive/')) continue;
       const round = a.round && typeof a.round === 'object' ? Object.assign({}, a.round, { changes: num(a.round.changes) }) : null;
       rows.push(Object.assign({}, a, { title: str(a.title) || a.rel.split('/').pop(), country: str(a.country), kind: str(a.kind), status: str(a.status),
                                        flag: str(a.flag), opened: num(a.opened), modified: num(a.modified), words: num(a.words), comments: num(a.comments), round }));
@@ -2967,6 +2977,18 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     try { return fileHandle ? (fileHandle.__rel || (typeof window.articleRelPath === 'function' ? await window.articleRelPath() : null)) : null; }
     catch (e) { return null; }
   }
+  // An archived page (Drafts/.Archive/, the start screen's Other pages > Archived) opens read-only (Kevin, 2026-12-24): no
+  // typing, no save, and a gray note says so. Set again for every article, so the next one opens editable.
+  document.addEventListener('article-loaded', async () => {
+    const rel = await openArticleRel();
+    const arch = !!rel && rel.startsWith('Drafts/.Archive/');
+    window.__archivedOpen = arch;
+    if (window.editorNotice) editorNotice('archived', arch ? '<span><b>Archived page, read-only.</b> It is in Drafts/.Archive and nothing you change here is saved.</span>' : null, 'gray');
+    if (arch) { const st = document.getElementById('btn-save'); if (st) st.disabled = true; }
+  });
+  document.addEventListener('beforeinput', e => {
+    if (window.__archivedOpen && e.target && e.target.closest && e.target.closest('#editor')) e.preventDefault();
+  }, true);
   document.addEventListener('article-loaded', async () => {
     const rel = await openArticleRel();
     if (!rel) return;
@@ -3269,17 +3291,25 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   // is the pill on the country's banner, each article's status the pill on its row; both are menus.
   // Live (Kevin, 2026-12-17: "add a live section for side bar for countries already up"): a country with a page on the site
   // that he has not put in a group himself; picking a group for it in its drawer moves it there
-  const ST_GROUPS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later'], ['live', 'Live'], ['other', 'Other pages']];
+  // Completed (Kevin, 2026-12-24: "Let's add a section for completed countries on the home page"): a country with pages on
+  // the site and nothing left in Drafts/Upcoming or Drafts/Full Articles (an archived page is not work left). It comes
+  // after the active groups, folded shut until "Show" opens it (ST_SHUT), whatever category it was given.
+  const ST_GROUPS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later'], ['live', 'Live'], ['done', 'Completed'], ['other', 'Other pages']];
+  const ST_SHUT = new Set(['done']);                          // groups that show none until opened
   const ST_FOLD = new Set(['later', 'live']);                 // groups that show six, then "See more"
   const ST_LATER_SHOWN = 6;                                   // Later shows its six most recent; "See more" opens the rest
   const PLAN_CATS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later']];
   const PLAN_ST = [['draft', 'Draft'], ['in progress', 'In progress'], ['finished', 'Finished'], ['live', 'Live']];
   const PLAN_ST_NAME = Object.fromEntries(PLAN_ST);
+  // the status menu's last entry on a draft (Kevin, 2026-12-24: "The drop downs for the article statuses should have an
+  // Archive option"): not a status, a move to Drafts/.Archive/<country>/ (/api/archive), asked first
+  const PLAN_ST_DRAFT = PLAN_ST.concat([['archive', 'Archive…']]);
   let PLAN = { countries: { tunisia: 'now', turkiye: 'next', greece: 'next' }, articles: {}, read: false };
   const planCat = c => PLAN.countries[c] || 'later';
-  // an article nobody set: live if it is on the site, finished if it waits in Full Articles, in progress in Upcoming, else a draft
-  const planDefault = r => r.status === 'live' ? 'live' : r.rel.startsWith('Drafts/Full Articles/') ? 'finished'
-    : r.rel.startsWith('Drafts/Upcoming/') ? 'in progress' : 'draft';
+  // an article nobody set: live if it is on the site, finished if it waits in Full Articles, else a draft. Upcoming was
+  // "in progress" by default until Kevin's 2026-12-24 rule: "only sahara should be in progress. Everything else that isn't
+  // live or finished should be a draft" (In progress is now only what he sets)
+  const planDefault = r => r.status === 'live' ? 'live' : r.rel.startsWith('Drafts/Full Articles/') ? 'finished' : 'draft';
   const planStatus = r => PLAN.articles[r.rel] || planDefault(r);
   function planTake(j) {
     PLAN = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}), read: true };
@@ -3316,7 +3346,8 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     for (const r of all) { const c = r.country || ''; if (!by.has(c)) by.set(c, []); by.get(c).push(r); }
     const out = [];
     for (const [c, rows] of by) {
-      const g = !c || ST_OTHER.has(c) ? 'other' : !PLAN.countries[c] && rows.some(r => r.status === 'live') ? 'live' : planCat(c);
+      const done = rows.some(r => r.status === 'live') && !rows.some(r => /^Drafts\/(?:Upcoming|Full Articles)\//.test(r.rel));
+      const g = !c || ST_OTHER.has(c) ? 'other' : done ? 'done' : !PLAN.countries[c] && rows.some(r => r.status === 'live') ? 'live' : planCat(c);
       const f = rows.find(r => r.flag);
       out.push({ c, g, rows, name: stCountry(rows[0]) || c, flag: f ? f.flag : '', last: Math.max(0, ...rows.map(stLast)),
         rev: rows.filter(r => r.round).length, cm: rows.reduce((n, r) => n + (r.comments || 0), 0), live: rows.filter(r => r.status === 'live').length });
@@ -3326,22 +3357,34 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     return out;
   }
   const stFlagImg = (flag, cls) => flag ? `<img class="${cls}" src="${API}/site/Images/web/flags/${escHtml(flag)}.png" alt="" width="24" height="18">` : '';
+  // the Other pages drawers' marks, in the app tabs' line style (Kevin, 2026-12-24: "Add icons for the media kit and site map")
+  const ST_ICONS = { 'media-kit': '<path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/><path d="M4 12h16"/>',
+                     'site-map': '<rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-2.5h12V17"/>',
+                     'archived': '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8"/><path d="M10 12h4"/>' };
+  const stIcon = k => ST_ICONS[k] ? `<svg class="st-cf st-cic" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="#2D6B50" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ST_ICONS[k]}</svg>` : '';
   function stRailHtml(cs, recentN) {
     const on = id => ST.drawer === id ? ' on" aria-current="true' : '';
     const btn = c => `<button type="button" class="st-ci${on(c.c)}" data-drawer="${escHtml(c.c)}" data-name="${escHtml(c.name.toLowerCase())}">${
-        stFlagImg(c.flag, 'st-cf') || `<span class="st-cf" aria-hidden="true">${escHtml(c.name.slice(0, 2).toUpperCase())}</span>`}
+        stIcon(c.c) || stFlagImg(c.flag, 'st-cf') || `<span class="st-cf" aria-hidden="true">${escHtml(c.name.slice(0, 2).toUpperCase())}</span>`}
         <span class="st-cnm">${escHtml(c.name)}</span>${c.rev ? `<span class="st-crv" title="${c.rev} ${c.rev === 1 ? 'article has' : 'articles have'} changes to review">${c.rev}</span>` : ''}
         <span class="st-cn" title="${c.rows.length} ${c.rows.length === 1 ? 'article' : 'articles'}">${c.rows.length}</span></button>`;
     return `<button type="button" class="st-ci recent${on('recent')}" data-drawer="recent">
         <svg class="st-cf st-clock" width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="#2D6B50" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="7.5"></circle><path d="M12 5v4.2l2.8 1.8"></path></svg>
         <span class="st-cnm">Recently edited</span><span class="st-cn">${recentN}</span></button>` +
       ST_GROUPS.map(([g, label]) => {
-        const list = cs.filter(c => c.g === g); if (!list.length) return '';
-        // Later: six, and the rest behind "See more" (hidden rows, so the rail's filter still finds them)
-        const cut = ST_FOLD.has(g) && list.length > ST_LATER_SHOWN + 1, more = !!ST.more[g];
-        const rows = list.map((c, i) => cut && i >= ST_LATER_SHOWN ? btn(c).replace('<button type="button" class="st-ci', `<button type="button" data-xtra="${g}" class="st-ci`) : btn(c)).join('');
+        const list = cs.filter(c => c.g === g);
+        // Other pages ends with the Archived drawer: the retired pages, by folder
+        const arch = g === 'other' && (AP.archived || []).length ? `<button type="button" class="st-ci${on('archived')}" data-drawer="archived" data-name="archived">${stIcon('archived')}
+            <span class="st-cnm">Archived</span><span class="st-cn" title="${AP.archived.length} archived ${AP.archived.length === 1 ? 'article' : 'articles'}">${AP.archived.length}</span></button>` : '';
+        if (!list.length && !arch) return '';
+        // Later: six, and the rest behind "See more" (hidden rows, so the rail's filter still finds them); Completed: none
+        // until "Show" (the open one always shows)
+        const shut = ST_SHUT.has(g), shown = shut ? 0 : ST_LATER_SHOWN;
+        const cut = shut ? list.length > 0 : ST_FOLD.has(g) && list.length > ST_LATER_SHOWN + 1, more = !!ST.more[g];
+        const rows = list.map((c, i) => cut && i >= shown ? btn(c).replace('<button type="button" class="st-ci', `<button type="button" data-xtra="${g}" class="st-ci`) : btn(c)).join('');
+        const n = list.length - shown, cn = n + (n === 1 ? ' country' : ' countries');
         return `<div class="st-cg" data-g="${g}"><span class="st-cgh">${escHtml(label)}</span>${rows}${cut
-          ? `<button type="button" class="st-more" data-act="more" data-g="${g}" aria-expanded="${more}">${more ? 'See less' : 'See more · ' + (list.length - ST_LATER_SHOWN) + ' countries'}</button>` : ''}</div>`;
+          ? `<button type="button" class="st-more" data-act="more" data-g="${g}" aria-expanded="${more}">${more ? (shut ? 'Hide' : 'See less') : (shut ? 'Show · ' : 'See more · ') + cn}</button>` : ''}${arch}</div>`;
       }).join('');
   }
   // the rail's own filter: hides names, never redraws (the box keeps its caret)
@@ -3352,12 +3395,40 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     host.querySelectorAll('.st-rl .st-ci[data-name]').forEach(b => {
       b.hidden = q ? !b.dataset.name.includes(q) : !!b.dataset.xtra && !ST.more[b.dataset.xtra] && b.dataset.drawer !== ST.drawer; });
     host.querySelectorAll('.st-rl .st-more').forEach(b => { b.hidden = !!q; });
-    host.querySelectorAll('.st-rl .st-cg').forEach(g => { g.hidden = !g.querySelector('.st-ci:not([hidden])'); });
+    // a group shows while it has a row to show, or its "Show" (Completed is folded shut: only its button shows)
+    host.querySelectorAll('.st-rl .st-cg').forEach(g => { g.hidden = !g.querySelector('.st-ci:not([hidden]), .st-more:not([hidden])'); });
   }
   function stLiHtml(r, i) {
     return `<div class="st-liw"><button type="button" class="st-row st-li st-item${i === ST.sel ? ' sel' : ''}" data-i="${i}" data-rel="${escHtml(r.rel)}" title="${escHtml(r.rel)}">${stPhoto(r)}
       <span class="st-rb"><span class="st-rt">${escHtml(r.title)}</span><span class="st-rm">${escHtml([r.words ? r.words.toLocaleString() + ' words' : '', stTouch(r)].filter(Boolean).join(' · '))}</span></span>
-      <span class="st-pills">${stPills(r, true)}</span></button>${planSel('status', r.rel, planStatus(r), PLAN_ST, 'Status of ' + r.title)}</div>`;
+      <span class="st-pills">${stPills(r, true)}</span></button>${planSel('status', r.rel, planStatus(r), r.status !== 'live' && /^Drafts\/(?:Upcoming|Full Articles|Field Notes)\//.test(r.rel) ? PLAN_ST_DRAFT : PLAN_ST, 'Status of ' + r.title)}</div>`;
+  }
+  // the Archived drawer: every retired page, newest first, by folder (a dated folder as it is); a row opens read-only
+  function stArchivedPanel() {
+    const rows = (AP.archived || []).slice().sort((a, b) => (b.modified || 0) - (a.modified || 0) || a.rel.localeCompare(b.rel));
+    const folders = []; for (const r of rows) if (!folders.includes(r.folder)) folders.push(r.folder);
+    const ordered = []; let secs = '';
+    const li = (r, i) => `<div class="st-liw"><button type="button" class="st-row st-li st-item${i === ST.sel ? ' sel' : ''}" data-i="${i}" data-rel="${escHtml(r.rel)}" title="${escHtml(r.rel)} (opens read-only)">${stPhoto(r)}
+      <span class="st-rb"><span class="st-rt">${escHtml(r.title)}</span><span class="st-rm">${escHtml([r.kind, r.modified ? 'Archived ' + stWhen(r.modified) : ''].filter(Boolean).join(' · '))}</span></span>
+      <span class="st-pills"><span class="st-pill draft">Archived</span></span></button></div>`;
+    for (const f of folders) secs += `<div class="st-psec"><span class="st-psh">${escHtml(f)}</span>${rows.filter(r => r.folder === f).map(r => li(r, ordered.push(r) - 1)).join('')}</div>`;
+    const html = `<div class="st-pbody"><div class="st-h"><h2>Archived</h2><span>Retired pages in Drafts/.Archive. They open read-only.</span></div>${secs || '<div class="st-empty">Nothing archived.</div>'}</div>`;
+    return { html, rows: ordered, photos: [] };
+  }
+  // Archive… in a status menu: asked first, then the page moves to Drafts/.Archive/<country>/ and the lists are read again
+  async function stArchive(rel, sel) {
+    const r = (ST.rows || []).find(x => x.rel === rel), name = r ? r.title : rel.split('/').pop();
+    const put = () => { if (sel) sel.value = planStatus(r || { rel, status: 'draft' }); };
+    const where = 'Drafts/.Archive/' + (rel.split('/')[2] || '') + '/';
+    if (!confirm('Archive "' + name + '"?\n\nThe page moves to ' + where + ' and leaves the active lists. It stays under Other pages > Archived, read-only.')) { put(); return; }
+    try {
+      const res = await fetch(API + '/api/archive', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rel }) });
+      const j = await res.json().catch(() => ({}));
+      if ((res.status === 404 || res.status === 405) && !j.error) throw new Error("this editor's server can't archive yet (the cloud editor needs a get apps change); archive it from the Mac editor");
+      if (!res.ok || !j.ok) throw new Error(j.error || 'HTTP ' + res.status);
+      ST.drawer = 'archived'; ST.sel = 0;
+      await stLoad();
+    } catch (e) { alert('Could not archive ' + name + ': ' + (e.message || e) + '. Nothing was moved.'); put(); }
   }
   // -> { html, rows (in order, for the arrows), photos (whose heroes to read) }
   function stCountryPanel(c) {
@@ -3410,6 +3481,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       body.addEventListener('change', e => {
         const t = e.target; if (!t.dataset || !t.dataset.plan) return;
         if (t.dataset.plan === 'cat') { if (t.value !== 'live') planSet({ country: t.dataset.key, cat: t.value }); }
+        else if (t.value === 'archive') stArchive(t.dataset.key, t);
         else planSet({ rel: t.dataset.key, status: t.value });
       });
       body.addEventListener('error', e => {                      // a hero file that is not on the disk: the flag instead
@@ -3439,10 +3511,14 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     } else if (!v.card) h = '<div class="st-empty">No articles in the folder yet.</div>';
     else {
       const cs = stCountries(stAll());
-      const cur = ST.drawer === 'recent' ? null : cs.find(c => c.c === ST.drawer);
-      if (!cur) ST.drawer = 'recent';
+      const arch = ST.drawer === 'archived' && (AP.archived || []).length;
+      const cur = ST.drawer === 'recent' || arch ? null : cs.find(c => c.c === ST.drawer);
+      if (!cur && !arch) ST.drawer = 'recent';
       let panel;
-      if (cur) {
+      if (arch) {
+        const ap = stArchivedPanel(); panel = ap.html; ST.photoRows = ap.photos;
+        if (ST.sel >= ap.rows.length) ST.sel = Math.max(0, ap.rows.length - 1);
+      } else if (cur) {
         const cp = stCountryPanel(cur); panel = cp.html; ST.photoRows = cp.photos;
         if (ST.sel >= cp.rows.length) ST.sel = Math.max(0, cp.rows.length - 1);
       } else {
@@ -4920,6 +4996,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
 
   let editGen = 0;      // counts every edit: a save marks the article clean only if none came while it ran
   function setDirty(dirty) {
+    if (dirty && window.__archivedOpen) return;                // an archived page is read-only: nothing to save
     if (dirty) editGen++;
     isDirty = dirty;
     const status = document.getElementById('save-status');
@@ -6611,6 +6688,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   }
 
   async function saveFileNow(opts) {
+    if (window.__archivedOpen) return;                          // an archived page opens read-only: never written
     const manual = !(opts && opts.auto);
     // nothing changed since the last save (or the open): nothing is written. Ctrl+S on a clean article used to
     // rewrite the file through the save's normalizing and change it (stress test 2026-11-06). `force` is for a
@@ -17507,7 +17585,12 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     nav.__icons = ICONS;
     const mark = document.createElement('a');
     mark.className = 'suite-mark'; mark.href = '#editor'; mark.title = 'getawayguide'; mark.innerHTML = 'getaway<em>guide</em>';
-    mark.onclick = e => { e.preventDefault(); showView('editor'); };
+    // the wordmark is the way home (Kevin, 2026-12-24: "clicking the logo in the upper left hand corner should bring me back
+    // to the home page and save the changes of the page I am working on so I can navigate between pages as I work"): the
+    // editor's start screen, through Close article's own path, which saves first with the normal save and stays on the
+    // article, with its notice, when the save can't write. With no article open it is the editor's start screen as before.
+    mark.title = 'Home: save this article and go back to the start screen';
+    mark.onclick = e => { e.preventDefault(); showView('editor'); if (typeof window.closeArticle === 'function') window.closeArticle(); };
     const sep = document.createElement('span'); sep.className = 'suite-sep';
     btn.replaceWith(mark, sep, nav);
   });
