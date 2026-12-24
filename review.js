@@ -196,6 +196,69 @@
   }
   // Kevin, 2026-12-17: "remove 'enter posts and...' instructions in comments": the keys are unchanged, the line is gone
   const keyHint = () => '';
+
+  // ---- Autofill for the comment, reply and edit boxes (Kevin, 2026-12-24: "common commands are link, reword, synonym.
+  // when I start typing and it matches, it should fill in the word in light grey and then I hit tab and it shows that I
+  // typed the word and I can keep writing the comment before submitting it"). Two or more letters at the start of a word
+  // that begin one of the words below show the rest of it in light gray just after the caret; Tab types it in, keeping
+  // the letters as typed (Li -> Link). Any other key keeps writing, and Tab with nothing in gray moves on as usual.
+  // The gray is a see-through copy of the text laid over the box (pointer-events: none), so the box itself is untouched.
+  const AUTOFILL = ['link', 'reword', 'synonym'];
+  function autofillWord(ta) {
+    if (ta.selectionStart !== ta.selectionEnd) return '';
+    const at = ta.selectionStart, v = ta.value;
+    if (at < v.length && !/\s/.test(v[at])) return '';                     // only at the end of a word
+    const m = /(^|[^\p{L}\p{N}'])([\p{L}]{2,})$/u.exec(v.slice(0, at));
+    if (!m) return '';
+    const typed = m[2], low = typed.toLowerCase();
+    const w = AUTOFILL.find(x => x.length > low.length && x.startsWith(low));
+    if (!w) return '';
+    const rest = w.slice(low.length);
+    return typed === typed.toUpperCase() && typed.length > 1 ? rest.toUpperCase() : rest;
+  }
+  function attachAutofill(ta) {
+    if (ta._af) return; ta._af = true;
+    const g = document.createElement('div');
+    g.className = 'rv-af'; g.setAttribute('aria-hidden', 'true');
+    ta.parentNode.insertBefore(g, ta);                                       // before it: the CSS after a box is textarea+...
+    let rest = '';
+    const draw = () => {
+      rest = document.activeElement === ta ? autofillWord(ta) : '';
+      if (!rest) { g.style.display = 'none'; g.textContent = ''; return; }
+      const cs = getComputedStyle(ta);
+      const bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0;
+      const bar = Math.max(0, ta.offsetWidth - ta.clientWidth - bl - br);   // a scrollbar narrows the text the same way
+      Object.assign(g.style, { display: 'block', left: ta.offsetLeft + 'px', top: ta.offsetTop + 'px',
+        width: (ta.offsetWidth - bar) + 'px', height: ta.offsetHeight + 'px',
+        fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight, textTransform: cs.textTransform,
+        padding: cs.padding, borderStyle: 'solid', borderColor: 'transparent', borderWidth: cs.borderWidth, textIndent: cs.textIndent });
+      g.textContent = '';
+      const typed = document.createElement('span'); typed.className = 't'; typed.textContent = ta.value.slice(0, ta.selectionStart);
+      const gray = document.createElement('span'); gray.className = 'g'; gray.textContent = rest;
+      g.append(typed, gray);
+      g.scrollTop = ta.scrollTop;
+    };
+    ta.addEventListener('input', draw);
+    ta.addEventListener('focus', draw);
+    ta.addEventListener('blur', draw);
+    ta.addEventListener('scroll', () => { g.scrollTop = ta.scrollTop; });
+    ta.addEventListener('click', draw);
+    ta.addEventListener('keyup', e => { if (/^(Arrow|Home|End|Page)/.test(e.key)) draw(); });
+    ta.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      const add = autofillWord(ta);
+      if (!add) return;                                                      // nothing in gray: Tab moves on as usual
+      e.preventDefault(); e.stopPropagation();
+      ta.setRangeText(add, ta.selectionStart, ta.selectionEnd, 'end');
+      ta.dispatchEvent(new Event('input', { bubbles: true }));               // the draft's autosave and state see it
+    });
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(ta);
+    draw();
+  }
+  document.addEventListener('focusin', e => {
+    const ta = e.target;
+    if (ta && ta.tagName === 'TEXTAREA' && ta.closest && ta.closest('.rv-cm')) attachAutofill(ta);
+  });
   function plain(h) { const t = document.createElement('template'); t.innerHTML = h || ''; return t.content.textContent; }   // security (stress 2026-12-18, test 3): an inert <template>, never a live <div>, so an <img onerror> in untrusted change text cannot run while we read its text
   function dirty() { ed().dispatchEvent(new Event('input', { bubbles: true })); if (window.setDirty) try { window.setDirty(true); } catch (e) {} }
   const H = () => window.__History;
@@ -2430,6 +2493,8 @@ body.review-open #review-pane{display:flex}
 .rv-cm .rp .av{width:18px;height:18px;line-height:18px;font-size:.6rem}
 .rv-cm textarea.edit{margin-top:0;min-height:64px}
 .rv-cm textarea{width:100%;min-height:54px;font:13px/1.45 'Hanken Grotesk',sans-serif;padding:.4rem;border:1px solid #e0ded8;border-radius:3px;margin-top:.4rem;resize:vertical}
+/* the autofill's gray rest of a word (2026-12-24): a see-through copy of the box's text, laid over it */
+.rv-cm .rv-af{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;margin:0;background:transparent;color:transparent}.rv-cm .rv-af .t{color:transparent}.rv-cm .rv-af .g{color:#a7b0ab}
 /* the key hint shows only while its box has the focus, so a column of cards stays quiet (2026-11-21) */
 .rv-cm .kh{display:none;font:400 .68rem/1.3 'Hanken Grotesk',sans-serif;color:#6b7a70;margin-top:.2rem;letter-spacing:0;text-transform:none;white-space:normal}
 .rv-cm textarea:focus+.kh,.rv-cm .reply:focus-within+.kh{display:block}

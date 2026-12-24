@@ -25,6 +25,7 @@ card by the same distance; a scroll frame also re-found 80 anchors by selector (
       while the box has the focus; the article's text never changes
   M11 one real mouse click on Post or Send to Claude in a new comment posts it (2026-12-06: the first click on Send to
       Claude was lost, the button moved 18 px when the box lost the focus)
+  M16 the autofill (2026-12-24): link, reword and synonym show in light gray after two letters, Tab types them in
 
     python tools/test_comment_margin.py          (the photo server on :5003, PHOTO_EDITOR_PORT=<test port>, or the stand-in)
 Screenshots: .tmp/previews/comment-margin-*.png
@@ -522,6 +523,66 @@ def t_M11(pg):
             pg.evaluate("w => { window.__writes = w; }", w0)
 
 
+
+def t_M16(pg):
+    """Kevin, 2026-12-24: "can we build an autofill for the comment box? common commands are link, reword, synonym. when I
+    start typing and it matches, it should fill in the word in light grey and then I hit tab and it shows that I typed the
+    word and I can keep writing the comment before submitting it". Checks: two letters that begin a word show its rest in
+    gray over the box, at the box's own spot; Tab types it in and the box keeps the focus; writing goes on after it; the
+    case typed is kept; a word that stops matching drops the gray; Tab with nothing in gray types nothing; it works in a
+    reply box too; nothing is posted."""
+    ghost = """s => { const ta = document.querySelector(s); if (!ta) return null; const g = ta.parentNode.querySelector('.rv-af');
+        if (!g || getComputedStyle(g).display === 'none') return { shown: false, val: ta.value, focus: document.activeElement === ta };
+        const a = ta.getBoundingClientRect(), b = g.getBoundingClientRect(), gs = g.querySelector('.g');
+        return { shown: true, gray: gs ? gs.textContent : '', color: gs ? getComputedStyle(gs).color : '', dx: Math.abs(a.left - b.left), dy: Math.abs(a.top - b.top),
+                 val: ta.value, focus: document.activeElement === ta, typedClear: getComputedStyle(g.querySelector('.t')).color }; }"""
+    pg.evaluate("() => window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
+    n0 = pg.evaluate("window.review.state.comments.threads.length")
+    sel = pg.evaluate("""() => { const w = document.createTreeWalker(document.getElementById('editor'), NodeFilter.SHOW_TEXT); let t = null, n;
+        while ((n = w.nextNode())) { const el = n.parentElement; if (n.length > 30 && el.closest('p') && !el.closest('mark, a, sup, ins, del') && (b => b.top > 80 && b.bottom < innerHeight - 200)(el.getBoundingClientRect())) { t = n; break; } }
+        if (!t) return null;
+        const r = document.createRange(); r.setStart(t, 3); r.setEnd(t, 17); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return r.toString(); }""")
+    pg.keyboard.press("Control+Alt+m")
+    dta = "#rv-canvas .rv-card.draft textarea"
+    pg.wait_for_selector(dta, timeout=5000)
+    pg.focus(dta); pg.keyboard.type("li")
+    g1 = pg.evaluate(ghost, dta)
+    pg.screenshot(path=str(SHOTS / "comment-margin-autofill.png"), clip=pg.locator("#rv-canvas .rv-card.draft").bounding_box())
+    ok("M16 'li' shows 'nk' in light gray over the new comment's box, at the box's own spot; the typed letters show through",
+       bool(sel) and g1 and g1["shown"] and g1["gray"] == "nk" and g1["dx"] < 1.5 and g1["dy"] < 1.5 and g1["typedClear"] == "rgba(0, 0, 0, 0)" and g1["color"] != "rgba(0, 0, 0, 0)", g1)
+    pg.keyboard.press("Tab")
+    g2 = pg.evaluate(ghost, dta)
+    ok("M16 Tab types 'link', the gray goes, the box keeps the focus and the draft has the word",
+       g2 and not g2["shown"] and g2["val"] == "link" and g2["focus"] and pg.evaluate("(window.review.state.draft || {}).text") == "link", g2)
+    pg.keyboard.type(" to the Re")
+    g3 = pg.evaluate(ghost, dta)
+    pg.keyboard.press("Tab"); pg.keyboard.type(" here")
+    g4 = pg.evaluate(ghost, dta)
+    ok("M16 writing goes on: ' to the Re' shows 'word', Tab keeps the capital R, and the comment keeps going after it",
+       g3 and g3["shown"] and g3["gray"] == "word" and g4 and g4["val"] == "link to the Reword here" and not g4["shown"], (g3, g4))
+    pg.keyboard.type(" lin"); pg.keyboard.type("e")
+    g5 = pg.evaluate(ghost, dta)
+    pg.keyboard.press("Tab")
+    g6 = pg.evaluate(ghost, dta)
+    ok("M16 a word that stops matching ('line') drops the gray, and Tab then types nothing", g5 and not g5["shown"] and g6 and g6["val"] == "link to the Reword here line", (g5, g6))
+    pg.focus(dta); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    ok("M16 the new comment was not posted (Escape discards it)", pg.evaluate("window.review.state.comments.threads.length") == n0 and not pg.evaluate("window.review.state.draft"),
+       pg.evaluate("window.review.state.comments.threads.length") - n0)
+    tid = pg.evaluate("""() => { const c = [...document.querySelectorAll('#rv-canvas > .rv-card.rv-cm')].find(c => c.dataset.cm.startsWith('cm-') && c.querySelector('.reply textarea')
+        && getComputedStyle(c).display !== 'none' && (r => r.top > 40 && r.bottom < innerHeight - 10)(c.getBoundingClientRect())); return c ? c.dataset.cm : null; }""")
+    if not tid:
+        return ok("M16 an open thread's card is on screen to reply in", False, "")
+    ta = f'#rv-canvas > .rv-card[data-cm="{tid}"] .reply textarea'
+    nr = pg.evaluate("id => (window.review.state.comments.threads.find(t => t.id === id).replies || []).length", tid)
+    pg.click(ta); pg.keyboard.type("SY")
+    r1 = pg.evaluate(ghost, ta)
+    pg.keyboard.press("Tab")
+    r2 = pg.evaluate(ghost, ta)
+    pg.keyboard.press("Control+a"); pg.keyboard.press("Backspace")
+    ok("M16 a reply box autofills too ('SY' shows 'NONYM', Tab types 'SYNONYM'), and nothing is posted",
+       r1 and r1["shown"] and r1["gray"] == "NONYM" and r1["dx"] < 1.5 and r2 and r2["val"] == "SYNONYM" and r2["focus"]
+       and pg.evaluate("id => (window.review.state.comments.threads.find(t => t.id === id).replies || []).length", tid) == nr, (r1, r2))
+
 def t_M12(pg):
     """Lite stress run 2026-12-09 (MINOR-2): a comment whose save failed in an outage was dropped when another article was
     opened (its retry ran only while that article was open), and its "unsaved" flag moved to the new article. Now the first
@@ -650,6 +711,10 @@ def main():
             t_M11(pg)
         except Exception as e:                           # noqa: BLE001
             ok("t_M11 ran", False, repr(e)[:400])
+        try:
+            t_M16(pg)
+        except Exception as e:                           # noqa: BLE001
+            ok("t_M16 ran", False, repr(e)[:400])
         try:
             t_M13(pg)
         except Exception as e:                           # noqa: BLE001
