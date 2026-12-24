@@ -15,14 +15,14 @@
   "stops": [
     {
       "n": 1,
-      "name": "Sousse",
-      "days": "day 1 · pickup",
-      "lat": 35.8245,
-      "lon": 10.6346,
-      "anchor": "start",
-      "dx": 16,
+      "name": "Tunis",
+      "days": "pickup · drop-off",
+      "lat": 36.8065,
+      "lon": 10.1815,
+      "anchor": "end",
+      "dx": -16,
       "dy": 4,
-      "href": "sousse.html"
+      "href": "tunis.html"
     },
     {
       "n": 2,
@@ -78,29 +78,9 @@
       "dx": 16,
       "dy": 4,
       "href": "#el-jem"
-    },
-    {
-      "n": 7,
-      "name": "Tunis",
-      "days": "day 3 · drop-off",
-      "lat": 36.8065,
-      "lon": 10.1815,
-      "anchor": "end",
-      "dx": -16,
-      "dy": 4,
-      "href": "tunis.html"
     }
   ],
   "dots": [
-    {
-      "name": "Jilma",
-      "lat": 35.2697,
-      "lon": 9.4187,
-      "anchor": "end",
-      "dx": -10,
-      "dy": 4,
-      "href": "#drive-south"
-    },
     {
       "name": "Chebika",
       "lat": 34.3221,
@@ -129,91 +109,63 @@
       "href": "#mos-espa"
     },
     {
-      "name": "Camp Wad Erramal",
-      "lat": 33.3721,
-      "lon": 9.0588,
-      "anchor": "start",
-      "dx": 10,
-      "dy": 34,
-      "href": "#camp"
-    },
-    {
-      "name": "Tamezret",
-      "lat": 33.5349,
-      "lon": 9.8641,
-      "anchor": "start",
-      "dx": 4,
-      "dy": 26
-    },
-    {
       "name": "Hammamet",
       "lat": 36.4073,
       "lon": 10.6225,
       "anchor": "start",
       "dx": 10,
       "dy": 4
-    }
-  ],
-  "water_labels": [
+    },
     {
-      "name": "Chott el Djerid",
-      "lat": 33.95,
-      "lon": 9.25,
-      "size": 7
+      "name": "Sousse",
+      "lat": 35.8245,
+      "lon": 10.6346,
+      "anchor": "start",
+      "dx": 10,
+      "dy": 4,
+      "href": "sousse.html"
     }
   ],
+  "water_labels": [],
   "legs": [
     {
       "a": 0,
       "b": 1,
-      "label": "",
-      "color": "#2D6B50"
+      "label": ""
     },
     {
       "a": 1,
-      "b": "dot:Jilma",
-      "label": "",
-      "color": "#2D6B50"
-    },
-    {
-      "a": "dot:Jilma",
       "b": 2,
-      "label": "",
-      "color": "#2D6B50"
+      "label": ""
     },
     {
       "a": 2,
       "b": "dot:Chebika",
       "label": "",
-      "color": "#5E93A3",
       "dash": true
     },
     {
       "a": "dot:Chebika",
       "b": "dot:Ong Jemel",
       "label": "",
-      "color": "#5E93A3",
       "dash": true
     },
     {
       "a": "dot:Ong Jemel",
       "b": "dot:Mos Espa",
       "label": "",
-      "color": "#5E93A3",
       "dash": true
     },
     {
       "a": "dot:Mos Espa",
       "b": 2,
       "label": "",
-      "color": "#5E93A3",
       "dash": true
     },
     {
       "a": 2,
       "b": 3,
       "label": "",
-      "color": "#5E93A3",
       "via": [
         [
           33.97,
@@ -231,39 +183,68 @@
     },
     {
       "a": 3,
-      "b": "dot:Camp Wad Erramal",
-      "label": "",
-      "color": "#5E93A3"
-    },
-    {
-      "a": "dot:Camp Wad Erramal",
-      "b": "dot:Tamezret",
-      "label": "",
-      "color": "#1C2821"
-    },
-    {
-      "a": "dot:Tamezret",
       "b": 4,
-      "label": "",
-      "color": "#1C2821"
+      "label": ""
     },
     {
       "a": 4,
       "b": 5,
       "label": "",
-      "color": "#1C2821"
+      "via": [
+        [
+          33.75,
+          9.95
+        ],
+        [
+          34.15,
+          10.02
+        ],
+        [
+          34.55,
+          10.3
+        ],
+        [
+          34.95,
+          10.55
+        ]
+      ]
     },
     {
       "a": 5,
+      "b": "dot:Sousse",
+      "label": "",
+      "via": [
+        [
+          35.55,
+          10.55
+        ]
+      ]
+    },
+    {
+      "a": "dot:Sousse",
       "b": "dot:Hammamet",
       "label": "",
-      "color": "#1C2821"
+      "via": [
+        [
+          36.05,
+          10.4
+        ],
+        [
+          36.3,
+          10.45
+        ]
+      ]
     },
     {
       "a": "dot:Hammamet",
-      "b": 6,
+      "b": 0,
       "label": "",
-      "color": "#1C2821"
+      "via": [
+        [
+          36.55,
+          10.3
+        ]
+      ]
     }
   ],
   "legend": {
@@ -271,21 +252,11 @@
     "scale": 0.8,
     "items": [
       {
-        "label": "Day 1",
-        "color": "#2D6B50"
+        "label": "Minibus"
       },
       {
-        "label": "Day 2 · by 4x4",
-        "color": "#5E93A3",
+        "label": "By 4x4",
         "dash": true
-      },
-      {
-        "label": "Day 2",
-        "color": "#5E93A3"
-      },
-      {
-        "label": "Day 3",
-        "color": "#1C2821"
       }
     ]
   }
