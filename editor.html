@@ -2328,7 +2328,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
 <script src="launch.js?v=17092584" defer></script>
 <script src="social.js?v=4b2b72e1" defer></script>
 <script src="queue.js?v=6118e69f" defer></script>
-<script src="review.js?v=7887c484" defer></script>
+<script src="review.js?v=fd76a741" defer></script>
 <!-- author avatars for the review margin (optional; review.js uses window.avatarFor when the file exists) -->
 <script src="assets/avatars/avatars.js?v=c3392044" defer onerror="this.remove()"></script>
 <div class="workspace">
@@ -6651,7 +6651,9 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   // on screen as changes to decide, and a Reject of one was silently undone by the merge (QA 2026-10-08).
   // So the merged file is opened again, once Kevin pauses: never over unsaved edits, scroll and caret kept.
   document.addEventListener('input', () => { window.__lastInputAt = Date.now(); });   // a comment or reply being typed counts too
-  function reopenWhenIdle() {
+  // outside: nothing of the tab's own was merged, the file simply changed (a cloud session's commit; stress test 2026-12-25 Sc,
+  // Kevin's "it didn't move the section": the tab kept the old text under a banner until he reloaded by hand)
+  function reopenWhenIdle(outside) {
     clearTimeout(reopenWhenIdle._t);
     reopenWhenIdle._t = setTimeout(async () => {
       const fh = fileHandle;
@@ -6665,18 +6667,20 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
           && Date.now() - (window.__lastInputAt || 0) >= 3000 && !document.querySelector('#crop-backdrop.open')
           && !(window.review && review.state && review.state.draft)
           && (!ae || ae === document.body || (ed0 && ed0.contains(ae))); };
-      if (!idle()) { reopenWhenIdle(); return; }
+      if (!idle()) { reopenWhenIdle(outside); return; }
       const sc = document.querySelector('.editor-scroll'), top = sc ? sc.scrollTop : 0;
       const ed0 = document.getElementById('editor'), keep = typeof captureSel === 'function' ? captureSel(ed0) : null;
       // the words before the caret: a plain offset landed as many characters early as the other writer
       // added above (stress test 2026-10-09)
       const ctx = keep ? ed0.textContent.slice(Math.max(0, keep.s - 48), keep.s) : '';
       const done = await loadFile(fh, { guard: idle, keepPlace: { top, sel: keep, ctx } });
-      if (done === false) { reopenWhenIdle(); return; }                // something happened meanwhile: after the next pause
-      diskBanner('<span><b>Merged.</b> The article now shows your edits and the change made outside the editor together.</span>', '#2f5d3a');
-      setTimeout(() => { const n = document.getElementById('notice-disk'); if (n && /^Merged\./.test(n.textContent)) diskBanner(null); }, 6000);
+      if (done === false) { reopenWhenIdle(outside); return; }         // something happened meanwhile: after the next pause
+      diskBanner(outside ? '<span><b>Updated.</b> The article changed outside the editor (another window, or a Claude session), and now shows that change.</span>'
+        : '<span><b>Merged.</b> The article now shows your edits and the change made outside the editor together.</span>', '#2f5d3a');
+      setTimeout(() => { const n = document.getElementById('notice-disk'); if (n && /^(Merged|Updated)\./.test(n.textContent)) diskBanner(null); }, outside ? 9000 : 6000);
     }, 2500);
   }
+  window.__reopenOutsideChange = () => { if (isDirty || diskClash) return false; reopenWhenIdle(true); return true; };
 
   // one save at a time: a merge is a round trip, and an autosave landing inside a manual save
   // would read the disk before the first one had written it

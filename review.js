@@ -263,6 +263,21 @@
     if (window.ResizeObserver) new ResizeObserver(draw).observe(ta);
     draw();
   }
+  // typing over a proposed change did nothing and said nothing (its marks are read-only, so the keys just vanished; stress test
+  // 2026-12-25 B0): the first keystroke that lands on one says which change it is and what to do
+  let rlHintAt = 0;
+  document.addEventListener('keydown', e => {               // keydown: Chrome sends no beforeinput over read-only marks
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !(e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Enter')) return;
+    const e0 = ed(); if (!e0 || !e0.contains(e.target)) return;
+    const s = getSelection(); if (!s.rangeCount) return;
+    const r = s.getRangeAt(0), el = n => n && (n.nodeType === 1 ? n : n.parentElement);
+    let m = el(r.startContainer) && el(r.startContainer).closest('ins.rl, del.rl');
+    if (!m && !r.collapsed) m = [...e0.querySelectorAll('ins.rl[data-id], del.rl[data-id]')].find(x => { try { return r.intersectsNode(x); } catch (err) { return false; } });
+    if (!m || !m.dataset.id || !e0.contains(m) || Date.now() - rlHintAt < 4000) return;
+    rlHintAt = Date.now();
+    const c = byId(m.dataset.id);
+    toast(`These words are proposed change ${c && c.n ? '#' + c.n : m.dataset.id}: accept or reject it first, then edit them.`, 6000);
+  }, true);
   document.addEventListener('focusin', e => {
     const ta = e.target;
     if (ta && ta.tagName === 'TEXTAREA' && ta.closest && ta.closest('.rv-cm')) attachAutofill(ta);
@@ -913,8 +928,12 @@
       const accepted = sent.filter(id => !left.has(id));
       if (r.ok && left.size) toast(left.size + ' accepted change(s) could not be confirmed in the saved article (' + sent.filter(id => left.has(id)).map(id => { const c = byId(id); return c && c.n ? '#' + c.n : id; }).join(', ') +
         '): the round stays open. Reject them if you rewrote those words yourself.', 12000);
+      // accepted and then rewritten by hand before the save (Sahara r11 g07, stress test 2026-12-25): the server counts them as
+      // done with his words kept, and says which, so the round can close instead of waiting on a change with nothing left to do
+      const hand = Array.isArray(r.by_hand) ? r.by_hand : [];
+      const handNote = hand.length ? ` ${hand.map(id => { const c = byId(id); return c && c.n ? '#' + c.n : id; }).join(', ')} ${hand.length === 1 ? 'was' : 'were'} already changed by you: your words are kept and ${hand.length === 1 ? 'it counts' : 'they count'} as done.` : '';
       if (r.ok) {
-        if (!left.size) toast(`Saved. ${r.applied} accepted change(s) committed` + (r.destination_writes ? `, ${r.destination_writes} sentence(s) written into supporting articles.` : '.'), 6000);
+        if (!left.size) toast(`Saved. ${r.applied} accepted change(s) committed` + (r.destination_writes ? `, ${r.destination_writes} sentence(s) written into supporting articles.` : '.') + handNote, hand.length ? 10000 : 6000);
         // a saved decision stays reversible under Decided (in List) instead of vanishing with its card:
         // Kevin, 2026-09-30, could not reject #15 once the autosave had committed it
         const slug = state.slug, keep = (c, v) => { if (c && c.kind === 'grammar' && !state.decided.some(x => x.round === slug && x.id === c.id))
@@ -924,7 +943,7 @@
         if (r.complete) {
           state.changes.filter(c => state.st[c.id] === false).forEach(c => keep(c, false));
           state.slug = null; state.changes = [];
-          toast('Review complete: every change is decided and applied. To change your mind on one, open List and show the decided changes.', 7000);
+          toast('Review complete: every change is decided and applied. To change your mind on one, open List and show the decided changes.' + handNote, hand.length ? 12000 : 7000);
         }
         renderAll();
       } else toast('Saved the article, but the supporting-article writes failed: ' + (r.problems || []).join(' | '), 12000);
@@ -2226,6 +2245,9 @@
     if (now == null || now === state.disk || state.diskWarned) return;
     if (window.__saving || now === window.__lastWritten) { state.disk = now; return; }   // this editor's own save
     state.diskWarned = true;
+    // nothing unsaved here: the article is opened again as it now is, once Kevin pauses (stress test 2026-12-25 Sc); the
+    // banner below is for a tab with edits of its own, whose next save merges
+    if (window.__reopenOutsideChange && window.__reopenOutsideChange()) return;
     const b = $('rv-banner'); b.innerHTML = 'This article changed on disk since you opened it, from a commit in another window or another editor. ' +
       'Your next save merges that change with your edits; if both touched the same passage, the editor asks which to keep. <button id="rv-banner-x">Dismiss</button>';
     b.style.display = 'block'; $('rv-banner-x').onclick = () => { b.style.display = 'none'; };
