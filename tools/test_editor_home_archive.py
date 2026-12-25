@@ -13,6 +13,7 @@ there (PHOTO_EDITOR_NO_WORKER=1, BLOG_STATE=drafts), so nothing real is read or 
   A1  /api/articles lists the archived pages apart (`archived`), with their folder (a dated one as it is) and country
   A2  POST /api/archive (the move itself is H5): a live page, a page that
       is already in the archive, a path with .. : refused, nothing moved
+  A3  the same name with {"replace": true} (Archive again, stress test 2026-12-25 part 2): moved, the older copy kept
   H1  the rail: Completed holds the country with live pages and no Upcoming / Full Articles left, folded shut ("Show")
   H2  Other pages: Media kit and Site map drawn with icons, then Archived (icon, count)
   H3  an Upcoming page nobody set reads Draft; a Full Articles one Finished
@@ -134,6 +135,20 @@ def main():
         st, j = post(port, "/api/archive", {"rel": "Drafts/Upcoming/tunisia/bizerte.html"})
         ok("A2 a name already in the archive is refused, nothing moved", st == 409 and (root / "Drafts/Upcoming/tunisia/bizerte.html").is_file()
            and "Older Bizerte" in (root / "Drafts/.Archive/tunisia/bizerte.html").read_text(encoding="utf-8"), (st, j))
+        ok("A2 ...and the answer says so (exists), for the editor to ask", j.get("exists") is True, j)
+        # archive again (stress test 2026-12-25 part 2, E4): with replace the draft takes the archive's place and the older
+        # archived copy is kept under .tmp/editor_conflicts/, word for word
+        bz = (root / "Drafts/Upcoming/tunisia/bizerte.html").read_text(encoding="utf-8")
+        st, j = post(port, "/api/archive", {"rel": "Drafts/Upcoming/tunisia/bizerte.html", "replace": True})
+        kept = sorted((root / ".tmp" / "editor_conflicts").glob("bizerte-*-archived-before.html")) if (root / ".tmp" / "editor_conflicts").is_dir() else []
+        ok("A3 archive again with replace: moved, the older archived copy kept", st == 200 and j.get("ok")
+           and not (root / "Drafts/Upcoming/tunisia/bizerte.html").exists()
+           and (root / "Drafts/.Archive/tunisia/bizerte.html").read_text(encoding="utf-8") == bz
+           and len(kept) == 1 and "Older Bizerte" in kept[0].read_text(encoding="utf-8"), (st, j, [k.name for k in kept]))
+        # put Bizerte back where the rest of the test expects it
+        (root / "Drafts/Upcoming/tunisia/bizerte.html").write_text(bz, encoding="utf-8")
+        for k in kept:
+            k.unlink()
         (root / "Drafts/.Archive/tunisia/bizerte.html").unlink(); (root / "Drafts/.Archive/tunisia").rmdir()
 
         with sync_playwright() as p:

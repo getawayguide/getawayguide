@@ -4964,9 +4964,16 @@ def api_archive():
         return jsonify({"ok": False, "error": "no such draft: " + rel}), 404
     dest = _dp.ARCHIVE / country / page
     if dest.exists():
-        return jsonify({"ok": False, "error": "the archive already has " + country + "/" + page + "; nothing was moved"}), 409
+        # a session wrote to the draft after it was archived (the drafts sync keeps an edit over a delete), so it is live again
+        # AND archived (stress test 2026-12-25 part 2, E1-E3). Asked first ({"replace": true}); the archived copy it replaces
+        # is kept under .tmp/editor_conflicts/, as the cloud does
+        if d.get("replace") is not True:
+            return jsonify({"ok": False, "exists": True, "error": "the archive already has " + country + "/" + page + "; nothing was moved"}), 409
+        kept = ROOT / ".tmp" / "editor_conflicts" / (page[:-5] + "-" + time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-archived-before.html")
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(str(dest), str(kept))
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(src), str(dest))
+    os.replace(str(src), str(dest)) if dest.exists() else shutil.move(str(src), str(dest))
     try:
         src.parent.rmdir()                                 # an emptied country folder goes too (nothing else is ever removed)
     except OSError:
