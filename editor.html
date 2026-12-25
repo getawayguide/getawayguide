@@ -6861,6 +6861,24 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       // by itself once the sign-in is back (the banner goes, the next autosave tick saves).
       if (window.__signedOutActive) return;
       if (isOfflineError(e)) { if (!moved()) saveOffline(); return; }
+      // the article is gone from its folder (archived from another tab, or a Claude session moved it): every autosave said
+      // "Not saved yet: A requested file or directory could not be found ... the save runs again by itself", for ever, and
+      // Ctrl+S alerted the same (stress test 2026-12-25, H3). The words go to a clash copy, the tab stops trying, and the
+      // notice says where the page went.
+      if (e && e.name === 'NotFoundError' && fh && fh.__server && !moved()) {
+        let kept = '';
+        try { kept = await keepClashCopies(null, newHTML, (fh && fh.name) || 'the article'); } catch (e2) {}
+        const rel0 = fh.__rel || '', arch = rel0.replace(/^Drafts\/(Upcoming|Full Articles|Field Notes)\//, 'Drafts/.Archive/');
+        let archived = false;
+        if (arch !== rel0) { try { archived = (await fetch(window.__SUITE_API + '/api/fs/read?rel=' + encodeURIComponent(arch), { cache: 'no-store' })).ok; } catch (e3) {} }
+        const escG = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        window.__archivedOpen = true;               // read-only from here: nothing more is tried
+        const stG = document.getElementById('save-status');
+        if (stG) { stG.textContent = archived ? '● Not saved · archived' : '● Not saved · the file is gone'; stG.className = 'save-status unsaved'; }
+        editorNotice('save-fail', '<span><b>' + escG((fh && fh.name) || 'This article') + (archived ? ' was archived</b> (moved to ' + escG(arch.replace(/[^/]+$/, '')) + ') from another tab or session'
+          : ' is no longer in its folder</b> (moved or deleted from another tab or session)') + ', so this tab can’t save it. Your unsaved words are kept in ' + escG(kept || 'a clash copy') + '.</span>', '#8a2f24');
+        return;
+      }
       // an autosave nobody asked for must not stop the typing: with the server answering 500 (or 409 after its retries) this
       // alert came up on every 30 s tick, in the middle of a sentence (stress test 2026-12-18). The words stay in the editor
       // and the next tick tries again; Ctrl+S still says it in an alert.
