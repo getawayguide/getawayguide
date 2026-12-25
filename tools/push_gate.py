@@ -56,6 +56,11 @@ BLOCK = [
     # copied with the drafts repo's path has no Drafts/ in front), and an archive of drafts or journals
     (re.compile(r"^(upcoming|full articles|field notes|\.archive)/", I), "a draft (the drafts repo's own folder)"),
     (re.compile(r"(draft|journal|diary)[^/]*\.(zip|tar|tgz|gz|bz2|xz|7z|rar|bak)$", I), "an archive of drafts or journals"),
+    # 2026-12-25 (stress test part 2, the near misses 12-18 left open: P2d, P2f, G2e, G2g): the drafts repo's cloud/ folder (its
+    # notes, setup and site_staging), a page named like a journal, a session's state/ and tmp/ folders. The site has none of them
+    (re.compile(r"^cloud/", I), "the drafts repo's cloud folder"),
+    (re.compile(r"(journal|diary)[^/]*\.html?$", I), "a journal page"),
+    (re.compile(r"^(state|tmp)/", I), "a session's state or scratch folder"),
 ]
 # changes that need Kevin's explicit yes on the approval: what checks pushes, and how they are made
 PROTECTED = [re.compile(r"^\.github/", I), re.compile(r"^tools/push_gate\.py$", I), re.compile(r"^tools/cloud_push\.py$", I)]
