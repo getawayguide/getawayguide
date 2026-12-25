@@ -524,6 +524,32 @@ def t_M11(pg):
 
 
 
+
+def t_M17(pg):
+    """stress 2026-12-25 A17: a touch keyboard has no Tab key, so a tap (or click) on the gray word takes it: the box gets the
+    whole word, keeps the focus and the draft has it; nothing is posted."""
+    pg.evaluate("() => window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
+    n0 = pg.evaluate("window.review.state.comments.threads.length")
+    pg.evaluate("""() => { const w = document.createTreeWalker(document.getElementById('editor'), NodeFilter.SHOW_TEXT); let t = null, n;
+        while ((n = w.nextNode())) { const el = n.parentElement; if (n.length > 30 && el.closest('p') && !el.closest('mark, a, sup, ins, del') && (b => b.top > 80 && b.bottom < innerHeight - 200)(el.getBoundingClientRect())) { t = n; break; } }
+        if (!t) return null;
+        const r = document.createRange(); r.setStart(t, 3); r.setEnd(t, 17); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return r.toString(); }""")
+    pg.keyboard.press("Control+Alt+m")
+    dta = "#rv-canvas .rv-card.draft textarea"
+    pg.wait_for_selector(dta, timeout=5000)
+    pg.focus(dta); pg.keyboard.type("re")
+    gray = pg.locator("#rv-canvas .rv-card.draft .rv-af .g")
+    shown = gray.count() == 1 and gray.text_content() == "word"
+    if shown:
+        b = gray.bounding_box()
+        pg.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+        pg.wait_for_timeout(150)
+    st = pg.evaluate("s => { const ta = document.querySelector(s); return { val: ta.value, focus: document.activeElement === ta, draft: (window.review.state.draft || {}).text }; }", dta)
+    ok("M17 a click on the gray 'word' types 'reword', the box keeps the focus and the draft has it",
+       shown and st["val"] == "reword" and st["focus"] and st["draft"] == "reword", st)
+    pg.focus(dta); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    ok("M17 nothing was posted", pg.evaluate("window.review.state.comments.threads.length") == n0)
+
 def t_M16(pg):
     """Kevin, 2026-12-24: "can we build an autofill for the comment box? common commands are link, reword, synonym. when I
     start typing and it matches, it should fill in the word in light grey and then I hit tab and it shows that I typed the
@@ -715,6 +741,10 @@ def main():
             t_M16(pg)
         except Exception as e:                           # noqa: BLE001
             ok("t_M16 ran", False, repr(e)[:400])
+        try:
+            t_M17(pg)
+        except Exception as e:                           # noqa: BLE001
+            ok("t_M17 ran", False, repr(e)[:400])
         try:
             t_M13(pg)
         except Exception as e:                           # noqa: BLE001

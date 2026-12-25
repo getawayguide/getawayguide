@@ -235,6 +235,8 @@
       g.textContent = '';
       const typed = document.createElement('span'); typed.className = 't'; typed.textContent = ta.value.slice(0, ta.selectionStart);
       const gray = document.createElement('span'); gray.className = 'g'; gray.textContent = rest;
+      // a touch keyboard has no Tab key (stress 2026-12-25, A17): a tap (or click) on the gray word takes it too
+      gray.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); take(); });
       g.append(typed, gray);
       g.scrollTop = ta.scrollTop;
     };
@@ -244,13 +246,19 @@
     ta.addEventListener('scroll', () => { g.scrollTop = ta.scrollTop; });
     ta.addEventListener('click', draw);
     ta.addEventListener('keyup', e => { if (/^(Arrow|Home|End|Page)/.test(e.key)) draw(); });
-    ta.addEventListener('keydown', e => {
-      if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const take = () => {
       const add = autofillWord(ta);
-      if (!add) return;                                                      // nothing in gray: Tab moves on as usual
-      e.preventDefault(); e.stopPropagation();
+      if (!add) return false;
       ta.setRangeText(add, ta.selectionStart, ta.selectionEnd, 'end');
       ta.dispatchEvent(new Event('input', { bubbles: true }));               // the draft's autosave and state see it
+      if (document.activeElement !== ta) ta.focus();
+      return true;
+    };
+    ta.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (!autofillWord(ta)) return;                                         // nothing in gray: Tab moves on as usual
+      e.preventDefault(); e.stopPropagation();
+      take();
     });
     if (window.ResizeObserver) new ResizeObserver(draw).observe(ta);
     draw();
@@ -2494,7 +2502,7 @@ body.review-open #review-pane{display:flex}
 .rv-cm textarea.edit{margin-top:0;min-height:64px}
 .rv-cm textarea{width:100%;min-height:54px;font:13px/1.45 'Hanken Grotesk',sans-serif;padding:.4rem;border:1px solid #e0ded8;border-radius:3px;margin-top:.4rem;resize:vertical}
 /* the autofill's gray rest of a word (2026-12-24): a see-through copy of the box's text, laid over it */
-.rv-cm .rv-af{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;margin:0;background:transparent;color:transparent}.rv-cm .rv-af .t{color:transparent}.rv-cm .rv-af .g{color:#a7b0ab}
+.rv-cm .rv-af{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;margin:0;background:transparent;color:transparent}.rv-cm .rv-af .t{color:transparent}.rv-cm .rv-af .g{color:#a7b0ab;pointer-events:auto;cursor:pointer}
 /* the key hint shows only while its box has the focus, so a column of cards stays quiet (2026-11-21) */
 .rv-cm .kh{display:none;font:400 .68rem/1.3 'Hanken Grotesk',sans-serif;color:#6b7a70;margin-top:.2rem;letter-spacing:0;text-transform:none;white-space:normal}
 .rv-cm textarea:focus+.kh,.rv-cm .reply:focus-within+.kh{display:block}
