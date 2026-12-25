@@ -1504,9 +1504,36 @@ def load_plan():
     return {"countries": cs, "articles": arts}, version_of(data)
 
 
+def order_path():
+    return queue_dir() / "order.json"
+
+
+def load_order():
+    """Kevin's writing order beside plan.json (Kevin, 2026-12-25: "can you reorder the open page in the editor to match
+    this? keep the field notes pages separate"): {countries: [folder, ...], field_notes: [folder, ...]}, each in his rank
+    order. A file of its own, read-only here: plan.json is rewritten with only countries and articles (api_archive, the
+    cloud's plan route), so an order kept inside it would be dropped. Claude writes it in the drafts repo; missing or
+    unreadable is no order (the Open page then sorts by recency, as before)."""
+    try:
+        obj = json.loads(order_path().read_text(encoding="utf-8"))
+    except Exception:
+        obj = {}
+    if not isinstance(obj, dict):
+        obj = {}
+
+    def keys(v):
+        out = []
+        for k in v if isinstance(v, list) else []:
+            if isinstance(k, str) and PLAN_KEY_RE.match(k) and k not in out:
+                out.append(k)
+        return out
+    return {"countries": keys(obj.get("countries")), "field_notes": keys(obj.get("field_notes"))}
+
+
 def plan_payload(obj, v):
     return {"ok": True, "version": v, "countries": obj["countries"], "articles": obj["articles"],
-            "cats": [["now", "Working on now"], ["next", "Up next"], ["later", "Later"]], "statuses": list(PLAN_STATUSES)}
+            "cats": [["now", "Working on now"], ["next", "Up next"], ["later", "Later"]], "statuses": list(PLAN_STATUSES),
+            "order": load_order()}
 
 
 @bp.route("/api/plan", methods=["GET", "POST", "OPTIONS"])

@@ -955,21 +955,21 @@
   async function loadPlan() {
     const [pl, ar] = await Promise.all([api('/api/plan').catch(() => null), Q.arts && Date.now() - (Q.artsAt || 0) < 60000 ? null : api('/api/articles').catch(() => null)]);
     let changed = false;
-    if (pl && pl.ok) { Q.plan = { countries: Object.assign({}, pl.countries || {}), articles: Object.assign({}, pl.articles || {}) }; changed = true; }
+    if (pl && pl.ok) { Q.plan = { countries: Object.assign({}, pl.countries || {}), articles: Object.assign({}, pl.articles || {}), order: pl.order || Q.plan.order }; changed = true; }
     if (ar && Array.isArray(ar.articles)) { Q.arts = ar.articles; Q.artsAt = Date.now(); changed = true; }
     else if (!Q.arts) { Q.arts = []; changed = true; }          // no list (a server without /api/articles): the to-dos alone, asked again next load
     if (changed && Q.layout === 'board' && Q.queue && !Q.drag) render();
   }
   // the Open page set one: the same answer, passed along (editor.html sends it)
   window.addEventListener('tb-plan', e => { const j = e.detail; if (!j || !j.ok || j.from === 'queue') return;
-    Q.plan = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}) }; if (Q.layout === 'board' && Q.queue) render(); });
+    Q.plan = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}), order: j.order || Q.plan.order }; if (Q.layout === 'board' && Q.queue) render(); });
   async function planSet(body) {
     const old = JSON.parse(JSON.stringify(Q.plan));
     if (body.country) Q.plan.countries[body.country] = body.cat; else Q.plan.articles[body.rel] = body.status;
     render();
     try {
       const j = await api('/api/plan', body);
-      Q.plan = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}) };
+      Q.plan = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}), order: j.order || Q.plan.order };
       window.dispatchEvent(new CustomEvent('tb-plan', { detail: Object.assign({ from: 'queue' }, j) }));
       if (body.country) toast(qdPretty(body.country) + ': ' + QD_CATS.find(x => x[0] === body.cat)[1] + '.');
     } catch (e) {
@@ -989,7 +989,10 @@
     for (const a of Q.arts || []) if (by.has(a.country)) { const c = by.get(a.country); c.arts.push(a); if (!c.flag && a.flag) c.flag = 'Images/web/flags/' + a.flag + '.png'; }
     const out = [...by.values()];
     for (const c of out) c.cat = qdCat(c.key);
-    out.sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name));
+    // his writing order first (Kevin, 2026-12-25, the Open page's order: /api/plan's order), then the most open items
+    const ord = (Q.plan.order && Array.isArray(Q.plan.order.countries)) ? Q.plan.order.countries : [];
+    const rk = new Map(ord.map((k, i) => [k, i])), rank = k => (rk.has(k) ? rk.get(k) : Infinity);
+    out.sort((a, b) => { const ra = rank(a.key), rb = rank(b.key); return ra !== rb ? (ra < rb ? -1 : 1) : b.items.length - a.items.length || a.name.localeCompare(b.name); });
     return out;
   }
   const qdFlag = (c, cls) => c.flag ? `<img class="${cls || 'fl'}" src="${esc(siteUrl(c.flag))}" alt="" width="22" height="16">` : `<span class="${cls || 'fl'}" aria-hidden="true"></span>`;

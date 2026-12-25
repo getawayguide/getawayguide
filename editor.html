@@ -3294,7 +3294,11 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   // Completed (Kevin, 2026-12-24: "Let's add a section for completed countries on the home page"): a country with pages on
   // the site and nothing left in Drafts/Upcoming or Drafts/Full Articles (an archived page is not work left). It comes
   // after the active groups, folded shut until "Show" opens it (ST_SHUT), whatever category it was given.
-  const ST_GROUPS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later'], ['live', 'Live'], ['done', 'Completed'], ['other', 'Other pages']];
+  // Field notes (Kevin, 2026-12-25: "can you reorder the open page in the editor to match this? keep the field notes pages
+  // separate"): a country whose only drafts are field notes, or one his order lists under field_notes, has a group of its
+  // own after Later. Inside every group the countries follow his writing order (/api/plan's order, from
+  // _state/queue/order.json), then the most recent for any he hasn't ranked.
+  const ST_GROUPS = [['now', 'Working on now'], ['next', 'Up next'], ['later', 'Later'], ['fn', 'Field notes'], ['live', 'Live'], ['done', 'Completed'], ['other', 'Other pages']];
   const ST_SHUT = new Set(['done']);                          // groups that show none until opened
   const ST_FOLD = new Set(['later', 'live']);                 // groups that show six, then "See more"
   const ST_LATER_SHOWN = 6;                                   // Later shows its six most recent; "See more" opens the rest
@@ -3304,7 +3308,8 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   // the status menu's last entry on a draft (Kevin, 2026-12-24: "The drop downs for the article statuses should have an
   // Archive option"): not a status, a move to Drafts/.Archive/<country>/ (/api/archive), asked first
   const PLAN_ST_DRAFT = PLAN_ST.concat([['archive', 'Archive…']]);
-  let PLAN = { countries: { tunisia: 'now', turkiye: 'next', greece: 'next' }, articles: {}, read: false };
+  let PLAN = { countries: { tunisia: 'now', turkiye: 'next', greece: 'next' }, articles: {}, order: { countries: [], field_notes: [] }, read: false };
+  const planOrder = j => ({ countries: Array.isArray(j && j.countries) ? j.countries.slice() : [], field_notes: Array.isArray(j && j.field_notes) ? j.field_notes.slice() : [] });
   const planCat = c => PLAN.countries[c] || 'later';
   // an article nobody set: live if it is on the site, finished if it waits in Full Articles, else a draft. Upcoming was
   // "in progress" by default until Kevin's 2026-12-24 rule: "only sahara should be in progress. Everything else that isn't
@@ -3312,7 +3317,9 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   const planDefault = r => r.status === 'live' ? 'live' : r.rel.startsWith('Drafts/Full Articles/') ? 'finished' : 'draft';
   const planStatus = r => PLAN.articles[r.rel] || planDefault(r);
   function planTake(j) {
-    PLAN = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}), read: true };
+    // an answer without an order (a server from before 2026-12-25) keeps the one already read
+    PLAN = { countries: Object.assign({}, j.countries || {}), articles: Object.assign({}, j.articles || {}),
+      order: j.order ? planOrder(j.order) : PLAN.order, read: true };
     if (stOn() && ST.rows) stRender();
   }
   async function planLoad() {
@@ -3345,15 +3352,29 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     const by = new Map();
     for (const r of all) { const c = r.country || ''; if (!by.has(c)) by.set(c, []); by.get(c).push(r); }
     const out = [];
+    const fnSet = new Set(PLAN.order.field_notes);
+    const rankIn = list => { const m = new Map(list.map((k, i) => [k, i])); return k => (m.has(k) ? m.get(k) : Infinity); };
+    const rankC = rankIn(PLAN.order.countries), rankF = rankIn(PLAN.order.field_notes);
     for (const [c, rows] of by) {
       const done = rows.some(r => r.status === 'live') && !rows.some(r => /^Drafts\/(?:Upcoming|Full Articles)\//.test(r.rel));
-      const g = !c || ST_OTHER.has(c) ? 'other' : done ? 'done' : !PLAN.countries[c] && rows.some(r => r.status === 'live') ? 'live' : planCat(c);
+      let g = !c || ST_OTHER.has(c) ? 'other' : done ? 'done' : !PLAN.countries[c] && rows.some(r => r.status === 'live') ? 'live' : planCat(c);
+      // field notes apart: named in his order's field_notes, or a country whose every draft (its pages not yet on the site)
+      // is a field notes page, whatever group it would have had
+      const drafts = rows.filter(r => r.status !== 'live');
+      if (g !== 'other' && (fnSet.has(c) || (drafts.length > 0 && drafts.every(r => r.kind === 'field notes')))) g = 'fn';
       const f = rows.find(r => r.flag);
       out.push({ c, g, rows, name: stCountry(rows[0]) || c, flag: f ? f.flag : '', last: Math.max(0, ...rows.map(stLast)),
         rev: rows.filter(r => r.round).length, cm: rows.reduce((n, r) => n + (r.comments || 0), 0), live: rows.filter(r => r.status === 'live').length });
     }
-    // the most recent first (Later's first six are the ones shown), Other pages by name
-    out.sort((a, b) => a.g === 'other' || b.g === 'other' ? a.name.localeCompare(b.name) : b.last - a.last || a.name.localeCompare(b.name));
+    // his rank first (Later's first six are the ones shown), then the most recent; Field notes by his rank, then by name;
+    // Other pages by name
+    const rank = r => (r.g === 'fn' ? rankF(r.c) : rankC(r.c));
+    out.sort((a, b) => {
+      if (a.g === 'other' || b.g === 'other') return a.name.localeCompare(b.name);
+      const ra = rank(a), rb = rank(b);
+      if (ra !== rb) return ra < rb ? -1 : 1;
+      return (a.g === 'fn' ? 0 : b.last - a.last) || a.name.localeCompare(b.name);
+    });
     return out;
   }
   const stFlagImg = (flag, cls) => flag ? `<img class="${cls}" src="${API}/site/Images/web/flags/${escHtml(flag)}.png" alt="" width="24" height="18">` : '';
