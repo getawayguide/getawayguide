@@ -2256,6 +2256,28 @@
   window.addEventListener('focus', checkDisk);
   setInterval(checkDisk, 30000);
 
+  // ---- a round that changed elsewhere ---------------------------------------------------
+  // a new round (a Claude session's commit) or the open one closed from another tab or the phone: the tab kept the cards
+  // it opened with until a reload (stress test 2026-12-25 R1). Checked every 30 s and on focus; with nothing unsaved here the
+  // article is opened again as it is (the same quiet reopen as an outside change), else a banner says what is waiting.
+  async function checkRound() {
+    if (!state.rel || state.awaitingFile || document.hidden || window.__saving || window.__archivedOpen) return;
+    const rel = state.rel, slug0 = state.slug;
+    let r; try { r = await (await fetch(API + '/review/for?rel=' + encodeURIComponent(rel), { cache: 'no-store' })).json(); } catch (e) { return; }
+    if (!r || state.rel !== rel || state.slug !== slug0 || (r.slug || null) === (slug0 || null)) return;
+    if (state.roundWarned === r.slug) return;
+    const mine = Object.values(state.st).some(v => v === true) || state.draft;       // accepts not yet saved, a comment being typed
+    const what = r.slug ? 'A new review round is waiting for this article' : 'This article\'s review round was closed elsewhere';
+    const note = r.slug ? '<span><b>New review round.</b> Its changes are in the margin.</span>' : '<span><b>Updated.</b> This article\'s review round was closed elsewhere.</span>';
+    if (!mine && window.__reopenOutsideChange && window.__reopenOutsideChange(note)) { state.roundWarned = r.slug; return; }
+    state.roundWarned = r.slug;
+    const b = $('rv-banner'); b.innerHTML = what + '. Save, then open the article again to see it. <button id="rv-banner-x">Dismiss</button>';
+    b.style.display = 'block'; $('rv-banner-x').onclick = () => { b.style.display = 'none'; };
+    toggle(true);
+  }
+  window.addEventListener('focus', checkRound);
+  setInterval(checkRound, 30000);
+
   // ---- prose checks: every check the repo has, on the text as it stands, as margin cards ---
   // The server runs tools/prose_check.py on the editor's own HTML, so unsaved edits count and
   // nothing on disk is touched. A mechanical finding carries a fix, applied here in place.

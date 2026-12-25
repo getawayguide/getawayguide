@@ -2328,7 +2328,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
 <script src="launch.js?v=17092584" defer></script>
 <script src="social.js?v=4b2b72e1" defer></script>
 <script src="queue.js?v=6118e69f" defer></script>
-<script src="review.js?v=fd76a741" defer></script>
+<script src="review.js?v=688c3273" defer></script>
 <!-- author avatars for the review margin (optional; review.js uses window.avatarFor when the file exists) -->
 <script src="assets/avatars/avatars.js?v=c3392044" defer onerror="this.remove()"></script>
 <div class="workspace">
@@ -6675,12 +6675,12 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       const ctx = keep ? ed0.textContent.slice(Math.max(0, keep.s - 48), keep.s) : '';
       const done = await loadFile(fh, { guard: idle, keepPlace: { top, sel: keep, ctx } });
       if (done === false) { reopenWhenIdle(outside); return; }         // something happened meanwhile: after the next pause
-      diskBanner(outside ? '<span><b>Updated.</b> The article changed outside the editor (another window, or a Claude session), and now shows that change.</span>'
+      diskBanner(typeof outside === 'string' ? outside : outside ? '<span><b>Updated.</b> The article changed outside the editor (another window, or a Claude session), and now shows that change.</span>'
         : '<span><b>Merged.</b> The article now shows your edits and the change made outside the editor together.</span>', '#2f5d3a');
       setTimeout(() => { const n = document.getElementById('notice-disk'); if (n && /^(Merged|Updated)\./.test(n.textContent)) diskBanner(null); }, outside ? 9000 : 6000);
     }, 2500);
   }
-  window.__reopenOutsideChange = () => { if (isDirty || diskClash) return false; reopenWhenIdle(true); return true; };
+  window.__reopenOutsideChange = note => { if (isDirty || diskClash) return false; reopenWhenIdle(note || true); return true; };
 
   // one save at a time: a merge is a round trip, and an autosave landing inside a manual save
   // would read the disk before the first one had written it
