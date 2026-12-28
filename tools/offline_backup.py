@@ -523,6 +523,12 @@ def plan_set(cfg, name, targets, secrets_on):
             counts[k] += c[k]
         skipped += [dict(s, path="%s/%s" % (t.dest_rel, s["path"])) for s in sk]
         if not sf and t.mode == "mirror":
+            # an empty folder whose drive copy is empty or missing has nothing to lose or to copy (the get apps project's
+            # Claude memory folder, 2026-12-28: it has never held a file, and the claude set failed on it every run)
+            droot = cfg.dest / t.dest_rel
+            if not droot.is_dir() or not any(p.is_file() for p in droot.rglob("*")):
+                skipped.append({"path": str(t.src), "reason": "source folder and its drive copy are both empty: nothing to back up"})
+                continue
             skipped.append({"path": str(t.src), "reason": "source folder is EMPTY: refusing to mirror it"})
             continue
         droot = cfg.dest / t.dest_rel

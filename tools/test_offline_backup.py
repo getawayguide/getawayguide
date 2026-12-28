@@ -374,6 +374,16 @@ class Guards(unittest.TestCase):
         self.assertEqual(rep["exit_code"], 1)
         self.assertTrue((e.dest / "get apps" / "apps" / "index.html").exists())
 
+    def test_empty_source_with_no_drive_copy_is_fine(self):
+        # a folder that has never held a file (2026-12-28: the get apps Claude memory folder) is not a failure
+        e = Env("emptyboth")
+        safe_rmtree(e.apps)
+        e.apps.mkdir()
+        rep = e.run(sets=["getapps"])
+        self.assertEqual(rep["exit_code"], 0)
+        self.assertEqual(rep["sets"]["getapps"]["result"], "ok")
+        self.assertTrue(any("both empty" in s["reason"] for s in rep["sets"]["getapps"]["skipped"]))
+
     def test_drive_missing_is_refused(self):
         e = Env("nodrive")
         letters = [c for c in "QRSTUVWXYZ" if not Path(c + ":\\").exists()]
