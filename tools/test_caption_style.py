@@ -86,6 +86,28 @@ ok("fallback: no draft text", all(not str(r.get("page", "")).startswith(("Upcomi
 for must in ("KEVIN'S CAPTIONS", "Never guess a landmark", "American English", "No em dashes", "Reply with ONLY the caption", "PAIR", "ROW OF THREE"):
     ok("rules: " + must, must in C.CAPTION_RULES)
 
+# v3: draft captions that read like a saved auto-caption are not learned from; live ones outweigh drafts
+ok("auto: a material start looks auto", C.looks_auto("Stone vaults and a palm tree in the ancient granary"))
+ok("auto: a country tail looks auto", C.looks_auto("Fishing boats moored by the harbor in Tunisia"))
+ok("auto: his own voice never does", not C.looks_auto("The grilled fish from Grillez vos poissons, my favorite meal in Tunisia"))
+ok("auto: a named subject does not", not C.looks_auto("The Ribat of Monastir at golden hour"))
+t_rows = [
+    {"tier": "editor", "caption": "Colorful houses line the waterfront in Bizerte", "page": "Upcoming/tunisia/bizerte.html", "layout": "single", "heading": "The Old Port", "alts": ["houses waterfront"], "_tok": set(C.tokens("Colorful houses line the waterfront in Bizerte The Old Port houses waterfront"))},
+    {"tier": "editor", "caption": "The Old Port of Bizerte at sunset", "page": "Upcoming/tunisia/bizerte.html", "layout": "single", "heading": "The Old Port", "alts": ["houses waterfront"], "_tok": set(C.tokens("The Old Port of Bizerte at sunset The Old Port houses waterfront"))},
+    {"tier": "live", "caption": "The Old Port and its houses on the waterfront", "page": "tunisia/bizerte.html", "layout": "single", "heading": "The Old Port", "alts": ["houses waterfront"], "_tok": set(C.tokens("The Old Port and its houses on the waterfront The Old Port houses waterfront"))},
+    {"tier": "editor", "caption": "The harbor walls of the Old Port", "page": "Upcoming/tunisia/bizerte.html", "layout": "single", "heading": "x", "alts": [], "_tok": set(C.tokens("The harbor walls of the Old Port"))},
+    {"tier": "edit", "page": "Upcoming/tunisia/bizerte.html", "before": "The harbor walls of the Old Port", "after": "The Old Port, the heart of Bizerte"},
+]
+tr = [r.get("caption") for r in C.trusted(t_rows)]
+ok("trusted: an auto-looking draft caption is dropped", "Colorful houses line the waterfront in Bizerte" not in tr, tr)
+ok("trusted: a draft caption he rewrote later is dropped", "The harbor walls of the Old Port" not in tr, tr)
+ok("trusted: live and good draft captions stay", "The Old Port and its houses on the waterfront" in tr and "The Old Port of Bizerte at sunset" in tr, tr)
+near = C.similar(t_rows, heading="The Old Port", alts=["houses waterfront"], layout="single", k=2)
+ok("similar: a live caption outranks an equal draft one", near and near[0]["tier"] == "live", [r["caption"] for r in near])
+ok("rewrites: up to five by default", C.REWRITES == 5)
+for must in ("At most one adjective", "Never invent a joke", "names both things"):
+    ok("rules v3: " + must, must in C.CAPTION_RULES)
+
 # /api/caption uses this module
 src = (ROOT / "tools" / "photo_editor.py").read_text(encoding="utf-8")
 ok("endpoint: rules and cleaner come from caption_style", "from caption_style import CAPTION_RULES, clean_caption" in src)

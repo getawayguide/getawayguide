@@ -29,12 +29,13 @@ NOT_COUNTRY = {"Drafts", "_content", "archive", "assets", "fonts", "tools", "wor
 
 CAPTION_RULES = """You write the one-line caption under a photo, or under a side-by-side pair of photos, on Kevin's personal travel blog. You are predicting the caption Kevin himself would write. His real captions for similar photos are given as KEVIN'S CAPTIONS: copy their habits, length and tone.
 How Kevin writes captions (measured on 451 of his captions and 137 of his rewrites):
-- Short: usually 8 to 14 words, about 60 to 70 characters, never over 110. When he rewrites a caption he usually makes it shorter.
+- Length: usually 9 to 14 words (about 11), 60 to 75 characters, never over 110. Not a bare label: name the thing and add the one detail that makes it this place (where it is, what it is famous for, what it was like). When he rewrites a caption he cuts description, not names.
 - Lead with the thing itself, named: "The Ribat of Monastir ...", "The smoky Mechouia dip ...", "Hamida burning incense ...". Most of his captions start with "The" and name a place, dish, restaurant, building or person. Never start with a material, color or texture ("Stone walls and ...", "Ornate ...", "Colorful ..."), and rarely with people doing something ("People walking through ...").
 - Say what it is or what it is like, not an inventory of what is visible. He turns "Grilled chicken served with salad, fries, yellow rice, and assorted dips at a restaurant" into "The massive portion sizes at Al Mataam Al Shaabi", and "Stone columns and ancient brick walls under a blue sky at the ruins of Dougga" into "The well-preserved capitol building in Dougga". No weather or sky, no list of objects.
-- Use the most specific name the context gives (the restaurant, the dish, the monument, the guide's or host's first name); leave out the generic words around it. Do not add the country or the page's own city at the end ("in Tunisia", "in Sousse" on the Sousse guide).
-- A little warmth is his voice: an honest adjective (impressive, gorgeous, massive, famous, beautiful, incredible, best, favorite), "The view of/from ...", a short tip in the imperative ("Rent a moped to explore the island"), now and then "my" or "our", a dry joke or a parenthetical aside. Keep it to one touch per caption, and most captions have none.
-- For a PAIR he writes either one subject that covers both photos ("Exploring the abandoned old quarter of Takrouna"), or the two things joined: "<left> and <right>" or "<left>, and <right>", the left one first. Both are fine; keep each half short.
+- Use the most specific name the context gives (the restaurant, the dish, the monument, the market, the guide's or host's first name), never a generic stand-in for it ("the Marché Central", not "the central market"); leave out the generic words around it. Do not add the country or the page's own city at the end ("in Tunisia", "in Sousse" on the Sousse guide).
+- A little warmth is his voice: one honest adjective (impressive, gorgeous, massive, famous, beautiful, incredible, best, favorite, chaotic), "The view of/from ...", a short tip in the imperative ("Rent a moped to explore the island"), now and then "my" or "our", or a short aside about this exact thing ("(the most Armenian photo ever!)", "quite the breakfast spread!"). Keep it to one touch, and most captions have none. Never invent a joke or a pun the context does not give; when in doubt, write it plain.
+- At most one adjective in front of a noun: "the intricately decorated halls", never "the vaulted tile-covered halls".
+- For a PAIR he usually names both things, left first: "<left> and <right>" or "<left>, and <right>", each half short and concrete. Use one subject for both photos ("Exploring the abandoned old quarter of Takrouna") only when the two photos really show the same thing.
 - For a ROW OF THREE name the three things in one sentence, left to right.
 - Name a place ONLY if it appears in the context you are given (HEADING, PARAGRAPH, ALT TEXT, KEVIN'S CAPTIONS, PAGE CAPTIONS). Never guess a landmark's name from how it looks.
 - Sentence case, no period at the end. American English spelling (color, harbor, center, gray). No em dashes, no emoji, no hashtags, no quotation marks around the caption. An exclamation mark only for a real joke or surprise, at most one.
@@ -137,10 +138,34 @@ def load_corpus(path=None, root=ROOT):
     return rows
 
 
+_AUTO_START = re.compile(r"^(Stone|Ornate|Colorful|White|Whitewashed|Tall|Small|Large|Green|Blue|Patterned|Intricate|Intricately|Tiled|"
+                         r"Brick|Wooden|Ancient|Narrow|Red|Yellow|Golden|Sandy|Rocky|Dusty|Bright|Pastel|Carved|Weathered|Crumbling|"
+                         r"Vaulted|Rows?|A row|A view|Sunlight|Sunset|Palm trees)\b")
+_AUTO_TAIL = re.compile(r"\b(?:in|of) (?:Tunisia|Greece|Armenia|T\u00fcrkiye|Turkey|North Macedonia|Serbia|Kosovo|El Salvador)$")
+
+
+def looks_auto(caption):
+    """True for a caption that reads like the old auto-caption writer's (a material or color first, or the country
+    tacked on the end), the kind he sometimes saved unchanged in the drafts. His own voice ("my", "our", "favorite")
+    is never counted."""
+    c = (caption or "").strip()
+    if re.search(r"\b(?:my|our|favorite|I)\b", c):
+        return False
+    return bool(_AUTO_START.search(c) or _AUTO_TAIL.search(c))
+
+
+def trusted(rows):
+    """His captions to learn from: live ones, and draft (editor-tier) ones that don't look like a saved auto-caption
+    and that he didn't rewrite later."""
+    before = {r.get("before") for r in rows if r.get("tier") in ("edit", "removed")}
+    return [r for r in rows if r.get("tier") != "editor" or (not looks_auto(r.get("caption")) and r.get("caption") not in before)]
+
+
 def similar(rows, heading="", paragraph="", alts=(), layout="single", kind="", country="", k=10, skip=(), per_page=3):
-    """The k captions of his most like this photo's context, best first, at most per_page from one page."""
+    """The k captions of his most like this photo's context, best first, at most per_page from one page.
+    Live captions count a little more than draft ones (EDITOR_WEIGHT)."""
     want = Counter(tokens(heading) * 2 + tokens(paragraph) + tokens(" ".join(alts or [])) * 2)
-    caps = [r for r in rows if r.get("caption") and r["caption"] not in skip]
+    caps = [r for r in trusted(rows) if r.get("caption") and r["caption"] not in skip]
     if not caps:
         return []
     df = Counter(t for r in caps for t in r["_tok"])
@@ -151,6 +176,7 @@ def similar(rows, heading="", paragraph="", alts=(), layout="single", kind="", c
     for r in caps:
         s = sum(w * idf(t) for t, w in want.items() if t in r["_tok"]) / (1 + math.sqrt(len(r["_tok"])))
         s += 1.5 * (r.get("layout") == layout) + 1.0 * (bool(kind) and r.get("kind") == kind) + 0.7 * (bool(country) and r.get("country") == country)
+        s -= EDITOR_WEIGHT * (r.get("tier") == "editor")
         scored.append((s, r))
     scored.sort(key=lambda x: -x[0])
     out, seen, used = [], set(), Counter()
@@ -166,11 +192,15 @@ def similar(rows, heading="", paragraph="", alts=(), layout="single", kind="", c
     return out
 
 
-def rewrites(rows, heading="", paragraph="", alts=(), k=3, skip=()):
+EDITOR_WEIGHT = 0.8
+REWRITES = 5
+
+
+def rewrites(rows, heading="", paragraph="", alts=(), k=REWRITES, skip=()):
     """His closest rewrites of a long, literal caption (the old writer's kind), as before -> after."""
     want = set(tokens(heading) + tokens(paragraph) + tokens(" ".join(alts or [])))
-    eds = [r for r in rows if r.get("tier") == "edit" and r.get("after") and len(r.get("before", "")) > 40
-           and len(r["after"]) < len(r["before"]) and r["after"] not in skip and r["before"] not in skip]
+    eds = [r for r in rows if r.get("tier") == "edit" and r.get("after") and len(r.get("before", "")) > 30
+           and r["after"] not in skip and r["before"] not in skip]
     eds.sort(key=lambda r: -len(want & set(tokens(r["before"] + " " + r["after"]))))
     return eds[:k]
 
