@@ -12573,7 +12573,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       const r = await fetch(API + '/api/caption', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ images: refs, pair: imgs.length > 1, count: imgs.length, heading, paragraph: para.slice(0, 900),
                                alts: imgs.map(i => i.getAttribute('alt') || ''), examples, current: cur ? cur.textContent.trim() : '',
-                               country: ctx.country || '', city: ctx.city || '' }) });
+                               country: ctx.country || '', city: ctx.city || '', kind: ctx.kind || '' }) });
       d = await r.json().catch(() => null);
       // the route answers 404 with a reason of its own ("no archive photo for X"): that is the message, not a restart
       if ((r.status === 404 || r.status === 405) && !(d && d.error)) why = 'Write caption needs the photo server restarted: it is still running the code from before this button existed.';
@@ -15354,7 +15354,7 @@ void main(){
         capEl.placeholder = 'Writing a caption from the photo…';
         fetch(API + '/api/caption', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ photo: { root: photo.root, path: photo.path, index }, images, heading, paragraph: paragraph.slice(0, 900), examples,
-                                 country: ctx.country || '', city: geo.place || ((geo.city && geo.city !== 'Other') ? geo.city : city) }) })
+                                 country: ctx.country || '', city: geo.place || ((geo.city && geo.city !== 'Other') ? geo.city : city), kind: ctx.kind || '' }) })
           .then(r => r.json()).catch(() => ({ ok: false })).then(d => {
             const mine = cropGen === _cropOpenGen && window.__capSeed === seed;     // the dialog still shows this photo
             if (mine) capEl.placeholder = was;

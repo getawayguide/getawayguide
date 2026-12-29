@@ -1383,7 +1383,7 @@ def mark_done(iid, text, pkg=None, rev=None):
 # a commit), so it checks the files the push will really carry.
 SUITES = [
     ("tests-editor", "Editor tests", ["test_queue_tab.py", "test_queue_push.py", "test_queue_status.py", "test_queue_rounds_by_country.py", "test_queue_fixes_1115.py", "test_comment_tick.py",
-                                      "test_comment_margin.py", "test_editor_auto_caption.py", "test_editor_currency_block.py", "test_editor_signup_block.py",
+                                      "test_comment_margin.py", "test_editor_auto_caption.py", "test_caption_style.py", "test_editor_currency_block.py", "test_editor_signup_block.py",
                                       "test_editor_font_picker.py",
                                       "test_covers_narrow.py",
                                       # 2026-12-16: a Covers pick reaches a page whose banner is still a placeholder (Bizerte, Djerba)

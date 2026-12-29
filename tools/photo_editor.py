@@ -3658,29 +3658,11 @@ def _archive_original(ref):
     return None
 
 
-CAPTION_RULES = """You write the one-line caption that sits under a photo, or under a side-by-side pair of photos, on a personal travel blog.
-House style (the page's own captions are given as EXAMPLES): short and plain, sentence case, what the photo shows and where when that is known, no period at the end. The writer is American and writes in his own voice.
-Rules:
-- One caption, one line, about 6 to 16 words, under 110 characters.
-- For a PAIR describe both photos in one sentence as "<the left photo>, and <the right photo>", the left one first.
-- For a ROW OF THREE describe all three in one sentence, left to right: "<left>, <middle>, and <right>".
-- Name a place ONLY if it appears in the context you are given (HEADING, PARAGRAPH, ALT TEXT, EXAMPLES). Never guess a landmark's name from how it looks.
-- American English spelling (color, harbor, center, gray). No em dashes, no exclamation marks, no emoji, no hashtags, no quotation marks around the caption.
-- No cliches: never "hidden gem", "breathtaking", "stunning", "nestled", "vibrant", "bustling", "must-see", "picturesque", "charming". Do not start with "A view of", "Image of" or "Photo of".
-- Say what is in the picture; do not restate the paragraph.
-Reply with ONLY the caption."""
-
-
-def clean_caption(cap):
-    cap = (cap or "").strip().splitlines()
-    cap = cap[0].strip() if cap else ""
-    cap = cap.strip('"\u201c\u201d\'').strip()
-    cap = re.sub(r"^(?:caption:\s*)", "", cap, flags=re.I)
-    cap = re.sub(r"\s*\u2014\s*", ", ", cap).replace("\u2013", "-")
-    cap = re.sub(r"^(an? )?(image|photo|picture) of\s+", "", cap, flags=re.I)
-    cap = cap.replace("!", ".")
-    cap = re.sub(r"\s+", " ", cap).strip().rstrip(".")
-    return (cap[:1].upper() + cap[1:])[:160]
+# Kevin's caption style (2026-12-29): the rules and his closest real captions come from tools/caption_style.py,
+# which learned them from his own captions (corpus: Drafts/_state/claude/captions/corpus.jsonl, text only)
+sys.path.insert(0, str(ROOT / "tools"))
+from caption_style import CAPTION_RULES, clean_caption  # noqa: E402,F401
+import caption_style  # noqa: E402
 
 
 @app.route("/api/caption", methods=["POST", "OPTIONS"])
@@ -3738,23 +3720,12 @@ def api_caption():
         label = ("PHOTO %d of %d (%s):" % (i + 1, len(refs), pos)) if pair else "THE PHOTO:"
         parts.append({"text": label})
         parts.append({"inline_data": {"mime_type": "image/jpeg", "data": img}})
-    clip = lambda v, n: re.sub(r"\s+", " ", str(v or "")).strip()[:n]
-    ctx = []
-    for k, key, n in (("COUNTRY", "country", 60), ("CITY", "city", 60), ("HEADING", "heading", 160), ("PARAGRAPH", "paragraph", 900)):
-        v = clip(b.get(key), n)
-        if v:
-            ctx.append("%s: %s" % (k, v))
-    alts = [clip(a, 160) for a in (b.get("alts") or []) if clip(a, 160)]
-    for i, a in enumerate(alts[:3]):
-        ctx.append("ALT TEXT of photo %d: %s" % (i + 1, a))
-    ex = [clip(x, 160) for x in (b.get("examples") or []) if clip(x, 160)][:8]
-    if ex:
-        ctx.append("EXAMPLES (captions already on this page, match their tone and length):\n" + "\n".join("- " + x for x in ex))
-    cur = clip(b.get("current"), 200)
-    if cur:
-        ctx.append("CURRENT CAPTION (write a different one): " + cur)
-    ask = "Write the caption for " + ("this pair of photos." if pair else "this photo.")
-    parts.append({"text": ask + ("\n" + "\n".join(ctx) if ctx else "\nNo place is known: describe without naming any place.")})
+    try:
+        body = dict(b, count=len(sources), pair=pair)
+        parts.append({"text": caption_style.prompt_text(body)})
+    except Exception as e:                       # a broken corpus file must not cost him the button
+        print("caption corpus unavailable: %s" % str(e)[:160], flush=True)
+        parts.append({"text": caption_style.prompt_text(dict(b, count=len(sources), pair=pair), rows=[])})
     model = os.environ.get("ALT_GEMINI_MODEL") or os.environ.get("GEMINI_MODEL") or ask_gemini.DEFAULT_MODEL
     try:
         cap, _ = ask_gemini.generate(parts, model=model, timeout=25, deadline=time.time() + 30)
