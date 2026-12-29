@@ -40,6 +40,7 @@ How Kevin writes captions (measured on 451 of his captions and 137 of his rewrit
 - Sentence case, no period at the end. American English spelling (color, harbor, center, gray). No em dashes, no emoji, no hashtags, no quotation marks around the caption. An exclamation mark only for a real joke or surprise, at most one.
 - Never "hidden gem", "breathtaking", "nestled", "vibrant", "must-see", "a testament to". Do not start with "A view of", "Image of" or "Photo of".
 - Say what is in the picture; do not restate the paragraph.
+- Never reuse one of KEVIN'S CAPTIONS or PAGE CAPTIONS word for word: every caption on the site is different, even for the same photo on another page.
 Reply with ONLY the caption."""
 
 _STOP = set("""a an the and or of in on at to for from with by as is are was were be been it its this that these those
