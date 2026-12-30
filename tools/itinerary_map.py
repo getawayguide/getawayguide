@@ -552,8 +552,24 @@ def build(cfg):
                 ex_text(x + dx * AFS, y + (dy + dd + 15) * AFS, s["days"].upper(), 10 * AFS, anc, 1.5 * AFS)
             if s.get("days2"):
                 ex_text(x + dx * AFS, y + (dy + 27) * AFS, s["days2"].upper(), 10 * AFS, anc, 1.5 * AFS)
-        B.append(f'<g class="imap-stop" transform="{stamp_tf(x, y)}"><g class="imap-lift">{inner}</g></g>')
+        # "pin_dx"/"pin_dy" (Japan, 2026-12-30: Kyoto, Nara and Osaka are ~40 km apart and their pins sat on top of
+        # each other at country scale): the pin and its label move off the true point by that many annotation units,
+        # and a thin leader runs from a small dot at the true point (where the route meets) to the pin's tip.
+        # 0/absent = drawn exactly as before.
+        pdx, pdy = s.get("pin_dx", 0), s.get("pin_dy", 0)
+        lead = ""
+        if pdx or pdy:
+            inner = f'<g transform="translate({pdx} {pdy})">{inner}</g>'
+            lead = (f'<line x1="0" y1="0" x2="{pdx}" y2="{pdy}" stroke="{P["pin"]}" stroke-width="1.2" stroke-opacity=".7"/>'
+                    f'<circle r="2.6" fill="{P["pin"]}"/>')
+            for k, ln in enumerate(lines if s.get("name") else []):
+                ex_text(x + (dx + pdx) * AFS, y + (dy + pdy + 16 * k) * AFS, ln, 14 * AFS, anc, 1.5 * AFS)
+            if s.get("name") and s.get("days"):
+                ex_text(x + (dx + pdx) * AFS, y + (dy + pdy + dd + 15) * AFS, s["days"].upper(), 10 * AFS, anc, 1.5 * AFS)
+        B.append(f'<g class="imap-stop" transform="{stamp_tf(x, y)}">{lead}<g class="imap-lift">{inner}</g></g>')
         exa(x - 9 * AFS, y - 28 * AFS); exa(x + 9 * AFS, y + 2 * AFS)
+        if pdx or pdy:
+            exa(x + (pdx - 9) * AFS, y + (pdy - 28) * AFS); exa(x + (pdx + 9) * AFS, y + (pdy + 2) * AFS)
 
     # explicit crop window [minlon, minlat, maxlon, maxlat] — overrides the
     # content/country bbox so the viewBox shows exactly this lat/lon region

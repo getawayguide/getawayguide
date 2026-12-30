@@ -19,7 +19,7 @@
       "days": "4–5 days",
       "anchor": "start",
       "dx": 14,
-      "dy": 4,
+      "dy": -14,
       "href": "#tokyo"
     },
     {
@@ -29,9 +29,11 @@
       "lon": 135.7681,
       "days": "3–4 days",
       "anchor": "start",
-      "dx": 14,
-      "dy": 4,
-      "href": "#kyoto"
+      "dx": 10,
+      "dy": 40,
+      "href": "#kyoto",
+      "pin_dx": 16,
+      "pin_dy": -22
     },
     {
       "n": 3,
@@ -39,10 +41,12 @@
       "lat": 34.6851,
       "lon": 135.8048,
       "days": "half day",
-      "anchor": "end",
-      "dx": -14,
-      "dy": 34,
-      "href": "#nara"
+      "anchor": "start",
+      "dx": 14,
+      "dy": 4,
+      "href": "#nara",
+      "pin_dx": -6,
+      "pin_dy": 44
     },
     {
       "n": 4,
@@ -50,10 +54,12 @@
       "lat": 34.6937,
       "lon": 135.5023,
       "days": "2–3 days",
-      "anchor": "end",
-      "dx": -14,
-      "dy": -30,
-      "href": "#osaka"
+      "anchor": "middle",
+      "dx": 0,
+      "dy": -44,
+      "href": "#osaka",
+      "pin_dx": -34,
+      "pin_dy": -6
     },
     {
       "n": 5,
@@ -114,22 +120,22 @@
     {
       "a": 0,
       "b": 1,
-      "label": "Train · 2.5 hr"
+      "label": ""
     },
     {
       "a": 1,
       "b": 2,
-      "label": "Train · 45 min"
+      "label": ""
     },
     {
       "a": 2,
       "b": 3,
-      "label": "Train · 45 min"
+      "label": ""
     },
     {
       "a": 3,
       "b": 4,
-      "label": "Train · 1.5 hr"
+      "label": ""
     }
   ]
 }
