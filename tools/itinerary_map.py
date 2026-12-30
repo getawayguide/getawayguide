@@ -342,7 +342,11 @@ def build(cfg):
             polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
             rings = [[(lon * K, -lat) for lon, lat in poly[0]] for poly in polys]
             _lake_rings[f["properties"]["name"].lower()] = rings
-            B.append(f'<path d="{path_d(rings)}" fill="{P.get("water", "#A9CBD6")}"/>')
+            # a lake's islands are its inner rings: cut them out (evenodd) so the island shows as land, not
+            # water (Kevin, 2026-12-30: Ometepe has to sit visibly in Lake Nicaragua). No other lake in use has any.
+            holes = [[(lon * K, -lat) for lon, lat in ring] for poly in polys for ring in poly[1:]]
+            rule = ' fill-rule="evenodd"' if holes else ""
+            B.append(f'<path d="{path_d(rings + holes)}" fill="{P.get("water", "#A9CBD6")}"{rule}/>')
     # water labels: "water_labels": [{"name": "Lake Sevan", "lat": .., "lon": .., "size": 13}]
     # set on the water in a light blue, spaced caps like the stop labels but lighter
     for wi, wl in enumerate(cfg.get("water_labels", [])):
