@@ -21,6 +21,7 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "leaders": true,
   "pois": [
     {
       "name": "San Agustin Church",
@@ -29,12 +30,12 @@
       "lat": 14.589151,
       "lon": 120.975184,
       "shift": [
-        3.1,
-        1.8
+        12.3,
+        -26.3
       ],
       "shift_mobile": [
-        5.2,
-        2.8
+        -10.8,
+        -42.1
       ],
       "href": "https://www.google.com/maps/place/Archdiocesan+Shrine+of+Nuestra+Se%C3%B1ora+de+la+Consolaci%C3%B3n+y+Correa+-+San+Agustin+Church/@14.5891514,120.9726037,17z/data=!3m1!4b1!4m6!3m5!1s0x3397ca3d23445363:0x6c2d1781ec26636a!8m2!3d14.5891514!4d120.975184!16zL20vMDRwX2pu?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
@@ -45,12 +46,12 @@
       "lat": 14.591742,
       "lon": 120.973392,
       "shift": [
-        -7.9,
-        -7.5
+        -57.4,
+        -16.9
       ],
       "shift_mobile": [
-        -12.9,
-        -11.8
+        -92.2,
+        -27.4
       ],
       "href": "https://www.google.com/maps/place/Minor+Basilica+and+Metropolitan+Cathedral+of+the+Immaculate+Conception+-+The+Manila+Cathedral/@14.5891514,120.9726037,17z/data=!4m6!3m5!1s0x3397ca17d22e6779:0x6a3a0ef7daa839d!8m2!3d14.5917422!4d120.9733921!16s%2Fm%2F04110jp?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
@@ -61,12 +62,12 @@
       "lat": 14.585384,
       "lon": 120.975567,
       "shift": [
-        -3.5,
-        10.2
+        30.0,
+        -39.9
       ],
       "shift_mobile": [
-        -5.9,
-        16.2
+        47.8,
+        -63.5
       ],
       "href": "https://www.google.com/maps/place/Baluarte+de+San+Diego/@14.5917422,120.9708118,17z/data=!4m6!3m5!1s0x3397ca3b57b4cfe3:0xc5a7b7f34ea45e83!8m2!3d14.5853836!4d120.9755666!16s%2Fm%2F0127x4qg?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
@@ -77,12 +78,12 @@
       "lat": 14.589659,
       "lon": 120.975169,
       "shift": [
-        12.5,
-        -6.3
+        -6.6,
+        -24.4
       ],
       "shift_mobile": [
-        20.1,
-        -10.3
+        19.6,
+        -39.2
       ],
       "href": "https://www.google.com/maps/place/Casa+Manila+Intramuros,+General+Luna+Street,+Intramuros,+Manila,+Metro+Manila,+Philippines/@14.5853836,120.9729863,17z/data=!4m5!3m4!1s0x3397ca3d387a2f81:0x281c87384c325cf7!8m2!3d14.5896588!4d120.9751693?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
@@ -93,12 +94,12 @@
       "lat": 14.590439,
       "lon": 120.974406,
       "shift": [
-        1.8,
-        -6.7
+        -42.0,
+        -21.6
       ],
       "shift_mobile": [
-        2.9,
-        -10.9
+        -67.4,
+        -34.8
       ],
       "href": "https://www.google.com/maps/place/Manila+1945+Memorial/@14.5904387,120.9718254,17z/data=!3m1!4b1!4m6!3m5!1s0x3397ca3d66e6893f:0x150ebef4f59dc8c4!8m2!3d14.5904387!4d120.9744057!16s%2Fg%2F11bx5pzpss?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
@@ -109,12 +110,12 @@
       "lat": 14.585408,
       "lon": 120.980997,
       "shift": [
-        1.5,
-        -2.5
+        49.0,
+        -39.8
       ],
       "shift_mobile": [
-        2.5,
-        -4.1
+        78.7,
+        -63.4
       ],
       "href": "https://www.google.com/maps/place/National+Museum+of+Anthropology/@14.5854083,120.9784171,17z/data=!3m1!4b1!4m6!3m5!1s0x3397c96f4c676f4d:0xd0bc19170c93227b!8m2!3d14.5854083!4d120.9809974!16s%2Fm%2F07s4wd0?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
@@ -125,12 +126,12 @@
       "lat": 14.582645,
       "lon": 120.978689,
       "shift": [
-        -0.6,
-        3.9
+        38.0,
+        -49.8
       ],
       "shift_mobile": [
-        -1.0,
-        6.5
+        61.1,
+        -79.1
       ],
       "href": "https://www.google.com/maps/place/Rizal+Park,+Ermita,+Manila,+Metro+Manila,+Philippines/@14.5854083,120.9784171,17z/data=!4m5!3m4!1s0x3397ca255e7e133f:0xb72a3487b6759a32!8m2!3d14.5826446!4d120.9786887?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
@@ -166,12 +167,12 @@
       "lon": 120.9952708,
       "href": "https://www.google.com/maps/place/Mang+Inasal/@14.5630138,120.9952708,17z/data=!3m1!4b1!4m6!3m5!1s0x3397c975a3897ff9:0xe0a33b058d657357!8m2!3d14.5630138!4d120.9952708!16s%2Fg%2F11r9lvvcb?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        -0.6,
-        0.2
+        -3.6,
+        -31.9
       ],
       "shift_mobile": [
-        -1.1,
-        0.4
+        -5.9,
+        -50.9
       ]
     },
     {
@@ -181,12 +182,12 @@
       "lat": 14.590439,
       "lon": 120.974406,
       "shift": [
-        -7.7,
-        11.0
+        -23.0,
+        -21.6
       ],
       "shift_mobile": [
-        -12.2,
-        17.7
+        -37.0,
+        -34.8
       ],
       "href": "https://www.google.com/maps/place/Patio+de+Conchita+Restaurant/@14.5904387,120.9718254,17z/data=!4m14!1m7!3m6!1s0x3397ca3d66e6893f:0x150ebef4f59dc8c4!2sManila+1945+Memorial!8m2!3d14.5904387!4d120.9744057!16s%2Fg%2F11bx5pzpss!3m5!1s0x3397ca17c4631b71:0xaaefa2da98b3d8d2!8m2!3d14.5918507!4d120.9743306!16s%2Fg%2F1hdzgf5bj?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D"
     },
@@ -198,12 +199,12 @@
       "lon": 120.9986433,
       "href": "https://www.google.com/maps/place/Ola+Hostel+Manila/@14.5640147,120.9986406,17z/data=!3m1!4b1!4m9!3m8!1s0x3397c970f5de12eb:0xe802800b3d9a9f62!5m2!4m1!1i2!8m2!3d14.5640147!4d120.9986406!16s%2Fg%2F11h1yw4vyd?hl=en&entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        0.9,
-        -0.3
+        3.6,
+        -28.1
       ],
       "shift_mobile": [
-        1.6,
-        -0.5
+        5.9,
+        -45.0
       ]
     },
     {

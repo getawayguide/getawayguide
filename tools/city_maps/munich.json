@@ -21,20 +21,37 @@
     "init_x": 0.4,
     "init_y": 0.075
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Augustiner-Bräu",
       "cat": "see",
       "match": "augustiner-bräu",
       "lat": 48.1329,
-      "lon": 11.54994
+      "lon": 11.54994,
+      "shift": [
+        15.3,
+        -29.1
+      ],
+      "shift_mobile": [
+        24.7,
+        -46.6
+      ]
     },
     {
       "name": "Hacker-Pschorr",
       "cat": "see",
       "match": "hacker-pschorr",
       "lat": 48.13299,
-      "lon": 11.54875
+      "lon": 11.54875,
+      "shift": [
+        -16.2,
+        -28.3
+      ],
+      "shift_mobile": [
+        -26.2,
+        -45.5
+      ]
     },
     {
       "name": "Hofbräu Festzelt",
@@ -42,14 +59,30 @@
       "match": "hofbräu festzelt",
       "lat": 48.13247,
       "lon": 11.54907,
-      "href": "https://www.google.com/maps/place/Hofbr%C3%A4u-Festzelt/@48.1313318,11.5495089,16z/data=!4m10!1m2!2m1!1sHofbraeu+Festzelt+Oktoberfest+Theresienwiese+Munich!3m6!1s0x479ddf0050fae6f1:0xb1d9a594aa018d51!8m2!3d48.1324738!4d11.5490688!15sCjNIb2ZicmFldSBGZXN0emVsdCBPa3RvYmVyZmVzdCBUaGVyZXNpZW53aWVzZSBNdW5pY2haNSIzaG9mYnJhZXUgZmVzdHplbHQgb2t0b2JlcmZlc3QgdGhlcmVzaWVud2llc2UgbXVuaWNokgENZmVzdGl2YWxfaGFsbJoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQyeG9iV015Vmxsa1JtTjVXbGRHWmxsc09VMVZXRnBIWXpOb2FtSnRZeEFC4AEA-gEECD0QQA!16s%2Fg%2F11xp3j4lf3?hl=en&entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Hofbr%C3%A4u-Festzelt/@48.1313318,11.5495089,16z/data=!4m10!1m2!2m1!1sHofbraeu+Festzelt+Oktoberfest+Theresienwiese+Munich!3m6!1s0x479ddf0050fae6f1:0xb1d9a594aa018d51!8m2!3d48.1324738!4d11.5490688!15sCjNIb2ZicmFldSBGZXN0emVsdCBPa3RvYmVyZmVzdCBUaGVyZXNpZW53aWVzZSBNdW5pY2haNSIzaG9mYnJhZXUgZmVzdHplbHQgb2t0b2JlcmZlc3QgdGhlcmVzaWVud2llc2UgbXVuaWNokgENZmVzdGl2YWxfaGFsbJoBRENpOURRVWxSUVVOdlpFTm9kSGxqUmpsdlQyeG9iV015Vmxsa1JtTjVXbGRHWmxsc09VMVZXRnBIWXpOb2FtSnRZeEFC4AEA-gEECD0QQA!16s%2Fg%2F11xp3j4lf3?hl=en&entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.0,
+        -32.6
+      ],
+      "shift_mobile": [
+        1.6,
+        -52.0
+      ]
     },
     {
       "name": "Marienplatz",
       "cat": "see",
       "match": "marienplatz",
       "lat": 48.137144,
-      "lon": 11.575399
+      "lon": 11.575399,
+      "shift": [
+        -16.9,
+        -24.2
+      ],
+      "shift_mobile": [
+        -27.1,
+        -39.1
+      ]
     },
     {
       "name": "English Garden",
@@ -63,14 +96,30 @@
       "cat": "see",
       "match": "st. peter's church",
       "lat": 48.13668,
-      "lon": 11.5756
+      "lon": 11.5756,
+      "shift": [
+        1.0,
+        -28.0
+      ],
+      "shift_mobile": [
+        1.6,
+        -44.9
+      ]
     },
     {
       "name": "Viktualienmarkt",
       "cat": "see",
       "match": "viktualienmarkt",
       "lat": 48.13547,
-      "lon": 11.57637
+      "lon": 11.57637,
+      "shift": [
+        15.8,
+        -37.9
+      ],
+      "shift_mobile": [
+        25.6,
+        -60.0
+      ]
     },
     {
       "name": "Asamkirche",
@@ -91,14 +140,30 @@
       "cat": "see",
       "match": "odeonsplatz",
       "lat": 48.14205,
-      "lon": 11.5774
+      "lon": 11.5774,
+      "shift": [
+        -3.8,
+        -29.0
+      ],
+      "shift_mobile": [
+        -6.5,
+        -46.4
+      ]
     },
     {
       "name": "Munich Residence",
       "cat": "see",
       "match": "munich residence",
       "lat": 48.1418,
-      "lon": 11.57949
+      "lon": 11.57949,
+      "shift": [
+        3.8,
+        -31.0
+      ],
+      "shift_mobile": [
+        6.5,
+        -49.6
+      ]
     },
     {
       "name": "Augustiner Biergarten",
@@ -119,14 +184,30 @@
       "cat": "eat",
       "match": "khanittha",
       "lat": 48.12466,
-      "lon": 11.60574
+      "lon": 11.60574,
+      "shift": [
+        -7.6,
+        -28.5
+      ],
+      "shift_mobile": [
+        -12.2,
+        -45.6
+      ]
     },
     {
       "name": "Wombat's Werksviertel",
       "cat": "stay",
       "match": "wombat",
       "lat": 48.124286,
-      "lon": 11.606465
+      "lon": 11.606465,
+      "shift": [
+        7.6,
+        -31.5
+      ],
+      "shift_mobile": [
+        12.2,
+        -50.4
+      ]
     }
   ],
   "center": {

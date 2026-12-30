@@ -90,20 +90,37 @@
     "init_x": 0.675,
     "init_y": 0.025
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Parque Tres de Febrero",
       "lat": -34.5708801,
       "lon": -58.4171029,
       "group": "palermo",
-      "match": "tres de febrero"
+      "match": "tres de febrero",
+      "shift": [
+        10.5,
+        33.2
+      ],
+      "shift_mobile": [
+        19.0,
+        53.9
+      ]
     },
     {
       "name": "Avant Garten",
       "lat": -34.5702294,
       "lon": -58.4214601,
       "group": "palermo",
-      "match": "avant garten"
+      "match": "avant garten",
+      "shift": [
+        -13.2,
+        35.8
+      ],
+      "shift_mobile": [
+        -22.6,
+        57.3
+      ]
     },
     {
       "name": "MALBA",
@@ -131,7 +148,15 @@
       "lat": -34.5694172,
       "lon": -58.4205188,
       "group": "palermo",
-      "match": "crobar"
+      "match": "crobar",
+      "shift": [
+        2.7,
+        39.1
+      ],
+      "shift_mobile": [
+        3.7,
+        61.7
+      ]
     },
     {
       "name": "Recoleta Cemetery",
@@ -152,7 +177,11 @@
       "lat": -34.6086531,
       "lon": -58.3782121,
       "group": "recoleta",
-      "match": "tortoni"
+      "match": "tortoni",
+      "shift_mobile": [
+        -85.4,
+        -26.2
+      ]
     },
     {
       "name": "Plaza de Mayo",
@@ -160,7 +189,15 @@
       "lon": -58.3722832,
       "group": "recoleta",
       "match": "plaza de mayo",
-      "href": "https://www.google.com/maps/place/Plaza+de+Mayo/@-34.6083667,-58.3722832,17z/data=!3m1!4b1!4m6!3m5!1s0x95bccadb57fd1e5f:0xcc737c4eb0a8614b!8m2!3d-34.6083667!4d-58.3722832!16zL20vMDJzYmtj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Plaza+de+Mayo/@-34.6083667,-58.3722832,17z/data=!3m1!4b1!4m6!3m5!1s0x95bccadb57fd1e5f:0xcc737c4eb0a8614b!8m2!3d-34.6083667!4d-58.3722832!16zL20vMDJzYmtj?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -1.7,
+        55.6
+      ],
+      "shift_mobile": [
+        9.9,
+        -24.7
+      ]
     },
     {
       "name": "Casa Rosada",
@@ -168,56 +205,112 @@
       "lon": -58.3702778,
       "group": "recoleta",
       "match": "casa rosada",
-      "href": "https://www.google.com/maps/place/Casa+Rosada/@-34.6085001,-58.3700459,17z/data=!4m10!1m2!2m1!1sCasa+Rosada+Buenos+Aires!3m6!1s0x95a3352cbe276f75:0xe16921ef0545f86d!8m2!3d-34.608181!4d-58.3705941!15sChhDYXNhIFJvc2FkYSBCdWVub3MgQWlyZXNaGiIYY2FzYSByb3NhZGEgYnVlbm9zIGFpcmVzkgEZZmVkZXJhbF9nb3Zlcm5tZW50X29mZmljZeABAA!16zL20vMDMzOGQw?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Casa+Rosada/@-34.6085001,-58.3700459,17z/data=!4m10!1m2!2m1!1sCasa+Rosada+Buenos+Aires!3m6!1s0x95a3352cbe276f75:0xe16921ef0545f86d!8m2!3d-34.608181!4d-58.3705941!15sChhDYXNhIFJvc2FkYSBCdWVub3MgQWlyZXNaGiIYY2FzYSByb3NhZGEgYnVlbm9zIGFpcmVzkgEZZmVkZXJhbF9nb3Zlcm5tZW50X29mZmljZeABAA!16zL20vMDMzOGQw?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        48.7,
+        56.9
+      ],
+      "shift_mobile": [
+        92.4,
+        -23.0
+      ]
     },
     {
       "name": "Viajero Buenos Aires",
       "lat": -34.6137701,
       "lon": -58.3754855,
       "group": "recoleta",
-      "match": "viajero"
+      "match": "viajero",
+      "shift": [
+        -48.2,
+        34.1
+      ],
+      "shift_mobile": [
+        -67.0,
+        -53.6
+      ]
     },
     {
       "name": "Mercado de San Telmo",
       "lat": -34.6193062,
       "lon": -58.37282,
       "group": "santelmo",
-      "match": "mercado de san telmo"
+      "match": "mercado de san telmo",
+      "shift": [
+        -18.9,
+        12.0
+      ],
+      "shift_mobile": [
+        -18.0,
+        -83.3
+      ]
     },
     {
       "name": "San Telmo Sunday Fair",
       "lat": -34.6114448,
       "lon": -58.371905,
       "group": "santelmo",
-      "match": "san telmo sunday street fair"
+      "match": "san telmo sunday street fair",
+      "shift": [
+        16.1,
+        43.4
+      ],
+      "shift_mobile": [
+        69.2,
+        -41.2
+      ]
     },
     {
       "name": "Mi Tío Pizzería",
       "lat": -34.6172,
       "lon": -58.3748,
       "group": "santelmo",
-      "match": "mi tío"
+      "match": "mi tío",
+      "shift": [
+        -31.4,
+        20.4
+      ],
+      "shift_mobile": [
+        -39.8,
+        -72.0
+      ]
     },
     {
       "name": "Parrilla Del Carmen",
       "lat": -34.6149707,
       "lon": -58.3719331,
       "group": "santelmo",
-      "match": "parrilla del carmen"
+      "match": "parrilla del carmen",
+      "shift": [
+        35.1,
+        29.3
+      ],
+      "shift_mobile": [
+        38.9,
+        -60.1
+      ]
     },
     {
       "name": "El Caminito",
       "lat": -34.6393887,
       "lon": -58.3616954,
       "group": "laboca",
-      "match": "caminito"
+      "match": "caminito",
+      "shift_mobile": [
+        8.4,
+        -58.1
+      ]
     },
     {
       "name": "La Bombonera",
       "lat": -34.6356109,
       "lon": -58.3647563,
       "group": "laboca",
-      "match": "bombonera"
+      "match": "bombonera",
+      "shift_mobile": [
+        -8.4,
+        -37.9
+      ]
     }
   ],
   "day_trips": [

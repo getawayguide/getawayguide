@@ -21,13 +21,22 @@
     "init_x": 0.6,
     "init_y": 0.65
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Jordaan",
       "cat": "see",
       "match": "jordaan",
       "lat": 52.375416,
-      "lon": 4.881096
+      "lon": 4.881096,
+      "shift": [
+        -2.8,
+        -29.0
+      ],
+      "shift_mobile": [
+        -2.4,
+        -46.1
+      ]
     },
     {
       "name": "Rijksmuseum",
@@ -41,7 +50,15 @@
       "cat": "see",
       "match": "anne frank house",
       "lat": 52.375156,
-      "lon": 4.884081
+      "lon": 4.884081,
+      "shift": [
+        2.8,
+        -31.0
+      ],
+      "shift_mobile": [
+        2.4,
+        -49.8
+      ]
     },
     {
       "name": "Vondelpark",
@@ -55,7 +72,15 @@
       "cat": "see",
       "match": "dam square",
       "lat": 52.373116,
-      "lon": 4.892351
+      "lon": 4.892351,
+      "shift": [
+        7.3,
+        -30.2
+      ],
+      "shift_mobile": [
+        11.1,
+        -48.5
+      ]
     },
     {
       "name": "Albert Cuyp Market",
@@ -69,7 +94,11 @@
       "cat": "see",
       "match": "ndsm",
       "lat": 52.400374,
-      "lon": 4.892954
+      "lon": 4.892954,
+      "shift": [
+        -6.5,
+        29.5
+      ]
     },
     {
       "name": "Red Light District",
@@ -114,14 +143,26 @@
       "cat": "see",
       "match": "royal palace",
       "lat": 52.373184,
-      "lon": 4.891376
+      "lon": 4.891376,
+      "shift": [
+        -7.3,
+        -29.8
+      ],
+      "shift_mobile": [
+        -11.0,
+        -47.5
+      ]
     },
     {
       "name": "STRAAT Museum",
       "cat": "see",
       "match": "straat museum",
       "lat": 52.402138,
-      "lon": 4.89426
+      "lon": 4.89426,
+      "shift": [
+        6.5,
+        42.5
+      ]
     },
     {
       "name": "Heineken Experience",
