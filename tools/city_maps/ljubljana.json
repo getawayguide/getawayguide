@@ -21,6 +21,7 @@
     "init_x": 0.325,
     "init_y": 0.65
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Ljubljana Castle",
@@ -34,7 +35,15 @@
       "cat": "see",
       "match": "triple bridge",
       "lat": 46.051133,
-      "lon": 14.50621
+      "lon": 14.50621,
+      "shift": [
+        17.1,
+        -40.8
+      ],
+      "shift_mobile": [
+        26.7,
+        -68.4
+      ]
     },
     {
       "name": "Dragon Bridge",
@@ -63,7 +72,15 @@
       "cat": "eat",
       "match": "klobasarna",
       "lat": 46.050412,
-      "lon": 14.507884
+      "lon": 14.507884,
+      "shift": [
+        -6.7,
+        -36.2
+      ],
+      "shift_mobile": [
+        -9.9,
+        -59.8
+      ]
     },
     {
       "name": "ibis Styles Ljubljana / The Fuzzy Log",
@@ -78,7 +95,15 @@
       "cat": "see",
       "match": "prešeren square",
       "lat": 46.051471,
-      "lon": 14.506073
+      "lon": 14.506073,
+      "shift": [
+        -18.0,
+        -30.4
+      ],
+      "shift_mobile": [
+        -28.6,
+        -48.8
+      ]
     },
     {
       "name": "Franciscan Church",
@@ -86,14 +111,30 @@
       "match": "franciscan church",
       "lat": 46.051853,
       "lon": 14.506073,
-      "href": "https://www.google.com/maps/place/Franciscan+Church+of+the+Annunciation/@46.0518527,14.5060733,17z/data=!3m1!4b1!4m6!3m5!1s0x47652d6249544d69:0xb316a4d45816f722!8m2!3d46.0518527!4d14.5060733!16s%2Fg%2F1hc0hpl48?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Franciscan+Church+of+the+Annunciation/@46.0518527,14.5060733,17z/data=!3m1!4b1!4m6!3m5!1s0x47652d6249544d69:0xb316a4d45816f722!8m2!3d46.0518527!4d14.5060733!16s%2Fg%2F1hc0hpl48?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        1.0,
+        -18.7
+      ],
+      "shift_mobile": [
+        1.8,
+        -26.7
+      ]
     },
     {
       "name": "St. Nicholas Cathedral",
       "cat": "see",
       "match": "st. nicholas cathedral",
       "lat": 46.050817,
-      "lon": 14.508145
+      "lon": 14.508145,
+      "shift": [
+        6.7,
+        -23.8
+      ],
+      "shift_mobile": [
+        9.9,
+        -36.2
+      ]
     },
     {
       "name": "Loni-Pek Pekarstvo",

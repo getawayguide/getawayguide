@@ -22,6 +22,7 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Main Beach",
@@ -42,42 +43,82 @@
       "lat": -28.635513,
       "lon": 153.634925,
       "cat": "see",
-      "match": "wategos beach"
+      "match": "wategos beach",
+      "shift": [
+        -4.2,
+        -63.0
+      ],
+      "shift_mobile": [
+        -10.0,
+        -80.9
+      ]
     },
     {
       "name": "Cape Byron Lighthouse walk",
       "lat": -28.634968,
       "lon": 153.636021,
       "cat": "see",
-      "match": "cape byron lighthouse wa"
+      "match": "cape byron lighthouse wa",
+      "shift": [
+        4.2,
+        -57.0
+      ],
+      "shift_mobile": [
+        10.0,
+        -75.1
+      ]
     },
     {
       "name": "Byron Bay Markets",
       "lat": -28.64392,
       "lon": 153.610496,
       "cat": "see",
-      "match": "byron bay markets"
+      "match": "byron bay markets",
+      "shift_mobile": [
+        -27.8,
+        -74.2
+      ]
     },
     {
       "name": "Byron Hot Bread Bakery",
       "lat": -28.644864,
       "lon": 153.613407,
       "cat": "eat",
-      "match": "byron hot bread bakery"
+      "match": "byron hot bread bakery",
+      "shift": [
+        8.6,
+        -58.1
+      ],
+      "shift_mobile": [
+        35.9,
+        -84.4
+      ]
     },
     {
       "name": "Bay Leaf Cafe",
       "lat": -28.645211,
       "lon": 153.613238,
       "cat": "eat",
-      "match": "bay leaf cafe"
+      "match": "bay leaf cafe",
+      "shift": [
+        -8.7,
+        -61.9
+      ],
+      "shift_mobile": [
+        7.1,
+        -88.1
+      ]
     },
     {
       "name": "The Northern",
       "lat": -28.643099,
       "lon": 153.612387,
       "cat": "eat",
-      "match": "the northern"
+      "match": "the northern",
+      "shift_mobile": [
+        -15.3,
+        -65.3
+      ]
     },
     {
       "name": "Wake Up! Byron Bay",

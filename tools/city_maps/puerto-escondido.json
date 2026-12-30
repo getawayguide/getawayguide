@@ -21,6 +21,7 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "leaders": true,
   "pois": [
     {
       "name": "La Punta Zicatela (the Main beach)",
@@ -30,12 +31,12 @@
       "lon": -97.0468,
       "href": "https://www.google.com/maps/place/La+Punta+Zicatela/@15.8354955,-97.0503681,16z/data=!4m15!1m8!3m7!1s0x85b8f7e977d3b93f:0x9184e1896f93a0a4!2sPuerto+Escondido,+Oaxaca,+Mexico!3b1!8m2!3d15.8675981!4d-97.0799292!16zL20vMDNtOHdj!3m5!1s0x85b8f93bff691fad:0xe8d6044837cd93b7!8m2!3d15.8340103!4d-97.0454379!16s%2Fg%2F11h70rrvnc?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        -5.0,
-        1.9
+        -13.8,
+        -60.4
       ],
       "shift_mobile": [
-        -12.0,
-        2.4
+        -25.2,
+        -78.4
       ]
     },
     {
@@ -54,12 +55,12 @@
       "lon": -97.044597,
       "href": "https://www.google.com/maps/place/Malagua+caf%C3%A9+-+Brunch,+coffee+bar+%26+bakery/@15.8339152,-97.0469943,17z/data=!4m6!3m5!1s0x85b8f9019f296dad:0x3c516124c206cc6e!8m2!3d15.8353926!4d-97.0445975!16s%2Fg%2F11rf7y0bfg?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        1.4,
-        -0.5
+        22.7,
+        -64.3
       ],
       "shift_mobile": [
-        8.7,
-        -1.5
+        45.5,
+        -82.3
       ]
     },
     {
@@ -78,12 +79,12 @@
       "lon": -97.0462,
       "href": "https://www.google.com/maps/place/Fish+Shack+La+Punta/@15.8355714,-97.0424542,17z/data=!3m1!4b1!4m6!3m5!1s0x85b8f9a7b3df91b5:0x6d588453bd760f0c!8m2!3d15.8355714!4d-97.0424542!16s%2Fg%2F11n07zr87k?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        2.7,
-        4.8
+        18.6,
+        -64.2
       ],
       "shift_mobile": [
-        3.0,
-        12.6
+        30.0,
+        -82.3
       ]
     },
     {
@@ -94,12 +95,12 @@
       "lon": -97.0464,
       "href": "https://www.google.com/maps/place/La+Ola+Taquer%C3%ADa/@15.8331521,-97.0451342,17z/data=!3m1!4b1!4m6!3m5!1s0x85b8f9488377b4f3:0x172edb90843bb1a2!8m2!3d15.8331521!4d-97.0451342!16s%2Fg%2F11s9wtph_0?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        3.3,
-        -3.3
+        1.5,
+        -58.4
       ],
       "shift_mobile": [
-        4.9,
-        -4.0
+        1.5,
+        -76.5
       ]
     },
     {
@@ -110,12 +111,12 @@
       "lon": -97.0472,
       "href": "https://www.google.com/maps/place/Viajero+Puerto+Escondido+Hostel/@15.8369284,-97.0422851,17z/data=!4m9!3m8!1s0x85b8f9c9237be513:0xaa32258a5d9ab1bc!5m2!4m1!1i2!8m2!3d15.8369284!4d-97.0422851!16s%2Fg%2F11v_2j28tm?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        -1.5,
-        -4.3
+        -29.1,
+        -52.6
       ],
       "shift_mobile": [
-        -5.1,
-        -11.9
+        -51.9,
+        -70.7
       ]
     },
     {
@@ -126,12 +127,12 @@
       "lon": -97.053849,
       "href": "https://www.google.com/maps/place/Cactus+Restaurant+%26+Bar/@15.8518809,-97.0574455,16z/data=!4m10!1m2!2m1!1spuerto+escondido+cactus!3m6!1s0x85b8f9078a9921bb:0x3ecf65a993e8d991!8m2!3d15.8494209!4d-97.053849!15sChdwdWVydG8gZXNjb25kaWRvIGNhY3R1c1oZIhdwdWVydG8gZXNjb25kaWRvIGNhY3R1c5IBEHBpenphX3Jlc3RhdXJhbnSaASRDaGREU1VoTk1HOW5TMFZKUTBGblNVTkNPV05oYm1kM1JSQULgAQD6AQUIpwEQLQ!16s%2Fg%2F11gsbflm8g?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        -0.8,
-        2.1
+        -7.9,
+        -63.9
       ],
       "shift_mobile": [
-        -2.1,
-        5.2
+        -13.6,
+        -81.9
       ]
     },
     {
@@ -142,12 +143,12 @@
       "lon": -97.053512,
       "href": "https://www.google.com/maps/place/Mar+%26+Wana/@15.850233,-97.0535125,17z/data=!3m1!4b1!4m6!3m5!1s0x85b8f9f9042236f1:0xc64887d624511bea!8m2!3d15.850233!4d-97.0535125!16s%2Fg%2F11glycztks?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
       "shift": [
-        1.2,
-        -3.0
+        7.9,
+        -56.1
       ],
       "shift_mobile": [
-        3.0,
-        -7.5
+        13.6,
+        -74.1
       ]
     }
   ],

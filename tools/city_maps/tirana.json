@@ -21,13 +21,22 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Skanderbeg Square",
       "lat": 41.32756,
       "lon": 19.8189,
       "cat": "see",
-      "match": "skanderbeg"
+      "match": "skanderbeg",
+      "shift": [
+        -20.9,
+        -56.7
+      ],
+      "shift_mobile": [
+        -30.8,
+        -71.4
+      ]
     },
     {
       "name": "National History Museum",
@@ -41,14 +50,30 @@
       "lat": 41.32723,
       "lon": 19.8193,
       "cat": "see",
-      "match": "et'hem"
+      "match": "et'hem",
+      "shift": [
+        -8.6,
+        -64.0
+      ],
+      "shift_mobile": [
+        -13.5,
+        -85.9
+      ]
     },
     {
       "name": "Clock Tower",
       "lat": 41.32776,
       "lon": 19.81965,
       "cat": "see",
-      "match": "clock tower"
+      "match": "clock tower",
+      "shift": [
+        23.6,
+        -52.2
+      ],
+      "shift_mobile": [
+        35.9,
+        -62.8
+      ]
     },
     {
       "name": "Tirana Castle",
@@ -62,7 +87,15 @@
       "lat": 41.32709,
       "lon": 19.81956,
       "cat": "see",
-      "match": "bunk'art 2"
+      "match": "bunk'art 2",
+      "shift": [
+        6.1,
+        -67.1
+      ],
+      "shift_mobile": [
+        8.4,
+        -91.9
+      ]
     },
     {
       "name": "Tirana Pyramid",

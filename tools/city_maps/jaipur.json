@@ -21,6 +21,7 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Ajmeri Gate",
@@ -34,28 +35,60 @@
       "cat": "see",
       "match": "hawa mahal",
       "lat": 26.923932,
-      "lon": 75.826865
+      "lon": 75.826865,
+      "shift": [
+        -7.9,
+        -59.2
+      ],
+      "shift_mobile": [
+        4.4,
+        -85.1
+      ]
     },
     {
       "name": "Wind View Cafe",
       "cat": "see",
       "match": "wind view cafe",
       "lat": 26.923749,
-      "lon": 75.827285
+      "lon": 75.827285,
+      "shift": [
+        7.9,
+        -60.8
+      ],
+      "shift_mobile": [
+        31.2,
+        -86.8
+      ]
     },
     {
       "name": "Jantar Mantar",
       "cat": "see",
       "match": "jantar mantar",
       "lat": 26.924739,
-      "lon": 75.824466
+      "lon": 75.824466,
+      "shift": [
+        7.1,
+        -66.2
+      ],
+      "shift_mobile": [
+        -5.3,
+        -77.2
+      ]
     },
     {
       "name": "City Palace",
       "cat": "see",
       "match": "city palace",
       "lat": 26.92621,
-      "lon": 75.823835
+      "lon": 75.823835,
+      "shift": [
+        -7.1,
+        -53.8
+      ],
+      "shift_mobile": [
+        -30.2,
+        -63.0
+      ]
     },
     {
       "name": "Johari Bazaar",
