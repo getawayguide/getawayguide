@@ -62,12 +62,17 @@ def ensure_montserrat(html):
     return html, False
 
 
+def html_text(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slug")
     ap.add_argument("target", help="article html path")
     ap.add_argument("--after", help="insert the figure right after this substring (first embed only)")
-    ap.add_argument("--title", default=TITLE)
+    ap.add_argument("--title", default=None,
+                    help='map caption; else the config\'s "title", else "%s"' % TITLE)
     ap.add_argument("--no-title", action="store_true")
     ap.add_argument("--width", type=int, help="override the computed embed width (px)")
     args = ap.parse_args()
@@ -81,6 +86,11 @@ def main():
     # together); "embed_width" fixes the figure's width (the boat-tour map takes the city maps' 760 px)
     cpath = pathlib.Path("tools/itinerary_maps") / f"{args.slug}.json"
     cfg = json.load(open(cpath, encoding="utf-8")) if cpath.exists() else {}
+    # the caption: --title, else the config's "title" (France 2026-12-30: "Where I Went", the map is not one
+    # route), else the default. Only an explicit one rewrites the caption of an already-embedded map, so a
+    # plain re-embed of any other map leaves its title as it is.
+    title_explicit = bool(args.title or cfg.get("title"))
+    args.title = html_text(args.title or cfg.get("title") or TITLE)
     if cfg.get("embed_width") and not args.width:
         w = cfg["embed_width"]
     if cfg.get("mobile"):
@@ -118,6 +128,23 @@ def main():
         if "data-map=" not in new_fig[:new_fig.index(">", new_fig.index('<figure class="itinerary-map"'))]:
             new_fig = new_fig.replace('<figure class="itinerary-map"',
                                       f'<figure class="itinerary-map" data-map="{args.slug}"', 1)
+        if title_explicit and not args.no_title:
+            if tdiv:
+                # an old embed titled with .fn-sub-hd (the accent bar down its left edge): becomes the
+                # centered .rm-h caption inside a .route-map block, as a first embed makes it
+                ls = html.rfind("\n", 0, region_start) + 1
+                ind = html[ls:region_start] if not html[ls:region_start].strip() else "    "
+                fig = new_fig[new_fig.index('<figure class="itinerary-map"'):]
+                new_fig = (f'<div class="route-map">\n{ind}  <div class="serif rm-h">{args.title}</div>\n'
+                           f'{ind}  {fig}\n{ind}</div>')
+            else:
+                cap = list(re.finditer(r'(<div class="serif rm-h">)[^<]*(</div>\s*)$', head))
+                if cap:
+                    c0 = cap[-1]
+                    head = head[:c0.start()] + c0.group(1) + args.title + c0.group(2)
+                    html = head + html[start:]
+                    end += len(head) - start
+                    region_start = start = len(head)
         html = html[:region_start] + new_fig + html[end:]
         action = "replaced"
     elif args.after:

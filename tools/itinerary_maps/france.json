@@ -1,6 +1,7 @@
 {
   "iso3": "FRA",
   "slug": "france",
+  "title": "Where I Went",
   "country_width": 560,
   "margins": {
     "l": 240,
@@ -58,17 +59,6 @@
       "dx": -14,
       "dy": -6,
       "href": "#mont-saint-michel"
-    },
-    {
-      "n": 5,
-      "name": "Paris",
-      "lat": 48.8566,
-      "lon": 2.3522,
-      "days": "3–4 days",
-      "anchor": "start",
-      "dx": 14,
-      "dy": 4,
-      "href": "#paris"
     }
   ],
   "dots": [
@@ -116,24 +106,14 @@
   "airport": null,
   "legs": [
     {
-      "a": 0,
-      "b": 1,
-      "label": "Flight · 1.5 hr",
-      "dash": true
-    },
-    {
       "a": 1,
       "b": 2,
-      "label": "Bus · 4 hr"
+      "label": "Bus · 4 hr",
+      "chip_side": -1
     },
     {
       "a": 2,
       "b": 3
-    },
-    {
-      "a": 2,
-      "b": 4,
-      "label": "Train · 1.5 hr"
     }
   ]
 }
