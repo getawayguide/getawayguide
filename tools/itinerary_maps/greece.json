@@ -12,7 +12,13 @@
    "chip_off": 0,
    "chip_side": 0,
    "chip_dx": 7.1,
-   "chip_dy": -7.2
+   "chip_dy": -7.2,
+   "via": [
+    [
+     40.52,
+     22.2
+    ]
+   ]
   },
   {
    "a": 1,

@@ -164,7 +164,21 @@
     {
       "a": "dot:Porvenir",
       "b": "dot:King penguins",
-      "label": ""
+      "label": "",
+      "via": [
+        [
+          -53.26,
+          -70.0
+        ],
+        [
+          -53.25,
+          -69.6
+        ],
+        [
+          -53.33,
+          -69.22
+        ]
+      ]
     },
     {
       "a": "dot:King penguins",

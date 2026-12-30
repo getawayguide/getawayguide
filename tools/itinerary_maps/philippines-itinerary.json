@@ -49,14 +49,42 @@
       "b": 2,
       "label": "Van · 5 hr",
       "chip_dx": 95,
-      "chip_dy": -4
+      "chip_dy": -4,
+      "via": [
+        [
+          10.83,
+          119.5
+        ],
+        [
+          10.45,
+          119.33
+        ]
+      ]
     },
     {
       "a": 2,
       "b": "dot:Puerto Princesa",
       "label": "Bus · 4 hr",
       "chip_dx": 78,
-      "chip_dy": -2
+      "chip_dy": -2,
+      "via": [
+        [
+          10.3,
+          119.2
+        ],
+        [
+          10.05,
+          118.86
+        ],
+        [
+          9.9,
+          118.71
+        ],
+        [
+          9.8,
+          118.71
+        ]
+      ]
     },
     {
       "a": "dot:Puerto Princesa",
