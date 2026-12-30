@@ -21,6 +21,7 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Seven Commandos Beach",
@@ -41,35 +42,75 @@
       "cat": "eat",
       "match": "inasal eats co",
       "lat": 11.18105,
-      "lon": 119.391268
+      "lon": 119.391268,
+      "shift": [
+        9.2,
+        -30.4
+      ],
+      "shift_mobile": [
+        15.1,
+        -48.1
+      ]
     },
     {
       "name": "Big Bad Thai",
       "cat": "eat",
       "match": "big bad thai",
       "lat": 11.181221,
-      "lon": 119.391086
+      "lon": 119.391086,
+      "shift": [
+        -8.6,
+        -29.3
+      ],
+      "shift_mobile": [
+        -14.9,
+        -47.8
+      ]
     },
     {
       "name": "Frendz Hostel rooftop bar",
       "cat": "eat",
       "match": "frendz hostel rooftop ",
       "lat": 11.181209,
-      "lon": 119.391875
+      "lon": 119.391875,
+      "shift": [
+        43.2,
+        -29.4
+      ],
+      "shift_mobile": [
+        74.4,
+        -47.8
+      ]
     },
     {
       "name": "Sava Beach Bar",
       "cat": "eat",
       "match": "sava beach bar",
       "lat": 11.180918,
-      "lon": 119.390608
+      "lon": 119.390608,
+      "shift": [
+        -43.6,
+        -31.3
+      ],
+      "shift_mobile": [
+        -74.5,
+        -48.4
+      ]
     },
     {
       "name": "Amigos",
       "cat": "eat",
       "match": "amigos",
       "lat": 11.180918,
-      "lon": 119.390608
+      "lon": 119.390608,
+      "shift": [
+        -24.6,
+        -31.3
+      ],
+      "shift_mobile": [
+        -44.1,
+        -48.4
+      ]
     },
     {
       "name": "Big Paul's (Corong Corong Beach)",
@@ -83,7 +124,15 @@
       "cat": "stay",
       "match": "frendz hostel",
       "lat": 11.1813343,
-      "lon": 119.3918613
+      "lon": 119.3918613,
+      "shift": [
+        24.4,
+        -28.5
+      ],
+      "shift_mobile": [
+        44.1,
+        -47.4
+      ]
     },
     {
       "name": "Mad Monkey El Nido",

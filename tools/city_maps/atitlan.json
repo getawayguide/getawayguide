@@ -21,6 +21,7 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
+  "leaders": true,
   "pois": [
     {
       "name": "Indian Nose",
@@ -62,35 +63,75 @@
       "cat": "eat",
       "match": "pupusas salvadores",
       "lat": 14.6951626,
-      "lon": -91.2731036
+      "lon": -91.2731036,
+      "shift": [
+        33.3,
+        -24.3
+      ],
+      "shift_mobile": [
+        54.7,
+        -40.7
+      ]
     },
     {
       "name": "Shanti Shanti",
       "cat": "eat",
       "match": "shanti shanti",
       "lat": 14.6942923,
-      "lon": -91.273837
+      "lon": -91.273837,
+      "shift": [
+        1.8,
+        -32.3
+      ],
+      "shift_mobile": [
+        2.3,
+        -51.0
+      ]
     },
     {
       "name": "No Hay Deer",
       "cat": "eat",
       "match": "no hay deer",
       "lat": 14.6942009,
-      "lon": -91.2739182
+      "lon": -91.2739182,
+      "shift": [
+        -16.5,
+        -33.1
+      ],
+      "shift_mobile": [
+        -57.5,
+        -52.0
+      ]
     },
     {
       "name": "Sublime",
       "cat": "eat",
       "match": "sublime",
       "lat": 14.6943983,
-      "lon": -91.2739233
+      "lon": -91.2739233,
+      "shift": [
+        -35.4,
+        -31.3
+      ],
+      "shift_mobile": [
+        -27.1,
+        -49.7
+      ]
     },
     {
       "name": "Mr Mullet's",
       "cat": "stay",
       "match": "mr mullet's",
       "lat": 14.6946692,
-      "lon": -91.273399
+      "lon": -91.273399,
+      "shift": [
+        16.9,
+        -28.8
+      ],
+      "shift_mobile": [
+        27.7,
+        -46.5
+      ]
     }
   ],
   "day_trips": [
