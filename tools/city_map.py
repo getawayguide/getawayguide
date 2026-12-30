@@ -749,6 +749,20 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
                 lx, ly = d["x"], d["y"]
                 o.append(f'<text class="cmdl" data-dl="{di}" x="{lx:.0f}" y="{ly:.0f}" font-size="{11*ps:.0f}" letter-spacing="{d['spacing']*ps:.1f}" '
                          f'fill="#9DAAA0" text-anchor="middle" stroke="{LAND}" stroke-width="3">{html.escape(d["text"])}</text>')
+            # "leaders": true (Kyoto, 2026-12-30, "kyoto map looks too crowded"): a pin moved by "shift" further than
+            # a nudge gets a thin leader from a small dot on its true spot to the pin's tip, so a downtown cluster can
+            # fan out wide and still say where each place is (the route maps' pin_dx/pin_dy leaders). Drawn under every
+            # pin. Absent/false = drawn exactly as before.
+            if cfg.get("leaders"):
+                for i in range(len(POIS), 0, -1):
+                    sh = cfg["pois"][i - 1].get("shift_mobile" if mobile else "shift")
+                    if not sh or math.hypot(sh[0], sh[1]) < 6 * ps: continue
+                    _, la, lo, _, _ = POIS[i - 1]
+                    x0, y0 = px(la, lo)
+                    o.append(f'<line class="cmlead" x1="{x0:.1f}" y1="{y0:.1f}" x2="{x0 + sh[0]:.1f}" y2="{y0 + sh[1]:.1f}" '
+                             f'stroke="#4F5A53" stroke-width="{1.1 * ps:.1f}" stroke-linecap="round" opacity="0.85"/>'
+                             f'<circle class="cmlead" cx="{x0:.1f}" cy="{y0:.1f}" r="{2.2 * ps:.1f}" fill="#4F5A53" '
+                             f'stroke="#fff" stroke-width="{0.8 * ps:.1f}"/>')
             for i in range(len(POIS), 0, -1):     # draw high->low so lower (earlier, more important) numbers sit on top
                 name, la, lo, cat, key = POIS[i - 1]
                 x, y = px(la, lo); fill = GRP[cat][1]; nt = GRP[cat][3]
@@ -801,9 +815,13 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
         return render
 
     d = cfg["desktop"]; m = cfg["mobile"]
-    render_desk = make_variant(DESK_W, DESK_H, d["pad"], TITLE_PX, DESK_PIN, slug)
+    # "base_name" (Kyoto, 2026-12-30): the street rasters' file stem when it is not the slug. The web image bucket is
+    # create-only, so a rebuilt base (e.g. "roads": "major") goes up under a new name ("kyoto-v2") and the page points
+    # at it; the old files stay for the live site until the Mac retires them. Absent = the slug, exactly as before.
+    base = cfg.get("base_name") or slug
+    render_desk = make_variant(DESK_W, DESK_H, d["pad"], TITLE_PX, DESK_PIN, base)
     render_mob = make_variant(MOB_W, MOB_H, m["pad"], TITLE_PX, MOB_PIN,
-                              f"{slug}-mobile", show_num=False, svg_title=False, mobile=True)
+                              f"{base}-mobile", show_num=False, svg_title=False, mobile=True)
 
     def legend_html(active=None):
         h = ['<div class="cmkey">']
@@ -860,7 +878,9 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
         # anchors are quotes from the surrounding prose, so they go stale the moment the
         # article is edited - but an existing map is unambiguous, so re-embedding after an
         # edit should not depend on them.
-        marker = f"city-maps/{slug}.png"
+        marker = f"city-maps/{base}.png"
+        if marker not in s:                       # a page still on the old base (before "base_name" was set)
+            marker = f"city-maps/{slug}.png"
         if marker in s:
             fig = s.rindex('<figure class="citymap-fig">', 0, s.index(marker))
             fe = s.index("</figure>", fig) + len("</figure>")
