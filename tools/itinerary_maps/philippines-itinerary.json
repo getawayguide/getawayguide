@@ -41,15 +41,13 @@
       "a": 0,
       "b": 1,
       "label": "Boat · 3 days",
-      "chip_dx": -30,
-      "chip_dy": -4
+      "chip_dx": -62,
+      "chip_dy": -6
     },
     {
       "a": 1,
       "b": 2,
-      "label": "Van · 5 hr",
-      "chip_dx": 95,
-      "chip_dy": -4,
+      "label": "",
       "via": [
         [
           10.83,
@@ -64,9 +62,7 @@
     {
       "a": 2,
       "b": "dot:Puerto Princesa",
-      "label": "Bus · 4 hr",
-      "chip_dx": 78,
-      "chip_dy": -2,
+      "label": "",
       "via": [
         [
           10.3,
@@ -96,7 +92,9 @@
       "a": "dot:Cebu",
       "b": 3,
       "dash": true,
-      "label": "Flight · 1 hr"
+      "label": "Flight · 1 hr",
+      "chip_dx": 0,
+      "chip_dy": 26
     },
     {
       "a": 3,

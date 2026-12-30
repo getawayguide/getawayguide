@@ -56,7 +56,9 @@
       "lon": -44.17,
       "n": 2,
       "name": "Ilha Grande",
-      "href": "ilha-grande.html"
+      "href": "ilha-grande.html",
+      "pin_dx": 4,
+      "pin_dy": 16
     },
     {
       "anchor": "start",
@@ -67,7 +69,9 @@
       "lon": -44.7131,
       "n": 3,
       "name": "Paraty",
-      "href": "paraty.html"
+      "href": "paraty.html",
+      "pin_dx": -16,
+      "pin_dy": -14
     },
     {
       "anchor": "middle",
