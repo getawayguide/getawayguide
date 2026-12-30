@@ -63,6 +63,12 @@ under the key — nudge the frame with `center` (see Buenos Aires) so it clears.
 
 DISTRICT LABELS: `district_labels` (list of {text,lat,lon}; single `district_label`
 still works) are faint place names baked onto the map — clear of the title and key.
+
+STACKED PINS: `"fan": true` stands pins that sit on top of each other in a row just above
+their spot, west to east, each with a thin leader back to its true spot (fan_shifts; both
+variants, clear of the key, the title and the other pins). A POI's hand-set `shift` /
+`shift_mobile` still wins for that pin. Prefer it to hand shifts: a new pin or a reframe
+re-solves the row by itself.
 The DESKTOP base is a plain <img> (reliably painted; survives HTML editors); MOBILE
 keeps the base in the SVG so gesture pan/zoom moves base+pins together.
 """
@@ -106,6 +112,87 @@ MAJOR = ("tertiary", "tertiary_link", "secondary", "secondary_link", "primary",
 
 def merc(lat, lon):
     return math.radians(lon), math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
+
+
+def _pin_box(x, y, ps):
+    """the marker's footprint: 16 wide, 26 tall, the tip at (x, y)"""
+    return (x - 8 * ps, y - 26 * ps, x + 8 * ps, y)
+
+
+def _hit(a, b, m=0.0):
+    return a[0] < b[2] + m and b[0] < a[2] + m and a[1] < b[3] + m and b[1] < a[3] + m
+
+
+def _seg_hits(p, q, box, m=0.0):
+    """does the leader p->q pass through box (sampled, ends excluded)?"""
+    for t in (k / 14 for k in range(1, 14)):
+        x = p[0] + (q[0] - p[0]) * t; y = p[1] + (q[1] - p[1]) * t
+        if box[0] - m < x < box[2] + m and box[1] - m < y < box[3] + m: return True
+    return False
+
+
+def fan_shifts(pts, ps, W, H, blocked=(), fixed=None):
+    """"fan": true (2026-12-30). Pins whose heads sit on top of each other are stood in a row just above (or below)
+    their spot, ordered west to east, each with a leader back to its true spot, so every number reads.
+
+    pts: {i: (x, y)} true tips in variant pixels; ps: pin scale; blocked: boxes the row must keep off (the key and
+    the title); fixed: {i: (x, y)} pins a hand-set "shift" already places, which stay put and are only obstacles.
+    Returns {i: [dx, dy]} for the pins it moves; a pin that sits clear is not in it. A lone pin under a blocked box
+    (the key, the title) is moved out the same way.
+
+    This used to be a scratch script that wrote hand shifts into a config found by its FILE name and read the
+    preview back by that name. Cartagena's config file is cartagena.json but its slug is cartagena-field-notes (and
+    it draws the old field-notes map, not the guide's), so the script read the wrong preview and gave up. Working on
+    the projected points inside the build removes every name lookup."""
+    fixed = dict(fixed or {})
+    ids = sorted(i for i in pts if i not in fixed)
+    near = 17 * ps                                  # heads (r 8) overlap: one number hides another
+    par = {i: i for i in ids}
+    def root(i):
+        while par[i] != i: i = par[i]
+        return i
+    for a in ids:
+        for b in ids:
+            if a < b and math.hypot(pts[a][0] - pts[b][0], (pts[a][1] - pts[b][1]) * 0.8) < near:
+                par[root(a)] = root(b)
+    groups = {}
+    for i in ids: groups.setdefault(root(i), []).append(i)
+    # a lone pin hidden under the key or the title is stood clear the same way (a row of one, with its leader)
+    under = lambda i: any(_hit(_pin_box(*pts[i], ps), z) for z in blocked)
+    clusters = sorted((g for g in groups.values() if len(g) > 1 or under(g[0])), key=lambda g: (-len(g), g[0]))
+    placed = {i: pts[i] for i in ids}               # where every pin stands now (clusters move as they are solved)
+    placed.update(fixed)
+    out = {}
+    leads = []                                      # leaders already drawn (earlier clusters): a row must not cover one
+    step = 19 * ps
+    for c in clusters:
+        c.sort(key=lambda i: (pts[i][0], pts[i][1]))
+        cx = sum(pts[i][0] for i in c) / len(c); cy = sum(pts[i][1] for i in c) / len(c)
+        others = [_pin_box(*placed[j], ps) for j in placed if j not in c]
+        dots = [pts[j] for j in pts]
+        best = None
+        for side in (-1, 1):                        # -1: the row stands above the spot (leaders hang down to it)
+            for lift in (32, 44, 58, 74):
+                for k in (0, 1, -1, 2, -2, 3, -3, 4, -4):
+                    ty = cy - lift * ps if side < 0 else cy + (lift + 4) * ps
+                    xs = [cx + k * step + (j - (len(c) - 1) / 2) * step for j in range(len(c))]
+                    boxes = [_pin_box(x, ty, ps) for x in xs]
+                    cost = lift + abs(k) * 9 + (25 if side > 0 else 0)
+                    for b in boxes:
+                        if b[0] < 4 or b[1] < 4 or b[2] > W - 4 or b[3] > H - 4: cost += 1000
+                        cost += 500 * sum(_hit(b, z, 3 * ps) for z in blocked)
+                        cost += 300 * sum(_hit(b, z, 2 * ps) for z in others)
+                        cost += 40 * sum(b[0] < dx < b[2] and b[1] < dy < b[3] for dx, dy in dots)
+                        cost += 200 * sum(_seg_hits(a, z, b, ps) for a, z in leads)
+                    tip = ty if side < 0 else ty - 26 * ps   # a row below is hung from the top of its heads
+                    for i, x in zip(c, xs):         # this row's own leaders must not run under another pin
+                        cost += 200 * sum(_seg_hits(pts[i], (x, tip), z, ps) for z in others)
+                    if best is None or cost < best[0]: best = (cost, xs, ty)
+        _, xs, ty = best
+        for i, x in zip(c, xs):
+            out[i] = [round(x - pts[i][0], 1), round(ty - pts[i][1], 1)]
+            placed[i] = (x, ty); leads.append((pts[i], (x, ty if ty < pts[i][1] else ty - 26 * ps)))
+    return out
 
 
 def parse_osm(elements):
@@ -709,6 +796,25 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
             # room, e.g. VILLE NOUVELLE on the Tunis phone map (2026-12-14); set it in "mobile" to narrow only there.
             dls_adj.append({"text": d["text"], "x": lx, "y": ly, "spacing": d.get("spacing", 2.5)})
 
+        # every pin's [dx, dy] in this variant: a hand-set "shift"/"shift_mobile" wins; "fan": true stands the rest of
+        # any stack in a row with leaders (fan_shifts). Absent "fan" = exactly the hand shifts, as before.
+        SHIFT = {i: p.get("shift_mobile" if mobile else "shift") for i, p in enumerate(cfg["pois"], 1)
+                 if p.get("shift_mobile" if mobile else "shift")}
+        if cfg.get("fan"):
+            _pts = {i: px(p[1], p[2]) for i, p in enumerate(POIS, 1)}
+            _fixed = {i: (_pts[i][0] + s[0], _pts[i][1] + s[1]) for i, s in SHIFT.items()}
+            # desktop: keep the row off the key and the title. The phone's title is an HTML overlay over a map the
+            # reader pans, so only the frame edge and the district names count there.
+            # Lh is a low estimate of the key as the page draws it (Cartagena's key ends at 399, Lh says 353), and a
+            # name too long for the key wraps to a second line, so the key's foot hid Convento de La Popa. 10% + a line a
+            # wrapped name + 10 px covers the measured keys (Cartagena 399 -> 414, Osaka 334 -> 344).
+            _kh = Lh * 1.1 + 16 * sum(len(p[0]) > 33 for p in POIS) + 10
+            _blocked = [] if mobile else ([(Lx0, 0, W, _kh)] if SHOW_KEY else []) + [(0, 0, Tx1, Ty1)]
+            # ...and off the faint district names (a hand-placed WALLED CITY is not to be covered by a row)
+            for _d in dls_adj:
+                _tw = len(_d["text"]) * 10.0 * pin_scale
+                _blocked.append((_d["x"] - _tw / 2, _d["y"] - 11 * pin_scale, _d["x"] + _tw / 2, _d["y"] + 2 * pin_scale))
+            SHIFT.update(fan_shifts(_pts, pin_scale, W, H, _blocked, _fixed))
         def render(active=None, external=False):
             ps = pin_scale
             src = ext_href if external else f"data:image/png;base64,{b64}"
@@ -753,13 +859,15 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
             # a nudge gets a thin leader from a small dot on its true spot to the pin's tip, so a downtown cluster can
             # fan out wide and still say where each place is (the route maps' pin_dx/pin_dy leaders). Drawn under every
             # pin. Absent/false = drawn exactly as before.
-            if cfg.get("leaders"):
+            if cfg.get("leaders") or cfg.get("fan"):
                 for i in range(len(POIS), 0, -1):
-                    sh = cfg["pois"][i - 1].get("shift_mobile" if mobile else "shift")
+                    sh = SHIFT.get(i)
                     if not sh or math.hypot(sh[0], sh[1]) < 6 * ps: continue
                     _, la, lo, _, _ = POIS[i - 1]
                     x0, y0 = px(la, lo)
-                    o.append(f'<line class="cmlead" x1="{x0:.1f}" y1="{y0:.1f}" x2="{x0 + sh[0]:.1f}" y2="{y0 + sh[1]:.1f}" '
+                    # "fan": a pin stood BELOW its spot gets the leader to the top of its head, not through the marker
+                    y2 = y0 + sh[1] - (26 * ps if cfg.get("fan") and sh[1] > 26 * ps else 0)
+                    o.append(f'<line class="cmlead" x1="{x0:.1f}" y1="{y0:.1f}" x2="{x0 + sh[0]:.1f}" y2="{y2:.1f}" '
                              f'stroke="#4F5A53" stroke-width="{1.1 * ps:.1f}" stroke-linecap="round" opacity="0.85"/>'
                              f'<circle class="cmlead" cx="{x0:.1f}" cy="{y0:.1f}" r="{2.2 * ps:.1f}" fill="#4F5A53" '
                              f'stroke="#fff" stroke-width="{0.8 * ps:.1f}"/>')
@@ -769,7 +877,7 @@ def build(cfg_path, embed=False, demo=None, article=None, keep_base=False):
                 # "shift" / "shift_mobile": [dx, dy] in variant pixels draws the pin a few px off its spot so a
                 # tight cluster fans out instead of stacking (one pin hid another; Kevin, 2026-11-13 "fix map pins").
                 # The pins scale with the phone's zoom, so a stack there never comes apart by zooming in either.
-                sh = cfg["pois"][i - 1].get("shift_mobile" if mobile else "shift")
+                sh = SHIFT.get(i)
                 if sh: x += sh[0]; y += sh[1]
                 cls = "cmpin active" if active == i else "cmpin"
                 # a labelled pin carries its own name, so the number would only be
