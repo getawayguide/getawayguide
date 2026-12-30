@@ -16667,12 +16667,11 @@ async function loadAlbums() {
     el.className = 'alb' + (a.name === CUR ? ' on' : '');
     el.dataset.album = a.name;      // so Blog Picks can jump straight here
     const files = (a.onDisk || 0) + (a.videos || 0);
-    const gb = (((a.mb || 0) + (a.videosMb || 0)) / 1000).toFixed(1);
     totMb += (a.mb || 0) + (a.videosMb || 0); totN += files;
     el.innerHTML = `<div class="nm"><span class="anm">${window.flagImg ? flagImg(a.name) : ''}<span>${esc(window.albumLabel ? albumLabel(a.name) : a.name)}</span></span>` +
-      `<span class="cnt" title="Photos and videos in this album">${files}</span></div>` +
-      // (the "Videos on the external drive" line was removed, Kevin 2026-12-01: videos always live on D:)
-      `<div class="sub">${a.onDisk || 0} photos · ${a.videos || 0} videos · ${gb} GB</div>`;
+      `<span class="cnt" title="Photos and videos in this album">${files}</span></div>`;
+      // the "N photos · N videos · N GB" line under the name went (Kevin 2026-12-30: "remove the whole bottom part"): it
+      // repeated the count on the right, and the cloud's listing has no sizes, so every album read 0 photos and 0.0 GB
     el.onclick = () => {
       if (CUR !== a.name) {
         // the old album's tiles went on showing until the new listing arrived, and a tile clicked then opened
