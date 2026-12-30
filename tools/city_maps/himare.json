@@ -29,22 +29,13 @@
     "init_x": 0.5,
     "init_y": 0.375
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Old Town Himarë",
       "lat": 40.1178654,
       "lon": 19.7328387,
       "cat": "see",
-      "match": "old town",
-      "shift": [
-        6.5,
-        38.7
-      ],
-      "shift_mobile": [
-        10.9,
-        61.4
-      ]
+      "match": "old town"
     },
     {
       "name": "Jale Beach",
@@ -65,30 +56,14 @@
       "lat": 40.1075701,
       "lon": 19.7253121,
       "cat": "see",
-      "match": "livadi",
-      "shift": [
-        9.0,
-        -34.2
-      ],
-      "shift_mobile": [
-        14.5,
-        -54.0
-      ]
+      "match": "livadi"
     },
     {
       "name": "Spile Beach",
       "lat": 40.1011926,
       "lon": 19.7433649,
       "cat": "see",
-      "match": "spile",
-      "shift": [
-        -31.4,
-        -33.6
-      ],
-      "shift_mobile": [
-        -51.4,
-        -53.0
-      ]
+      "match": "spile"
     },
     {
       "name": "Filikuri Beach",
@@ -102,90 +77,42 @@
       "lat": 40.1171075,
       "lon": 19.7317212,
       "cat": "eat",
-      "match": "butterfly",
-      "shift": [
-        -6.5,
-        33.3
-      ],
-      "shift_mobile": [
-        -10.9,
-        53.8
-      ]
+      "match": "butterfly"
     },
     {
       "name": "Guma Restaurant",
       "lat": 40.101253,
       "lon": 19.7446052,
       "cat": "eat",
-      "match": "guma",
-      "shift": [
-        0.0,
-        -33.1
-      ],
-      "shift_mobile": [
-        0.0,
-        -52.4
-      ]
+      "match": "guma"
     },
     {
       "name": "I Love Souvlaki",
       "lat": 40.1014456,
       "lon": 19.7442966,
       "cat": "eat",
-      "match": "souvlaki",
-      "shift": [
-        -17.4,
-        -31.8
-      ],
-      "shift_mobile": [
-        -28.1,
-        -50.5
-      ]
+      "match": "souvlaki"
     },
     {
       "name": "Fast Food Burbo Bakery",
       "lat": 40.1030196,
       "lon": 19.7455299,
       "cat": "eat",
-      "match": "burbo",
-      "shift": [
-        33.0,
-        -20.8
-      ],
-      "shift_mobile": [
-        53.7,
-        -34.8
-      ]
+      "match": "burbo"
     },
     {
       "name": "Tonea's Café",
       "lat": 40.1087731,
       "lon": 19.7251177,
       "cat": "eat",
-      "match": "tonea",
-      "shift": [
-        -9.0,
-        -25.8
-      ],
-      "shift_mobile": [
-        -14.5,
-        -42.0
-      ]
+      "match": "tonea"
     },
     {
       "name": "Himara Downtown Hostel",
       "lat": 40.1015879,
       "lon": 19.7452138,
       "cat": "stay",
-      "match": "himara downtown",
-      "shift": [
-        15.7,
-        -30.8
-      ],
-      "shift_mobile": [
-        25.7,
-        -49.1
-      ]
+      "match": "himara downtown"
     }
   ],
   "day_trips": [

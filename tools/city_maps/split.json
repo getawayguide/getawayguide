@@ -21,78 +21,41 @@
     "init_x": 0.875,
     "init_y": 0.5
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Diocletian's Palace",
       "cat": "see",
       "match": "diocletian's palace",
       "lat": 43.508265,
-      "lon": 16.440175,
-      "shift": [
-        -30.8,
-        -87.6
-      ],
-      "shift_mobile": [
-        -61.1,
-        -62.2
-      ]
+      "lon": 16.440175
     },
     {
       "name": "Cathedral of Saint Domnius",
       "cat": "see",
       "match": "cathedral of saint dom",
       "lat": 43.508103,
-      "lon": 16.44048,
-      "shift": [
-        -14.5,
-        -89.6
-      ],
-      "shift_mobile": [
-        -34.7,
-        -65.1
-      ]
+      "lon": 16.44048
     },
     {
       "name": "Split Golden Gate",
       "cat": "see",
       "match": "split golden gate",
       "lat": 43.509192,
-      "lon": 16.440679,
-      "shift": [
-        2.8,
-        -76.3
-      ],
-      "shift_mobile": [
-        -6.9,
-        -45.6
-      ]
+      "lon": 16.440679
     },
     {
       "name": "Riva promenade",
       "cat": "see",
       "match": "riva promenade",
       "lat": 43.507751,
-      "lon": 16.438496,
-      "shift": [
-        -91.9,
-        -93.9
-      ],
-      "shift_mobile": [
-        -160.9,
-        -71.4
-      ]
+      "lon": 16.438496
     },
     {
       "name": "Republic Square",
       "cat": "see",
       "match": "republic square",
       "lat": 43.508829,
-      "lon": 16.436318,
-      "shift_mobile": [
-        -284.6,
-        -52.1
-      ]
+      "lon": 16.436318
     },
     {
       "name": "Marjan Hill",
@@ -106,11 +69,7 @@
       "cat": "see",
       "match": "croatian national thea",
       "lat": 43.510996,
-      "lon": 16.437226,
-      "shift_mobile": [
-        -266.0,
-        -13.3
-      ]
+      "lon": 16.437226
     },
     {
       "name": "Plaža Ježinac",
@@ -131,45 +90,21 @@
       "cat": "eat",
       "match": "zalogajnica dioklecija",
       "lat": 43.507821,
-      "lon": 16.439315,
-      "shift": [
-        -42.2,
-        -93.0
-      ],
-      "shift_mobile": [
-        -80.3,
-        -70.1
-      ]
+      "lon": 16.439315
     },
     {
       "name": "Mlinar",
       "cat": "eat",
       "match": "mlinar",
       "lat": 43.509165,
-      "lon": 16.438305,
-      "shift": [
-        -128.2,
-        -76.6
-      ],
-      "shift_mobile": [
-        -219.2,
-        -46.1
-      ]
+      "lon": 16.438305
     },
     {
       "name": "ST Burek",
       "cat": "eat",
       "match": "st burek",
       "lat": 43.509795,
-      "lon": 16.438218,
-      "shift": [
-        -146.5,
-        -68.9
-      ],
-      "shift_mobile": [
-        -248.5,
-        -34.8
-      ]
+      "lon": 16.438218
     },
     {
       "name": "Kebab House",
@@ -183,15 +118,7 @@
       "cat": "eat",
       "match": "charlie's bar",
       "lat": 43.509569,
-      "lon": 16.439191,
-      "shift": [
-        -60.1,
-        -71.7
-      ],
-      "shift_mobile": [
-        -109.1,
-        -38.8
-      ]
+      "lon": 16.439191
     },
     {
       "name": "Booze & Snooze Social Hostel",
@@ -199,15 +126,7 @@
       "match": "booze & snooze social ",
       "lat": 43.509286,
       "lon": 16.438398,
-      "href": "https://www.google.com/maps/place/Split+Hostel+Booze+and+Snooze/@43.5092859,16.4383975,17z/data=!3m1!4b1!4m9!3m8!1s0x13355dfe4358f76b:0xd594c49628b2e1ca!5m2!4m1!1i2!8m2!3d43.5092859!4d16.4383975!16s%2Fg%2F11h0t_z8h8?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        -110.0,
-        -75.1
-      ],
-      "shift_mobile": [
-        -190.0,
-        -43.9
-      ]
+      "href": "https://www.google.com/maps/place/Split+Hostel+Booze+and+Snooze/@43.5092859,16.4383975,17z/data=!3m1!4b1!4m9!3m8!1s0x13355dfe4358f76b:0xd594c49628b2e1ca!5m2!4m1!1i2!8m2!3d43.5092859!4d16.4383975!16s%2Fg%2F11h0t_z8h8?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Cornaro Hotel",
@@ -215,15 +134,7 @@
       "match": "cornaro hotel",
       "lat": 43.509946,
       "lon": 16.439133,
-      "href": "https://www.google.com/maps/place/Cornaro+Hotel+Split/@43.509946,16.4391333,17z/data=!4m9!3m8!1s0x13355dfde174b823:0x5614a29c7578699!5m2!4m1!1i2!8m2!3d43.509946!4d16.4391333!16s%2Fg%2F11b5phsq_h?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        -78.6,
-        -67.1
-      ],
-      "shift_mobile": [
-        -138.8,
-        -32.1
-      ]
+      "href": "https://www.google.com/maps/place/Cornaro+Hotel+Split/@43.509946,16.4391333,17z/data=!4m9!3m8!1s0x13355dfde174b823:0x5614a29c7578699!5m2!4m1!1i2!8m2!3d43.509946!4d16.4391333!16s%2Fg%2F11b5phsq_h?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "day_trips": [

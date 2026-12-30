@@ -21,7 +21,6 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
-  "leaders": true,
   "pois": [
     {
       "name": "South Bank Parklands",

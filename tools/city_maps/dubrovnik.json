@@ -21,7 +21,6 @@
     "init_x": 0.45,
     "init_y": 0.5
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Dubrovnik City Walls",
@@ -35,15 +34,7 @@
       "cat": "see",
       "match": "franciscan church and ",
       "lat": 42.64176,
-      "lon": 18.107783,
-      "shift": [
-        -6.3,
-        4.5
-      ],
-      "shift_mobile": [
-        -8.5,
-        -8.5
-      ]
+      "lon": 18.107783
     },
     {
       "name": "Rector's Palace",
@@ -57,15 +48,7 @@
       "cat": "see",
       "match": "jesuit stairs",
       "lat": 42.639612,
-      "lon": 18.10937,
-      "shift": [
-        -14.8,
-        -0.6
-      ],
-      "shift_mobile": [
-        -21.6,
-        -19.2
-      ]
+      "lon": 18.10937
     },
     {
       "name": "Porat Dubrovnik",
@@ -87,37 +70,21 @@
       "cat": "see",
       "match": "mount srđ",
       "lat": 42.65,
-      "lon": 18.11,
-      "shift": [
-        -1.6,
-        66.4
-      ]
+      "lon": 18.11
     },
     {
       "name": "Homeland War Museum",
       "cat": "see",
       "match": "homeland war museum",
       "lat": 42.649975,
-      "lon": 18.110731,
-      "shift": [
-        1.7,
-        65.6
-      ]
+      "lon": 18.110731
     },
     {
       "name": "Restaurant Kopun",
       "cat": "eat",
       "match": "restaurant kopun",
       "lat": 42.639479,
-      "lon": 18.109546,
-      "shift": [
-        0.4,
-        -4.5
-      ],
-      "shift_mobile": [
-        0.8,
-        -27.4
-      ]
+      "lon": 18.109546
     },
     {
       "name": "Gil's Little Bistro",
@@ -131,15 +98,7 @@
       "cat": "eat",
       "match": "mlinar",
       "lat": 42.6414518,
-      "lon": 18.1080779,
-      "shift": [
-        6.4,
-        -4.5
-      ],
-      "shift_mobile": [
-        8.5,
-        -27.5
-      ]
+      "lon": 18.1080779
     },
     {
       "name": "Buža Bar",
@@ -161,15 +120,7 @@
       "match": "hostel angelina",
       "lat": 42.639805,
       "lon": 18.109775,
-      "href": "https://www.google.com/maps/place/Hostel+Villa+Angelina+Old+Town+Dubrovnik/@42.6398054,18.109775,17z/data=!4m9!3m8!1s0x134c0b32b8fc2ab1:0x7a4b258e62cd4a9e!5m2!4m1!1i2!8m2!3d42.6398054!4d18.109775!16s%2Fg%2F1hg4s85yr?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        14.5,
-        5.0
-      ],
-      "shift_mobile": [
-        20.8,
-        -7.3
-      ]
+      "href": "https://www.google.com/maps/place/Hostel+Villa+Angelina+Old+Town+Dubrovnik/@42.6398054,18.109775,17z/data=!4m9!3m8!1s0x134c0b32b8fc2ab1:0x7a4b258e62cd4a9e!5m2!4m1!1i2!8m2!3d42.6398054!4d18.109775!16s%2Fg%2F1hg4s85yr?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "district_labels": [

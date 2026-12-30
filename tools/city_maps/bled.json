@@ -21,7 +21,6 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Mala Osojnica",
@@ -35,15 +34,7 @@
       "cat": "see",
       "match": "bled island",
       "lat": 46.362293,
-      "lon": 14.090048,
-      "shift": [
-        -8.4,
-        -62.6
-      ],
-      "shift_mobile": [
-        -13.9,
-        -81.0
-      ]
+      "lon": 14.090048
     },
     {
       "name": "Bled Castle",
@@ -57,15 +48,7 @@
       "cat": "eat",
       "match": "mega burger",
       "lat": 46.371114,
-      "lon": 14.106677,
-      "shift": [
-        6.8,
-        2.6
-      ],
-      "shift_mobile": [
-        12.0,
-        -82.0
-      ]
+      "lon": 14.106677
     },
     {
       "name": "Velika Osojnica",
@@ -87,15 +70,7 @@
       "cat": "see",
       "match": "church of the assumpti",
       "lat": 46.362576,
-      "lon": 14.090218,
-      "shift": [
-        8.4,
-        -57.4
-      ],
-      "shift_mobile": [
-        13.9,
-        -74.9
-      ]
+      "lon": 14.090218
     },
     {
       "name": "Velika Zaka",
@@ -109,15 +84,7 @@
       "cat": "eat",
       "match": "gostilna pri planincu",
       "lat": 46.371486,
-      "lon": 14.106242,
-      "shift": [
-        -6.8,
-        9.3
-      ],
-      "shift_mobile": [
-        -12.0,
-        -74.0
-      ]
+      "lon": 14.106242
     },
     {
       "name": "Spica",
@@ -131,11 +98,7 @@
       "cat": "eat",
       "match": "pizzeria rustika",
       "lat": 46.371304,
-      "lon": 14.104299,
-      "shift_mobile": [
-        -13.5,
-        -88.4
-      ]
+      "lon": 14.104299
     },
     {
       "name": "Ace of Spades Hostel",
@@ -143,11 +106,7 @@
       "match": "ace of spades hostel",
       "lat": 46.372279,
       "lon": 14.10453,
-      "href": "https://www.google.com/maps/place/Ace+of+spades+hostel/@46.3722793,14.10453,17z/data=!4m9!3m8!1s0x477a912c13c212e1:0x3fca1277863e50bb!5m2!4m1!1i2!8m2!3d46.3722793!4d14.10453!16s%2Fg%2F11cnp0djmr?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift_mobile": [
-        13.5,
-        -67.5
-      ]
+      "href": "https://www.google.com/maps/place/Ace+of+spades+hostel/@46.3722793,14.10453,17z/data=!4m9!3m8!1s0x477a912c13c212e1:0x3fca1277863e50bb!5m2!4m1!1i2!8m2!3d46.3722793!4d14.10453!16s%2Fg%2F11cnp0djmr?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {

@@ -21,22 +21,13 @@
     "init_x": 0.475,
     "init_y": 0.0
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Old Town (Baščaršija)",
       "lat": 43.859807,
       "lon": 18.431291,
       "cat": "see",
-      "match": "old town (baščaršija)",
-      "shift": [
-        -9.2,
-        72.9
-      ],
-      "shift_mobile": [
-        -14.8,
-        97.5
-      ]
+      "match": "old town (baščaršija)"
     },
     {
       "name": "Gazi Husrev-beg Mosque",
@@ -50,15 +41,7 @@
       "lat": 43.859193,
       "lon": 18.433578,
       "cat": "see",
-      "match": "city hall (vijećnica)",
-      "shift": [
-        -5.6,
-        71.1
-      ],
-      "shift_mobile": [
-        -9.5,
-        94.9
-      ]
+      "match": "city hall (vijećnica)"
     },
     {
       "name": "1984 Olympic Bobsled track",
@@ -100,30 +83,14 @@
       "lat": 43.859051,
       "lon": 18.426387,
       "cat": "see",
-      "match": "museum of crimes against",
-      "shift": [
-        7.7,
-        60.9
-      ],
-      "shift_mobile": [
-        12.5,
-        80.3
-      ]
+      "match": "museum of crimes against"
     },
     {
       "name": "Siege of Sarajevo Museum",
       "lat": 43.859739,
       "lon": 18.42604,
       "cat": "see",
-      "match": "siege of sarajevo museum",
-      "shift": [
-        -7.6,
-        71.1
-      ],
-      "shift_mobile": [
-        -12.5,
-        95.0
-      ]
+      "match": "siege of sarajevo museum"
     },
     {
       "name": "Tito Museum (Muzej Tito)",
@@ -137,30 +104,14 @@
       "lat": 43.858886,
       "lon": 18.431348,
       "cat": "eat",
-      "match": "buregdžinica sač",
-      "shift": [
-        9.2,
-        59.2
-      ],
-      "shift_mobile": [
-        14.8,
-        77.8
-      ]
+      "match": "buregdžinica sač"
     },
     {
       "name": "Inat Kuća (House of Spite)",
       "lat": 43.85851,
       "lon": 18.434308,
       "cat": "eat",
-      "match": "inat kuća (house of spit",
-      "shift": [
-        5.6,
-        60.9
-      ],
-      "shift_mobile": [
-        9.6,
-        80.3
-      ]
+      "match": "inat kuća (house of spit"
     },
     {
       "name": "Sarajevo Brewery",

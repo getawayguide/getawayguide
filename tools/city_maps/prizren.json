@@ -21,7 +21,6 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Prizren Fortress",
@@ -56,15 +55,7 @@
       "cat": "see",
       "match": "agim (avdi) shala monu",
       "lat": 42.209365,
-      "lon": 20.741049,
-      "shift": [
-        -9.5,
-        -30.0
-      ],
-      "shift_mobile": [
-        -15.2,
-        -48.0
-      ]
+      "lon": 20.741049
     },
     {
       "name": "Archaeological Museum",
@@ -85,15 +76,7 @@
       "cat": "stay",
       "match": "ura hostel",
       "lat": 42.209365,
-      "lon": 20.741049,
-      "shift": [
-        9.5,
-        -30.0
-      ],
-      "shift_mobile": [
-        15.2,
-        -48.0
-      ]
+      "lon": 20.741049
     }
   ],
   "center": {

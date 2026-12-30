@@ -22,7 +22,6 @@
     "init_x": 0.875,
     "init_y": 0.5
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Airlie Beach Lagoon",
@@ -43,15 +42,7 @@
       "lat": -20.268087,
       "lon": 148.716023,
       "cat": "eat",
-      "match": "the boat house (boaty's)",
-      "shift": [
-        -5.2,
-        -27.4
-      ],
-      "shift_mobile": [
-        -11.0,
-        -45.6
-      ]
+      "match": "the boat house (boaty's)"
     },
     {
       "name": "Paddy's Shenanigans Irish Bar",
@@ -65,15 +56,7 @@
       "lat": -20.268167,
       "lon": 148.716168,
       "cat": "stay",
-      "match": "nomads airlie beach",
-      "shift": [
-        5.2,
-        -32.6
-      ],
-      "shift_mobile": [
-        11.0,
-        -50.4
-      ]
+      "match": "nomads airlie beach"
     }
   ],
   "district_labels": [

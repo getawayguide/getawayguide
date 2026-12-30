@@ -22,7 +22,6 @@
     "init_x": 0.275,
     "init_y": 0.0
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Q1 Tower",
@@ -30,15 +29,7 @@
       "lon": 153.429657,
       "cat": "see",
       "match": "q1 tower",
-      "href": "https://www.google.com/maps/place/Q1,+Surfers+Paradise+QLD+4217,+Australia/@-28.0063049,153.4296572,17z/data=!3m1!4b1!4m6!3m5!1s0x6b91050da96ffc6f:0xa63d2e19c9611501!8m2!3d-28.0063049!4d153.4296572!16zL20vMDJubDlw?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        -8.1,
-        30.0
-      ],
-      "shift_mobile": [
-        -1.3,
-        40.7
-      ]
+      "href": "https://www.google.com/maps/place/Q1,+Surfers+Paradise+QLD+4217,+Australia/@-28.0063049,153.4296572,17z/data=!3m1!4b1!4m6!3m5!1s0x6b91050da96ffc6f:0xa63d2e19c9611501!8m2!3d-28.0063049!4d153.4296572!16zL20vMDJubDlw?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Burleigh Pavilion",
@@ -46,15 +37,7 @@
       "lon": 153.454813,
       "cat": "see",
       "match": "burleigh pavilion",
-      "href": "https://www.google.com/maps/place/Burleigh+Pavilion/@-28.0895963,153.4548867,17z/data=!3m1!4b1!4m6!3m5!1s0x6b9103da3471027f:0x23399d3b44a8204b!8m2!3d-28.0895963!4d153.4548867!16s%2Fg%2F11f62zv6vb?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        -4.6,
-        -27.0
-      ],
-      "shift_mobile": [
-        -9.0,
-        -44.2
-      ]
+      "href": "https://www.google.com/maps/place/Burleigh+Pavilion/@-28.0895963,153.4548867,17z/data=!3m1!4b1!4m6!3m5!1s0x6b9103da3471027f:0x23399d3b44a8204b!8m2!3d-28.0895963!4d153.4548867!16s%2Fg%2F11f62zv6vb?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Burleigh Head National Park",
@@ -62,15 +45,7 @@
       "lon": 153.459174,
       "cat": "see",
       "match": "burleigh head national p",
-      "href": "https://www.google.com/maps/place/Burleigh+Head+National+Park,+Goodwin+Terrace,+Burleigh+Heads+QLD,+Australia/@-28.1033061,153.4235791,13z/data=!4m5!3m4!1s0x6b9103b0c4ed6bf9:0x6e940302df53543d!8m2!3d-28.0918206!4d153.4591743?entry=ttu&g_ep=EgoyMDI2MDcyMi4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        4.6,
-        -33.0
-      ],
-      "shift_mobile": [
-        9.1,
-        -51.8
-      ]
+      "href": "https://www.google.com/maps/place/Burleigh+Head+National+Park,+Goodwin+Terrace,+Burleigh+Heads+QLD,+Australia/@-28.1033061,153.4235791,13z/data=!4m5!3m4!1s0x6b9103b0c4ed6bf9:0x6e940302df53543d!8m2!3d-28.0918206!4d153.4591743?entry=ttu&g_ep=EgoyMDI2MDcyMi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Currumbin Wildlife Sanctuary",
@@ -86,15 +61,7 @@
       "lon": 153.430949,
       "cat": "eat",
       "match": "greek on soul",
-      "href": "https://www.google.com/maps/place/Greek+on+Soul/@-28.0015758,153.4283691,17z/data=!3m2!4b1!5s0x6b9105731e4e0609:0x3557b0447c101528!4m6!3m5!1s0x6b910571909f5fb1:0x39386115a63368fd!8m2!3d-28.0015806!4d153.4309494!16s%2Fg%2F11qrkpc4rd?entry=ttu&g_ep=EgoyMDI2MDcyMi4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        8.1,
-        42.0
-      ],
-      "shift_mobile": [
-        25.4,
-        55.9
-      ]
+      "href": "https://www.google.com/maps/place/Greek+on+Soul/@-28.0015758,153.4283691,17z/data=!3m2!4b1!5s0x6b9105731e4e0609:0x3557b0447c101528!4m6!3m5!1s0x6b910571909f5fb1:0x39386115a63368fd!8m2!3d-28.0015806!4d153.4309494!16s%2Fg%2F11qrkpc4rd?entry=ttu&g_ep=EgoyMDI2MDcyMi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Bounce Surfers",
@@ -102,11 +69,7 @@
       "lon": 153.426974,
       "cat": "stay",
       "match": "bounce surfers",
-      "href": "https://www.google.com/maps/place/Budds+in+Surfers/@-27.9951765,153.4270268,17z/data=!4m9!3m8!1s0x6b91056e2975b73b:0x29bcd6cc3d36bd79!5m2!4m1!1i2!8m2!3d-27.9951765!4d153.4270268!16s%2Fg%2F11x9c3969?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift_mobile": [
-        -24.2,
-        76.3
-      ]
+      "href": "https://www.google.com/maps/place/Budds+in+Surfers/@-27.9951765,153.4270268,17z/data=!4m9!3m8!1s0x6b91056e2975b73b:0x29bcd6cc3d36bd79!5m2!4m1!1i2!8m2!3d-27.9951765!4d153.4270268!16s%2Fg%2F11x9c3969?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "district_labels": [

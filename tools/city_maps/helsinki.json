@@ -26,7 +26,6 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
-  "leaders": true,
   "day_trips": [
     {
       "name": "Porvoo",
@@ -47,75 +46,35 @@
       "lat": 60.1694794,
       "lon": 24.9522867,
       "cat": "see",
-      "match": "senate square",
-      "shift": [
-        -27.2,
-        -23.3
-      ],
-      "shift_mobile": [
-        -42.5,
-        -36.6
-      ]
+      "match": "senate square"
     },
     {
       "name": "Presidential Palace",
       "lat": 60.1683956,
       "lon": 24.956342,
       "cat": "see",
-      "match": "presidential palace",
-      "shift": [
-        16.3,
-        -30.5
-      ],
-      "shift_mobile": [
-        25.8,
-        -48.9
-      ]
+      "match": "presidential palace"
     },
     {
       "name": "House of Nobility",
       "lat": 60.1698838,
       "lon": 24.9562658,
       "cat": "see",
-      "match": "house of nobility",
-      "shift": [
-        -2.5,
-        -20.6
-      ],
-      "shift_mobile": [
-        -4.2,
-        -32.0
-      ]
+      "match": "house of nobility"
     },
     {
       "name": "Market Square",
       "lat": 60.1675,
       "lon": 24.9556,
       "cat": "see",
-      "match": "market square",
-      "shift": [
-        -19.2,
-        -36.6
-      ],
-      "shift_mobile": [
-        -30.8,
-        -59.1
-      ]
+      "match": "market square"
     },
     {
       "name": "Allas Sea Pool",
       "lat": 60.1670996,
       "lon": 24.9571624,
       "cat": "see",
-      "match": "allas",
-      "shift": [
-        32.6,
-        -39.2
-      ],
-      "shift_mobile": [
-        51.5,
-        -63.6
-      ]
+      "match": "allas"
     },
     {
       "name": "Temppeliaukio Church",
@@ -143,30 +102,14 @@
       "lat": 60.1666812,
       "lon": 24.9369451,
       "cat": "eat",
-      "match": "lappi",
-      "shift": [
-        -5.1,
-        -34.7
-      ],
-      "shift_mobile": [
-        -7.6,
-        -55.9
-      ]
+      "match": "lappi"
     },
     {
       "name": "The Yard Hostel",
       "lat": 60.1680664,
       "lon": 24.9396246,
       "cat": "stay",
-      "match": "yard",
-      "shift": [
-        5.0,
-        -25.3
-      ],
-      "shift_mobile": [
-        7.6,
-        -40.1
-      ]
+      "match": "yard"
     }
   ]
 }

@@ -21,52 +21,27 @@
     "init_x": 0.5,
     "init_y": 0.5
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Grand-Place",
       "cat": "see",
       "match": "grand-place",
       "lat": 50.84679,
-      "lon": 4.35244,
-      "shift": [
-        9.2,
-        -35.6
-      ],
-      "shift_mobile": [
-        14.9,
-        -56.1
-      ]
+      "lon": 4.35244
     },
     {
       "name": "Manneken Pis",
       "cat": "see",
       "match": "manneken pis",
       "lat": 50.84499,
-      "lon": 4.34999,
-      "shift": [
-        -6.4,
-        -34.9
-      ],
-      "shift_mobile": [
-        -10.7,
-        -55.2
-      ]
+      "lon": 4.34999
     },
     {
       "name": "Jeanneke Pis",
       "cat": "see",
       "match": "jeanneke pis",
       "lat": 50.84848,
-      "lon": 4.35404,
-      "shift": [
-        8.2,
-        -30.2
-      ],
-      "shift_mobile": [
-        13.2,
-        -48.4
-      ]
+      "lon": 4.35404
     },
     {
       "name": "Zinneke Pis",
@@ -101,15 +76,7 @@
       "cat": "see",
       "match": "tintin comic mural",
       "lat": 50.84535,
-      "lon": 4.35035,
-      "shift": [
-        6.4,
-        -25.1
-      ],
-      "shift_mobile": [
-        10.7,
-        -40.8
-      ]
+      "lon": 4.35035
     },
     {
       "name": "Smurfs Passage",
@@ -130,30 +97,14 @@
       "cat": "eat",
       "match": "waffelin",
       "lat": 50.8472,
-      "lon": 4.35241,
-      "shift": [
-        -9.2,
-        -24.4
-      ],
-      "shift_mobile": [
-        -14.8,
-        -39.9
-      ]
+      "lon": 4.35241
     },
     {
       "name": "Delirium Café",
       "cat": "eat",
       "match": "delirium café",
       "lat": 50.8485,
-      "lon": 4.35388,
-      "shift": [
-        -8.1,
-        -29.8
-      ],
-      "shift_mobile": [
-        -13.2,
-        -47.6
-      ]
+      "lon": 4.35388
     },
     {
       "name": "MEININGER Brussels City Center",

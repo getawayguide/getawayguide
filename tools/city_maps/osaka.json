@@ -81,7 +81,15 @@
       "cat": "eat",
       "lat": 34.6685366,
       "lon": 135.5036138,
-      "href": "https://www.google.com/maps/place/KURA+SUSHI+Dotonbori+Global+Flagship+Store/@34.663356,135.5009152,16z/data=!4m10!1m2!2m1!1sKura+Sushi+Namba,+Osaka,+Japan!3m6!1s0x6000e777dfcfa0bb:0x7e81b7b505044057!8m2!3d34.6685366!4d135.5036138!15sCh5LdXJhIFN1c2hpIE5hbWJhLCBPc2FrYSwgSmFwYW4iA4gBAVoeIhxrdXJhIHN1c2hpIG5hbWJhIG9zYWthIGphcGFukgEXY2FzdWFsX3N1c2hpX3Jlc3RhdXJhbnSaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMjFHYldFeGJ6TlZSVkl6VG10d2RtTlVhRU5rYWxacVQwYzBNbHB1WXhBQuABAPoBBAgAEEE!16s%2Fg%2F11n7j8wqnd?hl=en&entry=ttu&g_ep=EgoyMDI2MDkyNy4xIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/KURA+SUSHI+Dotonbori+Global+Flagship+Store/@34.663356,135.5009152,16z/data=!4m10!1m2!2m1!1sKura+Sushi+Namba,+Osaka,+Japan!3m6!1s0x6000e777dfcfa0bb:0x7e81b7b505044057!8m2!3d34.6685366!4d135.5036138!15sCh5LdXJhIFN1c2hpIE5hbWJhLCBPc2FrYSwgSmFwYW4iA4gBAVoeIhxrdXJhIHN1c2hpIG5hbWJhIG9zYWthIGphcGFukgEXY2FzdWFsX3N1c2hpX3Jlc3RhdXJhbnSaAURDaTlEUVVsUlFVTnZaRU5vZEhsalJqbHZUMjFHYldFeGJ6TlZSVkl6VG10d2RtTlVhRU5rYWxacVQwYzBNbHB1WXhBQuABAPoBBAgAEEE!16s%2Fg%2F11n7j8wqnd?hl=en&entry=ttu&g_ep=EgoyMDI2MDkyNy4xIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        13,
+        3
+      ],
+      "shift_mobile": [
+        22,
+        5
+      ]
     },
     {
       "name": "Sukiya",
@@ -102,7 +110,15 @@
       "cat": "eat",
       "lat": 34.6655996,
       "lon": 135.5050869,
-      "href": "https://www.google.com/maps/place/Wols/@34.6655996,135.5050869,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e7369dba4b63:0xaa8355ccaf5881b4!8m2!3d34.6655996!4d135.5050869!16s%2Fg%2F11s8h0f19f?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+      "href": "https://www.google.com/maps/place/Wols/@34.6655996,135.5050869,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e7369dba4b63:0xaa8355ccaf5881b4!8m2!3d34.6655996!4d135.5050869!16s%2Fg%2F11s8h0f19f?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
+      "shift": [
+        -12,
+        -2
+      ],
+      "shift_mobile": [
+        -20,
+        -3
+      ]
     },
     {
       "name": "PC and Retro Bar Space Station",
@@ -123,6 +139,5 @@
       "time": "Half Day",
       "href": "https://www.google.com/maps/place/Kobe,+Hyogo,+Japan/@34.7575317,135.1070715,11z/data=!3m1!4b1!4m6!3m5!1s0x60007d812aed89d9:0xc7126106c2f670f4!8m2!3d34.6910387!4d135.1955442!16zL20vMGczYmM?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
-  ],
-  "fan": true
+  ]
 }

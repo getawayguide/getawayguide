@@ -161,69 +161,59 @@
    "href": "whitsundays.html"
   },
   {
-   "anchor": "start",
+   "anchor": "end",
    "days": "Days 10–11",
-   "dx": 16,
-   "dy": -14,
+   "dx": -15.4,
+   "dy": -18.5,
    "lat": -26.3959,
    "lon": 153.0916,
    "n": 3,
    "name": "Noosa",
-   "href": "noosa.html",
-   "pin_dx": 46,
-   "pin_dy": -26
+   "href": "noosa.html"
   },
   {
    "anchor": "start",
    "days": "Days 12–15",
-   "dx": 16,
-   "dy": -14,
+   "dx": 14,
+   "dy": -19.4,
    "lat": -25.24,
    "lon": 153.13,
    "n": 4,
    "name": "K'gari",
-   "href": "kgari.html",
-   "pin_dx": 46,
-   "pin_dy": -48
+   "href": "kgari.html"
   },
   {
    "anchor": "start",
    "days": "Days 16–17",
-   "dx": 16,
-   "dy": -14,
+   "dx": 18.1,
+   "dy": -22.5,
    "lat": -27.4698,
    "lon": 153.0251,
    "n": 5,
    "name": "Brisbane",
-   "href": "brisbane.html",
-   "pin_dx": 46,
-   "pin_dy": -5
+   "href": "brisbane.html"
   },
   {
-   "anchor": "start",
+   "anchor": "end",
    "days": "Days 18–19",
-   "dx": 16,
-   "dy": -14,
+   "dx": -17.2,
+   "dy": -8.2,
    "lat": -28.0167,
    "lon": 153.4,
    "n": 6,
    "name": "Gold Coast",
-   "href": "gold-coast.html",
-   "pin_dx": 46,
-   "pin_dy": 26
+   "href": "gold-coast.html"
   },
   {
    "anchor": "start",
    "days": "Days 20–22",
-   "dx": 16,
-   "dy": -14,
+   "dx": 13.5,
+   "dy": -3.7,
    "lat": -28.6474,
    "lon": 153.602,
    "n": 7,
    "name": "Byron Bay",
-   "href": "byron-bay.html",
-   "pin_dx": 46,
-   "pin_dy": 56
+   "href": "byron-bay.html"
   },
   {
    "anchor": "start",

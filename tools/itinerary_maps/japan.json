@@ -29,11 +29,9 @@
       "lon": 135.7681,
       "days": "3–4 days",
       "anchor": "start",
-      "dx": 10,
-      "dy": 40,
-      "href": "#kyoto",
-      "pin_dx": 16,
-      "pin_dy": -22
+      "dx": 14,
+      "dy": 4,
+      "href": "#kyoto"
     },
     {
       "n": 3,
@@ -41,12 +39,10 @@
       "lat": 34.6851,
       "lon": 135.8048,
       "days": "half day",
-      "anchor": "start",
-      "dx": 14,
-      "dy": 4,
-      "href": "#nara",
-      "pin_dx": -6,
-      "pin_dy": 44
+      "anchor": "end",
+      "dx": -14,
+      "dy": 34,
+      "href": "#nara"
     },
     {
       "n": 4,
@@ -54,12 +50,10 @@
       "lat": 34.6937,
       "lon": 135.5023,
       "days": "2–3 days",
-      "anchor": "middle",
-      "dx": 0,
-      "dy": -44,
-      "href": "#osaka",
-      "pin_dx": -34,
-      "pin_dy": -6
+      "anchor": "end",
+      "dx": -14,
+      "dy": -30,
+      "href": "#osaka"
     },
     {
       "n": 5,

@@ -41,9 +41,7 @@
       "no_number": true,
       "anchor": "end",
       "dx": -14,
-      "dy": 14,
-      "pin_dx": -10,
-      "pin_dy": 8
+      "dy": 14
     },
     {
       "name": "Foz do Iguaçu",
@@ -53,9 +51,7 @@
       "anchor": "middle",
       "dx": 0,
       "dy": -42,
-      "marker": "star",
-      "pin_dx": 12,
-      "pin_dy": -12
+      "marker": "star"
     },
     {
       "name": "Buenos Aires",

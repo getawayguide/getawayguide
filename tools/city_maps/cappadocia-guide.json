@@ -21,7 +21,6 @@
     "init_x": 0.525,
     "init_y": 0.0
   },
-  "leaders": true,
   "pois": [
     {
       "name": "Göreme",
@@ -45,11 +44,7 @@
       "match": "göreme open air museum",
       "lat": 38.641579,
       "lon": 34.843927,
-      "href": "https://www.google.com/maps/place/G%C3%B6reme+Open+Air+Museum/@38.6415834,34.8413464,16z/data=!3m1!4b1!4m6!3m5!1s0x152a67ece7bbe4ed:0xbbca14b0d18fccfe!8m2!3d38.6415792!4d34.8439267!16s%2Fg%2F11h_vbv71j?entry=ttu&g_ep=EgoyMDI2MDYxNi4wIKXMDSoASAFQAw%3D%3D",
-      "shift_mobile": [
-        -10.1,
-        -39.2
-      ]
+      "href": "https://www.google.com/maps/place/G%C3%B6reme+Open+Air+Museum/@38.6415834,34.8413464,16z/data=!3m1!4b1!4m6!3m5!1s0x152a67ece7bbe4ed:0xbbca14b0d18fccfe!8m2!3d38.6415792!4d34.8439267!16s%2Fg%2F11h_vbv71j?entry=ttu&g_ep=EgoyMDI2MDYxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Dark Church",
@@ -57,11 +52,7 @@
       "match": "dark church",
       "lat": 38.638512,
       "lon": 34.846189,
-      "href": "https://www.google.com/maps/place/Dark+Church/@38.6385119,34.8461893,17z/data=!3m1!4b1!4m6!3m5!1s0x152a6877bfffffff:0xdef610ec979ce016!8m2!3d38.6385119!4d34.8461893!16s%2Fg%2F1ptyvyzjn",
-      "shift_mobile": [
-        10.1,
-        -56.8
-      ]
+      "href": "https://www.google.com/maps/place/Dark+Church/@38.6385119,34.8461893,17z/data=!3m1!4b1!4m6!3m5!1s0x152a6877bfffffff:0xdef610ec979ce016!8m2!3d38.6385119!4d34.8461893!16s%2Fg%2F1ptyvyzjn"
     },
     {
       "name": "Uçhisar",
@@ -69,15 +60,7 @@
       "match": "uçhisar",
       "lat": 38.629906,
       "lon": 34.805403,
-      "href": "https://www.google.com/maps/place/Uchisar+Castle/@38.6289472,34.7832404,14z/data=!4m6!3m5!1s0x152a68ee7113bdc5:0x48a54ea63a91c5c9!8m2!3d38.6299062!4d34.805403!16s%2Fg%2F1hdzfc388?entry=ttu&g_ep=EgoyMDI2MDYxNi4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        -9.5,
-        -30.0
-      ],
-      "shift_mobile": [
-        -15.2,
-        -48.0
-      ]
+      "href": "https://www.google.com/maps/place/Uchisar+Castle/@38.6289472,34.7832404,14z/data=!4m6!3m5!1s0x152a68ee7113bdc5:0x48a54ea63a91c5c9!8m2!3d38.6299062!4d34.805403!16s%2Fg%2F1hdzfc388?entry=ttu&g_ep=EgoyMDI2MDYxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Love Valley",
@@ -117,15 +100,7 @@
       "match": "uçhisar castle",
       "lat": 38.629906,
       "lon": 34.805403,
-      "href": "https://www.google.com/maps/place/Uchisar+Castle/@38.6203802,34.7634958,13z/data=!4m6!3m5!1s0x152a68ee7113bdc5:0x48a54ea63a91c5c9!8m2!3d38.6299062!4d34.805403!16s%2Fg%2F1hdzfc388?entry=ttu&g_ep=EgoyMDI2MDYxNi4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        9.5,
-        -30.0
-      ],
-      "shift_mobile": [
-        15.2,
-        -48.0
-      ]
+      "href": "https://www.google.com/maps/place/Uchisar+Castle/@38.6203802,34.7634958,13z/data=!4m6!3m5!1s0x152a68ee7113bdc5:0x48a54ea63a91c5c9!8m2!3d38.6299062!4d34.805403!16s%2Fg%2F1hdzfc388?entry=ttu&g_ep=EgoyMDI2MDYxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Ortahisar Castle",
@@ -141,15 +116,7 @@
       "match": "my mother’s restaurant",
       "lat": 38.642837,
       "lon": 34.828805,
-      "href": "https://www.google.com/maps/place/My+Mother%E2%80%99s+restaurant/@38.6428411,34.8262249,17z/data=!3m1!4b1!4m6!3m5!1s0x152a69f34ee4a24b:0x135839bbd0492fda!8m2!3d38.6428369!4d34.8288052!16s%2Fg%2F11h6nszpsj?entry=ttu&g_ep=EgoyMDI2MDYxNi4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        -15.5,
-        -33.4
-      ],
-      "shift_mobile": [
-        -27.4,
-        -50.9
-      ]
+      "href": "https://www.google.com/maps/place/My+Mother%E2%80%99s+restaurant/@38.6428411,34.8262249,17z/data=!3m1!4b1!4m6!3m5!1s0x152a69f34ee4a24b:0x135839bbd0492fda!8m2!3d38.6428369!4d34.8288052!16s%2Fg%2F11h6nszpsj?entry=ttu&g_ep=EgoyMDI2MDYxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Arinna Cappadocia",
@@ -157,15 +124,7 @@
       "match": "arinna cappadocia",
       "lat": 38.6425,
       "lon": 34.829,
-      "href": "https://www.google.com/maps/place/Arinna+Cappadocia/@38.6407478,34.8274302,17z/data=!4m9!3m8!1s0x152a69bd01223645:0xc6c390562159e8be!5m2!4m1!1i2!8m2!3d38.6407478!4d34.8274302!16s%2Fg%2F11h9bk0_ym?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        2.5,
-        -35.7
-      ],
-      "shift_mobile": [
-        2.1,
-        -52.8
-      ]
+      "href": "https://www.google.com/maps/place/Arinna+Cappadocia/@38.6407478,34.8274302,17z/data=!4m9!3m8!1s0x152a69bd01223645:0xc6c390562159e8be!5m2!4m1!1i2!8m2!3d38.6407478!4d34.8274302!16s%2Fg%2F11h9bk0_ym?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "name": "Terra Cave Hotel",
@@ -173,15 +132,7 @@
       "match": "terra cave hotel",
       "lat": 38.6447,
       "lon": 34.8306,
-      "href": "https://www.google.com/maps/place/Terra+Cave+Hotel/@38.6418283,34.8263479,17z/data=!4m9!3m8!1s0x152a69254120d317:0xe395d26baabc5008!5m2!4m1!1i2!8m2!3d38.6418283!4d34.8263479!16s%2Fg%2F11bycktg12?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D",
-      "shift": [
-        13.1,
-        -20.8
-      ],
-      "shift_mobile": [
-        25.4,
-        -40.3
-      ]
+      "href": "https://www.google.com/maps/place/Terra+Cave+Hotel/@38.6418283,34.8263479,17z/data=!4m9!3m8!1s0x152a69254120d317:0xe395d26baabc5008!5m2!4m1!1i2!8m2!3d38.6418283!4d34.8263479!16s%2Fg%2F11bycktg12?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "center": {
