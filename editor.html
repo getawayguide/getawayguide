@@ -802,6 +802,7 @@
     #ed-masthead .mh-edit:hover { background:#2D6B50; color:#fff; }
     #ed-masthead.plain { aspect-ratio:auto; min-height:0; margin:0 auto 2rem; padding:0; background:none; color:var(--ink); align-items:center; text-align:center; }
     #ed-masthead.plain h1 { color:var(--ink); max-width:none; }
+    #ed-masthead.plain .mh-lead { color:rgba(28,40,33,.72); margin-left:auto; margin-right:auto; }
     #ed-masthead.plain .mh-cpy { align-items:center; }
 
     /* ---- table of contents: the article's #toc-b box, measured from the rendered page (2026-09-27) ---- */
@@ -4698,6 +4699,227 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     for (const el of [ed0, mh]) if (el) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); }
     if (ed0) ed0.classList.toggle('ed-opening', !!on);
   }
+  // ---- the country page: Drafts/<folder>/<country>/index.html (and a live <country>/index.html) ----
+  // Kevin, 2026-12-30: "we should build the ability to view that country page in the editor so I can edit directly".
+  // A country page has no .article-body, so it never opened ("Only article pages can be edited here"). It opens as a
+  // view of its own: the hero through the masthead (its title and subtitle, as on every article), the Places to visit
+  // row, and every article card drawn from the file with its photo at the crop the page gives it. A card's tag and
+  // title take typing; nothing else in the view does. A save puts each changed text back into the file by its place
+  // among the cards, and the title and subtitle by the same line patch an article's head uses, so every other byte
+  // (the inline styles, onclick, data-bgfit, the image sets) stays as the file has it. The card photos are view-only:
+  // each card's Open article opens that article, whose Thumbnails panel changes its card photo and crop.
+  // A page the file has mis-nested (a card body left without its card, a card outside the grid) is drawn the way the
+  // page puts it, said so in a note, and left alone: its text there is not editable and the save never "fixes" it.
+  const CP_FIELD_RE = /<(div|h3)\b[^>]*\bclass="country-article-card-(tag|title)"[^>]*>([^<]*)<\/\1>/g;
+  const CP = { state: null };
+  function isCountryDoc(doc) {
+    return !doc.querySelector('.article-body, .artbody') && !!doc.querySelector('.country-hero h1') && !!doc.querySelector('.country-articles-section');
+  }
+  const cpNorm = t => String(t || '').replace(/\s+/g, ' ').trim();
+  const cpEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // a card's photo as the page draws it: the first JPEG (or PNG/WebP) url of its style, the position written after it,
+  // and the phone crop (--pm); the url resolved from the page's folder to a repo path the photo server serves
+  function cpPhoto(style, rel) {
+    const u = /url\(\s*['"]?([^'")]+?\.(?:jpe?g|png))['"]?\s*\)\s*([^/;]*)/i.exec(style || '') || /url\(\s*['"]?([^'")]+?\.(?:webp|avif))['"]?\s*\)\s*([^/;]*)/i.exec(style || '');
+    if (!u) return null;
+    let path = u[1];
+    try { path = decodeURIComponent(new URL(u[1], 'http://x/' + (rel || '').replace(/[^/]*$/, '')).pathname).replace(/^\/+/, ''); }
+    catch (e) { path = u[1].replace(/^(\.\.\/)+/, ''); }
+    const pm = /--pm:\s*([^;]+)/.exec(style || '');
+    return { path, file: path.split('/').pop(), pos: cpNorm(u[2]) || '50% 50%', phone: pm ? cpNorm(pm[1]) : '' };
+  }
+  function cpStyleOnce() {
+    if (document.getElementById('cp-style')) return;
+    const st = document.createElement('style'); st.id = 'cp-style';
+    st.textContent = `
+    #editor .cp-view { padding: 0 0 2rem; }
+    #editor .cp-head { font-family:'Hanken Grotesk',sans-serif; font-size:.64rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:#2D6B50; margin:0 0 1rem; }
+    #editor .cp-view .country-places-row { margin:0 0 1.6rem; }
+    #editor .cp-view .country-articles-grid + .cp-out { margin-top:1.6rem; }
+    #editor .cp-out-h { font-family:'Hanken Grotesk',sans-serif; font-size:.72rem; color:#8a2f24; margin:0 0 .6rem; }
+    #editor .cp-view .country-article-card { cursor:default; }
+    #editor .cp-view .country-article-card:hover { transform:none; }
+    #editor .cp-cell { min-width:0; }
+    #editor .cp-view [data-cp-k][contenteditable] { outline:none; border-radius:3px; cursor:text; transition:box-shadow .15s; }
+    #editor .cp-view [data-cp-k][contenteditable]:hover { box-shadow:0 0 0 1px rgba(255,255,255,.45); }
+    #editor .cp-view [data-cp-k][contenteditable]:focus { box-shadow:0 0 0 2px rgba(126,212,168,.85); }
+    #editor .cp-chip { display:flex; gap:.3rem; align-items:center; flex-wrap:wrap; margin:.5rem 0 0;
+      font-family:'Hanken Grotesk',sans-serif; font-size:.64rem; line-height:1.3; color:rgba(28,40,33,.62); }
+    #editor .cp-chip span { background:rgba(28,40,33,.06); border-radius:3px; padding:.12rem .4rem; overflow-wrap:anywhere; }
+    #editor .cp-chip button { margin-left:auto; background:none; color:#2D6B50; border:1px solid rgba(45,107,80,.45); border-radius:3px; padding:.14rem .5rem; font:inherit; cursor:pointer; }
+    #editor .cp-chip button:hover { background:#2D6B50; color:#fff; }
+    #editor .cp-broken { outline:2px dashed rgba(138,47,36,.8); outline-offset:2px; }
+    #editor .cp-cell.cp-broken-cell .cp-chip span { background:rgba(138,47,36,.12); color:#8a2f24; }`;
+    document.head.appendChild(st);
+  }
+  // the view and what it may change, from the file's text and its parsed page
+  function cpRender(doc, text, rel) {
+    cpStyleOnce();
+    const ed = document.getElementById('editor');
+    const site = p => window.__SUITE_API + '/site/' + p.split('/').map(encodeURIComponent).join('/');
+    // the text fields, in the order the FILE has them, and the same fields in the order the parsed page has them:
+    // they are paired by place only when both say the same (count, kind, plain text)
+    const inFile = [...text.matchAll(CP_FIELD_RE)].map(m => ({ kind: m[2], text: cpNorm(new DOMParser().parseFromString('<p>' + m[3] + '</p>', 'text/html').body.textContent) }));   // &mdash; and the rest, as the page reads them
+    const inDom = [...doc.querySelectorAll('.country-article-card-tag, .country-article-card-title')];
+    const paired = inFile.length === inDom.length && inDom.every((e, k) => !e.children.length && e.classList.contains('country-article-card-' + inFile[k].kind) && cpNorm(e.textContent) === inFile[k].text);
+    const fields = inDom.map((e, k) => ({ k, kind: e.classList.contains('country-article-card-tag') ? 'tag' : 'title', orig: cpNorm(e.textContent), el: null, ok: paired }));
+    const notes = [];
+    if (!paired) notes.push('the card text could not be matched to the file line by line, so the cards are read-only here');
+    // the cards in page order, with any card body that has lost its card (the published page shows it like that)
+    const items = [...doc.querySelectorAll('.country-article-card, .country-article-card-body')].filter(e =>
+      e.classList.contains('country-article-card') || !e.closest('.country-article-card'));
+    const grid = doc.querySelector('.country-articles-grid');
+    const cardHtml = el => {
+      const card = el.classList.contains('country-article-card') ? el : null;
+      const body = card ? card.querySelector('.country-article-card-body') : el;
+      const broken = !card;
+      if (broken) notes.push('a card body ("' + cpNorm((body.querySelector('.country-article-card-title') || body).textContent).slice(0, 60) + '") has no card around it in the file');
+      const ph = card ? cpPhoto(card.getAttribute('style'), rel) : null;
+      const href = card ? (/location\.href\s*=\s*['"]([^'"]+)['"]/.exec(card.getAttribute('onclick') || '') || [])[1] || '' : '';
+      const target = href && !/^(https?:|\/|#)/.test(href) ? (rel || '').replace(/[^/]*$/, '') + href : '';
+      const bg = ph ? `background:url('${cpEsc(site(ph.path))}') ${cpEsc(ph.pos)}/cover no-repeat;` : 'background:#22312b;';
+      const chip = `<div class="cp-chip" contenteditable="false">` + (broken ? '<span>No card around this in the file</span>'
+        : ph ? `<span title="${cpEsc(ph.path)}">${cpEsc(ph.file)}</span><span>card ${cpEsc(ph.pos)}</span>` + (ph.phone ? `<span>phone ${cpEsc(ph.phone)}</span>` : '')
+        : '<span>No card photo</span>') +
+        (target ? `<button type="button" data-cp-open="${cpEsc(target)}" title="Open this article; its Thumbnails panel changes the card photo">Open article</button>` : '') + `</div>`;
+      const field = f => {
+        const i = inDom.indexOf(f), fd = fields[i];
+        const tag = fd.kind === 'tag' ? 'div' : 'h3';
+        const can = fd.ok && !broken;
+        return `<${tag} class="country-article-card-${fd.kind}" data-cp-k="${i}"${can ? ' contenteditable="plaintext-only" spellcheck="true"' : ''}>${cpEsc(fd.orig)}</${tag}>`;
+      };
+      const parts = body ? [...body.querySelectorAll('.country-article-card-tag, .country-article-card-title')].map(field).join('') : '';
+      return `<div class="cp-cell${broken ? ' cp-broken-cell' : ''}" contenteditable="false"><div class="country-article-card${broken ? ' cp-broken' : ''}" style="${bg}"><div class="country-article-card-overlay"></div>` +
+        `<div class="country-article-card-body">${parts}</div></div>${chip}</div>`;
+    };
+    const inGrid = items.filter(e => grid && grid.contains(e)), outside = items.filter(e => !(grid && grid.contains(e)));
+    if (outside.length) notes.push(outside.length + ' card' + (outside.length === 1 ? ' sits' : 's sit') + ' outside the card grid on the page (a closing tag too many above ' + (outside.length === 1 ? 'it' : 'them') + ')');
+    const places = [...doc.querySelectorAll('.country-places-row .country-place-btn')].map(b => `<span class="country-place-btn">${cpEsc(cpNorm(b.textContent))}</span>`).join('');
+    const label = doc.querySelector('.country-places-row .country-places-label');
+    const h1 = doc.querySelector('.country-hero h1');
+    ed.innerHTML = `<div class="cp-view" contenteditable="false"><div class="cp-head">Country page · ${cpEsc(cpNorm(h1 ? h1.textContent : ''))}</div>` +
+      (places ? `<div class="country-places-row">${label ? `<span class="country-places-label">${cpEsc(cpNorm(label.textContent))}</span>` : ''}${places}</div>` : '') +
+      `<section class="country-articles-section"><div class="country-articles-grid">${inGrid.map(cardHtml).join('')}</div>` +
+      (outside.length ? `<div class="cp-out"><div class="cp-out-h">Outside the card grid on the page:</div><div class="country-articles-grid">${outside.map(cardHtml).join('')}</div></div>` : '') +
+      `</section></div>`;
+    fields.forEach(f => { f.el = ed.querySelector('[data-cp-k="' + f.k + '"][contenteditable]'); });
+    CP.state = { fields, rel, notes };
+    if (window.editorNotice) editorNotice('country', '<span><b>Country page.</b> Edit the title, the subtitle and each card\'s tag and title here. Card photos are view-only: ' +
+      'Open article on a card, then its Thumbnails panel.' + (notes.length ? ' <b>Left as the file has it:</b> ' + cpEsc(notes.join('; ')) + '.' : '') + '</span>', notes.length ? '#8a2f24' : 'gray');
+  }
+  // the file with every changed text put in: { html, why } (why: what could not be put back; nothing is written then)
+  function cpAssemble(src) {
+    const st = CP.state;
+    if (!st) return { html: src, why: null };
+    let text = src;
+    const d0 = parseDoc(src), s0 = d0.documentElement.outerHTML;
+    if (window.__applyMasthead) window.__applyMasthead(d0);
+    if (window.__applySeo && (typeof isDirty === 'undefined' || isDirty)) window.__applySeo(d0);
+    const s1 = d0.documentElement.outerHTML;
+    if (s0 !== s1) {
+      const p = patchLines(src, s0, s1);
+      if (p == null) return { html: src, why: 'the title, subtitle or Search tab change could not be matched to one line of the file' };
+      text = p;
+    }
+    const changed = st.fields.filter(f => f.el && f.ok && cpNorm(f.el.textContent) !== f.orig);
+    st.pending = changed.map(f => [f, cpNorm(f.el.textContent)]);
+    if (changed.length) {
+      const ms = [...text.matchAll(CP_FIELD_RE)];
+      if (ms.length !== st.fields.length) return { html: src, why: 'the cards in the file changed since it was opened; reopen it' };
+      for (const [f, val] of st.pending.slice().sort((a, b) => b[0].k - a[0].k)) {
+        if (!val) return { html: src, why: 'a card ' + f.kind + ' was left empty' };
+        const m = ms[f.k], close = '</' + m[1] + '>';
+        const at = m.index + m[0].length - close.length - m[3].length;
+        text = text.slice(0, at) + cpEsc(val).replace(/&quot;/g, '"') + text.slice(at + m[3].length);
+      }
+    }
+    return { html: text, why: null };
+  }
+  // after a save: what was written is the new "as opened"
+  function cpSaved() {
+    const st = CP.state; if (!st || !st.pending) return;
+    st.pending.forEach(([f, val]) => { f.orig = val; });
+    st.pending = null;
+  }
+  window.__cp = { isCountryDoc, cpAssemble, state: () => CP.state };   // test seam
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#editor [data-cp-open]');
+    if (!b) return;
+    e.preventDefault();
+    if (window.__apOpen) window.__apOpen(b.getAttribute('data-cp-open'));
+  });
+  // one line each: Enter leaves the field, a paste comes in as plain text on one line
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('#editor [data-cp-k][contenteditable]')) { e.preventDefault(); e.target.blur(); }
+  });
+  document.addEventListener('paste', e => {
+    if (!(e.target.closest && e.target.closest('#editor [data-cp-k][contenteditable]'))) return;
+    e.preventDefault(); e.stopPropagation();
+    document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' '));
+  }, true);
+  // a save under way finishes, and an edit made meanwhile is saved into its own article, before another one opens
+  async function settleSwitch(guard) {
+    // nothing of the article on screen may be lost or misfiled at the swap: a save under way finishes first, and
+    // an edit made while this one loaded (a Claude edit, a photo, the hero banner) is saved into its own file
+    for (let i = 0; ; i++) {
+      while (_saveBusy) { await _saveChain; if (!guard()) return false; }
+      if (!isDirty) break;
+      if (i >= 3) {
+        editorNotice('switch', '<span><b>The article on screen keeps changing,</b> so the other one was not opened. Save it, then open the other one again.</span>', '#8a2f24');
+        return false;
+      }
+      if (!(await saveBeforeSwitch())) return false;          // could not save: it stays open and says why
+      if (!guard()) return false;
+    }
+    return true;
+  }
+  async function openCountryPage(fh, text, doc, opts, guard, switching) {
+    const editor = document.getElementById('editor');
+    await siteCss.apply(doc, doc.querySelector('.country-articles-section'));
+    if (!guard()) return false;
+    if (switching && !(await settleSwitch(guard))) return false;
+    fileHandle = fh;
+    window.__articleGen = (window.__articleGen || 0) + 1;
+    if (window.cancelPendingSwap) cancelPendingSwap();
+    if (window.takePendingSlot) takePendingSlot();
+    if (window.closeCropModal && document.querySelector('#crop-backdrop.open')) closeCropModal();
+    lastFileHandle = fh;
+    originalHTML = text;
+    diskBase = originalHTML;
+    if (window.__clearDiskClash) window.__clearDiskClash();
+    document.getElementById('file-name').textContent = fh.name;
+    document.getElementById('file-name').classList.remove('no-file');
+    document.getElementById('btn-save').disabled = false;
+    editor.style.maxWidth = 'none';
+    let rel = '';
+    try { rel = fh.__rel || (typeof window.articleRelPath === 'function' ? await window.articleRelPath() : '') || ''; } catch (e) { rel = ''; }
+    if (fileHandle !== fh) return false;                    // another open won while the path was asked
+    window.__countryOpen = true;
+    window.__wholeSrc = new Map();
+    window.__edUnsafe = 0;
+    if (window.editorNotice) editorNotice('unsafe', '');
+    cpRender(doc, text, rel);
+    window.__headsAtLoad = new Map();
+    editor.contentEditable = 'false';
+    editor.spellcheck = true;
+    editor.setAttribute('lang', 'en');
+    editor.style.display = 'block';
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('notice').style.display = 'none';
+    renderMasthead(originalHTML);
+    window.__tocSpec = null; buildToc();
+    if (window.__loadSeo) window.__loadSeo(doc);
+    setDirty(false); bodyBase = null;
+    if (!loadFile._wired) {
+      loadFile._wired = true;
+      editor.addEventListener('input', () => { setDirty(true); updateWordCount(); });
+    }
+    document.dispatchEvent(new CustomEvent('article-loaded'));
+    updateWordCount();
+    const sc = document.querySelector('.editor-scroll');
+    if (sc) sc.scrollTop = (opts && opts.keepPlace && opts.keepPlace.top) || 0;
+    return true;
+  }
   async function loadFile(fh, opts) {
     opts = opts || {};
     // the quiet reopen after a merge (opts.guard) never cancels an open that is under way: it tries again later
@@ -4731,6 +4953,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     // not be opened in the editor at all.
     const body = doc.querySelector('.article-body, .artbody');
 
+    if (!body && isCountryDoc(doc)) return await openCountryPage(fh, text, doc, opts, guard, switching);   // a country page (2026-12-30)
     if (!body) {
       alert('No .article-body or .artbody found in this file. Only article pages can be edited here.');
       loadFile.noBody = true;                // nothing opened: the reopen after a reload and the Articles panel ask (the answer stays undefined for the rest)
@@ -4745,22 +4968,11 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     // placeholders, selection, the map Edit button.
     await siteCss.apply(doc, body);
     if (!guard()) return false;
-    if (switching) {
-      // nothing of the article on screen may be lost or misfiled at the swap: a save under way finishes first, and
-      // an edit made while this one loaded (a Claude edit, a photo, the hero banner) is saved into its own file
-      for (let i = 0; ; i++) {
-        while (_saveBusy) { await _saveChain; if (!guard()) return false; }
-        if (!isDirty) break;
-        if (i >= 3) {
-          editorNotice('switch', '<span><b>The article on screen keeps changing,</b> so the other one was not opened. Save it, then open the other one again.</span>', '#8a2f24');
-          return false;
-        }
-        if (!(await saveBeforeSwitch())) return false;          // could not save: it stays open and says why
-        if (!guard()) return false;
-      }
-    }
+    if (switching && !(await settleSwitch(guard))) return false;
 
     fileHandle = fh;
+    window.__countryOpen = false; CP.state = null;            // an article, not a country page
+    if (window.editorNotice) editorNotice('country', null);
     window.__articleGen = (window.__articleGen || 0) + 1;   // a photo baking for the previous load must not land in this one
     // whatever was queued for the previous article (a clicked slot, an armed
     // Swap, an open crop modal) belongs to that document, not this one
@@ -6741,10 +6953,23 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     const editor = document.getElementById('editor');
 
     const doc = parseDoc(originalHTML);
-    const originalBody = doc.querySelector('.article-body, .artbody');
-    if (!originalBody) return;
-
-    const { newHTML, saveEl, segs } = assembleDocument(editor, doc, originalBody);
+    let newHTML, saveEl, segs;
+    if (window.__countryOpen) {
+      // a country page: its changed texts put into the file's own text, nothing else touched (see cpAssemble)
+      const cp = cpAssemble(originalHTML);
+      if (cp.why) {
+        const st0 = document.getElementById('save-status');
+        st0.textContent = '● Not saved'; st0.className = 'save-status unsaved';
+        editorNotice('country-save', '<span><b>Not saved:</b> ' + cpEsc(cp.why) + '. Nothing was written.</span>', '#8a2f24');
+        return;
+      }
+      editorNotice('country-save', null);
+      newHTML = cp.html; saveEl = document.createElement('div'); segs = null;
+    } else {
+      const originalBody = doc.querySelector('.article-body, .artbody');
+      if (!originalBody) return;
+      ({ newHTML, saveEl, segs } = assembleDocument(editor, doc, originalBody));
+    }
     // what is written is the article as of now: an edit made while the save waits on the disk and the
     // merge is NOT in it, and the article stays unsaved for the next save (words typed during a save
     // were marked saved and never written, then erased by the merge reopen; stress test 2026-10-09)
@@ -6838,6 +7063,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       diskBase = merged ? newHTML : toWrite;
       if (diskClash) window.__clearDiskClash();
       originalHTML = newHTML;
+      if (window.__countryOpen) cpSaved();
       saveFileNow.wrote = (saveFileNow.wrote || 0) + 1;      // saveBeforeSwitch tells a save that wrote from one that could not
       bodyBase = { html: newHTML, segs };      // the next save compares with what this one printed (W13)
       if (editGen === gen0) setDirty(false);
@@ -12247,9 +12473,9 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
     if (!rel) { alert('Open an article from the connected folder first, so the preview knows where its images live.'); return; }
     if (typeof originalHTML !== 'string' || !originalHTML) { alert('Open an article first.'); return; }
     const doc = parseDoc(originalHTML);
-    const body = doc.querySelector('.article-body, .artbody'); if (!body) return;
+    const body = doc.querySelector('.article-body, .artbody'); if (!body && !window.__countryOpen) return;
     let html;
-    try { html = assembleDocument(document.getElementById('editor'), doc, body).newHTML; }
+    try { html = window.__countryOpen ? cpAssemble(originalHTML).html : assembleDocument(document.getElementById('editor'), doc, body).newHTML; }
     catch (e) { alert('Could not build the page: ' + e.message); return; }
     let res, r;
     try { res = await fetch(API + '/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rel, html }) }); r = await res.json(); }
