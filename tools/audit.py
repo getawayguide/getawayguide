@@ -240,6 +240,13 @@ def check_tiers(pages=None, have=None):
             desk_webp = [s for s in srcs if s.get("type") == "image/webp" and where(s) == "desktop"]
             desk_jpg = [s for s in srcs if not s.get("type") and where(s) == "desktop"]
             mob_webp = [s for s in srcs if s.get("type") == "image/webp" and where(s) == "mobile"]
+            # One WebP source with width descriptors and `sizes`, and no media anywhere (the Tunisia
+            # itinerary hero on index.html, 2026-12-31): the browser picks 603w on a phone and 1600w
+            # on a monitor from that one list, so it is the mobile source too. Reading it as desktop
+            # only reported "No mobile WebP source" for a picture that serves one.
+            if not mob_webp and not has_min and not has_max:
+                mob_webp = [s for s in desk_webp if s.get("sizes")
+                            and len(re.findall(r"\s\d+w(?:,|$)", (s.get("srcset") or "").strip())) >= 2]
             if not desk_webp:
                 probs.append(finding("medium", "webp-missing", "No desktop WebP source, so every visitor downloads the JPEG.", name))
             if not mob_webp:
