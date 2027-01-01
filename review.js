@@ -87,10 +87,14 @@
       <div class="rv-tools">
         <select id="rv-filter" class="rv-filter" aria-label="Show" title="Show changes and comments, only changes, or only comments"><option value="all">All</option><option value="changes">Changes</option><option value="comments">Comments</option></select>
         <button id="rv-new" class="rv-btn primary" title="Comment on the selected text (Ctrl+Alt+M)">+ Comment</button>
+        <!-- the views and Prose are back in the row, where they were before the one-row pass of 2026-12-17 (Kevin, 2027-01-01:
+             "comment side bar options shown again"); the ⋯ keeps Accept all, Reject all and History -->
+        <span class="rv-switch" role="group" aria-label="How the cards are shown"><button id="rv-v-ctx" aria-pressed="true" title="Cards beside the text they belong to">Inline</button><button id="rv-v-list" aria-pressed="false" title="Every card as a list, unplaced ones too">List</button><button id="rv-v-clean" aria-pressed="false" title="Read the article as if every pending change were accepted: no strikethroughs, numbers or highlights (the cards stay in a list, so you can still decide)">Clean</button></span>
+        <button id="rv-lint" class="rv-btn" title="Every prose check on this article: typos, spacing, British spellings, em dashes, leftover notes, repeats, words you don't use">Prose</button>
         <button id="rv-resolved" class="rv-btn" aria-pressed="false" title="Show resolved comment threads in the list" style="display:none">Resolved <span id="rv-n-res">0</span></button>
         <button id="rv-maps" class="rv-btn" title="Turn Google Maps search links into real place pins" style="display:none">Resolve maps <span id="rv-n-maps">0</span></button>
         <span class="rv-more"><button id="rv-more" class="rv-ico" title="More">&#8943;</button>
-          <div class="rv-dd"><div class="rv-dd-h">View</div><span class="rv-switch" role="group" aria-label="How the cards are shown"><button id="rv-v-ctx" aria-pressed="true" title="Cards beside the text they belong to">Inline</button><button id="rv-v-list" aria-pressed="false" title="Every card as a list, unplaced ones too">List</button><button id="rv-v-clean" aria-pressed="false" title="Read the article as if every pending change were accepted: no strikethroughs, numbers or highlights (the cards stay in a list, so you can still decide)">Clean</button></span><button id="rv-lint" title="Every prose check on this article: typos, spacing, British spellings, em dashes, leftover notes, repeats, words you don't use">Prose check</button><hr><button id="rv-all-yes">Accept all changes</button><button id="rv-all-no">Reject all changes</button><button id="rv-history">History… (Ctrl+Alt+H)</button></div></span>
+          <div class="rv-dd"><button id="rv-all-yes">Accept all changes</button><button id="rv-all-no">Reject all changes</button><button id="rv-history">History… (Ctrl+Alt+H)</button></div></span>
       </div>
       <div class="rv-line"><div class="rv-status" id="rv-status"></div><div class="rv-check" id="rv-check"></div></div>
       <div class="rv-shadow" id="rv-shadow"></div>
@@ -2286,11 +2290,11 @@
     const b = $('rv-lint'); b.disabled = true; b.textContent = 'Checking…';
     ed().querySelectorAll('mark.lint').forEach(unwrap); state.lint = [];
     let r; try { r = await (await fetch(API + '/review/lint', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html: ed().innerHTML }) })).json(); }
-    catch (e) { toast('Server not reachable'); b.disabled = false; b.textContent = 'Prose check'; return; }
+    catch (e) { toast('Server not reachable'); b.disabled = false; b.textContent = 'Prose'; return; }
     state.lint = r.findings || [];
     anchorLint(true);
     state.voice = null;                       // the Voice line is off (2026-09-27); the word cards stay
-    b.disabled = false; b.textContent = 'Prose check';
+    b.disabled = false; b.textContent = 'Prose';
     if (state.filter === 'changes') setFilter('all');
     toggle(true); renderAll();
     toast(state.lint.length ? `${state.lint.length} prose finding(s).` : 'Prose: clean.');
@@ -2476,8 +2480,9 @@ body.review-open #review-pane{display:flex}
 .rv-status:empty{display:none}
 /* One row (Kevin's picks, 2026-12-17, A1): the filter is one menu, the views and Prose sit in the ⋯ menu, and the counts and
    "nothing left to fill" share a line. The old chips stay in the page, hidden, for the filter's state. */
-#review-pane .rv-chips{display:none}
-#review-pane .rv-head:not(:has(> .rv-ico:not([hidden]))){display:none}
+/* Shown again (Kevin, 2027-01-01: "comment side bar options shown again"): the All / Changes / Comments chips with their
+   counts are the filter, as before 2026-12-17; the one-menu filter below stays in the page, hidden, and follows them */
+#review-pane .rv-filter{display:none!important}
 #review-pane .rv-filter{appearance:none;-webkit-appearance:none;font:600 .72rem/1 'Hanken Grotesk',sans-serif;color:#1C2821;height:1.9rem;padding:0 1.5rem 0 .6rem;border:1px solid #e0ded8;border-radius:6px;cursor:pointer;
   background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7a70' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .5rem center}
 #review-pane .rv-filter:focus-visible{outline:2px solid #2D6B50;outline-offset:1px}
