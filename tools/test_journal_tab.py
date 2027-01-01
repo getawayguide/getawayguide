@@ -193,7 +193,7 @@ def ui(base):
         pg.wait_for_selector("#app-journal:not([hidden]) .jn-card", timeout=10000)
         check("U1 Ctrl+Alt+8 opens the Journal tab", pg.evaluate("location.hash") == "#journal")
         tabs = pg.evaluate("[...document.querySelectorAll('#app-journal .app-tabs a')].map(a => a.dataset.view)")
-        check("U2 the tab sits in the row after Queue", tabs[-1] == "journal" and "queue" in tabs, tabs)
+        check("U2 the tab sits in the row after Queue", "queue" in tabs and tabs.index("journal") == tabs.index("queue") + 1, tabs)
         check("U3 trips listed newest first", pg.evaluate("[...document.querySelectorAll('.jn-trip')].map(d => d.dataset.trip).join()") == "t2,t1,t0")
         pg.click(".jn-card[data-trip-open='t0']")
         pg.wait_for_selector("#jn-t0l0m0e1 .jn-body p")

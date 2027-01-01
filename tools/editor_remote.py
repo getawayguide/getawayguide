@@ -566,7 +566,7 @@ def logout_view():
 
 # ------------------------------------------------------------------------------------------------ /editor/
 # editor.html's own relative references (and nothing else): its fonts, the four tab scripts, the avatars, the tab icons
-_EDITOR_FILES = re.compile(r"^(?:fonts\.css|launch\.js|social\.js|queue\.js|journal\.js|review\.js|fonts/[^/]+\.(?:woff2?|ttf|otf)|"
+_EDITOR_FILES = re.compile(r"^(?:fonts\.css|launch\.js|social\.js|queue\.js|journal\.js|trips\.js|review\.js|fonts/[^/]+\.(?:woff2?|ttf|otf)|"
                            r"assets/.+\.(?:js|svg|png|jpe?g|webp|gif|css)|Images/web/icons/[^/]+\.(?:ico|png|svg))$")
 
 

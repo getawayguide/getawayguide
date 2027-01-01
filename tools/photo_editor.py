@@ -1868,6 +1868,9 @@ _queue_tab.register(app)
 # the editor's Social tab: the IG post maker per country + its renders (tools/social_tab.py, 2026-11-08)
 import social_tab as _social_tab
 _social_tab.register(app)
+# the editor's Trips tab (tools/trips_tab.py, 2027-01-01)
+import trips_tab as _trips_tab
+_trips_tab.register(app)
 # the editor's Journal tab (tools/journal_tab.py, 2027-01-01)
 import journal_tab as _journal_tab
 _journal_tab.register(app)
@@ -1882,7 +1885,7 @@ def _root_script(name):
     return view
 
 
-for _n in ("queue.js", "social.js", "journal.js"):
+for _n in ("queue.js", "social.js", "journal.js", "trips.js"):
     if not any(r.rule == "/" + _n for r in app.url_map.iter_rules()):
         app.add_url_rule("/" + _n, view_func=_root_script(_n))
 

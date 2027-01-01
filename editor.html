@@ -1871,7 +1871,7 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
 @media (max-width: 600px){
   .suite-mark{display:none !important}
   #app-editor > header, #app-library > header, #app-heroes > header, #app-maps > header{padding:0 10px !important}
-  #app-launch > header, #app-social > header, #app-queue > header, #app-journal > header{padding-left:10px !important;padding-right:10px !important}
+  #app-launch > header, #app-social > header, #app-queue > header, #app-trips > header, #app-journal > header{padding-left:10px !important;padding-right:10px !important}
   #app-editor #file-name{display:none}
   #app-editor .header-actions{gap:.3rem}
   #app-editor .save-status{min-width:0}
@@ -1915,7 +1915,7 @@ body:not(.signed-out) .why-out,body.signed-out .why-down{display:none}
    G1: sentence case. Labels and buttons in the editor's own chrome drop the spaced capitals. The article itself
    (#editor, its masthead and eyebrows) keeps the site's look, so it is left out on purpose. */
 :is(header, .sidebar, #toolbar, #ed-start, #ap, #applist, #tb-blocks-pop, #pv-modal .bar, #app-library, #app-maps,
-    #app-launch, #app-social, #app-queue, #app-journal, #todo-list, #todo-head) :where(*):not(#editor *, #editor),
+    #app-launch, #app-social, #app-queue, #app-journal, #app-trips, #todo-list, #todo-head) :where(*):not(#editor *, #editor),
 :is(header, .sidebar, #toolbar) { text-transform: none !important; letter-spacing: normal !important; }
 header .btn { font-size: 13px !important; font-weight: 600 !important; }
 #ed-start :is(.st-eye, .st-rh h2, .st-cgh, .st-psh, .st-h h2) { font-size: 13px !important; font-weight: 600 !important; color: #5c665f; }
@@ -2330,6 +2330,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
 <script src="social.js?v=4b2b72e1" defer></script>
 <script src="queue.js?v=6118e69f" defer></script>
 <script src="journal.js?v=7c8bbb86" defer></script>
+<script src="trips.js?v=29cdd3a4" defer></script>
 <script src="review.js?v=688c3273" defer></script>
 <!-- author avatars for the review margin (optional; review.js uses window.avatarFor when the file exists) -->
 <script src="assets/avatars/avatars.js?v=c3392044" defer onerror="this.remove()"></script>
@@ -2651,6 +2652,14 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   <div id="journal-root"></div>
 </div>
 
+<!-- the Trips tab (2027-01-01): planned and past trips on a map, wishlist, PTO and WFA; trips.js draws it, tools/trips_tab.py serves it -->
+<div id="app-trips" hidden>
+  <header>
+    <button class="suite-logo" data-switcher aria-haspopup="true">Trips</button>
+  </header>
+  <div id="trips-root"></div>
+</div>
+
 <div id="pv-modal" hidden>
   <div class="box">
     <div class="bar">
@@ -2682,6 +2691,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   <a href="#social" data-view="social">Social&nbsp;<b>Posts</b><span>Instagram posts, stories &amp; Pinterest pins per country</span></a>
   <a href="#queue" data-view="queue">Work&nbsp;<b>Queue</b><span>what Claude has queued, and your own to-do list</span></a>
   <a href="#journal" data-view="journal">Trip&nbsp;<b>Journal</b><span>your trip journals, read only &amp; searchable</span></a>
+  <a href="#trips" data-view="trips">Trip&nbsp;<b>Planner</b><span>planned &amp; past trips, wishlist, PTO &amp; WFA days</span></a>
   <div id="build-stamp" style="padding:.3rem .8rem .2rem;font-family:Hanken Grotesk,sans-serif;
     font-size:.55rem;letter-spacing:.06em;color:#b5b5b5">build 2026-08-26.1</div>
 </div>
@@ -17513,7 +17523,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
    pick the app. #library / #editor in the URL selects the view; the last
    choice is remembered. */
 (function suiteRouter() {
-  const VIEWS = ['editor', 'library', 'heroes', 'maps', 'launch', 'social', 'queue', 'journal'];
+  const VIEWS = ['editor', 'library', 'heroes', 'maps', 'launch', 'social', 'queue', 'journal', 'trips'];
   const HEROES = window.__COVERS_ORIGIN || 'http://127.0.0.1:5004';
   // compared with a message's origin (scheme://host:port): in the cloud editor HEROES carries a path (/blogapi/ed/covers)
   const HEROES_O = (() => { try { return new URL(HEROES, location.href).origin; } catch (e) { return HEROES; } })();
@@ -17810,6 +17820,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     { const ls = document.getElementById('app-social'); if (ls) ls.hidden = v !== 'social'; }   // the IG post maker per country (social.js)
     { const lq = document.getElementById('app-queue'); if (lq) lq.hidden = v !== 'queue'; }     // Claude's queue + my to-do (queue.js)
     { const lx = document.getElementById('app-journal'); if (lx) lx.hidden = v !== 'journal'; }   // the trip journals, read only (journal.js)
+    { const lx = document.getElementById('app-trips'); if (lx) lx.hidden = v !== 'trips'; }     // trips by year, wishlist, PTO + WFA (trips.js)
     ed.style.display = v === 'editor' ? '' : 'none';
     if (!toLib && window.__libCloseLight) __libCloseLight();        // the viewer does not follow you to another view
     if (v === 'heroes') { loadHeroes(); const hf = document.getElementById('heroes-file'); if (hf) hf.textContent = document.getElementById('file-name').textContent || 'no file open'; }
@@ -17818,6 +17829,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     if (v === 'social' && window.__socialShow) __socialShow();
     if (v === 'queue' && window.__queueShow) __queueShow();
     if (v === 'journal' && window.__journalShow) __journalShow();
+    if (v === 'trips' && window.__tripsShow) __tripsShow();
     // this tab's view first (sessionStorage), the last one used anywhere second: two tabs shared one memory,
     // so a reload in one opened the other's view (QA 2026-10-08)
     try { sessionStorage.setItem('tb:view', v); localStorage.setItem('tb:view', v); } catch (e) {}
@@ -17857,7 +17869,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     });
     window.addEventListener('message', e => {                        // Ctrl+Alt+1..6 pressed inside a framed app
       if (!e.data || e.data.type !== 'suite-view' || !(e.origin === 'http://127.0.0.1:5004' || e.origin === 'http://127.0.0.1:5002' || (window.__SERVED_EDITOR && e.origin === location.origin))) return;
-      const v = ['editor', 'library', 'heroes', 'maps', 'launch', 'social', 'queue', 'journal'][e.data.n - 1]; if (v && window.showView) showView(v);
+      const v = ['editor', 'library', 'heroes', 'maps', 'launch', 'social', 'queue', 'journal', 'trips'][e.data.n - 1]; if (v && window.showView) showView(v);
     });
   })();
   // every app's wordmark button becomes the same row of tabs
@@ -17866,11 +17878,12 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
                 ['launch', 'Launch', 'The prelaunch checklist: what Claude checks and what you check before a country goes live'],
                 ['social', 'Social', 'Instagram posts and stories per country: your own post, the Travel Blog carousel, Pinterest pins'],
                 ['queue', 'Queue', 'What Claude has queued up, and your own to-do list'],
-                ['journal', 'Journal', 'Your trip journals, read only: every day, searchable, with the photos you took that day']];
+                ['journal', 'Journal', 'Your trip journals, read only: every day, searchable, with the photos you took that day'],
+                ['trips', 'Trips', 'Planned and past trips by year on a map, the wishlist, and your PTO and work-from-anywhere days']];
   document.querySelectorAll('[data-switcher]').forEach(btn => {
     const nav = document.createElement('nav');
     nav.className = 'app-tabs'; nav.setAttribute('aria-label', 'Apps');
-    const ICONS = {"editor": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z\"/>", "library": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-5-5L5 21\"/>", "heroes": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M6 15h8M6 11.5h5\"/>", "maps": "<path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z\"/><path d=\"M9 4v14M15 6v14\"/>", "launch": "<path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\"/><path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\"/><path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/>", "social": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1\"/>", "queue": "<path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"m3.5 6 1 1 2-2\"/><path d=\"m3.5 12 1 1 2-2\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.1\"/>", "journal": "<path d=\"M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z\"/><path d=\"M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5\"/><path d=\"M9 7h7M9 11h5\"/>"};
+    const ICONS = {"editor": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z\"/>", "library": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-5-5L5 21\"/>", "heroes": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M6 15h8M6 11.5h5\"/>", "maps": "<path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z\"/><path d=\"M9 4v14M15 6v14\"/>", "launch": "<path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\"/><path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\"/><path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/>", "social": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1\"/>", "queue": "<path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"m3.5 6 1 1 2-2\"/><path d=\"m3.5 12 1 1 2-2\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.1\"/>", "journal": "<path d=\"M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z\"/><path d=\"M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5\"/><path d=\"M9 7h7M9 11h5\"/>", "trips": "<path d=\"M3.5 21h17\"/><path d=\"M4.2 13.4 2 9.6l2.2-.9 3 2 3.6-1.5-4.9-4.8 2.6-1.1 7.2 3.7 3.5-1.5a1.9 1.9 0 0 1 1.5 3.5l-12.6 5.3a2 2 0 0 1-2-.3Z\"/>"};
     nav.innerHTML = TABS.map(([v, t, d], i) => `<a href="#${v}" data-view="${v}" title="${d} (Ctrl+Alt+${i + 1})"><span class="ad"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[v]}</svg></span><span class="at">${t}</span></a>`).join('') +
       // the narrow-window form of the row (fitTabs, below): the open app as one pill that opens the app list
       '<button type="button" class="tabs-menu" data-switcher aria-haspopup="true" aria-expanded="false" title="Switch app">' +
@@ -17950,8 +17963,8 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     if (a) { ev.preventDefault(); showView(a.dataset.view); }
   });
   document.addEventListener('keydown', ev => {
-    const n = /^Digit[1-8]$/.test(ev.code || '') ? ev.code.slice(5) : ev.key;      // on a Mac, Option+1 types ¡
-    if (ev.ctrlKey && ev.altKey && /^[1-8]$/.test(n)) { ev.preventDefault(); showView(TABS[+n - 1][0]); }
+    const n = /^Digit[1-9]$/.test(ev.code || '') ? ev.code.slice(5) : ev.key;      // on a Mac, Option+1 types ¡
+    if (ev.ctrlKey && ev.altKey && /^[1-9]$/.test(n)) { ev.preventDefault(); showView(TABS[+n - 1][0]); }
   });
   window.__paintTabs = paintTabs;
   document.addEventListener('click', ev => {
@@ -19102,7 +19115,7 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     ['Ctrl+O', 'Open an article by name', 'Anywhere', { key: 'o' }],
     ['Ctrl+S', 'Save the article', 'Anywhere', { key: 's' }],
     ['Ctrl+\\', 'Hide or show the sidebar', 'Anywhere', { key: '\\' }],
-    ['Ctrl+Alt+1 … 8', 'Switch app: Editor, Library, Covers, Maps, Launch, Social, Queue, Journal', 'Anywhere'],
+    ['Ctrl+Alt+1 … 9', 'Switch app: Editor, Library, Covers, Maps, Launch, Social, Queue, Journal, Trips', 'Anywhere'],
     ['Esc', 'Close the open menu, panel, card or bar', 'Anywhere'],
     ['Ctrl+Z', 'Undo', 'Article', { key: 'z', on: 'editor' }],
     ['Ctrl+Y / Ctrl+Shift+Z', 'Redo', 'Article', { key: 'y', on: 'editor' }],
