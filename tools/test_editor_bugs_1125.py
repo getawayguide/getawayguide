@@ -431,7 +431,11 @@ with sync_playwright() as p:
            and not prose_rules.em_dash_is_separator("<p>One of the seven wonders. Buy your tickets well in advance ")
            and prose_rules.em_dash_is_separator('<p><a href="x">Kantar Hostel</a> ') and prose_rules.em_dash_is_separator("<p><b>Bus</b> ")
            and prose_rules.em_dash_is_separator("<p><b>Breakfast, lunch and dinner ")
-           and prose_rules.em_dash_is_separator("<li>Getting there ") and prose_rules.em_dash_is_separator("<li>The Santa Ana Volcano "))
+           and prose_rules.em_dash_is_separator("<li>Getting there ") and prose_rules.em_dash_is_separator("<li>The Santa Ana Volcano ")
+           # 2027-01-01: a pronunciation with a clause word inside a hyphenated syllable ("is-mi") is still a label;
+           # a real clause word after the bold still makes it prose
+           and prose_rules.em_dash_is_separator("<li><b>Ismi...</b> (is-mi...) ", paragraph=False)
+           and not prose_rules.em_dash_is_separator("<li><b>Ismi</b> which is what you say ", paragraph=False))
         # early-sentence dashes are marked in the editor. The live pages that had them (Santa Ana, Peru) were cleaned under
         # Kevin's no-em-dash rule (2026-12), so a test page carries them now, beside the label shapes that stay unmarked.
         open_text(pg, page_with([

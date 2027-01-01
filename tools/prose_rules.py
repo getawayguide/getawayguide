@@ -21,7 +21,9 @@ LEAD_IN = re.compile(r"^\s*(?:<(?!b\b|strong\b)[^>]+>\s*)*<(b|strong)\b[^>]*>.*?
 LEAD_IN_OPEN = re.compile(r"^\s*(?:<(?!b\b|strong\b)[^>]+>\s*)*<(b|strong)\b[^>]*>.*?</\1>", re.S)
 # A lead-in that is not bolded at all: short, and carrying none of the verbs or pronouns that
 # make a clause. "I walked past the cathedral twice — it was closed" is narration, not a label.
-CLAUSE = re.compile(r"\b(is|are|was|were|has|have|will|can|you|we|it|they|i|my|me|our)\b", re.I)
+# A word joined by a hyphen is not one of these words: a pronunciation like "(is-mi...)" in the Tunisia
+# itinerary's phrase list (2027-01-01) read as "is" and failed the push gate on an allowed bullet.
+CLAUSE = re.compile(r"(?<![\w-])(is|are|was|were|has|have|will|can|you|we|it|they|i|my|me|our)(?![\w-])", re.I)
 TAGS = re.compile(r"<[^>]+>")
 # A paragraph's label is marked up: bold (above) or a link that opens the paragraph and ends at the dash,
 # `<a href="...">Kantar Hostel</a> — where I stayed first.` (armenia/yerevan.html). Plain words before a dash in a

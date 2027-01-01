@@ -9707,7 +9707,7 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   // prose_rules.em_dash_is_separator, on the markup from the paragraph's start up to the dash
   const PR_LEAD_IN = /^\s*(?:<(?!b\b|strong\b)[^>]+>\s*)*<(b|strong)\b[^>]*>.*?<\/\1>\s*(?:<[^>]+>\s*)*$/s;
   const PR_LEAD_IN_OPEN = /^\s*(?:<(?!b\b|strong\b)[^>]+>\s*)*<(b|strong)\b[^>]*>.*?<\/\1>/s;
-  const PR_CLAUSE = /\b(is|are|was|were|has|have|will|can|you|we|it|they|i|my|me|our)\b/i;
+  const PR_CLAUSE = /(?<![\w-])(is|are|was|were|has|have|will|can|you|we|it|they|i|my|me|our)(?![\w-])/i;   // prose_rules.CLAUSE: a hyphenated word ("is-mi") is not "is"
   const PR_TAGS = /<[^>]+>/g;
   // prose_rules.LINK_LEAD_IN(_OPEN): in a paragraph a label is bold or a link that opens it; plain words before a dash
   // are a sentence ("The Santa Ana Volcano — known locally as Ilamatepec — is...", O8 2026-11-25)
