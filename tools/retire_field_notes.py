@@ -213,6 +213,10 @@ def apply(slug, dry=False, force=False, keep=False, replace_tile=None):
         log.append("_content/full_guides.json: FULL_GUIDES += %s" % name)
         if not dry:
             pcm.save_full_guides(guides, gf)
+            # the later steps (sync_guides: the posts page's Guides section and "N and counting") read
+            # publish_country.FULL_GUIDES, loaded from the file when it was imported, before this save: without this
+            # the launch left the new country off the posts page (found by the Launch tab's site preview, 2027-01-01)
+            pcm.FULL_GUIDES[:] = guides
     # 3. the nav on every live page
     if not dry:
         import importlib.util
