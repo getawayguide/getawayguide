@@ -19,6 +19,7 @@ and nothing on disk is read or written.
 
     python tools/test_editor_tabs_narrow.py            (screenshots to .tmp/qa/tabs_narrow/)
 """
+import json
 import pathlib
 import re
 import sys
@@ -83,7 +84,7 @@ def main():
             ctx = b.new_context(viewport={"width": w, "height": 760}, device_scale_factor=1)
             ctx.add_init_script("try { localStorage.setItem('editorAutosave', 'off'); sessionStorage.setItem('tb:view', 'editor'); } catch (e) {}")
             if mode == "all pinned":
-                ctx.add_init_script("try { localStorage.setItem('tb:pinned', JSON.stringify({heroes: true, maps: true})); } catch (e) {}")
+                ctx.add_init_script("try { localStorage.setItem('tb:pinned', JSON.stringify(%s)); } catch (e) {}" % json.dumps({v: True for v in VIEWS}))
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]) if "loadAlbums" not in str(getattr(e, "stack", "")) else None)

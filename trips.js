@@ -78,7 +78,18 @@
   .tr-s b{font-weight:600}
   @media (max-width:760px){.tr-sum{grid-template-columns:minmax(0,1fr)}}
   .tr-mapcard{background:#fff;border:1px solid var(--tr-line);border-radius:12px;overflow:hidden;position:relative}
-  #tr-map{height:440px;background:#f7f7f3}
+  #tr-map{height:440px;background:#f7f7f3;position:relative}
+  /* planned trips' pins carry an always-open name tab (Kevin 01-01: "similar to like the speech bubble format we use on the
+     destinations page. So it kind of always shows"): destinations.html's #map-tab look */
+  .tr-bubs{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+  .tr-bub{position:absolute;transform:translate(-50%,calc(-100% - 15px));background:#1C2821;border-radius:6px;padding:7px 11px;box-shadow:0 2px 8px rgba(0,0,0,.28);white-space:nowrap;pointer-events:auto;cursor:pointer}
+  .tr-bub .mt-row{display:flex;align-items:center;gap:8px}
+  .tr-bub img{width:16px;height:12px;border-radius:1px;display:block;flex:0 0 auto}
+  .tr-bub .mt-name{color:#fff;font-family:Hanken Grotesk,Helvetica,Arial,sans-serif;font-size:13px;font-weight:400;line-height:1.3}
+  .tr-bub .mt-sub{color:rgba(255,255,255,.62);font-family:Hanken Grotesk,Helvetica,Arial,sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+  .tr-bub::after{content:'';position:absolute;left:calc(50% + var(--ax, 0px));bottom:-6px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid #1C2821}
+  .tr-bub.flip{transform:translate(-50%,15px)}
+  .tr-bub.flip::after{bottom:auto;top:-6px;border-top:none;border-bottom:6px solid #1C2821}
   .tr-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-top:1px solid var(--tr-line);font-size:12px;color:var(--tr-mute)}
   .tr-legend button{font:12px 'Hanken Grotesk',sans-serif;border:0;background:none;cursor:pointer;color:var(--tr-ink);display:inline-flex;align-items:center;gap:6px;padding:2px 0}
   .tr-legend button.off{opacity:.4;text-decoration:line-through}
@@ -308,7 +319,7 @@
         <label>Days available that morning<input class="tr-in" name="sbal" type="number" step="0.25" value="${p.snapshot ? p.snapshot.balance : ''}"></label>
         <label class="row"><input type="checkbox" name="hol"${p.holidays_free !== false ? ' checked' : ''}> US federal holidays are days off on top (a trip day on one costs no PTO)</label>
         <div style="grid-column:1/-1"><button type="submit" class="tr-btn sm">Save PTO settings</button></div></form>
-      <div class="tr-assume">Assumed: the balance grows by a twelfth of the yearly days on the 1st of each month after the balance date; no cap on carry-over; PTO is counted on weekdays only.</div></div>`;
+      <div class="tr-assume">Assumed: the balance grows ${p.accrual === 'daily' ? 'by a 365th of the yearly days every day' : p.accrual === 'yearly' ? 'by the yearly days each Jan 1' : 'by a twelfth of the yearly days on the 1st of each month'} after the balance date. No cap on carry-over, and PTO is counted on weekdays only.</div></div>`;
   }
   function wfaHtml() {
     const s = T.data.settings.wfa, y = T.year === 'all' ? thisYear() : T.year;
@@ -371,7 +382,7 @@
   function ensureMap() {
     if (T.mapState !== 'idle') return T.mapReady || Promise.resolve();
     T.mapState = 'loading';
-    const base = 'https://cdn.amcharts.com/lib/4/';
+    const base = window.TRIPS_AMCHARTS || 'https://cdn.amcharts.com/lib/4/';     // TRIPS_AMCHARTS: a page that ships its own copy
     T.mapReady = (window.am4maps ? Promise.resolve() : loadScript(base + 'core.js').then(() => loadScript(base + 'maps.js')).then(() => loadScript(base + 'geodata/worldLow.js')))
       .then(() => { T.mapState = 'ready'; buildMap(); })
       .catch(() => { T.mapState = 'failed'; render(); });
@@ -408,6 +419,7 @@
     chart.zoomControl = new am4maps.ZoomControl(); chart.zoomControl.align = 'right'; chart.zoomControl.valign = 'bottom'; chart.zoomControl.slider.height = 60;
     T.map = { chart, all, pins };
     all.events.on('inited', () => drawMap());
+    chart.events.on('mappositionchanged', placeBubs); chart.events.on('sizechanged', placeBubs);
   }
   function center(cc) {
     const p = T.map && T.map.all.getPolygonById(cc);
@@ -434,9 +446,47 @@
       if (kind === 'planned' && (t.places || []).length) add(kind, (t.countries || [''])[0], { lat: t.places[0].lat, lng: t.places[0].lng }, tip, t.id);
       else (t.countries || []).forEach(cc => add(kind, cc, center(cc), tip, t.id));
     });
+    T.bubs = [];
+    if (!T.hidden.has('planned')) tripsOf(y).filter(t => t.status === 'planned').forEach(t => {
+      const cc = (t.countries || [])[0] || '';
+      const pt = (t.places || []).length ? { lat: t.places[0].lat, lng: t.places[0].lng } : center(cc);
+      if (pt) T.bubs.push({ lat: pt.lat, lng: pt.lng - 1.2, cc, name: (t.countries || []).map(cname).join(', ') || t.title, sub: range(t.start, t.end), trip: t.id });
+    });
     (T.data.wishlist || []).forEach(w => add('wish', w.country, center(w.country), `<b>${esc(cname(w.country))}</b> · wishlist${w.year ? ' ' + w.year : ''}${w.note ? '<br>' + esc(w.note) : ''}`, null));
     T.map.pins.data = out;
     T.pinCount = out.length;
+    drawBubs();
+  }
+  function bubLayer() {
+    const el = $('#tr-map', root()); if (!el) return null;
+    let L = el.querySelector('.tr-bubs');
+    if (!L) {
+      L = document.createElement('div'); L.className = 'tr-bubs'; el.appendChild(L);
+      L.addEventListener('click', ev => { const b = ev.target.closest('.tr-bub'); const c = b && document.getElementById('tr-card-' + b.dataset.trip); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    }
+    return L;
+  }
+  function drawBubs() {
+    const L = bubLayer(); if (!L) return;
+    const key = JSON.stringify(T.bubs || []);
+    if (L.dataset.key !== key) {
+      L.dataset.key = key;
+      L.innerHTML = (T.bubs || []).map((b, i) => `<div class="tr-bub" data-bub="${i}" data-trip="${esc(b.trip)}"><div class="mt-row">${b.cc ? flag(b.cc) : ''}<div><div class="mt-name">${esc(b.name)}</div><div class="mt-sub">${esc(b.sub)}</div></div></div></div>`).join('');
+    }
+    placeBubs();
+  }
+  function placeBubs() {
+    const L = T.map && bubLayer(); if (!L) return;
+    L.querySelectorAll('.tr-bub').forEach(n => {
+      const b = (T.bubs || [])[+n.dataset.bub]; if (!b) return;
+      const p = T.map.chart.geoPointToSVG({ latitude: b.lat, longitude: b.lng });
+      if (!p || !isFinite(p.x)) { n.hidden = true; return; }
+      const w = n.offsetWidth, cx = Math.min(Math.max(p.x, w / 2 + 6), Math.max(w / 2 + 6, L.clientWidth - w / 2 - 6));   // inside the map
+      n.style.left = cx + 'px'; n.style.top = p.y + 'px';
+      n.style.setProperty('--ax', Math.max(-w / 2 + 10, Math.min(w / 2 - 10, p.x - cx)) + 'px');                          // the pointer stays on the pin
+      n.classList.toggle('flip', p.y - n.offsetHeight - 22 < 0);             // too close to the top: the tab hangs below the pin
+      n.hidden = p.x < -60 || p.x > L.clientWidth + 60 || p.y < -60 || p.y > L.clientHeight + 60;
+    });
   }
 
   // ------------------------------------------------------------------ events
