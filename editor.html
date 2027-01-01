@@ -1866,6 +1866,60 @@ header .btn-open:hover{background:rgba(255,255,255,.08) !important}
 .app-tabs .tabs-menu:focus-visible{outline:2px solid #6EC99A;outline-offset:2px}
 .app-tabs .tabs-menu[aria-expanded="true"] .chev{transform:rotate(180deg)}
 #applist{max-height:calc(100vh - 4rem);overflow-y:auto}
+/* ============== PINNED TABS AND THE MORE MENU (2027-01-01) ==============
+   Kevin, 2027-01-01: "existing tabs I don't use are hidden from top row as larger dropdown so I can still reach them".
+   The row shows the pinned tabs; every other tab is in More, a wide menu with each tab's icon, name, line about it and
+   shortcut, and a pin to put it in the row or take it out (kept per browser, localStorage tb:pinned). An unpinned tab
+   that is open shows in the row anyway, dashed, just before More, so the row always says where you are. */
+.app-tabs > a.unpinned:not(.on){display:none !important}
+.app-tabs > a.unpinned.on{order:1;border-style:dashed !important}
+.app-tabs > .tabs-more{order:2}
+.app-tabs > .tabs-menu{order:3}
+.app-tabs .tabs-more{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 5px;border-radius:999px;cursor:pointer;background:none;
+  border:1px solid transparent;color:rgba(247,247,243,.66);font:500 13px 'Hanken Grotesk',sans-serif;white-space:nowrap;position:relative;
+  transition:background .15s,color .15s}
+.app-tabs .tabs-more .ad{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);color:rgba(247,247,243,.8)}
+.app-tabs .tabs-more .ad svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app-tabs .tabs-more .chev{opacity:.7;margin-left:-2px;transition:transform .15s}
+.app-tabs .tabs-more:hover,.app-tabs .tabs-more[aria-expanded="true"]{color:#fff;background:rgba(255,255,255,.05)}
+.app-tabs .tabs-more[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.app-tabs .tabs-more:focus-visible{outline:2px solid #6EC99A;outline-offset:2px}
+.app-tabs .tabs-more .dot{position:absolute;top:5px;left:23px;width:7px;height:7px;border-radius:50%;background:#6EC99A;box-shadow:0 0 0 2px #1C2821}
+.app-tabs .tabs-more .dot[hidden]{display:none}
+.app-tabs.tabs-icons .tabs-more{padding:0 5px}
+.app-tabs.tabs-icons .tabs-more .at,.app-tabs.tabs-icons .tabs-more .chev{display:none}
+.app-tabs.tabs-menu-on .tabs-more{display:none !important}
+#tabs-more-pop{position:fixed;z-index:600;width:min(25rem,calc(100vw - 1.5rem));max-height:calc(100vh - 4.5rem);overflow-y:auto;padding:.45rem;
+  background:#fff;border:1px solid #D8E5DC;border-radius:14px;box-shadow:0 14px 40px rgba(11,13,16,.16);font-family:'Hanken Grotesk',sans-serif;color:#1C2821}
+#tabs-more-pop[hidden]{display:none}
+#tabs-more-pop .tmp-h{font:600 12px/1 'Hanken Grotesk',sans-serif;color:#6b7a70;padding:.6rem .7rem .35rem}
+#tabs-more-pop .tmp-h:not(:first-child){margin-top:.25rem;border-top:1px solid #eeede8;padding-top:.8rem}
+#tabs-more-pop .tmp-row{display:flex;align-items:center;gap:.25rem;border-radius:10px}
+#tabs-more-pop .tmp-row:hover{background:#F7F7F3}
+#tabs-more-pop .tmp-row.on{background:rgba(45,107,80,.08)}
+#tabs-more-pop .tmp-go{flex:1;min-width:0;display:flex;align-items:center;gap:.75rem;padding:.6rem .4rem .6rem .6rem;text-decoration:none;color:inherit;border-radius:10px}
+#tabs-more-pop .tmp-go:focus-visible,#tabs-more-pop .tmp-pin:focus-visible{outline:2px solid #2D6B50;outline-offset:1px}
+#tabs-more-pop .ad{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#EEF3EF;color:#2D6B50}
+#tabs-more-pop .ad svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs-more-pop .tmp-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+#tabs-more-pop .tmp-n{font:400 17px/1.15 'Newsreader',serif;color:#1C2821}
+#tabs-more-pop .tmp-d{font:400 12.5px/1.35 'Hanken Grotesk',sans-serif;color:#6b7a70}
+#tabs-more-pop .tmp-k{flex:none;margin-left:auto;font:500 11.5px/1 'Hanken Grotesk',sans-serif;color:#9aa59e;white-space:nowrap}
+#tabs-more-pop .tmp-pin{flex:none;width:34px;height:34px;margin-right:.3rem;border:1px solid transparent;border-radius:999px;background:none;color:#9aa59e;cursor:pointer;
+  display:flex;align-items:center;justify-content:center}
+#tabs-more-pop .tmp-pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tabs-more-pop .tmp-pin:hover{background:#fff;border-color:#D8E5DC;color:#1C2821}
+#tabs-more-pop .tmp-pin[aria-pressed="true"]{color:#2D6B50}
+#tabs-more-pop .tmp-pin[aria-pressed="true"] svg{fill:currentColor}
+/* the pinned ones are in the row already: one compact line each, the room goes to the tabs in More */
+#tabs-more-pop .tmp-row.pinned .tmp-go{padding:.35rem .4rem .35rem .6rem}
+#tabs-more-pop .tmp-row.pinned .ad{width:28px;height:28px}
+#tabs-more-pop .tmp-row.pinned .ad svg{width:14px;height:14px}
+#tabs-more-pop .tmp-row.pinned .tmp-n{font-size:15.5px}
+#tabs-more-pop .tmp-row.pinned .tmp-d{display:none}
+#tabs-more-pop .tmp-empty{font-size:13px;color:#6b7a70;padding:.3rem .7rem .6rem}
+#tabs-more-pop .tmp-foot{font-size:12px;color:#8a948e;padding:.55rem .7rem .35rem;border-top:1px solid #eeede8;margin-top:.25rem}
+@media (max-width: 600px) { #tabs-more-pop .tmp-k{display:none} }
 /* a phone-width window: the wordmark and the file name give their room to the tabs pill and the bar's buttons
    (the file name is one tap away under Open Article) */
 @media (max-width: 600px){
@@ -17942,6 +17996,96 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
     if (ev.ctrlKey && ev.altKey && /^[1-7]$/.test(n)) { ev.preventDefault(); showView(TABS[+n - 1][0]); }
   });
   window.__paintTabs = paintTabs;
+  // ---- pinned tabs and the More menu (Kevin, 2027-01-01: "existing tabs I don't use are hidden from top row as larger
+  // dropdown so I can still reach them") ----
+  // Built from TABS alone: a new tab is one more row there ([id, name, line about it]), plus its ICONS entry, VIEWS and
+  // its #app-<id> box, as before. It then sits in More until it is pinned; only DEFAULT_PINNED decides otherwise. Kevin's
+  // own choice per tab is kept in this browser (localStorage tb:pinned, {id: true|false}); a tab he never touched follows
+  // the default, so a later change of the defaults reaches it. Ctrl+Alt+<n>, #<id> links, Back and the Launch checklist's
+  // links reach every tab, pinned or not; an open unpinned tab shows in the row (dashed) until another tab is opened.
+  // Default: the tabs his requests and the commits of Nov-Dec 2026 are about (Editor, Library, Launch, Social, Queue);
+  // Covers and Maps are reached from the Launch checklist's own links when a country goes live.
+  const DEFAULT_PINNED = ['editor', 'library', 'launch', 'social', 'queue'];
+  const PIN_KEY = 'tb:pinned';
+  const pinChoices = () => { try { const o = JSON.parse(localStorage.getItem(PIN_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+  const isPinned = id => { const c = pinChoices(); return typeof c[id] === 'boolean' ? c[id] : DEFAULT_PINNED.includes(id); };
+  const setPinned = (id, on) => { const c = pinChoices(); if (on === DEFAULT_PINNED.includes(id)) delete c[id]; else c[id] = !!on;
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(c)); } catch (e) {} applyPins(); };
+  const pinIco = '<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 15v5"/>';
+  const moreIco = '<rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/>';
+  const chev = '<svg class="chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const tabIcons = () => { const n = document.querySelector('.app-tabs'); return (n && n.__icons) || {}; };
+  document.querySelectorAll('.app-tabs').forEach(nav => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tabs-more'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+    b.title = 'More tabs, and which tabs stay in the row';
+    b.innerHTML = '<span class="ad"><svg viewBox="0 0 24 24" aria-hidden="true">' + moreIco + '</svg></span><span class="at">More</span>' + chev + '<span class="dot" hidden></span>';
+    nav.insertBefore(b, nav.querySelector('.tabs-menu'));
+  });
+  // the narrow window's list (#applist) names every tab too, a new one included
+  { const list = document.getElementById('applist'), stamp = document.getElementById('build-stamp');
+    TABS.forEach(([v, t, d]) => { if (!list || list.querySelector(`a[data-view="${v}"]`)) return;
+      const a = document.createElement('a'); a.href = '#' + v; a.dataset.view = v; a.innerHTML = '<b></b><span></span>';
+      a.firstChild.textContent = t; a.lastChild.textContent = d; list.insertBefore(a, stamp); }); }
+  const pop = document.createElement('div'); pop.id = 'tabs-more-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'More tabs');
+  document.body.appendChild(pop);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const curView = () => { const a = document.querySelector('.app-tabs a.on'); return a ? a.dataset.view : ''; };
+  function popRender() {
+    const icons = tabIcons(), cur = curView();
+    const row = ([v, t, d]) => { const i = TABS.findIndex(x => x[0] === v), on = isPinned(v);
+      return `<div class="tmp-row${on ? ' pinned' : ''}${v === cur ? ' on' : ''}" data-view="${v}"><a class="tmp-go" href="#${v}" data-view="${v}"><span class="ad"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[v] || moreIco}</svg></span>` +
+        `<span class="tmp-t"><span class="tmp-n">${esc(t)}</span><span class="tmp-d">${esc(d)}</span></span>${i < 9 ? `<span class="tmp-k">Ctrl+Alt+${i + 1}</span>` : ''}</a>` +
+        `<button type="button" class="tmp-pin" data-pin="${v}" aria-pressed="${on}" title="${on ? 'Take ' + esc(t) + ' out of the top row' : 'Pin ' + esc(t) + ' to the top row'}" aria-label="${on ? 'Unpin ' : 'Pin '}${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${pinIco}</svg></button></div>`; };
+    const more = TABS.filter(x => !isPinned(x[0])), row1 = TABS.filter(x => isPinned(x[0]));
+    pop.innerHTML = '<div class="tmp-h">More tabs</div>' + (more.length ? more.map(row).join('') : '<div class="tmp-empty">Every tab is pinned to the row.</div>') +
+      '<div class="tmp-h">In the top row</div>' + (row1.length ? row1.map(row).join('') : '<div class="tmp-empty">None pinned: every tab is here.</div>') +
+      '<div class="tmp-foot">The pin puts a tab in the top row or takes it out. Kept in this browser.</div>';
+  }
+  const popClose = () => { pop.hidden = true; document.querySelectorAll('.app-tabs .tabs-more').forEach(b => b.setAttribute('aria-expanded', 'false')); };
+  const popOpen = btn => {
+    closeAppList(); popRender(); pop.hidden = false;
+    const r = btn.getBoundingClientRect();
+    pop.style.top = Math.round(r.bottom + 8) + 'px';
+    pop.style.left = Math.round(Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8))) + 'px';
+    document.querySelectorAll('.app-tabs .tabs-more').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
+  };
+  // the row: pinned tabs named, the others hidden unless open; More carries a dot when a tab inside it has a count
+  function moreDot() {
+    document.querySelectorAll('.app-tabs').forEach(nav => {
+      const d = nav.querySelector('.tabs-more .dot'); if (!d) return;
+      const off = ![...nav.querySelectorAll('a.unpinned:not(.on) .bdg')].some(x => !x.hidden && x.textContent.trim());
+      if (d.hidden !== off) d.hidden = off;              // only a change: the observer below watches this nav
+    });
+  }
+  function applyPins() {
+    document.querySelectorAll('.app-tabs > a[data-view]').forEach(a => {
+      const v = a.dataset.view, on = isPinned(v);
+      a.classList.toggle('unpinned', !on);
+      const base = a.dataset.baseTitle || (a.dataset.baseTitle = a.title);
+      a.title = on ? base : base + ' · not pinned: it is in More';
+    });
+    moreDot(); fitTabs();
+    if (!pop.hidden) popRender();
+  }
+  document.addEventListener('click', ev => {
+    const btn = ev.target.closest && ev.target.closest('.app-tabs .tabs-more');
+    if (btn) { ev.preventDefault(); if (pop.hidden || btn.getAttribute('aria-expanded') !== 'true') popOpen(btn); else popClose(); return; }
+    const pin = ev.target.closest && ev.target.closest('#tabs-more-pop .tmp-pin');
+    if (pin) { ev.preventDefault(); ev.stopPropagation(); const v = pin.dataset.pin; setPinned(v, !isPinned(v));
+      const again = pop.querySelector(`.tmp-pin[data-pin="${v}"]`); if (again) again.focus({ preventScroll: true }); return; }
+    const go = ev.target.closest && ev.target.closest('#tabs-more-pop .tmp-go');
+    if (go) { ev.preventDefault(); popClose(); showView(go.dataset.view); return; }
+    if (!pop.hidden && !ev.target.closest('#tabs-more-pop')) popClose();
+  });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !pop.hidden) { const b = document.querySelector('.app-tabs .tabs-more[aria-expanded="true"]'); popClose(); if (b) b.focus(); } });
+  window.addEventListener('blur', popClose);
+  window.addEventListener('resize', () => { if (!pop.hidden) popClose(); });
+  try { const mo2 = new MutationObserver(moreDot); document.querySelectorAll('.app-tabs').forEach(nav => mo2.observe(nav, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] })); } catch (e) {}
+  window.addEventListener('storage', e => { if (e.key === PIN_KEY) applyPins(); });     // another tab of the editor changed a pin
+  window.__paintTabs = v => { popClose(); paintTabs(v); moreDot(); };
+  window.__tabPins = { isPinned, setPinned, defaults: DEFAULT_PINNED.slice(), key: PIN_KEY };
+  applyPins();
   document.addEventListener('click', ev => {
     const list = document.getElementById('applist');
     const row = ev.target.closest('#applist a');
