@@ -19,7 +19,7 @@ wishlist and settings to the store).
 
     {"v": 1, "created": iso, "seed": {"keys": [...], "removed": [...]},
      "settings": {"goal": 3, "home": "US",
-                  "pto": {"annual": null|number, "accrual": "monthly"|"yearly", "snapshot": {"date": iso, "balance": n}|null,
+                  "pto": {"annual": null|number, "accrual": "daily"|"monthly"|"yearly", "snapshot": {"date": iso, "balance": n}|null,
                           "holidays_free": true},
                   "wfa": {"days": 20|null, "reset_month": 5, "reset_day": 1, "prior": {"<period start year>": n}}},
      "trips": [{id, title, status: past|planned, start, end, countries: [ISO2], places: [{name, lat, lng}], note,
@@ -32,7 +32,7 @@ A trip day costs nothing on a weekend or a US federal holiday (observed dates; "
 day unless the trip marks it `wfa` (work from anywhere: counts against the yearly WFA allowance, which resets on
 reset_month/reset_day) or `work` (a normal workday). The PTO balance runs forward from the snapshot (the balance on that
 date, before that day is taken) with annual/12 added on the 1st of every later month ("monthly"; "yearly" adds the whole
-allowance each Jan 1). No cap on carry-over is assumed.
+allowance each Jan 1; "daily" adds annual/365 every calendar day). No cap on carry-over is assumed.
 
 Routes (CORS as the rest of the photo server; every write is a compare-and-swap on the version read):
 
@@ -396,6 +396,8 @@ def accrued(a, b, s):
         return 0.0
     if s["pto"].get("accrual") == "yearly":
         return float(annual) * sum(1 for y in range(a.year + 1, b.year + 1))
+    if s["pto"].get("accrual") == "daily":                   # Kevin 2027-01-01: "PTO accrues per day" (annual/365 a calendar day)
+        return float(annual) / 365.0 * max(0, (b - a).days)
     n, y, m = 0, a.year, a.month
     while True:
         m += 1
@@ -697,8 +699,8 @@ def apply_op(obj, body):
         if "annual" in p:
             s["pto"]["annual"] = _num(p["annual"], 0, 100, "annual PTO")
         if "accrual" in p:
-            if p["accrual"] not in ("monthly", "yearly"):
-                raise ValueError("accrual: monthly or yearly")
+            if p["accrual"] not in ("daily", "monthly", "yearly"):
+                raise ValueError("accrual: daily, monthly or yearly")
             s["pto"]["accrual"] = p["accrual"]
         if "holidays_free" in p:
             s["pto"]["holidays_free"] = bool(p["holidays_free"])
@@ -733,7 +735,9 @@ def apply_op(obj, body):
         out = {}
         if opt is not None:
             o = (u.get("options") or [])[int(opt)]
-            t = _clean_trip({"title": re.sub(r"\s*\(\d{4}\)\s*$", "", u["title"].split(" / ")[0]), "status": "past", "start": o["start"],
+            part = u["title"].split(" / ")
+            name = part[-1] if o.get("label", "").startswith("The photos'") else part[0]    # the album's name goes with its dates
+            t = _clean_trip({"title": re.sub(r"\s*\(\d{4}\)\s*$", "", name), "status": "past", "start": o["start"],
                              "end": o["end"], "countries": o.get("countries") or [], "leave": False,
                              "note": "You picked: %s. %s" % (o["label"], u["why"])})
             t["id"] = new_id()
@@ -787,6 +791,19 @@ def merge_file(path):
             apply_op(obj, {"op": "add_wish", "wish": w})
         if src.get("settings"):
             apply_op(obj, {"op": "settings", "settings": src["settings"]})
+        # answers to `unclear` items: {"title": part of its title, "pick": "photos"|"journal"} (Kevin 2027-01-01, Copenhagen,
+        # Amsterdam and London: "trust the photos"). An answer whose item isn't there (already settled) is skipped.
+        for r in src.get("resolve") or []:
+            want = (r.get("title") or "").lower()
+            for u in list(obj["unclear"]):
+                if want and want in u["title"].lower():
+                    labels = [o.get("label", "") for o in u.get("options") or []]
+                    key = "the photos'" if r.get("pick") == "photos" else "the journal's"
+                    i = next((k for k, l in enumerate(labels) if l.lower().startswith(key)), None)
+                    if i is None and r.get("pick") == "photos" and len(labels) == 1:
+                        i = 0                                  # "As photographed" is the only option
+                    if i is not None:
+                        apply_op(obj, {"op": "resolve", "id": u["id"], "option": i})
         write_bytes_atomic(p, _dump(obj))
     return obj
 
