@@ -383,8 +383,11 @@
     if (T.mapState !== 'idle') return T.mapReady || Promise.resolve();
     T.mapState = 'loading';
     const base = window.TRIPS_AMCHARTS || 'https://cdn.amcharts.com/lib/4/';     // TRIPS_AMCHARTS: a page that ships its own copy
-    T.mapReady = (window.am4maps ? Promise.resolve() : loadScript(base + 'core.js').then(() => loadScript(base + 'maps.js')).then(() => loadScript(base + 'geodata/worldLow.js')))
-      .then(() => { T.mapState = 'ready'; buildMap(); })
+    // TRIPS_MAP_LOADER: a page that loads amCharts its own way (the play artifact) hands over a promise that sets am4core, am4maps
+    // and am4geodata_worldLow
+    T.mapReady = (window.am4maps ? Promise.resolve() : typeof window.TRIPS_MAP_LOADER === 'function' ? window.TRIPS_MAP_LOADER()
+      : loadScript(base + 'core.js').then(() => loadScript(base + 'maps.js')).then(() => loadScript(base + 'geodata/worldLow.js')))
+      .then(() => { if (!window.am4maps) throw new Error('no map library'); T.mapState = 'ready'; buildMap(); })
       .catch(() => { T.mapState = 'failed'; render(); });
     return T.mapReady;
   }
