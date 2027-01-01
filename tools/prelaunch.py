@@ -1926,6 +1926,12 @@ def api_fix():
 bp_app = {}
 
 
+# the site preview (Kevin, 2027-01-01: "website preview to look at website pre launch when launch articles"):
+# /api/launch/preview builds the site as the launch will leave it in a scratch copy, /launch-preview/<key>/ serves it
+import launch_preview as _preview  # noqa: E402
+_preview.register(bp)
+
+
 def register(app):
     """photo_editor.py calls this: the Launch tab's API lives on the photo server"""
     bp_app["app"] = app

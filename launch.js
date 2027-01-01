@@ -323,6 +323,7 @@
           <select class="ln-country" id="ln-country" aria-label="Country">${countryOptions()}</select></div>
         <span class="ln-spacer"></span>
         <span class="ln-when" aria-live="polite">${when}</span>
+        <button class="ln-btn" id="ln-preview" type="button"${pages().some(a => !a.live) ? '' : ' disabled'} title="The whole site as this launch leaves it, at desktop, tablet and phone width. Nothing goes live.">Preview site</button>
         <button class="ln-btn primary" id="ln-run"${running ? ' disabled' : ''} title="Claude’s checks always run over every page of the country: they launch together">${running ? 'Running…' : `Check ${np === 1 ? 'the page' : 'all ' + np + ' pages'}`}</button>
       </div>
       <div class="ln-tabs"><button class="ln-tabarrow l" type="button" aria-label="Earlier tabs" hidden><span><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></span></button>
@@ -614,6 +615,7 @@
     const r = root();
     $('#ln-country', r).onchange = e => { L.country = e.target.value; store.set('country', L.country); L.tab = store.get('tab:' + L.country) || 'overview'; nav('push'); loadCountry(); };
     $('#ln-run', r).onclick = () => run();
+    $('#ln-preview', r).onclick = () => openPreviewSite();
     r.querySelectorAll('[data-tab]').forEach(b => {
       const go = () => { L.tab = b.dataset.tab; store.set('tab:' + L.country, L.tab); nav('push'); render(); root().scrollTop = 0; };
       b.onclick = go;
@@ -883,6 +885,226 @@
       if (act && act.job && L.job !== act.job) follow(act.job, act.only && act.only.length ? act.only : null, act.started ? Date.parse(act.started) : Date.now());
     } catch (e) {}
   }
+  // ------------------------------------------------------------------ site preview
+  // Kevin, 2027-01-01: "website preview to look at website pre launch when launch articles". The site as this launch
+  // leaves it, built in a scratch copy on the photo server (tools/launch_preview.py: the drafts moved to their live
+  // addresses, then the launch tool wired them in there) and browsed here in a frame at desktop, tablet or phone width.
+  // Nothing is launched and nothing in the site or the drafts changes.
+  const DEVICES = { desktop: { w: 1440, h: 900, label: 'Desktop' }, tablet: { w: 820, h: 1180, label: 'Tablet' }, phone: { w: 393, h: 852, label: 'Phone' } };
+  const PV = { open: false, country: null, sel: null, man: null, job: null, step: '', secs: 0, error: null, page: null, device: store.get('pv:device') || 'desktop', at: '' };
+  const pvCss = document.createElement('style');
+  pvCss.textContent = `
+  #ln-pv{grid-row:2;grid-column:1;min-height:0;display:grid;grid-template-columns:292px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--ln-bg)}
+  #ln-pv[hidden]{display:none}
+  #app-launch.pv-open #launch-root{display:none}
+  .pv-bar{grid-column:1 / 3;display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--ln-line);flex-wrap:wrap}
+  .pv-bar h2{font-family:'Newsreader',Georgia,serif;font-weight:400;font-size:1.25rem;margin:0;white-space:nowrap}
+  .pv-sub{font-size:.74rem;color:var(--ln-mute)}
+  #ln-pv a.ln-btn{text-decoration:none;display:inline-block}
+  .pv-act{margin:6px 18px 0;padding:0;list-style:none;font-size:11.5px;line-height:1.45;color:var(--ln-amber)}
+  .pv-act li{margin:0 0 6px;padding-left:12px;position:relative;word-break:break-word}
+  .pv-act li::before{content:'';position:absolute;left:0;top:.5em;width:5px;height:5px;border-radius:50%;background:var(--ln-amber)}
+  .pv-seg{display:inline-flex;border:1px solid var(--ln-line);border-radius:999px;padding:2px;background:#F4F4EF}
+  .pv-seg button{font:600 .6rem/1 'Hanken Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;border:0;background:none;color:var(--ln-mute);
+    padding:.5rem .8rem;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .pv-seg button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .pv-seg button.on{background:#fff;color:var(--ln-green);box-shadow:0 1px 3px rgba(28,40,33,.12)}
+  .pv-seg button:focus-visible{outline:2px solid var(--ln-green);outline-offset:1px}
+  .pv-side{overflow-y:auto;border-right:1px solid var(--ln-line);background:#fff;padding:14px 0 30px}
+  .pv-side .ln-group{margin:16px 18px 6px}
+  .pv-side .ln-group:first-child{margin-top:4px}
+  .pv-pg{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;text-align:left;border:0;background:none;cursor:pointer;
+    padding:8px 18px;font:500 12.5px/1.3 'Hanken Grotesk',sans-serif;color:var(--ln-ink)}
+  .pv-pg .ti{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:#6b7670}
+  .pv-pg small{display:block;font-size:11px;color:var(--ln-faint);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-pg:hover{background:#F4F6F4}
+  .pv-pg.on{background:#EEF3EF;color:var(--ln-green);box-shadow:inset 2px 0 0 var(--ln-green)}
+  .pv-pg.on .ti{color:var(--ln-green)}
+  .pv-pg:focus-visible{outline:2px solid var(--ln-green);outline-offset:-2px}
+  .pv-tag{font:600 9.5px/1 'Hanken Grotesk',sans-serif;border-radius:999px;padding:3px 6px;background:var(--ln-green-bg);color:var(--ln-green)}
+  .pv-tag.same{background:#EFEFE9;color:var(--ln-faint)}
+  .pv-inc{padding:2px 18px 4px}
+  .pv-inc label{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:4px 0;cursor:pointer}
+  .pv-inc input{accent-color:var(--ln-green);width:15px;height:15px;margin:0}
+  .pv-inc .ln-btn{margin-top:8px}
+  .pv-note{margin:14px 18px 0;font-size:11.5px;line-height:1.5;color:var(--ln-mute);border-top:1px solid var(--ln-line);padding-top:12px}
+  .pv-note.warn{color:var(--ln-amber)}
+  .pv-side details{margin:8px 18px 0;font-size:11.5px;color:var(--ln-mute)}
+  .pv-side details summary{cursor:pointer;font-weight:600}
+  .pv-side details li{margin:2px 0;word-break:break-word}
+  .pv-side pre{white-space:pre-wrap;font:10.5px/1.45 ui-monospace,Menlo,monospace;color:var(--ln-mute);margin:6px 0 0;max-height:240px;overflow:auto}
+  .pv-stage{position:relative;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:14px 18px 0;background:#ECEBE5}
+  .pv-addr{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--ln-line);
+    font-size:12px;color:var(--ln-mute);margin-bottom:10px;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden}
+  .pv-addr b{color:var(--ln-ink);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+  .pv-addr .dot{width:7px;height:7px;border-radius:50%;background:var(--ln-amber);flex:none}
+  .pv-frame{position:relative;flex:none;background:#fff;box-shadow:0 10px 40px rgba(28,40,33,.16);border-radius:10px 10px 0 0;overflow:hidden;transform-origin:top left}
+  .pv-frame.phone,.pv-frame.tablet{border-radius:22px 22px 0 0;border:8px solid #1C2821;border-bottom:0}
+  .pv-frame iframe{border:0;display:block;background:#fff}
+  .pv-wait{margin:auto;text-align:center;color:var(--ln-mute);font-size:.9rem;line-height:1.6;max-width:460px;padding:40px 20px}
+  .pv-wait .st-run{display:block}
+  .pv-wait .ln-ic{width:26px;height:26px;margin:0 auto 12px}
+  .pv-mob{display:none}
+  @media (max-width:820px){
+    #ln-pv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+    .pv-bar{grid-column:1;padding:10px 12px;gap:8px}
+    .pv-side{display:none}
+    .pv-mob{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--ln-line)}
+    .pv-mob select{flex:1;min-width:0;height:34px;border:1px solid rgba(28,40,33,.16);border-radius:6px;background:#fff;font:13px 'Hanken Grotesk',sans-serif;color:var(--ln-ink);padding:0 8px}
+    .pv-stage{padding:10px 10px 0}
+    .pv-sub,.pv-bar .ln-eyebrow,.pv-bar .l{display:none}
+    .pv-bar h2{font-size:1.05rem}
+    .pv-seg button{padding:.5rem .6rem}
+  }`;
+  document.head.appendChild(pvCss);
+  const DEV_ICON = { desktop: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+    tablet: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>' };
+  const pvRoot = () => $('#ln-pv');
+  const pvDrafts = () => pages().filter(a => !a.live);
+  const pvRels = () => pvDrafts().map(a => a.rel).filter(r => PV.sel[r] !== false);
+  const pvUrl = path => API + '/launch-preview/' + encodeURIComponent(PV.man.key) + '/' + path.split('/').map(encodeURIComponent).join('/');
+  const pvKind = p => p.path.endsWith('/index.html') ? 'country' : p.path.endsWith('field-notes.html') ? 'field-notes'
+    : /itinerary/.test(p.path) ? 'itinerary' : /top-10/.test(p.path) ? 'top10' : p.group === 'Site' ? 'overview' : 'guide';
+
+  async function openPreviewSite() {
+    const c = country();
+    if (!c) return;
+    const la = document.getElementById('app-launch');
+    let el = pvRoot();
+    if (!el) { el = document.createElement('div'); el.id = 'ln-pv'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Site preview'); la.appendChild(el); }
+    if (PV.country !== c.country) { PV.country = c.country; PV.sel = {}; PV.man = null; PV.page = null; PV.error = null; }
+    PV.open = true; el.hidden = false; la.classList.add('pv-open');
+    if (!pvDrafts().length) { PV.error = 'Every page of ' + c.label + ' is live already: there is nothing to launch, so the preview would be the live site.'; return pvRender(); }
+    pvRender();
+    if (!PV.man && !PV.job) {
+      // a preview built earlier for these same pages opens at once; Rebuild makes a fresh one
+      try { const d = await api('/api/launch/preview', { country: c.country, rels: pvRels(), cached: true }); if (d.ok && d.manifest && PV.country === c.country) { PV.man = d.manifest; pvRender(); return; } } catch (e) {}
+      pvBuild();
+    }
+  }
+  function closePreviewSite() {
+    PV.open = false;
+    const el = pvRoot(); if (el) el.hidden = true;
+    document.getElementById('app-launch').classList.remove('pv-open');
+    const b = $('#ln-preview', root()); if (b) b.focus();
+  }
+  async function pvBuild() {
+    if (PV.job) return;
+    const want = PV.country, rels_ = pvRels();
+    if (!rels_.length) return toast('Choose at least one page to launch.');
+    PV.error = null; PV.step = 'Starting'; PV.secs = 0; PV.job = 'starting'; pvRender();
+    let r;
+    try { r = await api('/api/launch/preview', { country: want, rels: rels_, keep_field_notes: L.plan !== 'retire' }); }
+    catch (e) { PV.job = null; PV.error = 'The photo server did not answer, so the preview could not be built.'; return pvRender(); }
+    if (!r.ok) { PV.job = null; PV.error = r.error || 'The preview could not be built.'; return pvRender(); }
+    PV.job = r.job;
+    while (PV.job === r.job && PV.country === want) {
+      await new Promise(res => setTimeout(res, 800));
+      let j; try { j = await api('/api/launch/preview/job/' + r.job); } catch (e) { if (e.status === 404) { PV.job = null; PV.error = 'The photo server restarted and lost the build. Build it again.'; break; } continue; }
+      PV.step = j.step; PV.secs = j.seconds;
+      if (j.state === 'done') { PV.job = null; PV.man = j.manifest; if (PV.page && !PV.man.pages.some(p => p.path === PV.page)) PV.page = null; break; }
+      if (j.state === 'error') { PV.job = null; PV.error = j.error || 'The build stopped.'; break; }
+      pvWaitText();
+    }
+    if (PV.country === want) pvRender();
+  }
+  function pvWaitText() { const w = $('.pv-wait .pv-step', pvRoot()); if (w) w.textContent = `${PV.step}… ${PV.secs ? PV.secs + ' s' : ''}`; }
+  function pvRender() {
+    const el = pvRoot();
+    if (!el || !PV.open) return;
+    const c = country() || { label: PV.country }, m = PV.man;
+    const pg = m && (m.pages.find(p => p.path === PV.page) || m.pages[0]);
+    if (pg) PV.page = pg.path;
+    const built = m ? new Date(m.built).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    const seg = Object.keys(DEVICES).map(k => `<button type="button" data-dev="${k}" class="${PV.device === k ? 'on' : ''}" aria-pressed="${PV.device === k}"><svg viewBox="0 0 24 24" aria-hidden="true">${DEV_ICON[k]}</svg><span class="l">${DEVICES[k].label}</span></button>`).join('');
+    const drafts = pvDrafts();
+    const changedSel = m && (drafts.filter(a => PV.sel[a.rel] !== false).map(a => a.rel).sort().join('|') !== [...m.rels].sort().join('|'));
+    const groups = m ? ['Launching', 'Site'].map(g => {
+      const ps = m.pages.filter(p => p.group === g);
+      return ps.length ? `<div class="ln-group">${g === 'Launching' ? 'Pages in this launch' : 'Around the site'}</div>` + ps.map(p =>
+        `<button type="button" class="pv-pg${p.path === PV.page ? ' on' : ''}" data-pv="${esc(p.path)}">${icon(pvKind(p))}<span>${esc(g === 'Launching' ? shortTitle({ kind: pvKind(p) === 'overview' ? 'guide' : pvKind(p), title: p.title }) : p.title)}<small>/${esc(p.path)}</small></span>`
+        + `<span class="pv-tag${p.state === 'same' ? ' same' : ''}">${p.state === 'new' ? 'New' : p.state === 'changed' ? 'Changed' : 'Same'}</span></button>`).join('') : '';
+    }).join('') : '';
+    const also = m && m.also_changed.length ? `<details><summary>${m.also_changed.length} more page${m.also_changed.length === 1 ? '' : 's'} change (the nav, Explore More)</summary><ul>${m.also_changed.slice(0, 120).map(r => `<li><a href="#" data-pv="${esc(r)}">${esc(r)}</a></li>`).join('')}</ul></details>` : '';
+    const photos = !m ? '' : m.photos_here ? '<div class="pv-note">Photos come from this computer’s Images folder. A draft photo that is only in R2 shows as missing.</div>'
+      : '<div class="pv-note warn">This computer has no photos (they are in R2), so the preview shows the pages without them: layout, text, cards, nav and links are real.</div>';
+    const wired = m && !m.wired ? `<div class="pv-note warn">${esc(m.not_wired || 'The launch tool did not finish in the copy; see the log.')}</div>` : '';
+    const repo = m && !m.repo_unchanged ? '<div class="pv-note warn">The real site or drafts changed while this was built (another program was saving). Nothing here wrote to them.</div>' : '';
+    const mob = m ? `<div class="pv-mob"><select aria-label="Page">${m.pages.map(p => `<option value="${esc(p.path)}"${p.path === PV.page ? ' selected' : ''}>${esc(p.group === 'Launching' ? shortTitle({ kind: pvKind(p) === 'overview' ? 'guide' : pvKind(p), title: p.title }) + ' (new)' : p.title)}</option>`).join('')}</select></div>` : '';
+    el.innerHTML = `<div class="pv-bar">
+        <div><span class="ln-eyebrow">Site preview · nothing is live</span><h2>${esc(c.label)} after the launch</h2></div>
+        <span class="pv-sub">${m ? `Built ${esc(built)} from ${m.rels.length} draft${m.rels.length === 1 ? '' : 's'} · ${m.n_changed} pages differ from the live site` : ''}</span>
+        <span class="ln-spacer"></span>
+        <div class="pv-seg" role="group" aria-label="Screen width">${seg}</div>
+        <button class="ln-btn sm" type="button" id="pv-rebuild"${PV.job ? ' disabled' : ''}>${PV.job ? 'Building…' : 'Rebuild'}</button>
+        ${m ? `<a class="ln-btn sm" id="pv-newtab" href="${esc(pvUrl(PV.page || 'index.html'))}" target="_blank" rel="noopener">Open<span class="l"> in a new tab</span></a>` : ''}
+        <button class="ln-btn sm" type="button" id="pv-close" aria-label="Close the preview">Close</button>
+      </div>
+      ${mob}
+      <aside class="pv-side">
+        ${drafts.length > 1 ? `<div class="ln-group">Launch these drafts</div><div class="pv-inc">${drafts.map(a => `<label><input type="checkbox" data-inc="${esc(a.rel)}"${PV.sel[a.rel] !== false ? ' checked' : ''}>${esc(shortTitle(a))}</label>`).join('')}
+          ${changedSel ? '<button class="ln-btn sm primary" type="button" id="pv-apply">Build with these</button>' : ''}</div>` : ''}
+        ${groups}${also ? `<div class="ln-group">Elsewhere</div>${also}` : ''}
+        ${m && m.actions && m.actions.length ? `<div class="ln-group">The launch tool says</div><ul class="pv-act">${m.actions.map(x => `<li>${esc(x.replace(/^(og|folder|crosslink): /, ''))}</li>`).join('')}</ul>` : ''}
+        ${wired}${photos}${repo}
+        ${m ? `<details><summary>What the build did</summary><pre>${esc(m.log.join('\n'))}</pre></details>` : ''}
+      </aside>
+      <div class="pv-stage">${PV.error ? `<div class="pv-wait">${esc(PV.error)}<br><br><button class="ln-btn sm" type="button" id="pv-retry">Try again</button></div>`
+        : !m || PV.job ? `<div class="pv-wait"><div class="st-run"><div class="ln-ic"></div></div><b>Building the site as this launch leaves it</b><br><span class="pv-step">${esc(PV.step || 'Starting')}…</span><br><span class="ln-note">A copy of the site on the photo server: the real site and your drafts are only read. About 20 seconds.</span></div>`
+        : `<div class="pv-addr"><span class="dot" title="Preview: not live"></span>getawayguide.io/<b id="pv-path">${esc(PV.page)}</b></div><div class="pv-frame ${PV.device}"><iframe title="Preview of ${esc(PV.page)}" src="${esc(pvUrl(PV.page))}"></iframe></div>`}</div>`;
+    pvFit();
+    pvWire();
+  }
+  // the frame is drawn at the device's real width and scaled down to fit the stage
+  function pvFit() {
+    const el = pvRoot(), f = el && $('.pv-frame', el), st = el && $('.pv-stage', el);
+    if (!f || !st) return;
+    const d = DEVICES[PV.device], bw = PV.device === 'desktop' ? 0 : 16;
+    const aw = st.clientWidth - 36, ah = st.clientHeight - 54;
+    const s = Math.min(1, aw / (d.w + bw));
+    const h = Math.max(200, Math.round(ah / s) - bw / 2);
+    const ifr = $('iframe', f);
+    ifr.style.width = d.w + 'px'; ifr.style.height = (PV.device === 'desktop' ? h : Math.min(h, d.h)) + 'px';
+    f.style.transform = `scale(${s})`;
+    f.style.marginBottom = `-${Math.round((f.offsetHeight) * (1 - s))}px`;
+    f.style.marginRight = `-${Math.round((d.w + bw) * (1 - s))}px`;
+  }
+  function pvShow(path) {
+    PV.page = path;
+    const el = pvRoot(), ifr = el && $('.pv-frame iframe', el);
+    if (!ifr) return pvRender();
+    ifr.src = pvUrl(path);
+    el.querySelectorAll('.pv-pg').forEach(b => b.classList.toggle('on', b.dataset.pv === path));
+    const p = $('#pv-path', el); if (p) p.textContent = path;
+    const nt = $('#pv-newtab', el); if (nt) nt.href = pvUrl(path);
+  }
+  function pvWire() {
+    const el = pvRoot();
+    $('#pv-close', el).onclick = closePreviewSite;
+    const rb = $('#pv-rebuild', el); if (rb) rb.onclick = () => { PV.man = null; pvBuild(); };
+    const rt = $('#pv-retry', el); if (rt) rt.onclick = () => { PV.error = null; PV.man = null; pvBuild(); };
+    const ap = $('#pv-apply', el); if (ap) ap.onclick = () => { PV.man = null; pvBuild(); };
+    el.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { PV.device = b.dataset.dev; store.set('pv:device', PV.device);
+      el.querySelectorAll('[data-dev]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      const f = $('.pv-frame', el); if (f) { f.className = 'pv-frame ' + PV.device; pvFit(); } });
+    el.querySelectorAll('[data-pv]').forEach(b => b.onclick = e => { e.preventDefault(); pvShow(b.dataset.pv); });
+    el.querySelectorAll('[data-inc]').forEach(b => b.onchange = () => { PV.sel[b.dataset.inc] = b.checked; pvRender(); });
+    const ms = $('.pv-mob select', el); if (ms) ms.onchange = () => pvShow(ms.value);
+    const ifr = $('.pv-frame iframe', el);
+    // a link clicked inside the preview stays inside it: the address line follows (same origin, so it can be read)
+    if (ifr) ifr.onload = () => {
+      try {
+        const u = ifr.contentWindow.location.pathname, pre = '/launch-preview/' + PV.man.key + '/';
+        const i = u.indexOf(pre);
+        if (i >= 0) { const path = decodeURIComponent(u.slice(i + pre.length)) || 'index.html'; PV.page = path; const p = $('#pv-path', el); if (p) p.textContent = path;
+          el.querySelectorAll('.pv-pg').forEach(b => b.classList.toggle('on', b.dataset.pv === path)); const nt = $('#pv-newtab', el); if (nt) nt.href = pvUrl(path); }
+      } catch (e) {}
+    };
+  }
+  window.addEventListener('resize', () => { if (PV.open) pvFit(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && PV.open && !(FSEL.list && !FSEL.list.hidden)) { const la = document.getElementById('app-launch'); if (la && !la.hidden) closePreviewSite(); } });
+  window.__launchPreview = PV;                           // test seam
+
   window.__launchShow = show;
   window.__launch = L;                                   // test seam
   // The editor can open straight onto this tab (#launch, or the view it remembers) while this deferred
