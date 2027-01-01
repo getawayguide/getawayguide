@@ -18032,9 +18032,10 @@ window.__libCloseLight = function () { if ($('#light').classList.contains('open'
   // own choice per tab is kept in this browser (localStorage tb:pinned, {id: true|false}); a tab he never touched follows
   // the default, so a later change of the defaults reaches it. Ctrl+Alt+<n>, #<id> links, Back and the Launch checklist's
   // links reach every tab, pinned or not; an open unpinned tab shows in the row (dashed) until another tab is opened.
-  // Default: the tabs his requests and the commits of Nov-Dec 2026 are about (Editor, Library, Launch, Social, Queue);
+  // Default: the tabs his requests and the commits of Nov-Dec 2026 are about (Editor, Library, Launch, Social, Queue),
+  // plus the two he asked for on 01-01 (Journal, Trips);
   // Covers and Maps are reached from the Launch checklist's own links when a country goes live.
-  const DEFAULT_PINNED = ['editor', 'library', 'launch', 'social', 'queue'];
+  const DEFAULT_PINNED = ['editor', 'library', 'launch', 'social', 'queue', 'journal', 'trips'];   // Journal + Trips: new tabs he asked for (01-01)
   const PIN_KEY = 'tb:pinned';
   const pinChoices = () => { try { const o = JSON.parse(localStorage.getItem(PIN_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
   const isPinned = id => { const c = pinChoices(); return typeof c[id] === 'boolean' ? c[id] : DEFAULT_PINNED.includes(id); };

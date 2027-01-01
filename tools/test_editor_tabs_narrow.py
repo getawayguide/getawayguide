@@ -29,7 +29,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = ROOT / ".tmp" / "qa" / "tabs_narrow"
 WIDTHS = (1440, 1024, 800, 600, 393)
-VIEWS = ["editor", "library", "heroes", "maps", "launch", "social", "queue"]
+VIEWS = ["editor", "library", "heroes", "maps", "launch", "social", "queue", "journal", "trips"]   # every tab, in the row order of TABS
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*"}
 checks = []
 
@@ -102,14 +102,14 @@ def main():
                     reach = {t: xy for t, xy in r["tabs"]}
                     ok(f"N1 {tag}: every tab in the row is on screen and clickable, the open one among them", all(reach.values()) and r["on"] == v and v in reach, r["tabs"])
                     if mode == "all pinned":
-                        ok(f"N7 {tag}: all seven pinned: all seven tabs are in the row", len(reach) == 7, r["tabs"])
+                        ok(f"N7 {tag}: all pinned: every tab is in the row", len(reach) == len(VIEWS), r["tabs"])
                     ok(f"N7 {tag}: More is on screen and clickable", bool(r["more"]), r)
                     if r["more"]:
                         pg.mouse.click(*r["more"]); pg.wait_for_timeout(200)
                         rows = dict(pg.evaluate(POP) or [])
                         missing = [t for t in VIEWS if t not in reach]
                         ok(f"N7 {tag}: every tab not in the row ({', '.join(missing) or 'none'}) is in More, on screen and clickable",
-                           all(rows.get(t) for t in missing) and len(rows) == 7, rows)
+                           all(rows.get(t) for t in missing) and len(rows) == len(VIEWS), rows)
                         if v == "editor" and w in (1440, 393):
                             pg.screenshot(path=str(SHOTS / f"{v}_{w}_more{'_all' if mode == 'all pinned' else ''}.png"), clip={"x": 0, "y": 0, "width": w, "height": 700})
                         target = next((t for t in missing if t != v), None) or ("maps" if v != "maps" else "heroes")
@@ -129,7 +129,7 @@ def main():
                     ok(f"N6 {tag}: the pill names the open app", w == 393 or pg.evaluate("v => ({editor:'Editor',library:'Library',heroes:'Covers',maps:'Maps',launch:'Launch',social:'Social',queue:'Queue'})[v]", v) in r["menuName"], r["menuName"])
                     pg.mouse.click(*r["menu"]); pg.wait_for_timeout(200)
                     rows = pg.evaluate(LIST)
-                    ok(f"N1 {tag}: the pill opens the list with all seven apps on screen", rows and len(rows) == 7 and all(xy for _, xy in rows), rows)
+                    ok(f"N1 {tag}: the pill opens the list with all seven apps on screen", rows and len(rows) == len(VIEWS) and all(xy for _, xy in rows), rows)
                     if v == "editor":
                         pg.screenshot(path=str(SHOTS / f"{v}_{w}_list.png"), clip={"x": 0, "y": 0, "width": w, "height": 520})
                     pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
@@ -153,7 +153,7 @@ def main():
                 if r["menu"] or r["more"]:
                     pg.mouse.click(*(r["menu"] or r["more"])); pg.wait_for_timeout(200)
                     rows = pg.evaluate(LIST if r["menu"] else POP)
-                    ok(f"N5 393px ({mode}): ...and opens the list of all seven", rows and len(rows) == 7 and all(xy for _, xy in rows), rows)
+                    ok(f"N5 393px ({mode}): ...and opens the list of all seven", rows and len(rows) == len(VIEWS) and all(xy for _, xy in rows), rows)
             ok(f"{w}px ({mode}): no script errors", not errs, errs[:2])
             ctx.close()
         b.close()
