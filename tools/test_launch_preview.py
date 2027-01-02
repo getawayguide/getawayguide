@@ -9,6 +9,8 @@ pointed at a temp folder, and the real site and drafts are only read (memory fee
              the drafts land at their live addresses with ../../../ made ../; the nav on the copy's pages lists the
              country as an In-Depth Guide; the posts page gets its articles (the FULL_GUIDES fix in retire_field_notes);
              the real site's and drafts' git status are the same before and after; the routes answer through Flask
+  no history the same build where the site root has no git history (the cloud editor's box): the copy gets one commit of
+             its own, the launch tool still runs, the manifest says history: false
 
     python tools/test_launch_preview.py
 """
@@ -106,6 +108,29 @@ def main():
             check("a request with none of the country's drafts is refused", r.status_code == 400)
             r = c.post("/api/launch/preview", json={"country": "../x", "rels": drafts})
             check("an unknown country is refused", r.status_code == 400)
+
+            # the cloud editor's box has no .git at the site root (Kevin, 2027-01-02: "the site preview doesn't load
+            # anything": the build stopped at `git rev-parse HEAD`). The same build, with the root's history hidden
+            print("no site history (the cloud box)")
+            check("this checkout has its history", lp._has_history() and man.get("history") is True)
+            head0 = lp._git(lp.ROOT, "rev-parse", "HEAD").stdout.strip()
+            real_has = lp._has_history
+            lp._has_history = lambda: False
+            try:
+                before = lp.repo_status()
+                man2 = lp.build(country, drafts, keep=True)
+                after = lp.repo_status()
+            finally:
+                lp._has_history = real_has
+            site2 = lp.site_dir(man2["key"])
+            check("it builds, and says it had no history", man2.get("history") is False and any("no git history" in x for x in man2["log"]), man2["log"][:6])
+            check("the launch tool ran in the copy without the site's history", man2["wired"], man2["log"][-8:])
+            n = lp._git(site2, "rev-list", "--count", "HEAD").stdout.strip()
+            check("the copy's own repository: one commit, no remote", n == "1" and not lp._git(site2, "remote").stdout.strip(), n)
+            check("the real site and drafts are untouched (git status)", before == after and man2["repo_unchanged"])
+            check("the same pages are listed", [p["path"] for p in man2["pages"]] == [p["path"] for p in man["pages"]])
+            check("the real repository got no commit", lp._git(lp.ROOT, "rev-parse", "HEAD").stdout.strip() == head0)
+            check("no .git file is copied (a worktree's link to the real repository)", not [x for x in site2.rglob(".git") if x.is_file()])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("\n%d passed, %d failed" % (passed, failed))

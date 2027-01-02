@@ -306,6 +306,7 @@
     #ed-start .st-liw{display:flex;align-items:center;gap:10px;border-top:1px solid rgba(28,40,33,.08)}
     #ed-start .st-liw .st-row.st-li{border-top:0;flex:1;min-width:0}
     #ed-start .st-liw > .st-sel{margin-right:10px}
+    #ed-start .st-liw > .ap-pub{flex:none;font-size:11px;padding:6px 10px;border-radius:999px}
     #ed-start .st-liw:hover,#ed-start .st-liw:has(.st-li.sel){background:#FBFAF6}
     #ed-start .st-liw .st-row.st-li:hover,#ed-start .st-liw .st-row.st-li.sel{background:transparent}
     #ed-start .st-rl [hidden]{display:none}
@@ -2924,19 +2925,31 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
       d.querySelector('#pub-log').textContent = r.log || r.error || '';
       st.textContent = r.ok ? (dry ? 'Dry run clean. Publish when ready.' : cloud ? 'Published on work: it goes live with your next push.' : 'Published. Review, then say push.') : 'Stopped: see the log.';
       d.querySelector('#pub-go').disabled = !(r.ok && dry);
-      if (r.ok && !dry) { AP.rows = []; openArticles(); }
+      if (r.ok && !dry) {
+        // the Launch tab and the start screen list the country again (it is live now); the Articles panel, when it is the
+        // one the dialog was opened from, reads its list again as before
+        window.dispatchEvent(new CustomEvent('tb-published', { detail: { slug, cloud } }));
+        if (AP.open) { AP.rows = []; openArticles(); }
+      }
     };
     d.querySelector('#pub-dry').onclick = () => run(true);
     d.querySelector('#pub-go').onclick = () => { if (confirm('Publish ' + d.querySelector('#pub-name').value + ' to the live site folder? (Nothing is pushed.)')) run(false); };
   }
+  // the Launch tab and the start screen open the same dialog (Kevin, 2027-01-02: "Fix the editor first" -- in the cloud
+  // editor he looked for Publish on the Launch tab, which showed only "Check the page", and on the start screen, which had
+  // no Publish: it was only in the Ctrl+O Articles panel). Any .ap-pub button with a data-slug, anywhere, opens it.
+  window.publishDialog = publishDialog;
+  // a field-notes draft that publish_country.py can launch: Drafts/<Upcoming|Field Notes>/<country>/field-notes.html -> the country
+  const pubSlug = rel => { const m = /^Drafts\/(?:Upcoming|Field Notes)\/([a-z-]+)\/field-notes\.html$/.exec(rel || ''); return m ? m[1] : ''; };
+  window.publishSlug = pubSlug;
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.ap-pub'); if (!b) return;
     e.preventDefault(); e.stopPropagation(); publishDialog(b.dataset.slug);
   }, true);
   function apRow(r, i) {
     const badges = [];
-    const pm = /^Drafts\/(?:Upcoming|Field Notes)\/([a-z-]+)\/field-notes\.html$/.exec(r.rel);   // a field-notes draft (2026-10-24 folders)
-    if (pm) badges.push(`<button class="ap-pub" data-slug="${pm[1]}" title="Publish this country's field notes">Publish…</button>`);
+    const ps = pubSlug(r.rel);                         // a field-notes draft (2026-10-24 folders)
+    if (ps) badges.push(`<button class="ap-pub" data-slug="${ps}" title="Publish this country's field notes">Publish…</button>`);
     if (r.round) badges.push(`<span class="ap-b round" title="${escHtml(r.round.title || '')}">${r.round.changes} to review</span>`);
     const n = (r.comments || 0);                       // Claude tasks are open comments too; one count
     if (n) badges.push(`<span class="ap-b cm">${n} comment${n === 1 ? '' : 's'}</span>`);
@@ -3501,7 +3514,8 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   function stLiHtml(r, i) {
     return `<div class="st-liw"><button type="button" class="st-row st-li st-item${i === ST.sel ? ' sel' : ''}" data-i="${i}" data-rel="${escHtml(r.rel)}" title="${escHtml(r.rel)}">${stPhoto(r)}
       <span class="st-rb"><span class="st-rt">${escHtml(r.title)}</span><span class="st-rm">${escHtml([r.words ? r.words.toLocaleString() + ' words' : '', stTouch(r)].filter(Boolean).join(' · '))}</span></span>
-      <span class="st-pills">${stAlsoArch(r) ? '<span class="st-pill draft" title="Drafts/.Archive has this page too: something wrote to the draft after it was archived. Archive it again to keep one copy (the older archived one is kept as a clash copy)">Also archived</span>' : ''}${stPills(r, true)}</span></button>${planSel('status', r.rel, planStatus(r), r.status !== 'live' && /^Drafts\/(?:Upcoming|Full Articles|Field Notes)\//.test(r.rel) ? PLAN_ST_DRAFT : PLAN_ST, 'Status of ' + r.title)}</div>`;
+      <span class="st-pills">${stAlsoArch(r) ? '<span class="st-pill draft" title="Drafts/.Archive has this page too: something wrote to the draft after it was archived. Archive it again to keep one copy (the older archived one is kept as a clash copy)">Also archived</span>' : ''}${stPills(r, true)}</span></button>${
+        r.status !== 'live' && pubSlug(r.rel) ? `<button type="button" class="ap-pub" data-slug="${escHtml(pubSlug(r.rel))}" title="Publish ${escHtml(stCountry(r))}'s field notes: a dry run first, then for real">Publish…</button>` : ''}${planSel('status', r.rel, planStatus(r), r.status !== 'live' && /^Drafts\/(?:Upcoming|Full Articles|Field Notes)\//.test(r.rel) ? PLAN_ST_DRAFT : PLAN_ST, 'Status of ' + r.title)}</div>`;
   }
   // a draft that is also in Drafts/.Archive/<country>/: a cloud session or the laptop wrote to it after it was archived, and the
   // sync keeps an edit over a delete, so it came back (stress test 2026-12-25 part 2, E1-E3)
@@ -3737,6 +3751,8 @@ header .app-tabs a .bdg[hidden] { display: none !important; }
   new MutationObserver(stSync).observe(document.getElementById('empty-state'), { attributes: true, attributeFilter: ['style'] });
   stWide.addEventListener('change', stSync);
   document.addEventListener('visibilitychange', () => { if (document.hidden || !stOn()) return; if (Date.now() - ST.at > 30000) stLoad(); stFocus(); });
+  // a field-notes country published from the Launch tab or a Publish… button here: its draft is gone, its page is live
+  window.addEventListener('tb-published', () => { ST.at = 0; if (stOn()) stLoad(true); });
   window.addEventListener('focus', () => stFocus());           // back from another window
   // nothing remembered for this tab: the start screen at once. Otherwise it waits for the reopen (reopenAfterReload),
   // or, where no folder is connected and that never runs, for a moment after the load.

@@ -30,6 +30,12 @@ Usage:
   python tools/publish_country.py <slug> --name "Name" --iso2 xx --continent europe \
         [--thumb "Images/dest-cards/Name_1.JPG"] [--pos "50% 50%"] [--dry-run]
 
+The destinations card (step 5, and its background-position in step 4) is Kevin's Covers card pick when he made one
+(thumb_picks.json, the draft's entry: its photo and positions.card), unless --thumb or --pos says otherwise: the pick's
+original when it is on this disk (framed as Covers framed it), else the web card copy Covers cut from it
+(Images/web/<Country>/card-<slug>.jpg, which the cloud box reads from R2). No pick: Images/dest-cards/<Name>_1.JPG as before.
+(Kevin, 2027-01-02: a launch from the cloud editor ignored his card pick and logged "thumbnail source not found".)
+
 Always run tools/lint_site.py and a screenshot afterward. Do NOT push until Kevin reviews.
 """
 import os, re, glob, sys, shutil, argparse
@@ -217,14 +223,77 @@ def remove_draft(src, dry=False):
     return ["removed %s; removed %s/ (empty)" % (rel(src), rel(src_dir))]
 
 
+BACKUP = os.path.join(os.path.expanduser("~"), "Backup")     # the album originals (tools/hero_picker.py BACKUP)
+DEFAULT_POS = "50% 50%"
+POS_RE = re.compile(r"^-?\d+(?:\.\d+)?%\s+-?\d+(?:\.\d+)?%$")
+
+
+def card_pick(slug, draft_rel, picks_file=None):
+    """Kevin's Covers card pick for this field-notes draft -> {"src", "pos", "angle", "flip", "what"} or None.
+
+    The pick is thumb_picks.json's entry for the draft (Drafts/<folder>/<slug>/field-notes.html), or one saved under its
+    live address (<slug>/field-notes.html). Its photo, in this order:
+      1. the original it names, when this disk has it (the laptop's ~/Backup/<album>/<file>, or site:Images/...), to be
+         mirrored and straightened as Covers did (gen_card_variants.frame), since positions.card is a percentage of that frame
+      2. the web card copy Covers cut from it, Images/web/<Country>/card-<slug>.jpg (already framed; 1400 px on its short
+         edge, far more than the 600x900 card needs). In the cloud box Images/ is R2, so this is the one it finds.
+    pos is positions.card: Covers' "Country page card" slot is the same 2:3 portrait as the destinations card."""
+    import json
+    import draft_paths as dp
+    import state_paths as sp
+    try:
+        f = picks_file or sp.covers_file("thumb_picks.json", default=os.path.join(ROOT, ".tmp", "thumb_picks.json"))
+        with open(f, encoding="utf-8-sig") as fh:
+            tp = json.load(fh)
+    except Exception:
+        return None
+    if not isinstance(tp, dict):
+        return None
+    live = "%s/field-notes.html" % slug
+    pick = tp.get(draft_rel)
+    if not isinstance(pick, dict):
+        pick = next((v for k, v in tp.items() if isinstance(v, dict) and dp.live_rel(k) == live), None)
+    if not isinstance(pick, dict) or not isinstance(pick.get("path"), str) or not pick["path"]:
+        return None
+    pos = str((pick.get("positions") or {}).get("card") or "").strip()
+    pos = pos if POS_RE.match(pos) else DEFAULT_POS
+    path = pick["path"].replace("\\", "/")
+    try:
+        angle = float(pick.get("angle") or 0)
+    except (TypeError, ValueError):
+        angle = 0.0
+    flip = "".join(c for c in str(pick.get("flip") or "").lower() if c in "hv")
+
+    def under(base, sub):                                  # a path of the pick's, never one that climbs out
+        segs = [x for x in sub.split("/") if x not in ("", ".")]
+        return os.path.join(base, *segs) if segs and ".." not in segs and not any(":" in x for x in segs) else None
+    cands = []
+    if path.startswith("site:"):
+        cands.append((under(ROOT, path[5:]), "the original"))
+    elif path.startswith("web:"):                          # Covers' own stand-in for an original it could not find
+        cands.append((under(ROOT, path[4:]), "the web copy Covers showed"))
+    elif not path.startswith("/"):
+        cands.append((under(BACKUP, path), "the original"))
+    folder, cslug = str(pick.get("country") or ""), str(pick.get("slug") or "field-notes")
+    if re.match(r"^[^/\\:]+$", folder) and folder not in (".", "..") and re.match(r"^[\w-]+$", cslug):
+        cands.append((os.path.join(ROOT, "Images", "web", folder, "card-%s.jpg" % cslug), "the web card copy Covers cut"))
+    for src, what in cands:
+        if not src or not os.path.isfile(src) or os.path.getsize(src) == 0:   # an empty file is a preview's stand-in
+            continue
+        framed = what == "the original"
+        return {"src": src, "pos": pos, "angle": angle if framed else 0.0, "flip": flip if framed else "", "what": what,
+                "photo": path}
+    return {"src": None, "pos": pos, "angle": 0.0, "flip": "", "what": "not found", "photo": path}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slug")
     ap.add_argument("--name", required=True)
     ap.add_argument("--iso2", required=True)
     ap.add_argument("--continent", required=True, choices=["europe", "americas", "asia", "africa", "oceania"])
-    ap.add_argument("--thumb", default=None, help="source image; default Images/dest-cards/<Name>_1.JPG")
-    ap.add_argument("--pos", default="50% 50%", help="dest-card background-position")
+    ap.add_argument("--thumb", default=None, help="source image; default Kevin's Covers card pick, else Images/dest-cards/<Name>_1.JPG")
+    ap.add_argument("--pos", default=None, help="dest-card background-position; default the Covers card pick's, else 50%% 50%%")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="regenerate even a hand-edited thumbnail")
     ap.add_argument("--skip-generators", action="store_true",
@@ -245,11 +314,30 @@ def main():
     src_dir = os.path.dirname(src)
     dst = os.path.join(ROOT, slug, "field-notes.html")
     if not os.path.exists(src): sys.exit("ERROR: draft not found: %s" % rel(src))
+    # the destinations card's photo and crop: --thumb/--pos, else Kevin's Covers card pick, else the old default
+    pick = None if a.thumb else card_pick(slug, rel(src))
+    if pick and pick["src"]:
+        if a.pos is None:
+            a.pos = pick["pos"]
+        log.append("card: your Covers card pick %s at %s, from %s (%s)" % (pick["photo"], pick["pos"], rel(pick["src"]) if pick["src"].startswith(ROOT) else pick["src"], pick["what"]))
+    elif pick:
+        log.append("WARN: your Covers card pick %s is not on this disk and Covers' web card copy is missing: the default thumbnail is used" % pick["photo"])
+        pick = None
+    if a.pos is None:
+        a.pos = DEFAULT_POS
     if os.path.exists(dst) and not DRY: sys.exit("ERROR: live page already exists: %s" % rel(dst))
     # the date steps (sync_guides, the SEO dates, updated_line, the sitemap) read git history: without it they would
     # stop half way through the launch, so stop here, before anything is written (tools/git_history.py, 2026-12-05)
     import git_history
-    git_history.require(ROOT, "publish_country.py")
+    no_history = git_history.allow_dry_run(ROOT) if DRY else None
+    if no_history:
+        # a dry run writes nothing, so it goes on without the dates: the cloud editor's box has no history until a real launch
+        # clones it (box/box_launch.py), and its Publish dialog enables Publish only after a clean dry run (Kevin, 2027-01-02:
+        # the dry run stopped here in the cloud, so Nicaragua could not be published from the cloud editor)
+        log.append("WARN: dry run without git history (%s): the dates are not worked out here; the real publish needs the history "
+                   "and stops without it (in the cloud editor the launch brings it)" % no_history)
+    else:
+        git_history.require(ROOT, "publish_country.py")
 
     # 1. move + fix path depth (+ ensure the site-search script tag, which draft
     #    pages don't have — a subpage loads it from ../)
@@ -363,15 +451,23 @@ def main():
     log.append("regenerated grouped nav on %d pages" % nchanged)
 
     # 5. thumbnail
-    thumb = a.thumb or "Images/dest-cards/%s_1.JPG" % name
-    tsrc = os.path.join(ROOT, thumb)
+    if pick:
+        tsrc = pick["src"]
+        thumb = rel(tsrc) if tsrc.startswith(ROOT) else tsrc
+    else:
+        thumb = a.thumb or "Images/dest-cards/%s_1.JPG" % name
+        tsrc = os.path.join(ROOT, thumb)
     tdst = os.path.join(ROOT, "Images", "web", "dest-cards", "%s.jpg" % slug)
     if os.path.exists(tsrc):
         if not DRY and not FORCE and thumb_lock.is_manual(tdst):
             log.append("kept hand-edited thumbnail %s (skipped)" % rel(tdst))
         elif not DRY:
             from PIL import Image, ImageOps
-            im = ImageOps.exif_transpose(Image.open(tsrc)); W, H = im.size; icc = im.info.get("icc_profile")
+            import gen_card_variants               # registers the HEIC opener; frames an original as Covers did
+            im = ImageOps.exif_transpose(Image.open(tsrc)); icc = im.info.get("icc_profile")
+            if pick and (abs(pick["angle"]) > 1e-3 or pick["flip"]):
+                im = gen_card_variants.frame(im, pick["angle"], pick["flip"])
+            W, H = im.size
             box = (600, 900) if H > W else ((1200, 800) if W > H else (900, 900))
             im = im.convert("RGB"); im.thumbnail(box, Image.LANCZOS)
             kw = {"format": "JPEG", "quality": 85, "optimize": True}

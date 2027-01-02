@@ -20,6 +20,12 @@ A preview is built in a scratch copy of the site and served from there; the real
   4. check     the real repo's `git status` (site and drafts) is taken before and after; a build that changed either
                says so loudly (it never should: nothing in the copy points back).
 
+No git history at the site root (the cloud editor's box: box/pack_inputs.py ships the site without .git, and its history is
+cloned only for a real launch): the copy gets a repository of its own with ONE commit of the copied pages, so the launch
+tools run; the dates they write in the preview are then today's, which the manifest says (`history`: false) and the tab
+shows. It used to stop at `git rev-parse HEAD` ("not a git repository"), so the cloud editor's preview never built (Kevin,
+2027-01-02: "the site preview doesn't load anything").
+
 Served at /launch-preview/<key>/<path> from the copy. A photo (an empty stand-in, or no file) comes from the real
 Images/ folder when this disk has it; otherwise it is missing in the preview (a cloud checkout has no photos: the
 editor box would serve its R2 web copies here; see the Launch tab's note).
@@ -111,7 +117,9 @@ def _copy_site(dst, log):
         dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (rel_d == Path(".") and x.startswith("."))
                    and not (Path(d) / x).is_symlink()]
         for f in files:
-            if SKIP_FILE.match(f):
+            # a .git FILE is a worktree's or submodule's link to the real repository (a git worktree checkout): copied,
+            # every git command in the copy would act on the REAL repository
+            if f == ".git" or SKIP_FILE.match(f):
                 continue
             s = Path(d) / f
             if s.is_symlink():
@@ -243,6 +251,34 @@ def _changed_pages(dst):
     return out
 
 
+def _has_history():
+    """is the site root a git work tree with its history (the laptop, a cloud session's checkout)? The box's is not"""
+    r = _git(ROOT, "rev-parse", "--show-toplevel")
+    if r.returncode != 0 or not r.stdout.strip():
+        return False
+    try:
+        if Path(r.stdout.strip()).resolve() != ROOT.resolve():
+            return False                                 # a repository further up (never the site's own)
+    except OSError:
+        return False
+    return _git(ROOT, "rev-parse", "--verify", "-q", "HEAD").returncode == 0
+
+
+def _own_history(dst, log):
+    """the copy's own repository: one commit of the pages just copied (before the photo stand-ins), so the date tools run"""
+    if (dst / ".git").exists():
+        raise RuntimeError("the copy already holds a .git; it must be a repository of its own")
+    _git(dst, "init", "-q", check=True)
+    top = _git(dst, "rev-parse", "--show-toplevel", "--absolute-git-dir").stdout.split()
+    if len(top) != 2 or Path(top[0]).resolve() != dst.resolve() or Path(top[1]).resolve() != (dst / ".git").resolve():
+        raise RuntimeError("the copy's repository is not its own (%s)" % " ".join(top))   # never the real site's
+    _git(dst, "add", "-A", check=True)
+    _git(dst, "-c", "user.name=launch preview", "-c", "user.email=preview@localhost", "-c", "commit.gpgsign=false",
+         "commit", "-q", "--no-verify", "-m", "the site as it is now (no history here)", check=True)
+    log.append("no git history at the site root (the cloud box ships the site without it): the copy has one commit of its own, "
+               "so the dates the launch writes here are today's")
+
+
 def _photos_here():
     """are the site's photos on this disk (the laptop), or left out (a cloud checkout)?"""
     try:
@@ -264,11 +300,15 @@ def build(country, rels, keep=True, site_base=None, progress=None):
         shutil.rmtree(home)
     home.mkdir(parents=True)
     step("Copying the site")
-    head = _git(ROOT, "rev-parse", "HEAD", check=True).stdout.strip()
-    _git(home, "clone", "-q", "--shared", "--no-checkout", str(ROOT), "site", check=True)
-    _git(dst, "remote", "remove", "origin")             # nothing in the copy can push anywhere
-    _git(dst, "reset", "-q", head, check=True)          # index = this checkout's HEAD; the work tree comes next
+    history = _has_history()
+    if history:
+        head = _git(ROOT, "rev-parse", "HEAD", check=True).stdout.strip()
+        _git(home, "clone", "-q", "--shared", "--no-checkout", str(ROOT), "site", check=True)
+        _git(dst, "remote", "remove", "origin")             # nothing in the copy can push anywhere
+        _git(dst, "reset", "-q", head, check=True)          # index = this checkout's HEAD; the work tree comes next
     _copy_site(dst, log)
+    if not history:
+        _own_history(dst, log)
     _photo_standins(dst, log)
     step("Moving the drafts to their live addresses")
     launched = _promote(dst, rels, log)
@@ -306,7 +346,7 @@ def build(country, rels, keep=True, site_base=None, progress=None):
     man = {"key": key, "country": country, "rels": rels, "keep_field_notes": bool(keep), "built": datetime.now().isoformat(timespec="seconds"),
            "seconds": round(time.time() - t0, 1), "wired": wired, "not_wired": why, "pages": pages,
            "also_changed": others, "n_changed": len(changed), "log": log, "repo_unchanged": after == before,
-           "photos_here": _photos_here(),
+           "photos_here": _photos_here(), "history": history,
            # what the launch tool asks a person to do: the same lines a real launch would print
            "actions": [x.strip() for x in log if re.search(r"ACTION NEEDED|WARN|LINK PROBLEM|SKIPPED", x)]}
     (home / "build.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -390,7 +430,8 @@ def resolve(key, rel):
             rr = real.resolve()
         except OSError:
             return None
-        return rr if (ROOT.resolve() / "Images") in rr.parents and rr.is_file() else None
+        # the Images folder itself may be a link (the cloud box's R2 mount falls back to one): its target is the photos' home
+        return rr if (ROOT / "Images").resolve() in rr.parents and rr.is_file() else None
     return rp if rp.is_file() else None
 
 

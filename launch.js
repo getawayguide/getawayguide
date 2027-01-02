@@ -261,6 +261,16 @@
     return t;
   }
   const onlyFieldNotes = () => pages().length > 0 && pages().every(a => a.kind === 'field-notes');
+  // a country whose only page is a field-notes draft launches with tools/publish_country.py: the editor's Publish dialog
+  // (editor.html publishDialog: a dry run, then for real; in the cloud one launch transaction). Kevin, 2027-01-02, in the
+  // cloud editor: this tab showed only "Check the page", so there was no way to launch Nicaragua's field notes from it.
+  // -> the country slug, or ''
+  const publishSlug = () => {
+    if (!onlyFieldNotes() || typeof window.publishDialog !== 'function') return '';
+    const fn = pages().find(a => a.kind === 'field-notes');
+    const slug = fn && !fn.live && window.publishSlug ? window.publishSlug(fn.rel) : '';
+    return slug && slug === L.country ? slug : '';
+  };
   // what the header says: checking (with the step, the page and the time), loading, or the last run
   function whenText() {
     if (L.job || L.starting) {
@@ -325,6 +335,7 @@
         <span class="ln-when" aria-live="polite">${when}</span>
         <button class="ln-btn" id="ln-preview" type="button"${pages().some(a => !a.live) ? '' : ' disabled'} title="The whole site as this launch leaves it, at desktop, tablet and phone width. Nothing goes live.">Preview site</button>
         <button class="ln-btn primary" id="ln-run"${running ? ' disabled' : ''} title="Claude’s checks always run over every page of the country: they launch together">${running ? 'Running…' : `Check ${np === 1 ? 'the page' : 'all ' + np + ' pages'}`}</button>
+        ${publishSlug() ? `<button class="ln-btn" id="ln-publish" type="button" data-publish="${esc(publishSlug())}" title="Move these field notes live and wire ${esc(c.label)} into the site (tools/publish_country.py): a dry run first, then for real">Publish…</button>` : ''}
       </div>
       <div class="ln-tabs"><button class="ln-tabarrow l" type="button" aria-label="Earlier tabs" hidden><span><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></span></button>
       <nav class="ln-tabstrip" role="tablist" aria-label="Pages">${tabs.map(([k, label, t, a], i) => {
@@ -539,7 +550,8 @@
     const pv = L.retire || {}, loading = L.retire === undefined, none = L.retire === false || (L.retire && !L.retire.live);
     const steps = (pv.steps || []).map(x => `<li>${esc(x)}</li>`).join('');
     const body = solo
-      ? `<p>These field notes are the only page ${esc(country().label)} has, so they launch as field notes: <code>tools/publish_country.py</code> moves them live and wires them into the site.</p>`
+      ? `<p>These field notes are the only page ${esc(country().label)} has, so they launch as field notes: <code>tools/publish_country.py</code> moves them live and wires them into the site.</p>${
+          publishSlug() ? `<p><button class="ln-btn sm primary" type="button" data-publish="${esc(publishSlug())}">Publish ${esc(country().label)}…</button> <span class="ln-note">A dry run first; nothing changes until you publish.</span></p>` : ''}`
       : keep
       ? `<p>They stay up after the launch and keep pointing readers at the articles. Uncheck this when a launch should take them down: the whole country goes live as an In-Depth Guide and these come down with it.</p>`
       : loading ? `<p>This launch takes them down.</p><p class="ln-note">Working out what retiring changes across the site…</p>`
@@ -616,6 +628,7 @@
     $('#ln-country', r).onchange = e => { L.country = e.target.value; store.set('country', L.country); L.tab = store.get('tab:' + L.country) || 'overview'; nav('push'); loadCountry(); };
     $('#ln-run', r).onclick = () => run();
     $('#ln-preview', r).onclick = () => openPreviewSite();
+    r.querySelectorAll('[data-publish]').forEach(b => b.onclick = () => window.publishDialog(b.dataset.publish));
     r.querySelectorAll('[data-tab]').forEach(b => {
       const go = () => { L.tab = b.dataset.tab; store.set('tab:' + L.country, L.tab); nav('push'); render(); root().scrollTop = 0; };
       b.onclick = go;
@@ -1030,6 +1043,8 @@
       : '<div class="pv-note warn">This computer has no photos (they are in R2), so the preview shows the pages without them: layout, text, cards, nav and links are real.</div>';
     const wired = m && !m.wired ? `<div class="pv-note warn">${esc(m.not_wired || 'The launch tool did not finish in the copy; see the log.')}</div>` : '';
     const repo = m && !m.repo_unchanged ? '<div class="pv-note warn">The real site or drafts changed while this was built (another program was saving). Nothing here wrote to them.</div>' : '';
+    // the cloud box has no site history (launch_preview.py gives the copy one commit): the dates a launch writes are today's
+    const hist = m && m.history === false ? '<div class="pv-note">The cloud copy of the site has no history, so the “Last updated” dates in this preview are today’s. A real launch dates the pages from their history.</div>' : '';
     const mob = m ? `<div class="pv-mob"><select aria-label="Page">${m.pages.map(p => `<option value="${esc(p.path)}"${p.path === PV.page ? ' selected' : ''}>${esc(p.group === 'Launching' ? shortTitle({ kind: pvKind(p) === 'overview' ? 'guide' : pvKind(p), title: p.title }) + ' (new)' : p.title)}</option>`).join('')}</select></div>` : '';
     el.innerHTML = `<div class="pv-bar">
         <div><span class="ln-eyebrow">Site preview · nothing is live</span><h2>${esc(c.label)} after the launch</h2></div>
@@ -1046,7 +1061,7 @@
           ${changedSel ? '<button class="ln-btn sm primary" type="button" id="pv-apply">Build with these</button>' : ''}</div>` : ''}
         ${groups}${also ? `<div class="ln-group">Elsewhere</div>${also}` : ''}
         ${m && m.actions && m.actions.length ? `<div class="ln-group">The launch tool says</div><ul class="pv-act">${m.actions.map(x => `<li>${esc(x.replace(/^(og|folder|crosslink): /, ''))}</li>`).join('')}</ul>` : ''}
-        ${wired}${photos}${repo}
+        ${wired}${photos}${hist}${repo}
         ${m ? `<details><summary>What the build did</summary><pre>${esc(m.log.join('\n'))}</pre></details>` : ''}
       </aside>
       <div class="pv-stage">${PV.error ? `<div class="pv-wait">${esc(PV.error)}<br><br><button class="ln-btn sm" type="button" id="pv-retry">Try again</button></div>`
@@ -1104,6 +1119,12 @@
   window.addEventListener('resize', () => { if (PV.open) pvFit(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && PV.open && !(FSEL.list && !FSEL.list.hidden)) { const la = document.getElementById('app-launch'); if (la && !la.hidden) closePreviewSite(); } });
   window.__launchPreview = PV;                           // test seam
+
+  // published (editor.html's dialog): the country's page is live now and its draft gone, so the list is read again
+  window.addEventListener('tb-published', () => {
+    L.defs = null; L.countries = [];
+    const la = document.getElementById('app-launch'); if (la && !la.hidden) show();
+  });
 
   window.__launchShow = show;
   window.__launch = L;                                   // test seam

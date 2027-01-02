@@ -43,6 +43,27 @@ def out(s=""):
     sys.stdout.buffer.flush()
 
 
+def frame(src, angle=0.0, flip=""):
+    """the card's frame of an (EXIF-upright) original: mirrored, then straightened with the hero generator's
+    rotate-and-inscribe, to the pixel. Covers' card positions are percentages of THIS frame, so a tool that cuts a card
+    from the original (tools/publish_country.py's destinations card) frames it here first."""
+    flip = "".join(c for c in (flip or "").lower() if c in "hv")
+    if "h" in flip:                             # mirror BEFORE the straighten, as the picker previews it
+        src = ImageOps.mirror(src)
+    if "v" in flip:
+        src = ImageOps.flip(src)
+    angle = float(angle or 0)
+    if abs(angle) > 1e-3:
+        w0, h0 = src.size
+        rad = math.radians(abs(angle))
+        scale = 1.0 / (math.cos(rad) + (max(w0, h0) / min(w0, h0)) * math.sin(rad))
+        rot = src.convert("RGB").rotate(angle, resample=Image.BICUBIC, expand=True)
+        cw, ch = int(w0 * scale), int(h0 * scale)
+        cx, cy = rot.width / 2, rot.height / 2
+        src = rot.crop((int(cx - cw / 2), int(cy - ch / 2), int(cx - cw / 2) + cw, int(cy - ch / 2) + ch))
+    return src
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("original")
@@ -62,19 +83,7 @@ def main():
 
     src = ImageOps.exif_transpose(Image.open(src_path))
     icc = src.info.get("icc_profile")          # grab BEFORE convert()
-    flip = "".join(c for c in (a.flip or "").lower() if c in "hv")
-    if "h" in flip:                             # mirror BEFORE the straighten, as the picker previews it
-        src = ImageOps.mirror(src)
-    if "v" in flip:
-        src = ImageOps.flip(src)
-    if abs(a.angle) > 1e-3:                    # the hero generator's rotate-and-inscribe, to the pixel
-        w0, h0 = src.size
-        rad = math.radians(abs(a.angle))
-        scale = 1.0 / (math.cos(rad) + (max(w0, h0) / min(w0, h0)) * math.sin(rad))
-        rot = src.convert("RGB").rotate(a.angle, resample=Image.BICUBIC, expand=True)
-        cw, ch = int(w0 * scale), int(h0 * scale)
-        cx, cy = rot.width / 2, rot.height / 2
-        src = rot.crop((int(cx - cw / 2), int(cy - ch / 2), int(cx - cw / 2) + cw, int(cy - ch / 2) + ch))
+    src = frame(src, a.angle, a.flip)
     rgb = src.convert("RGB")
     w, h = rgb.size
     s = min(1.0, SHORT / min(w, h))

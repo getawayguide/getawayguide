@@ -49,9 +49,29 @@ def problem(root):
     return None
 
 
+def allow_dry_run(root):
+    """A DRY RUN of a launch (it writes nothing) goes on without history: for the rest of this process require() answers
+    for `root` without raising, and the dates it would have worked out are simply not there. -> the problem, or None when
+    the history is there after all (then require() checks as always).
+
+    Only publish_country.py --dry-run calls this (Kevin, 2027-01-02): the cloud editor's box has no history until a real
+    launch clones it (get apps box/box_launch.py), and the editor's Publish dialog enables Publish only after a clean dry
+    run, so the dry run stopping here meant no field-notes country could be published from the cloud editor. A real run
+    never calls it: without history it stops as before."""
+    why = problem(root)
+    if why:
+        _DRY[os.path.normcase(os.path.realpath(str(root)))] = why
+    return why
+
+
+_DRY = {}
+
+
 def require(root, tool):
     """Raise NoGitHistory unless `root` has full git history. Checked once per root."""
     key = os.path.normcase(os.path.realpath(str(root)))
+    if key in _DRY:
+        return                                          # a dry run that writes nothing (allow_dry_run)
     if key not in _OK:
         why = problem(root)
         if why:
